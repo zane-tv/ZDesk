@@ -1,5 +1,7 @@
 package io.github.lengsukq.opaldesk.protocol
 
+import android.content.Context
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,12 +55,67 @@ data class DaemonStatus(
             else -> "输入受限（建议切换至 UHID）"
         }
 
+    fun localizedInjectBackendLabel(tag: String): String {
+        val isVi = tag.startsWith("vi", ignoreCase = true)
+        val isZh = tag.startsWith("zh", ignoreCase = true)
+        return when {
+            !connected -> when {
+                isVi -> "Chưa kết nối"
+                isZh -> "未连接"
+                else -> "Disconnected"
+            }
+            injectStatus == BridgeProtocol.InputBackend.STATUS_UHID -> when {
+                isVi -> "Thiết bị ảo nhân Linux /dev/uhid"
+                isZh -> "Linux /dev/uhid 内核虚拟外设"
+                else -> "Linux /dev/uhid Virtual HID"
+            }
+            injectStatus == BridgeProtocol.InputBackend.STATUS_SYSTEM -> when {
+                isVi -> "Truyền thẳng hệ thống AOSP InputManager"
+                isZh -> "AOSP InputManager 系统直通"
+                else -> "AOSP InputManager Passthrough"
+            }
+            else -> when {
+                isVi -> "Nhập liệu bị giới hạn (nên chuyển sang UHID)"
+                isZh -> "输入受限（建议切换至 UHID）"
+                else -> "Restricted input (switch to UHID recommended)"
+            }
+        }
+    }
+
+    fun localizedInjectBackendLabel(ctx: Context): String =
+        localizedInjectBackendLabel(OpalLocalePolicy.currentEffectiveTag(ctx))
+
     val privilegeSummary: String
         get() = when {
             !connected -> "守护进程离线"
             rootEnhanced -> "Shell 沙盒 (uid=$daemonUid) · 已启用可选 Root 增强"
             else -> "免 Root 纯净模式 (uid=$daemonUid)"
         }
+
+    fun localizedPrivilegeSummary(tag: String): String {
+        val isVi = tag.startsWith("vi", ignoreCase = true)
+        val isZh = tag.startsWith("zh", ignoreCase = true)
+        return when {
+            !connected -> when {
+                isVi -> "Dịch vụ nền ngoại tuyến"
+                isZh -> "守护进程离线"
+                else -> "Daemon offline"
+            }
+            rootEnhanced -> when {
+                isVi -> "Hộp cát Shell (uid=$daemonUid) · Đã bật mở rộng Root"
+                isZh -> "Shell 沙盒 (uid=$daemonUid) · 已启用可选 Root 增强"
+                else -> "Shell sandbox (uid=$daemonUid) · Optional Root boost"
+            }
+            else -> when {
+                isVi -> "Chế độ không cần Root (uid=$daemonUid)"
+                isZh -> "免 Root 纯净模式 (uid=$daemonUid)"
+                else -> "Rootless mode (uid=$daemonUid)"
+            }
+        }
+    }
+
+    fun localizedPrivilegeSummary(ctx: Context): String =
+        localizedPrivilegeSummary(OpalLocalePolicy.currentEffectiveTag(ctx))
 }
 
 data class RemoteStreamStatus(
@@ -113,6 +170,41 @@ data class RemoteStreamStatus(
             6 -> "USB 网络共享直连"
             else -> "无线投屏"
         }
+
+    fun localizedChannelLabel(tag: String): String {
+        val isVi = tag.startsWith("vi", ignoreCase = true)
+        val isZh = tag.startsWith("zh", ignoreCase = true)
+        return when (sinkType) {
+            2 -> when {
+                isVi -> "USB có dây trực tiếp"
+                isZh -> "USB 有线直连"
+                else -> "USB Direct"
+            }
+            4 -> when {
+                isVi -> "Đường hầm ADB không dây"
+                isZh -> "无线 ADB 隧道"
+                else -> "Wireless ADB Tunnel"
+            }
+            3 -> when {
+                isVi -> "Wi-Fi TLS trực tiếp"
+                isZh -> "Wi-Fi TLS 直连"
+                else -> "Wi-Fi TLS Direct"
+            }
+            6 -> when {
+                isVi -> "Chia sẻ mạng USB trực tiếp"
+                isZh -> "USB 网络共享直连"
+                else -> "USB Tethering Direct"
+            }
+            else -> when {
+                isVi -> "Truyền màn hình không dây"
+                isZh -> "无线投屏"
+                else -> "Wireless Cast"
+            }
+        }
+    }
+
+    fun localizedChannelLabel(ctx: Context): String =
+        localizedChannelLabel(OpalLocalePolicy.currentEffectiveTag(ctx))
 }
 
 data class PendingPairingRequest(
@@ -446,7 +538,28 @@ enum class WindowTilingLayout(
     SPLIT_5_COLS("五列并排 (5屏)", "五列分屏", 5),
     SPLIT_6_GRID("六宫格 (3×2)", "六宫格", 6),
     SPLIT_8_GRID("八宫格 (4×2)", "八宫格", 8),
-    CASCADE("层叠平铺", "层叠平铺", 8),
+    CASCADE("层叠平铺", "层叠平铺", 8);
+
+    fun localizedShortLabel(tag: String): String {
+        val isVi = tag.startsWith("vi", ignoreCase = true)
+        val isZh = tag.startsWith("zh", ignoreCase = true)
+        if (isZh) return shortLabel
+        return when (this) {
+            SPLIT_2_COLS -> if (isVi) "Chia đôi" else "2 Cols"
+            SPLIT_2_MAIN_SIDE -> if (isVi) "Chính 2:1" else "Main 2:1"
+            SPLIT_3_COLS -> if (isVi) "3 cột" else "3 Cols"
+            SPLIT_3_MAIN_STACK -> if (isVi) "1 chính 2 phụ" else "1+2 Stack"
+            SPLIT_4_COLS -> if (isVi) "4 cột" else "4 Cols"
+            SPLIT_4_GRID -> if (isVi) "Lưới 2×2" else "2×2 Grid"
+            SPLIT_5_COLS -> if (isVi) "5 cột" else "5 Cols"
+            SPLIT_6_GRID -> if (isVi) "Lưới 3×2" else "3×2 Grid"
+            SPLIT_8_GRID -> if (isVi) "Lưới 4×2" else "4×2 Grid"
+            CASCADE -> if (isVi) "Xếp tầng" else "Cascade"
+        }
+    }
+
+    fun localizedShortLabel(ctx: Context): String =
+        localizedShortLabel(OpalLocalePolicy.currentEffectiveTag(ctx))
 }
 
 object CompositorSceneParser {

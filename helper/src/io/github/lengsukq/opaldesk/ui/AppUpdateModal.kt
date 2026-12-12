@@ -174,7 +174,7 @@ fun AppUpdateModal(
                             append(release.tagName)
                             if (release.apkSizeBytes > 0L) {
                                 append(" · ")
-                                append(AppUpdateLogic.formatByteSize(release.apkSizeBytes))
+                                append(AppUpdateLogic.localizedByteSize(release.apkSizeBytes, ctx))
                             }
                             if (release.publishedDate.isNotEmpty()) {
                                 append(" · ")
@@ -274,9 +274,9 @@ fun AppUpdateModal(
                             )
                             OpalText(
                                 text = if (s.totalBytes > 0L) {
-                                    "${AppUpdateLogic.formatByteSize(s.downloadedBytes)} / ${AppUpdateLogic.formatByteSize(s.totalBytes)} · $pct%"
+                                    "${AppUpdateLogic.localizedByteSize(s.downloadedBytes, ctx)} / ${AppUpdateLogic.localizedByteSize(s.totalBytes, ctx)} · $pct%"
                                 } else {
-                                    AppUpdateLogic.formatByteSize(s.downloadedBytes)
+                                    AppUpdateLogic.localizedByteSize(s.downloadedBytes, ctx)
                                 },
                                 fontSize = 12.sp,
                                 fontFamily = FontFamily.Monospace,
@@ -405,7 +405,7 @@ fun AppUpdateModal(
                         color = OpalPalette.TextSecondary,
                     )
                     OpalText(
-                        text = activeRoute.detail,
+                        text = activeRoute.localizedDetail(ctx),
                         fontSize = 10.5.sp,
                         color = OpalPalette.AccentCyan,
                         maxLines = 1,

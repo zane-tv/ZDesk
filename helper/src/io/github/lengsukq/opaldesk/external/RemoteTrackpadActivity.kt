@@ -208,7 +208,7 @@ class RemoteTrackpadActivity : ComponentActivity() {
                         externalDisplayId = remote.desktopDisplayId,
                         sessionReady = remote.hasActiveDesktopCast,
                         touchSwipeCapable = daemonStatus.versionState == io.github.lengsukq.opaldesk.protocol.DaemonVersionState.MATCH,
-                        badgePrefix = remote.channelLabel,
+                        badgePrefix = remote.localizedChannelLabel(this),
                         allowSwitchToLocalDesktop = false,
                         exitButtonLabel = getString(R.string.trackpad_exit_cast),
                         onMoveCursor = { dx, dy -> moveRemoteCursorBy(dx, dy, targetW, targetH) },

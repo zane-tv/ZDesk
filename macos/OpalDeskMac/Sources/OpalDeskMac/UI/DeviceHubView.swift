@@ -85,7 +85,7 @@ public struct DeviceHubView: View {
     var workspaceColumns: [GridItem] {
         workspaceDevice != nil || workspaceLayout != "grid"
             ? [GridItem(.flexible())]
-            : [GridItem(.adaptive(minimum: 220), spacing: 12)]
+            : [GridItem(.adaptive(minimum: 290), spacing: 12)]
     }
 
     func matchesDevice(_ values: String...) -> Bool {
@@ -349,15 +349,16 @@ public struct DeviceHubView: View {
 
             VStack(alignment: .leading, spacing: 2.5) {
                 Text(activeSection.title)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(size: 22, weight: .semibold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.82)
                 Text(activeSection.subtitle)
                     .font(.system(size: 12))
                     .foregroundStyle(OpalFluidPalette.secondaryText)
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
 
-            Spacer(minLength: 14)
+            Spacer(minLength: 10)
 
             headerStatusCapsule
 
@@ -366,8 +367,10 @@ public struct DeviceHubView: View {
                     openFileBrowserWindow()
                 } label: {
                     Label(OpalL10n.text("hub.companion.files"), systemImage: "folder.fill")
+                        .lineLimit(1)
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .regular, isPill: true))
+                .fixedSize(horizontal: true, vertical: false)
                 .help(OpalL10n.text("hub.tool.files_help"))
             }
         }
@@ -593,12 +596,21 @@ public struct DeviceHubView: View {
             }
             .padding(12)
             .opalGlassSurface(.card, cornerRadius: OpalRadius.tile)
-            Picker(OpalL10n.text("workspace.layout"), selection: $workspaceLayout) {
-                Text(OpalL10n.text("workspace.list")).tag("list")
-                Text(OpalL10n.text("workspace.grid")).tag("grid")
-                Text(OpalL10n.text("workspace.large")).tag("large")
+            HStack(spacing: OpalSpacing.sm) {
+                Text(OpalL10n.text("workspace.layout"))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(OpalFluidPalette.secondaryText)
+                OpalSegmentedControl(
+                    selection: $workspaceLayout,
+                    options: [
+                        OpalSegmentOption(value: "list", label: OpalL10n.text("workspace.list"), icon: "list.bullet"),
+                        OpalSegmentOption(value: "grid", label: OpalL10n.text("workspace.grid"), icon: "square.grid.2x2"),
+                        OpalSegmentOption(value: "large", label: OpalL10n.text("workspace.large"), icon: "rectangle.grid.1x2"),
+                    ],
+                    compact: true
+                )
+                Spacer(minLength: 0)
             }
-            .pickerStyle(.segmented)
             wirelessLANSection
             adbDevicesSection
             if model.preferences.usbTetherDiscoveryEnabled { usbTetherSection }

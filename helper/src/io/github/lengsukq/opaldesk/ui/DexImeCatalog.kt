@@ -104,6 +104,55 @@ object DexImeCatalog {
         else -> "智能自动"
     }
 
+    fun localizedDisplayModeTitle(mode: Int, ctx: Context? = null): String = when (mode) {
+        BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL ->
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trong cửa sổ", "始终窗口内", "In Window")
+        BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST ->
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Màn hình máy", "手机屏幕", "Phone Screen")
+        else ->
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự động", "智能自动", "Smart Auto")
+    }
+
+    fun localizedDisplayModeDescription(mode: Int, ctx: Context? = null): String = when (mode) {
+        BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            ctx,
+            "Luôn hiện bộ gõ hệ thống ngay trong cửa sổ ứng dụng trên Bàn làm việc và màn hình rời",
+            "本机 DeX 与外接屏一律在应用窗口内原生弹出系统输入法，不回退到手机主屏",
+            "Always render the system IME natively inside app windows on local ZDesk and external displays",
+        )
+        BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            ctx,
+            "Luôn chuyển bàn phím ảo về màn hình điện thoại (phù hợp gõ cùng Bàn di chuột)",
+            "强制将软键盘回退到手机主屏输入（适合手持手机触控板盲打，外屏不弹键盘）",
+            "Always route soft keyboards back to the phone screen (ideal for phone trackpad typing)",
+        )
+        else -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            ctx,
+            "Màn hình rời & bàn phím cứng tự hiện bộ gõ trong cửa sổ; cảm ứng dùng bàn phím toàn chiều rộng; truyền màn hình dùng bộ gõ máy nhận",
+            "外接屏与实体键盘自动在窗口内原生弹出输入法，本机纯触控用全宽键盘，远程投屏用对端输入法",
+            "Auto: in-window IME on external displays & hardware keyboards, full-width on local touch, receiver IME on cast",
+        )
+    }
+
+    fun localizedCompactEntrySubtitle(
+        displayMode: Int,
+        lockedImeId: String,
+        options: List<DexImeOption>,
+        ctx: Context? = null,
+    ): String {
+        val modeTitle = localizedDisplayModeTitle(displayMode, ctx)
+        if (lockedImeId.isBlank()) {
+            return "$modeTitle · ${io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Bộ gõ tự động", "自动输入法", "Auto IME")}"
+        }
+        val label = resolveLabel(lockedImeId, options)
+        return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            ctx,
+            "$modeTitle · Khóa $label",
+            "$modeTitle · 锁定 $label",
+            "$modeTitle · Locked $label",
+        )
+    }
+
     fun displayModeDescription(mode: Int): String = when (mode) {
         BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL ->
             "本机 DeX 与外接屏一律在应用窗口内原生弹出系统输入法，不回退到手机主屏"

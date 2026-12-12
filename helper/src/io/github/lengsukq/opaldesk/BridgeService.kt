@@ -78,10 +78,20 @@ class BridgeService : Service() {
             }
             val ch = NotificationChannel(
                 PAIRING_CHANNEL_ID,
-                "无线投屏连接确认",
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Xác nhận kết nối truyền màn hình",
+                    zh = "无线投屏连接确认",
+                    en = "Wireless cast approval",
+                ),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "当局域网内其他设备请求连接投屏时立即弹出确认横幅"
+                description = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Hiện thông báo xác nhận ngay khi thiết bị khác trong mạng LAN yêu cầu kết nối",
+                    zh = "当局域网内其他设备请求连接投屏时立即弹出确认横幅",
+                    en = "Prompt immediately when another LAN device requests to connect",
+                )
                 enableVibration(true)
             }
             nm.createNotificationChannel(ch)
@@ -115,15 +125,47 @@ class BridgeService : Service() {
             val peerDesc = if (pending.peerIp.isNotBlank()) "${pending.clientName} (${pending.peerIp})" else pending.clientName
             val notif = Notification.Builder(appCtx, PAIRING_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_opaldesk)
-                .setContentTitle("收到投屏连接请求")
-                .setContentText("$peerDesc 请求连接本机，是否允许？")
+                .setContentTitle(
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Yêu cầu kết nối truyền màn hình",
+                        zh = "收到投屏连接请求",
+                        en = "Incoming cast request",
+                    ),
+                )
+                .setContentText(
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "$peerDesc muốn kết nối tới thiết bị này. Cho phép?",
+                        zh = "$peerDesc 请求连接本机，是否允许？",
+                        en = "$peerDesc wants to connect to this device. Allow?",
+                    ),
+                )
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setContentIntent(openPi)
                 .setAutoCancel(false)
                 .setTimeoutAfter(remainingMs)
-                .addAction(buildAction(3921, BridgeProtocol.PairingDecision.APPROVE_PERMANENT, "永久允许"))
-                .addAction(buildAction(3922, BridgeProtocol.PairingDecision.APPROVE_ONCE, "仅本次允许"))
-                .addAction(buildAction(3923, BridgeProtocol.PairingDecision.REJECT, "拒绝"))
+                .addAction(
+                    buildAction(
+                        3921,
+                        BridgeProtocol.PairingDecision.APPROVE_PERMANENT,
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(appCtx, vi = "Luôn cho phép", zh = "永久允许", en = "Always allow"),
+                    ),
+                )
+                .addAction(
+                    buildAction(
+                        3922,
+                        BridgeProtocol.PairingDecision.APPROVE_ONCE,
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(appCtx, vi = "Chỉ lần này", zh = "仅本次允许", en = "Allow once"),
+                    ),
+                )
+                .addAction(
+                    buildAction(
+                        3923,
+                        BridgeProtocol.PairingDecision.REJECT,
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(appCtx, vi = "Từ chối", zh = "拒绝", en = "Reject"),
+                    ),
+                )
                 .build()
             try {
                 nm.notify(PAIRING_NOTIF_ID, notif)
@@ -890,10 +932,20 @@ class BridgeService : Service() {
             ?: throw IllegalStateException("NotificationManager unavailable")
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "OpalDesk 桌面引擎服务",
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                this,
+                vi = "Dịch vụ lõi bàn làm việc ZDesk",
+                zh = "ZDesk 桌面引擎服务",
+                en = "ZDesk Desktop Engine Service",
+            ),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "保持多窗口虚拟屏池与外接显示器自动投射运行"
+            description = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                this@BridgeService,
+                vi = "Giữ nhóm cửa sổ ảo và tự động mở rộng màn hình rời hoạt động",
+                zh = "保持多窗口虚拟屏池与外接显示器自动投射运行",
+                en = "Keeps multi-window virtual displays and auto external projection running",
+            )
         }
         nm.createNotificationChannel(ch)
 
@@ -907,8 +959,22 @@ class BridgeService : Service() {
         )
         val notif = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_opaldesk)
-            .setContentTitle("OpalDesk 通用多窗合成引擎")
-            .setContentText("点击打开主控台或进入桌面工作站")
+            .setContentTitle(
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    this,
+                    vi = "Bộ tổng hợp đa cửa sổ ZDesk",
+                    zh = "ZDesk 通用多窗合成引擎",
+                    en = "ZDesk Multi-Window Compositor",
+                ),
+            )
+            .setContentText(
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    this,
+                    vi = "Chạm để mở Bảng điều khiển hoặc vào Bàn làm việc",
+                    zh = "点击打开主控台或进入桌面工作站",
+                    en = "Tap to open Console or enter Desktop Workstation",
+                ),
+            )
             .setContentIntent(openPi)
             .setOngoing(true)
             .build()

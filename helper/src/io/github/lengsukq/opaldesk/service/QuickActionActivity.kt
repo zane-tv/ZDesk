@@ -63,10 +63,20 @@ class QuickActionActivity : ComponentActivity() {
     }
 
     private val completed = AtomicBoolean(false)
-    private var statusMessage by mutableStateOf("正在检查多窗引擎状态…")
+    private var statusMessage by mutableStateOf("")
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        statusMessage = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            ctx = this,
+            vi = "Đang kiểm tra trạng thái nhân xử lý…",
+            zh = "正在检查多窗引擎状态…",
+            en = "Checking window engine status…",
+        )
         if (io.github.lengsukq.opaldesk.UnsupportedPlatformGuard.stopIfUnsupported(this)) return
         OpalLogStore.init(applicationContext)
         BridgeClient.bindAppContext(applicationContext)
@@ -121,7 +131,7 @@ class QuickActionActivity : ComponentActivity() {
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             OpalText(
-                                text = "OpalDesk",
+                                text = getString(R.string.app_name),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -161,7 +171,21 @@ class QuickActionActivity : ComponentActivity() {
         if (!useShizuku && !useRoot) return false
 
         runOnUiThread {
-            statusMessage = if (useShizuku) "正在通过 Shizuku 自动激活引擎…" else "正在通过 Root 自动激活引擎…"
+            statusMessage = if (useShizuku) {
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx = this,
+                    vi = "Đang tự kích hoạt nhân xử lý qua Shizuku…",
+                    zh = "正在通过 Shizuku 自动激活引擎…",
+                    en = "Auto-activating engine via Shizuku…",
+                )
+            } else {
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx = this,
+                    vi = "Đang tự kích hoạt nhân xử lý qua Root…",
+                    zh = "正在通过 Root 自动激活引擎…",
+                    en = "Auto-activating engine via Root…",
+                )
+            }
         }
         val latch = CountDownLatch(1)
         val listener = object : AdbBootstrap.ProgressListener {
@@ -208,7 +232,16 @@ class QuickActionActivity : ComponentActivity() {
                 )
             }
             else -> {
-                Toast.makeText(this, "多窗引擎尚未激活，请先激活", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        ctx = this,
+                        vi = "Nhân xử lý chưa được kích hoạt, vui lòng kích hoạt trước",
+                        zh = "多窗引擎尚未激活，请先激活",
+                        en = "Window engine not active yet, please activate first",
+                    ),
+                    Toast.LENGTH_SHORT,
+                ).show()
                 startActivityAndFinish(
                     MainActivity.createLaunchIntent(
                         ctx = this,

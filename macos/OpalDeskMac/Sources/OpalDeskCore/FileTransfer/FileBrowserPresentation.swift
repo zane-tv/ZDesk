@@ -433,12 +433,14 @@ public struct RemoteQuickLocation: Identifiable, Sendable, Equatable, Hashable {
         self.sfSymbolName = sfSymbolName
     }
 
-    public static let defaultLocations: [RemoteQuickLocation] = [
-        RemoteQuickLocation(title: "内部存储", subtitle: "/sdcard", path: "/sdcard", sfSymbolName: "internaldrive"),
-        RemoteQuickLocation(title: "相册", subtitle: "DCIM", path: "/sdcard/DCIM", sfSymbolName: "photo.on.rectangle.angled"),
-        RemoteQuickLocation(title: "下载", subtitle: "Download", path: "/sdcard/Download", sfSymbolName: "arrow.down.circle"),
-        RemoteQuickLocation(title: "文档", subtitle: "Documents", path: "/sdcard/Documents", sfSymbolName: "doc.text"),
-        RemoteQuickLocation(title: "OpalDesk 接收", subtitle: "Download/OpalDesk", path: "/sdcard/Download/OpalDesk", sfSymbolName: "tray.and.arrow.down"),
-        RemoteQuickLocation(title: "微信下载", subtitle: "Download/WeiXin", path: "/sdcard/Download/WeiXin", sfSymbolName: "bubble.left.and.bubble.right")
-    ]
+    public static var defaultLocations: [RemoteQuickLocation] {
+        [
+            RemoteQuickLocation(title: OpalL10n.pick(vi: "Bộ nhớ trong", zh: "内部存储", en: "Internal Storage"), subtitle: "/sdcard", path: "/sdcard", sfSymbolName: "internaldrive"),
+            RemoteQuickLocation(title: OpalL10n.pick(vi: "Ảnh & Video", zh: "相册", en: "Photos"), subtitle: "DCIM", path: "/sdcard/DCIM", sfSymbolName: "photo.on.rectangle.angled"),
+            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tải xuống", zh: "下载", en: "Downloads"), subtitle: "Download", path: "/sdcard/Download", sfSymbolName: "arrow.down.circle"),
+            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tài liệu", zh: "文档", en: "Documents"), subtitle: "Documents", path: "/sdcard/Documents", sfSymbolName: "doc.text"),
+            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tệp nhận ZDesk", zh: "ZDesk 接收", en: "ZDesk Received"), subtitle: "Download/OpalDesk", path: "/sdcard/Download/OpalDesk", sfSymbolName: "tray.and.arrow.down"),
+            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tải về WeChat", zh: "微信下载", en: "WeChat Downloads"), subtitle: "Download/WeiXin", path: "/sdcard/Download/WeiXin", sfSymbolName: "bubble.left.and.bubble.right")
+        ]
+    }
 }

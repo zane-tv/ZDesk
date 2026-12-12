@@ -349,7 +349,7 @@ extension DeviceHubView {
                     )
                 } else {
                     LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 230, maximum: 290), spacing: OpalSpacing.md)],
+                        columns: [GridItem(.adaptive(minimum: 270, maximum: 380), spacing: OpalSpacing.md)],
                         spacing: OpalSpacing.md
                     ) {
                         ForEach(history) { entry in

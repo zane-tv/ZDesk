@@ -73,7 +73,7 @@ public struct DiagnosticsLogView: View {
                 metricTile(title: OpalL10n.text("diag.metric.logs"), value: OpalL10n.format("diag.metric.logs_fmt", model.logEntries.count))
                 metricTile(
                     title: OpalL10n.text("diag.metric.quota"),
-                    value: quota.remainingLabel.replacingOccurrences(of: "今日剩余 ", with: "")
+                    value: "\(quota.remaining)/\(quota.maxDaily)"
                 )
             }
 

@@ -22,6 +22,19 @@ data class CustomResolutionSpec(
     val displayText: String
         get() = if (fps > 0) "${width}×${height} · ${fps}Hz" else "${width}×${height} · 自动Hz"
 
+    fun localizedDisplayText(
+        languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag(),
+    ): String {
+        if (fps > 0) return "${width}×${height} · ${fps}Hz"
+        val autoHz = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            tag = languageTag,
+            vi = "Hz tự động",
+            zh = "自动Hz",
+            en = "Auto Hz",
+        )
+        return "${width}×${height} · $autoHz"
+    }
+
     val shortResolutionText: String
         get() = "${width}×${height}"
 }

@@ -28,8 +28,12 @@ data class BarLayout(val zones: Map<BarRegion, BarZone>) {
     })
 }
 
-data class BarComponent(val id: String, val zh: String, val en: String) {
-    fun label(isZh: Boolean) = if (isZh) zh else en
+data class BarComponent(val id: String, val zh: String, val en: String, val vi: String = en) {
+    fun label(isZh: Boolean) = when {
+        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese() -> vi
+        isZh -> zh
+        else -> en
+    }
 }
 
 /** Persisted component IDs must remain stable across layout upgrades. */
@@ -58,11 +62,51 @@ internal object BarComponentId {
 }
 
 object BarComponentRegistry {
-    private fun c(id: String, zh: String, en: String) = BarComponent(id, zh, en)
+    private fun c(id: String, zh: String, en: String, vi: String = en) = BarComponent(id, zh, en, vi)
     private val components = mapOf(
-        BarKind.TOP to listOf(c("brand","品牌菜单","Brand menu"), c(BarComponentId.APPS,"应用中心","Apps"), c(BarComponentId.EXPOSE,"窗口总览","Overview"), c(BarComponentId.TITLE,"当前应用","Current app"), c("slot","工作区","Workspace"), c(BarComponentId.TILE,"分屏","Tiling"), c(BarComponentId.FULLSCREEN,"全屏","Fullscreen"), c(BarComponentId.DPI,"DPI","DPI"), c(BarComponentId.SEARCH,"全局搜索","Search"), c("screen","手机屏幕","Phone screen"), c("trackpad","触控板","Trackpad"), c(BarComponentId.NOTIFICATION,"通知中心","Notifications"), c("wifi","网络状态","Network"), c("battery","电池","Battery"), c(BarComponentId.CONTROL,"控制中心","Control Center"), c("clock","日期与时间","Date & time")),
-        BarKind.WINDOW to listOf(c(BarComponentId.CLOSE,"关闭","Close"), c(BarComponentId.MINIMIZE,"最小化","Minimize"), c(BarComponentId.FULLSCREEN,"全屏","Fullscreen"), c(BarComponentId.BACK,"返回","Back"), c(BarComponentId.ICON,"应用图标","App icon"), c(BarComponentId.TITLE,"应用标题","App title"), c(BarComponentId.DPI,"DPI","DPI"), c(BarComponentId.MORE,"更多操作","More actions")),
-        BarKind.DOCK to listOf(c(BarComponentId.APPS,"应用中心","Apps"), c(BarComponentId.SEARCH,"全局搜索","Search"), c(BarComponentId.CONTROL,"控制中心","Control Center"), c(BarComponentId.PINNED,"固定及运行中应用","Pinned & running apps"), c(BarComponentId.WIDGETS,"Dock 小组件","Dock widgets"), c(BarComponentId.SHELF,"文件中转站","File shelf"), c(BarComponentId.SETTINGS,"DeX 设置","DeX Settings"), c(BarComponentId.KEYBOARD,"软键盘","Keyboard"), c(BarComponentId.NOTIFICATION,"通知中心","Notifications"), c(BarComponentId.TILE,"分屏","Tiling"), c(BarComponentId.DESKTOP,"显示桌面","Show desktop"), c(BarComponentId.EXPOSE,"窗口总览","Overview"), c(BarComponentId.COLLAPSE,"收起悬浮球","Collapse orb"))
+        BarKind.TOP to listOf(
+            c("brand", "品牌菜单", "Brand menu", "Trình đơn ZDesk"),
+            c(BarComponentId.APPS, "应用中心", "Apps", "Ngăn ứng dụng"),
+            c(BarComponentId.EXPOSE, "窗口总览", "Overview", "Tổng quan cửa sổ"),
+            c(BarComponentId.TITLE, "当前应用", "Current app", "Ứng dụng hiện tại"),
+            c("slot", "工作区", "Workspace", "Hồ sơ bàn làm việc"),
+            c(BarComponentId.TILE, "分屏", "Tiling", "Chia cửa sổ"),
+            c(BarComponentId.FULLSCREEN, "全屏", "Fullscreen", "Toàn màn hình"),
+            c(BarComponentId.DPI, "DPI", "DPI", "DPI"),
+            c(BarComponentId.SEARCH, "全局搜索", "Search", "Tìm kiếm"),
+            c("screen", "手机屏幕", "Phone screen", "Màn hình điện thoại"),
+            c("trackpad", "触控板", "Trackpad", "Bàn di chuột"),
+            c(BarComponentId.NOTIFICATION, "通知中心", "Notifications", "Trung tâm thông báo"),
+            c("wifi", "网络状态", "Network", "Mạng"),
+            c("battery", "电池", "Battery", "Pin"),
+            c(BarComponentId.CONTROL, "控制中心", "Control Center", "Trung tâm điều khiển"),
+            c("clock", "日期与时间", "Date & time", "Ngày & giờ"),
+        ),
+        BarKind.WINDOW to listOf(
+            c(BarComponentId.CLOSE, "关闭", "Close", "Đóng"),
+            c(BarComponentId.MINIMIZE, "最小化", "Minimize", "Thu nhỏ"),
+            c(BarComponentId.FULLSCREEN, "全屏", "Fullscreen", "Toàn màn hình"),
+            c(BarComponentId.BACK, "返回", "Back", "Quay lại"),
+            c(BarComponentId.ICON, "应用图标", "App icon", "Biểu tượng ứng dụng"),
+            c(BarComponentId.TITLE, "应用标题", "App title", "Tiêu đề cửa sổ"),
+            c(BarComponentId.DPI, "DPI", "DPI", "DPI"),
+            c(BarComponentId.MORE, "更多操作", "More actions", "Thêm tùy chọn"),
+        ),
+        BarKind.DOCK to listOf(
+            c(BarComponentId.APPS, "应用中心", "Apps", "Ngăn ứng dụng"),
+            c(BarComponentId.SEARCH, "全局搜索", "Search", "Tìm kiếm"),
+            c(BarComponentId.CONTROL, "控制中心", "Control Center", "Trung tâm điều khiển"),
+            c(BarComponentId.PINNED, "固定及运行中应用", "Pinned & running apps", "Ứng dụng ghim & đang mở"),
+            c(BarComponentId.WIDGETS, "Dock 小组件", "Dock widgets", "Tiện ích thanh ứng dụng"),
+            c(BarComponentId.SHELF, "文件中转站", "File shelf", "Khay tệp"),
+            c(BarComponentId.SETTINGS, "ZDesk 设置", "ZDesk Settings", "Cài đặt ZDesk"),
+            c(BarComponentId.KEYBOARD, "软键盘", "Keyboard", "Bàn phím"),
+            c(BarComponentId.NOTIFICATION, "通知中心", "Notifications", "Trung tâm thông báo"),
+            c(BarComponentId.TILE, "分屏", "Tiling", "Chia cửa sổ"),
+            c(BarComponentId.DESKTOP, "显示桌面", "Show desktop", "Hiện màn hình chính"),
+            c(BarComponentId.EXPOSE, "窗口总览", "Overview", "Tổng quan cửa sổ"),
+            c(BarComponentId.COLLAPSE, "收起悬浮球", "Collapse orb", "Thu gọn thành nút nổi"),
+        ),
     )
     fun dockAppId(key: String) = "app:$key"
     private val appKeyPattern = Regex("[A-Za-z0-9_.]+(?:#u[1-9][0-9]*)?")

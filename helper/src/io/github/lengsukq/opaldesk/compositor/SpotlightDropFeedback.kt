@@ -144,7 +144,13 @@ internal fun SpotlightDropFeedback(
                 ) {
                     OpalGlyphIcon(glyph = ChromeGlyph.TRASH, tint = pillTint, size = 17.dp)
                     OpalText(
-                        text = trashLabel.ifBlank { if (isZh) "拖到此处移除" else "Drop to Remove" },
+                        text = trashLabel.ifBlank {
+                            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                                vi = "Thả vào đây để gỡ",
+                                zh = "拖到此处移除",
+                                en = "Drop to Remove",
+                            )
+                        },
                         color = pillTint,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -160,7 +166,15 @@ internal fun SpotlightDropFeedback(
                 .clip(RoundedCornerShape(16.dp)).background(accent.copy(alpha = targetAlpha))
                 .border(1.4.dp, accent.copy(alpha = if (target == SpotlightDropTarget.DOCK) .9f else .4f), RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center) {
-                OpalText(if (isZh) "固定到 Dock" else "Pin to Dock", color = accent, fontSize = 12.sp)
+                OpalText(
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        vi = "Ghim vào Thanh ứng dụng",
+                        zh = "固定到 Dock",
+                        en = "Pin to Dock",
+                    ),
+                    color = accent,
+                    fontSize = 12.sp,
+                )
             }
         }
         if (showGridTarget && target == SpotlightDropTarget.DESKTOP && grid != null) {

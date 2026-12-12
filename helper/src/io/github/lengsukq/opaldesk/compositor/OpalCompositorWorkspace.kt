@@ -435,7 +435,7 @@ private fun BoxWithConstraintsScope.WorkspaceCanvasContent(
         actualHz to maxHz
     }
     val displaySummary = when {
-        remote.connected -> "${remote.channelLabel} · ${remote.peerName.ifBlank { ctx.getString(R.string.common_peer_device) }} · ${remote.width}×${remote.height} @ ${remote.fpsX100 / 100}Hz"
+        remote.connected -> "${remote.localizedChannelLabel(ctx)} · ${remote.peerName.ifBlank { ctx.getString(R.string.common_peer_device) }} · ${remote.width}×${remote.height} @ ${remote.fpsX100 / 100}Hz"
         externalMonitorSummary.isNotBlank() -> externalMonitorSummary
         else -> ctx.getString(R.string.workspace_canvas_label, canvasW, canvasH, activeDisplayMetrics.first)
     }

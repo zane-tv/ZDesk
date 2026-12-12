@@ -81,6 +81,21 @@ final class OpalLocalizationTests: XCTestCase {
 
         XCTAssertEqual(OpalL10n.text("call.status.ringing", language: .en), "Incoming Call")
         XCTAssertEqual(OpalL10n.text("call.status.ringing", language: .zhHans), "来电响铃")
+
+        XCTAssertEqual(OpalL10n.pick(vi: "Sẵn sàng", zh: "就绪", en: "Ready", language: .vi), "Sẵn sàng")
+        XCTAssertEqual(OpalL10n.pick(vi: "Sẵn sàng", zh: "就绪", en: "Ready", language: .en), "Ready")
+        XCTAssertEqual(OpalL10n.pick(vi: "Sẵn sàng", zh: "就绪", en: "Ready", language: .zhHans), "就绪")
+
+        let prevPref = OpalL10n.currentPreference
+        defer { OpalL10n.currentPreference = prevPref }
+        OpalL10n.currentPreference = .vi
+        XCTAssertEqual(AdbDeviceState.device.displayLabel, "Sẵn sàng")
+        XCTAssertEqual(OpalCastDisplayMode.dex.displayName, "Bàn làm việc")
+        XCTAssertEqual(DisplayResolutionPreset.matchWindow.title, "Tự khớp cửa sổ")
+        OpalL10n.currentPreference = .en
+        XCTAssertEqual(AdbDeviceState.device.displayLabel, "Ready")
+        XCTAssertEqual(OpalCastDisplayMode.dex.displayName, "Desktop Workstation")
+        XCTAssertEqual(DisplayResolutionPreset.matchWindow.title, "Match Window")
     }
 
     func testFormattedLocalizationAndMissingKeyFallback() {

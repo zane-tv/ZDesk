@@ -84,20 +84,20 @@ internal fun DexDockLivePreviewCard(
         DockGlassStyle.FROSTED -> if (isDark) 0.80f else 0.86f
     }
     val iconSize = (24f * DockAppearancePolicy.effectiveScale(dockScale, config.sizePreset)).dp
-    val topBarTag = if (topBarVisible) (if (isZh) "顶栏开启 · " else "Top Bar On · ") else ""
+    val topBarTag = if (topBarVisible) dexCopy(isZh, "Bật thanh trên · ", "顶栏开启 · ", "Top Bar On · ") else ""
 
     DexSettingsGroupCard(
-        title = if (isZh) "实时效果预览" else "Live Preview",
+        title = dexCopy(isZh, "Xem trước trực tiếp", "实时效果预览", "Live Preview"),
         subtitle = if (config.orbMode) {
             val pct = (config.clampedOrbOpacity() * 100f).roundToInt()
-            if (isZh) "${topBarTag}小白点悬浮球模式 · 透明度 $pct%" else "${topBarTag}Floating Orb · Opacity $pct%"
+            dexCopy(isZh, "${topBarTag}Chế độ Nút nổi · Độ mờ $pct%", "${topBarTag}小白点悬浮球模式 · 透明度 $pct%", "${topBarTag}Floating Orb · Opacity $pct%")
         } else {
-            val styleTag = if (config.floatingStyle) (if (isZh) "悬浮" else "Floating") else (if (isZh) "贴边" else "Edge")
+            val styleTag = if (config.floatingStyle) dexCopy(isZh, "Nổi", "悬浮", "Floating") else dexCopy(isZh, "Sát cạnh", "贴边", "Edge")
             val hideTag = if (config.autoHide) {
                 val sec = config.clampedAutoHideDelaySec()
-                if (isZh) " · 自动隐藏 ${sec}s" else " · Auto-hide ${sec}s"
+                dexCopy(isZh, " · Tự ẩn ${sec}s", " · 自动隐藏 ${sec}s", " · Auto-hide ${sec}s")
             } else ""
-            if (isZh) "${topBarTag}实时微缩 Dock（$styleTag$hideTag）" else "${topBarTag}Live Mini Dock ($styleTag$hideTag)"
+            dexCopy(isZh, "${topBarTag}Thanh ứng dụng thu nhỏ ($styleTag$hideTag)", "${topBarTag}实时微缩 Dock（$styleTag$hideTag）", "${topBarTag}Live Mini Dock ($styleTag$hideTag)")
         },
     ) {
         Box(
@@ -139,12 +139,12 @@ internal fun DexDockLivePreviewCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         OpalStatusBadge(
-                            if (config.orbSnapToEdge) (if (isZh) "靠边吸附" else "Edge Snap")
-                            else (if (isZh) "自由悬浮" else "Free Float"),
+                            if (config.orbSnapToEdge) dexCopy(isZh, "Bám cạnh", "靠边吸附", "Edge Snap")
+                            else dexCopy(isZh, "Nổi tự do", "自由悬浮", "Free Float"),
                             OpalPalette.AccentBlue,
                         )
                         if (config.orbHoverExpand) {
-                            OpalStatusBadge(if (isZh) "悬停展开" else "Hover Expand", OpalPalette.AccentEmerald)
+                            OpalStatusBadge(dexCopy(isZh, "Rê chuột để mở", "悬停展开", "Hover Expand"), OpalPalette.AccentEmerald)
                         }
                     }
 

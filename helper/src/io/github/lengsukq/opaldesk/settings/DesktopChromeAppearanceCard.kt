@@ -38,26 +38,26 @@ internal fun DesktopChromeAppearanceCard(isZh: Boolean, appearance: DesktopChrom
     DisposableEffect(Unit) {
         onDispose { DesktopThemePrefs.previewChrome(null) }
     }
-    DexSettingsGroupCard(title = if (isZh) "窗口动效与玻璃" else "Window motion & glass",
-        subtitle = if (isZh) "拖动实时预览，松开自动保存。动画速度应用于下一次窗口操作。" else "Live preview while dragging; release to save. Motion speed applies to the next window action.") {
-        ChromeValue(isZh, if (isZh) "窗口动画速度" else "Window animation speed",
-            if (isZh) "打开、关闭、最小化、恢复、全屏与吸附。0% 关闭动效；关闭淡出有时长上限。" else "Open, close, minimize, restore, fullscreen and snap. 0% turns motion off; close fades are time-limited.",
+    DexSettingsGroupCard(title = dexCopy(isZh, "Hiệu ứng cửa sổ & Kính mờ", "窗口动效与玻璃", "Window motion & glass"),
+        subtitle = dexCopy(isZh, "Kéo để xem trước trực tiếp, thả tay để tự lưu. Tốc độ hiệu ứng áp dụng từ thao tác cửa sổ kế tiếp.", "拖动实时预览，松开自动保存。动画速度应用于下一次窗口操作。", "Live preview while dragging; release to save. Motion speed applies to the next window action.")) {
+        ChromeValue(isZh, dexCopy(isZh, "Tốc độ chuyển động cửa sổ", "窗口动画速度", "Window animation speed"),
+            dexCopy(isZh, "Mở, đóng, thu nhỏ, khôi phục, toàn màn hình và bám cạnh. 0% tắt hiệu ứng; hiệu ứng đóng có giới hạn thời gian.", "打开、关闭、最小化、恢复、全屏与吸附。0% 关闭动效；关闭淡出有时长上限。", "Open, close, minimize, restore, fullscreen and snap. 0% turns motion off; close fades are time-limited."),
             appearance.speed, 200, 25,
             preview = { v -> DesktopThemePrefs.previewChrome(v?.let { n -> { a: DesktopChromeAppearance -> a.copy(speed = n) } }) }
         ) { v -> update { it.copy(speed = v) } }
-        ChromeValue(isZh, if (isZh) "关闭时收缩" else "Shrink on close",
-            if (isZh) "仅普通浮动窗口。0% 仅淡出，不影响分屏、全屏或台前调度。" else "Floating windows only. 0% fades without scaling. Tiled, fullscreen and Stage windows never shrink.",
+        ChromeValue(isZh, dexCopy(isZh, "Thu nhỏ khi đóng", "关闭时收缩", "Shrink on close"),
+            dexCopy(isZh, "Chỉ áp dụng cho cửa sổ nổi. 0% chỉ mờ dần, không ảnh hưởng cửa sổ chia ô, toàn màn hình hoặc Điều phối tác vụ.", "仅普通浮动窗口。0% 仅淡出，不影响分屏、全屏或台前调度。", "Floating windows only. 0% fades without scaling. Tiled, fullscreen and Stage windows never shrink."),
             appearance.shrink, 6, 1,
             preview = { v -> DesktopThemePrefs.previewChrome(v?.let { n -> { a: DesktopChromeAppearance -> a.copy(shrink = n) } }) }
         ) { v -> update { it.copy(shrink = v) } }
-        ChromeValue(isZh, if (isZh) "玻璃通透度" else "Glass transparency",
-            if (isZh) "顶栏、菜单和标题栏。100% 跟随主题，0% 为实色；低内存设备使用实色。" else "Menu bar, menus and title bars. 100% uses the theme; 0% is opaque. Low-memory devices use opaque chrome.",
+        ChromeValue(isZh, dexCopy(isZh, "Độ trong suốt kính mờ", "玻璃通透度", "Glass transparency"),
+            dexCopy(isZh, "Thanh trên, trình đơn và thanh tiêu đề. 100% theo chủ đề, 0% nền đặc; máy ít RAM tự dùng nền đặc.", "顶栏、菜单和标题栏。100% 跟随主题，0% 为实色；低内存设备使用实色。", "Menu bar, menus and title bars. 100% uses the theme; 0% is opaque. Low-memory devices use opaque chrome."),
             appearance.glass, 125, 5,
             preview = { v -> DesktopThemePrefs.previewChrome(v?.let { n -> { a: DesktopChromeAppearance -> a.copy(glass = n) } }) }
         ) { v -> update { it.copy(glass = v) } }
         DesktopChromePreview(isZh)
-        DexSettingsActionRow(title = if (isZh) "恢复这三项默认值" else "Reset these three controls",
-            subtitle = "100% · 2% · 100%", actionLabel = if (isZh) "恢复" else "Reset",
+        DexSettingsActionRow(title = dexCopy(isZh, "Khôi phục mặc định 3 mục này", "恢复这三项默认值", "Reset these three controls"),
+            subtitle = "100% · 2% · 100%", actionLabel = dexCopy(isZh, "Khôi phục", "恢复", "Reset"),
             onClick = { update { DesktopChromeAppearance() } })
     }
 }
@@ -92,12 +92,12 @@ private fun DesktopChromePreview(isZh: Boolean) {
             alpha = 1f - close.value
         }.clip(shape).background(fill).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OpalText(if (isZh) "窗口预览" else "Window preview", fontSize = 13.sp)
+            OpalText(dexCopy(isZh, "Xem trước cửa sổ", "窗口预览", "Window preview"), fontSize = 13.sp)
             Box(Modifier.fillMaxWidth().height(3.dp).clip(shape).background(colors.accentBlue.copy(alpha = .28f)))
             Box(Modifier.fillMaxWidth(.72f).height(3.dp).clip(shape).background(colors.textSecondary.copy(alpha = .24f)))
         }
     }
-    OpalButton(label = if (isZh) "预览关闭与恢复动效" else "Preview close and restore",
+    OpalButton(label = dexCopy(isZh, "Xem trước hiệu ứng đóng & khôi phục", "预览关闭与恢复动效", "Preview close and restore"),
         onClick = { run++ }, filled = false, modifier = Modifier.fillMaxWidth())
 }
 
@@ -115,7 +115,7 @@ private fun ChromeValue(isZh: Boolean, title: String, detail: String, value: Int
         OpalText(detail, fontSize = 11.sp, color = OpalPalette.TextSecondary)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OpalButton(label = "−", filled = false, compact = true, enabled = value > 0, modifier = Modifier.semantics {
-                contentDescription = if (isZh) "减小$title" else "Decrease $title"
+                contentDescription = dexCopy(isZh, "Giảm $title", "减小$title", "Decrease $title")
             }, onClick = { onChange((value - step).coerceAtLeast(0)) })
             OpalGlassSlider(value = (value / step).toFloat(), valueRange = 0f..(max / step).toFloat(),
                 modifier = Modifier.weight(1f).semantics {
@@ -124,7 +124,7 @@ private fun ChromeValue(isZh: Boolean, title: String, detail: String, value: Int
                 },
                 onDraft = { draft = it?.let(::snapped); preview(draft) }, onCommit = { onChange(snapped(it)) })
             OpalButton(label = "+", filled = false, compact = true, enabled = value < max, modifier = Modifier.semantics {
-                contentDescription = if (isZh) "增加$title" else "Increase $title"
+                contentDescription = dexCopy(isZh, "Tăng $title", "增加$title", "Increase $title")
             }, onClick = { onChange((value + step).coerceAtMost(max)) })
         }
     }

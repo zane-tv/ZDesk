@@ -141,7 +141,7 @@ internal fun ConsoleInterconnectCard(
         ) {
             OpalText(text = stringResource(R.string.interconnect_title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
             when {
-                remote.connected -> OpalStatusBadge(label = remote.channelLabel, color = OpalPalette.AccentEmerald)
+                remote.connected -> OpalStatusBadge(label = remote.localizedChannelLabel(ctx), color = OpalPalette.AccentEmerald)
                 peerRole.isReceiving -> OpalStatusBadge(label = stringResource(R.string.dash_tile_receiving_badge), color = OpalPalette.AccentBlue)
                 remote.isUsbTetherOnlyMode -> OpalStatusBadge(label = stringResource(R.string.interconnect_badge_usb_beta), color = OpalPalette.AccentCyan)
                 remote.isLanShareActive -> OpalStatusBadge(label = stringResource(R.string.interconnect_badge_lan_on), color = OpalPalette.AccentEmerald)
@@ -445,7 +445,11 @@ private fun CastBitrateSelectorRow() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            OpalText(text = "视频码率", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            OpalText(
+                text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tốc độ bit video", "视频码率", "Video Bitrate"),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
             OpalText(
                 text = AppPrefs.formatCastBitrateLabel(selectedKbps),
                 fontSize = 11.sp,
@@ -461,7 +465,11 @@ private fun CastBitrateSelectorRow() {
         ) {
             AppPrefs.CAST_BITRATE_PRESETS_KBPS.forEach { kbps ->
                 val active = selectedKbps == kbps
-                val label = if (kbps == 0) "自动" else "${kbps / 1000}M"
+                val label = if (kbps == 0) {
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự động", "自动", "Auto")
+                } else {
+                    "${kbps / 1000}M"
+                }
                 OpalButton(
                     label = label,
                     accent = OpalPalette.AccentBlue,

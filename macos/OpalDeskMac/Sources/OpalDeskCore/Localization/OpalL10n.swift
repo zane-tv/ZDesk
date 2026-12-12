@@ -150,6 +150,15 @@ public enum OpalL10n {
         return key
     }
 
+    /// Concise tri-locale selector for model/status strings not backed by a `.strings` key.
+    public static func pick(vi: String, zh: String, en: String, language: AppLanguage? = nil) -> String {
+        switch resolveLanguage(preference: language ?? currentPreference) {
+        case .vi: return vi
+        case .zhHans: return zh
+        case .en: return en
+        }
+    }
+
     /// Looks up a localized format string and formats it with `args` under the active language.
     public static func format(_ key: String, _ args: CVarArg...) -> String {
         formatWithArray(key, language: nil, arguments: args)

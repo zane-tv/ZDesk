@@ -8,8 +8,8 @@ import java.util.Locale
  * and strict HTTPS host allowlist for OpalDesk in-app updates.
  */
 object AppUpdateLogic {
-    const val REPO_OWNER = "lengsukq"
-    const val REPO_NAME = "OpalDesk"
+    const val REPO_OWNER = "zane-tv"
+    const val REPO_NAME = "ZDesk"
     const val LATEST_RELEASE_API_URL =
         "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
     const val LATEST_RELEASE_WEB_URL =
@@ -35,6 +35,18 @@ object AppUpdateLogic {
         PROXY_1(1, "代理一", "国内加速 · gh-proxy.com", "https://gh-proxy.com/", "gh-proxy.com"),
         PROXY_2(2, "代理二", "国内加速 · ghfast.top", "https://ghfast.top/", "ghfast.top"),
         ;
+
+        fun localizedLabel(ctx: android.content.Context? = null): String = when (this) {
+            DIRECT -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trực tiếp", "直连", "Direct")
+            PROXY_1 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Proxy 1", "代理一", "Proxy 1")
+            PROXY_2 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Proxy 2", "代理二", "Proxy 2")
+        }
+
+        fun localizedDetail(ctx: android.content.Context? = null): String = when (this) {
+            DIRECT -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Kết nối trực tiếp GitHub", "GitHub 官方直连", "Direct GitHub connection")
+            PROXY_1 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tăng tốc · gh-proxy.com", "国内加速 · gh-proxy.com", "Mirror · gh-proxy.com")
+            PROXY_2 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tăng tốc · ghfast.top", "国内加速 · ghfast.top", "Mirror · ghfast.top")
+        }
 
         companion object {
             fun fromIndex(index: Int): DownloadRoute =
@@ -138,7 +150,7 @@ object AppUpdateLogic {
         val tagName = (root["tag_name"] as? String)?.trim().orEmpty()
         if (tagName.isEmpty()) return null
         val versionName = normalizeVersion(tagName)
-        val title = (root["name"] as? String)?.trim().orEmpty().ifBlank { "OpalDesk $tagName" }
+        val title = (root["name"] as? String)?.trim().orEmpty().ifBlank { "ZDesk $tagName" }
         val rawBody = (root["body"] as? String).orEmpty()
         val publishedRaw = (root["published_at"] as? String).orEmpty()
         val publishedDate = publishedRaw.take(10).takeIf { it.length == 10 && it[4] == '-' } ?: ""
@@ -182,13 +194,17 @@ object AppUpdateLogic {
             .trim('/')
         if (tag.isEmpty()) return null
         val ver = normalizeVersion(tag)
-        val apkName = "OpalDesk_$tag.apk"
+        val apkName = "ZDesk_$tag.apk"
         val apkUrl = "https://github.com/$REPO_OWNER/$REPO_NAME/releases/download/$tag/$apkName"
         return ReleaseInfo(
             tagName = tag,
             versionName = ver,
-            title = "OpalDesk $tag",
-            body = "点击「下载并安装」获取最新版本，或前往 GitHub 查看完整更新日志。",
+            title = "ZDesk $tag",
+            body = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                vi = "Nhấn \"Tải và cài đặt\" để cập nhật phiên bản mới, hoặc mở GitHub để xem nhật ký thay đổi.",
+                zh = "点击「下载并安装」获取最新版本，或前往 GitHub 查看完整更新日志。",
+                en = "Tap \"Download & Install\" to get the latest release, or open GitHub for full release notes.",
+            ),
             publishedDate = "",
             htmlUrl = "https://github.com/$REPO_OWNER/$REPO_NAME/releases/tag/$tag",
             apkAssetName = apkName,
@@ -196,6 +212,13 @@ object AppUpdateLogic {
             apkSizeBytes = 0L,
             apkSha256 = null,
         )
+    }
+
+    fun localizedByteSize(bytes: Long, ctx: android.content.Context? = null): String {
+        if (bytes <= 0L) {
+            return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Chưa rõ dung lượng", "未知大小", "Unknown size")
+        }
+        return formatByteSize(bytes)
     }
 
     fun formatByteSize(bytes: Long): String {
@@ -266,8 +289,9 @@ object AppUpdateLogic {
                 null
             }
             val priority = when {
-                lower.startsWith("opaldesk") -> 0
-                else -> 1
+                lower.startsWith("zdesk") -> 0
+                lower.startsWith("opaldesk") -> 1
+                else -> 2
             }
             candidates.add(ApkAssetCandidate(name, url, size, sha256, priority))
         }

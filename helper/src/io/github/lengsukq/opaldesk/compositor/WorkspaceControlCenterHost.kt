@@ -94,7 +94,7 @@ internal fun WorkspaceControlCenterHost(
         canvasW = canvasW,
         canvasH = canvasH,
         displaySummary = displaySummary,
-        inputBackendLabel = status.injectBackendLabel,
+        inputBackendLabel = status.localizedInjectBackendLabel(ctx),
         targetFps = status.targetFps,
         actualRefreshHz = actualRefreshHz,
         maxSupportedRefreshHz = maxSupportedRefreshHz,

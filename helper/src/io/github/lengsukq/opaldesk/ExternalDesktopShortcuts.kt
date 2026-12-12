@@ -41,6 +41,7 @@ import io.github.lengsukq.opaldesk.external.ExternalDisplayPolicy
 import io.github.lengsukq.opaldesk.external.ExternalMonitorPresentation
 import io.github.lengsukq.opaldesk.external.ExternalTrackpadPolicy
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
 import io.github.lengsukq.opaldesk.protocol.DaemonStatus
@@ -378,10 +379,12 @@ private fun PresentationStandbyScreen(
     onOpenConsole: () -> Unit,
     onExitExternal: () -> Unit,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val wallpaperPreset by AppPrefs.wallpaperPresetFlow.collectAsState()
     OpalAmbientBackdrop(
         modifier = Modifier.fillMaxSize(),
         wallpaperPreset = wallpaperPreset,
+        consoleScrim = true,
     ) {
         Box(
             modifier = Modifier
@@ -404,17 +407,24 @@ private fun PresentationStandbyScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 OpalStatusBadge(
-                    label = "$badgePrefix · ${monitorSummary.ifBlank { "外接屏运行中" }}",
+                    label = "$badgePrefix · ${monitorSummary.ifBlank {
+                        OpalLocalePolicy.pick(ctx, "Màn hình rời đang chạy", "外接屏运行中", "External display active")
+                    }}",
                     color = OpalPalette.AccentEmerald,
                 )
                 OpalText(
-                    text = "外接屏桌面运行中",
+                    text = OpalLocalePolicy.pick(ctx, "Bàn làm việc màn hình rời đang hoạt động", "外接屏桌面运行中", "External Desktop Active"),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextPrimary,
                 )
                 OpalText(
-                    text = "已关闭自动打开手机触控板，可直接使用外接键鼠操作，或随时点击下方按钮手动开启触控板。",
+                    text = OpalLocalePolicy.pick(
+                        ctx,
+                        "Chế độ tự mở Bàn di chuột đang tắt. Bạn có thể dùng chuột/bàn phím rời hoặc bấm nút bên dưới để mở Bàn di chuột bất kỳ lúc nào.",
+                        "已关闭自动打开手机触控板，可直接使用外接键鼠操作，或随时点击下方按钮手动开启触控板。",
+                        "Auto-open Phone Trackpad is off. Use your external mouse/keyboard or tap below to open the Trackpad anytime.",
+                    ),
                     fontSize = 13.sp,
                     color = OpalPalette.TextSecondary,
                 )
@@ -422,9 +432,28 @@ private fun PresentationStandbyScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    OpalButton(label = "打开触控板", filled = true, onClick = onOpenTrackpad)
-                    OpalButton(label = "返回控制台", filled = false, onClick = onOpenConsole)
-                    OpalButton(label = "退出投屏", filled = false, accent = OpalPalette.AccentDanger, onClick = onExitExternal)
+                    OpalButton(
+                        label = OpalLocalePolicy.pick(ctx, "Bàn di chuột", "打开触控板", "Trackpad"),
+                        filled = true,
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenTrackpad,
+                    )
+                    OpalButton(
+                        label = OpalLocalePolicy.pick(ctx, "Điều khiển", "返回控制台", "Console"),
+                        filled = false,
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenConsole,
+                    )
+                    OpalButton(
+                        label = OpalLocalePolicy.pick(ctx, "Thoát", "退出投屏", "Exit"),
+                        filled = false,
+                        compact = true,
+                        accent = OpalPalette.AccentDanger,
+                        modifier = Modifier.weight(0.85f),
+                        onClick = onExitExternal,
+                    )
                 }
             }
         }

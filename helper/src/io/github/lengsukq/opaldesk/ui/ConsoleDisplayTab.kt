@@ -140,9 +140,14 @@ fun ConsoleDisplaySettingsTab(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                OpalText(text = stringResource(R.string.display_appearance_title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                OpalText(
+                    text = stringResource(R.string.display_appearance_title),
+                    fontSize = 15.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
                 OpalText(
                     text = when (themeMode) {
                         AppPrefs.THEME_DARK -> stringResource(R.string.display_theme_dark_glass)
@@ -152,6 +157,7 @@ fun ConsoleDisplaySettingsTab(
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,
                     color = OpalPalette.TextSecondary,
+                    maxLines = 1,
                 )
             }
             Spacer(Modifier.height(9.dp))
@@ -356,7 +362,7 @@ fun ConsoleDisplaySettingsTab(
         val imeSummary = if (dexLockedImeId.isNotBlank()) {
             DexImeCatalog.fallbackLabelForImeId(dexLockedImeId).substringBefore(" (").take(10)
         } else {
-            DexImeCatalog.displayModeTitle(dexImeDisplayMode)
+            DexImeCatalog.localizedDisplayModeTitle(dexImeDisplayMode, ctx)
         }
         OpalCollapsibleSectionCard(
             title = stringResource(R.string.display_ime_title),
@@ -383,7 +389,7 @@ internal fun formatCompactResolutionBadge(width: Int, height: Int, hz: Int): Str
         (width == 1920 && height == 1080) || (width == 1080 && height == 1920) -> "1080p"
         (width == 1280 && height == 720) || (width == 720 && height == 1280) -> "720p"
         width > 0 && height > 0 -> "${width}×${height}"
-        else -> "自适应"
+        else -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(vi = "Tự động", zh = "自适应", en = "Auto")
     }
     return if (hz > 0) "$label · ${hz}Hz" else label
 }

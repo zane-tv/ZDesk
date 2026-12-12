@@ -103,16 +103,34 @@ object ControlCenterActions {
 
     fun captureFocusedWindowScreenshot(ctx: Context, windowId: Int) {
         if (windowId <= 0) {
-            Toast.makeText(ctx, "当前没有可截取的焦点窗口", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                ctx,
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Hiện không có cửa sổ tiêu điểm nào để chụp",
+                    zh = "当前没有可截取的焦点窗口",
+                    en = "No focused window to capture",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
             return
         }
         val bmp = LiveWindowPreviewRegistry.captureScreenshot(windowId, maxLongEdge = 2400)
         if (bmp == null || bmp.isRecycled) {
-            Toast.makeText(ctx, "无法获取当前窗口画面", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                ctx,
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Không thể chụp khung hình cửa sổ hiện tại",
+                    zh = "无法获取当前窗口画面",
+                    en = "Unable to capture current window frame",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
             return
         }
         val copy = bmp.copy(Bitmap.Config.ARGB_8888, false) ?: bmp
-        saveBitmapAsync(ctx.applicationContext, copy, prefix = "OpalDesk_Win")
+        saveBitmapAsync(ctx.applicationContext, copy, prefix = "ZDesk_Win")
     }
 
     internal fun canCaptureDesktop(win: Window?): Boolean {

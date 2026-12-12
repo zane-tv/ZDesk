@@ -107,9 +107,9 @@ public enum OpalCastDisplayMode: UInt8, Sendable, CaseIterable {
 
     public var displayName: String {
         switch self {
-        case .dex: return "扩展桌面 (DeX)"
-        case .mirror: return "屏幕镜像"
-        case .unchanged: return "保持当前"
+        case .dex: return OpalL10n.pick(vi: "Bàn làm việc", zh: "扩展桌面 (DeX)", en: "Desktop Workstation")
+        case .mirror: return OpalL10n.pick(vi: "Phản chiếu màn hình", zh: "屏幕镜像", en: "Screen Mirror")
+        case .unchanged: return OpalL10n.pick(vi: "Giữ hiện tại", zh: "保持当前", en: "Keep Current")
         }
     }
 }

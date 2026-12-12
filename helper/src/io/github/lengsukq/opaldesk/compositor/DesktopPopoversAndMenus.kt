@@ -175,8 +175,9 @@ internal fun TilingPresetTile(
             tint = if (enabled) OpalPalette.AccentBlue else OpalPalette.TextMuted,
             size = 22.dp,
         )
+        val ctx = androidx.compose.ui.platform.LocalContext.current
         OpalText(
-            text = layout.shortLabel,
+            text = layout.localizedShortLabel(ctx),
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             color = if (enabled) OpalPalette.TextPrimary else OpalPalette.TextMuted,
@@ -424,20 +425,20 @@ fun DesktopWallpaperContextMenu(
                 .background(OpalPalette.DividerColor),
         )
         ContextMenuRow(
-            title = if (isZh) "全局搜索 / 全部应用" else "Search / All Apps",
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tìm kiếm / Tất cả ứng dụng", "全局搜索 / 全部应用", "Search / All Apps"),
             textColor = OpalPalette.AccentBlue,
         ) {
             onDismiss()
             onOpenSpotlight()
         }
         ContextMenuRow(
-            title = if (isZh) "控制中心" else "Control Center",
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trung tâm điều khiển", "控制中心", "Control Center"),
         ) {
             onDismiss()
             onOpenControlCenter()
         }
         ContextMenuRow(
-            title = if (isZh) "通知中心" else "Notifications",
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trung tâm thông báo", "通知中心", "Notifications"),
         ) {
             onDismiss()
             onOpenNotifications()
@@ -450,18 +451,17 @@ fun DesktopWallpaperContextMenu(
                 .background(OpalPalette.DividerColor),
         )
         ContextMenuRow(
-            title = if (isZh) "组件商店" else "Widget Store",
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Kho tiện ích", "组件商店", "Widget Store"),
             textColor = OpalPalette.AccentBlue,
         ) {
             onDismiss()
             onOpenWidgetStore()
         }
         ContextMenuRow(
-            title = when {
-                isWidgetEditMode && isZh -> "退出桌面编辑"
-                isWidgetEditMode -> "Exit Desktop Edit"
-                isZh -> "编辑桌面"
-                else -> "Edit Desktop"
+            title = if (isWidgetEditMode) {
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thoát sửa Bàn làm việc", "退出桌面编辑", "Exit Desktop Edit")
+            } else {
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Sửa Bàn làm việc", "编辑桌面", "Edit Desktop")
             },
         ) {
             onDismiss()
@@ -479,7 +479,7 @@ fun DesktopWallpaperContextMenu(
             onDismiss()
         }
         ContextMenuRow(
-            title = if (isZh) "DeX 设置" else "DeX Settings",
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
             textColor = OpalPalette.AccentBlue,
         ) {
             onDismiss()
@@ -508,7 +508,7 @@ fun DesktopWallpaperContextMenu(
                 .background(OpalPalette.DividerColor),
         )
         ContextMenuRow(
-            title = if (isZh) "退出桌面" else "Exit Desktop",
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thoát Bàn làm việc", "退出桌面", "Exit Desktop"),
             textColor = OpalPalette.AccentDanger,
         ) {
             onDismiss()

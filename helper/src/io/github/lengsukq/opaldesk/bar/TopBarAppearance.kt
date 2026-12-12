@@ -10,7 +10,7 @@ import java.util.Locale
 enum class BatteryDisplay { PERCENT, ICON, INSIDE, OUTSIDE }
 enum class ClockDisplay { LEGACY, SYSTEM, HOUR_24, HOUR_12 }
 data class TopBarAppearance(
-    val title: String = "OpalDesk",
+    val title: String = "ZDesk",
     val battery: BatteryDisplay = BatteryDisplay.PERCENT,
     val clock: ClockDisplay = ClockDisplay.LEGACY,
     val showDate: Boolean = true,
@@ -26,7 +26,9 @@ object TopBarAppearanceStore {
         if (!hydrated) {
             val p = prefs(ctx)
             state.value = runCatching {
-                TopBarAppearance(p.getString("title", "OpalDesk").orEmpty().take(32),
+                val rawTitle = p.getString("title", "ZDesk").orEmpty().take(32)
+                val migratedTitle = if (rawTitle == "OpalDesk") "ZDesk" else rawTitle
+                TopBarAppearance(migratedTitle,
                     BatteryDisplay.valueOf(p.getString("battery", "PERCENT")!!),
                     ClockDisplay.valueOf(p.getString("clock", "LEGACY")!!),
                     p.getBoolean("date", true), p.getBoolean("weekday", true), p.getBoolean("seconds", false))

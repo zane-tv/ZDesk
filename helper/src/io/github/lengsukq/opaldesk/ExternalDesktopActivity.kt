@@ -173,7 +173,14 @@ class ExternalDesktopActivity : ComponentActivity() {
                     val (primaryW, primaryH) = WirelessDisplayHelper.queryPrimaryDisplaySizePx(displayManager)
                     pres.refreshDisplayGeometry(freshDisp, primaryW, primaryH)
                     presentationSummary = pres.monitorSummary
-                    val label = activePresentationLabel.ifBlank { freshDisp.name ?: "外接屏" }
+                    val label = activePresentationLabel.ifBlank {
+                        freshDisp.name ?: io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                            this@ExternalDesktopActivity,
+                            vi = "Màn hình rời",
+                            zh = "外接屏",
+                            en = "External Display",
+                        )
+                    }
                     ExternalTrackpadBridge.publishSession(
                         owner = this@ExternalDesktopActivity,
                         session = ExternalDesktopSession(
@@ -548,7 +555,12 @@ class ExternalDesktopActivity : ComponentActivity() {
             fallbackNoticeShown = true
             Toast.makeText(
                 this,
-                "外接屏暂不支持独立副屏投射（可能处于系统镜像模式），当前在主屏渲染",
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    this,
+                    vi = "Màn hình rời chưa hỗ trợ mở rộng độc lập (có thể đang ở chế độ phản chiếu); tạm hiển thị trên màn hình chính",
+                    zh = "外接屏暂不支持独立副屏投射（可能处于系统镜像模式），当前在主屏渲染",
+                    en = "External display does not support independent projection (may be mirrored); rendering on main screen",
+                ),
                 Toast.LENGTH_LONG,
             ).show()
         }

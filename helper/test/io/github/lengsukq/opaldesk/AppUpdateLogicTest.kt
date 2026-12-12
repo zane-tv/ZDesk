@@ -103,14 +103,14 @@ class AppUpdateLogicTest {
     @Test
     fun fallbackFromWebRedirectExtractsTagAndOfficialApkUrl() {
         val info = AppUpdateLogic.buildFallbackReleaseFromTagRedirect(
-            "https://github.com/lengsukq/OpalDesk/releases/tag/v1.0.5",
+            "https://github.com/zane-tv/ZDesk/releases/tag/v1.0.5",
         )
         assertNotNull(info)
         info!!
         assertEquals("v1.0.5", info.tagName)
         assertEquals("1.0.5", info.versionName)
         assertEquals(
-            "https://github.com/lengsukq/OpalDesk/releases/download/v1.0.5/OpalDesk_v1.0.5.apk",
+            "https://github.com/zane-tv/ZDesk/releases/download/v1.0.5/ZDesk_v1.0.5.apk",
             info.apkDownloadUrl,
         )
     }

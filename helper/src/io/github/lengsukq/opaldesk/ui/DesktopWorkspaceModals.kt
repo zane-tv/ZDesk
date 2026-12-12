@@ -412,13 +412,26 @@ fun DexDpiSettingsPopover(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                OpalText(text = "实时 DPI", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                OpalText(
+                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "DPI trực tiếp", "实时 DPI", "Live DPI"),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
                 OpalStatusBadge(
-                    label = if (storeState.hasUnsavedChanges) "槽位 ${activeSlot.id + 1} · 未保存" else "槽位 ${activeSlot.id + 1}",
+                    label = if (storeState.hasUnsavedChanges) {
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Hồ sơ ${activeSlot.id + 1} · Chưa lưu", "槽位 ${activeSlot.id + 1} · 未保存", "Slot ${activeSlot.id + 1} · Unsaved")
+                    } else {
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Hồ sơ ${activeSlot.id + 1}", "槽位 ${activeSlot.id + 1}", "Slot ${activeSlot.id + 1}")
+                    },
                     color = if (storeState.hasUnsavedChanges) OpalPalette.AccentAmber else OpalPalette.AccentBlue,
                 )
             }
-            OpalButton(label = "完成", compact = true, filled = false, onClick = onDismiss)
+            OpalButton(
+                label = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Xong", "完成", "Done"),
+                compact = true,
+                filled = false,
+                onClick = onDismiss,
+            )
         }
 
         GlobalDpiControlCard(
@@ -434,13 +447,13 @@ fun DexDpiSettingsPopover(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 OpalText(
-                    text = "当前窗口 (${distinctOpenWindows.size})",
+                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Cửa sổ đang mở (${distinctOpenWindows.size})", "当前窗口 (${distinctOpenWindows.size})", "Open Windows (${distinctOpenWindows.size})"),
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextSecondary,
                 )
                 OpalText(
-                    text = "拖动松手实时生效",
+                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thả tay để áp dụng ngay", "拖动松手实时生效", "Applies on release"),
                     fontSize = 10.sp,
                     color = OpalPalette.TextMuted,
                 )
@@ -448,7 +461,7 @@ fun DexDpiSettingsPopover(
 
             if (distinctOpenWindows.isEmpty()) {
                 OpalText(
-                    text = "打开任意应用后，可在此实时拖动调节它的独立 DPI",
+                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Mở bất kỳ ứng dụng nào để chỉnh DPI riêng trực tiếp tại đây", "打开任意应用后，可在此实时拖动调节它的独立 DPI", "Open any app to adjust its per-app DPI live here"),
                     fontSize = 11.sp,
                     color = OpalPalette.TextMuted,
                 )
@@ -488,6 +501,7 @@ private fun GlobalDpiControlCard(
     cardShape: RoundedCornerShape,
     onCommitDpi: (Int) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val isCustomGlobal = globalCustomDpi > 0
     var draftGlobalDpi by remember(globalCustomDpi) {
         mutableIntStateOf(globalCustomDpi.coerceAtLeast(ProfileConfigStore.MIN_DPI))
@@ -507,9 +521,13 @@ private fun GlobalDpiControlCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            OpalText(text = "全局 DPI", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             OpalText(
-                text = if (isCustomGlobal) "$draftGlobalDpi DPI" else "自动适配",
+                text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "DPI toàn cục", "全局 DPI", "Global DPI"),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            OpalText(
+                text = if (isCustomGlobal) "$draftGlobalDpi DPI" else io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự thích ứng", "自动适配", "Auto"),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
@@ -517,7 +535,10 @@ private fun GlobalDpiControlCard(
             )
         }
         OpalSegmentedRow(
-            options = listOf("自动适配", "自定义"),
+            options = listOf(
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự thích ứng", "自动适配", "Auto"),
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tùy chỉnh", "自定义", "Custom"),
+            ),
             selectedIndex = if (isCustomGlobal) 1 else 0,
             onSelect = { idx ->
                 if (idx == 0) {
@@ -617,7 +638,7 @@ private fun OpenWindowDpiControlCard(
                 )
                 if (customDpi > 0) {
                     OpalText(
-                        text = "重置",
+                        text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Đặt lại", "重置", "Reset"),
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = OpalPalette.AccentAmber,
@@ -647,13 +668,17 @@ private fun OpenWindowDpiControlCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 OpalText(
-                    text = "裁切顶部状态栏留白",
+                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Cắt viền thanh trạng thái trên", "裁切顶部状态栏留白", "Crop top status bar inset"),
                     fontSize = 10.5.sp,
                     color = if (isCropTop) OpalPalette.AccentBlue else OpalPalette.TextSecondary,
                     fontWeight = if (isCropTop) FontWeight.SemiBold else FontWeight.Normal,
                 )
                 OpalText(
-                    text = if (isCropTop) "${cropDp}dp · 点击关闭" else "关闭",
+                    text = if (isCropTop) {
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "${cropDp}dp · Chạm để tắt", "${cropDp}dp · 点击关闭", "${cropDp}dp · Tap to turn off")
+                    } else {
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tắt", "关闭", "Off")
+                    },
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isCropTop) OpalPalette.AccentBlue else OpalPalette.TextMuted,
@@ -679,7 +704,7 @@ private fun ClosedAppDpiOverridesSection(
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OpalText(
-            text = "已存独立 DPI · 未打开 (${closedOverrides.size})",
+            text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "DPI riêng đã lưu · Chưa mở (${closedOverrides.size})", "已存独立 DPI · 未打开 (${closedOverrides.size})", "Saved Per-App DPI · Closed (${closedOverrides.size})"),
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = OpalPalette.TextSecondary,
@@ -723,7 +748,7 @@ private fun ClosedAppDpiOverridesSection(
                         color = OpalPalette.AccentBlue,
                     )
                     OpalText(
-                        text = "移除",
+                        text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Gỡ", "移除", "Remove"),
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = OpalPalette.AccentDanger,

@@ -8,10 +8,10 @@ public enum AdbDeviceState: String, Sendable, Equatable {
 
     public var displayLabel: String {
         switch self {
-        case .device: return "就绪"
-        case .unauthorized: return "未授权 USB 调试"
-        case .offline: return "离线"
-        case .unknown: return "未知状态"
+        case .device: return OpalL10n.pick(vi: "Sẵn sàng", zh: "就绪", en: "Ready")
+        case .unauthorized: return OpalL10n.pick(vi: "Chưa cấp quyền USB", zh: "未授权 USB 调试", en: "USB Unauthorized")
+        case .offline: return OpalL10n.pick(vi: "Ngoại tuyến", zh: "离线", en: "Offline")
+        case .unknown: return OpalL10n.pick(vi: "Không rõ", zh: "未知状态", en: "Unknown")
         }
     }
 }

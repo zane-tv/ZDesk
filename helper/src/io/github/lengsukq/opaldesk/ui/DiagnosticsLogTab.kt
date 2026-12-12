@@ -214,7 +214,7 @@ fun ConsoleLogsTab(
                 listOf(
                     stringResource(R.string.diag_metric_vd) to if (status.connected) "${status.activeVdCount}/${status.maxVdCount}" else "--",
                     stringResource(R.string.diag_metric_windows) to if (status.connected) "${scene.windows.size}" else "0",
-                    stringResource(R.string.diag_metric_quota) to feedbackQuota.remainingLabel().removePrefix("今日剩余 ").trim(),
+                    stringResource(R.string.diag_metric_quota) to "${feedbackQuota.remaining}/${feedbackQuota.maxDaily}",
                 ).forEach { (k, v) ->
                     Column(
                         modifier = Modifier

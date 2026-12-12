@@ -5,7 +5,7 @@
     <string name="usb_adb_title">USB ADB 有线直连（测试版）</string>
     <string name="usb_adb_mirror_title">默认进入镜像模式</string>
     <string name="usb_adb_mirror_subtitle">关闭时进入 DeX 桌面，下次 USB 连接生效。</string>
-    <string name="usb_adb_idle">使用支持 OTG 的数据线，授权后自动打开对方的 OpalCast 或 OpalDesk。</string>
+    <string name="usb_adb_idle">使用支持 OTG 的数据线，授权后自动打开对方的 ZDesk。</string>
     <string name="usb_adb_wait">等待单台 USB 设备连接及引擎空闲</string>
     <string name="usb_adb_multiple">检测到多台 ADB 设备，请仅连接一台</string>
     <string name="usb_adb_permission">请在本机允许 USB 访问</string>
@@ -13,7 +13,7 @@
     <string name="usb_adb_opening">正在建立纯 USB 通道</string>
     <string name="usb_adb_receiving">接收端已启动，正在等待投屏</string>
     <string name="usb_adb_connected">USB ADB 投屏已连接</string>
-    <string name="usb_adb_no_receiver">请在接收设备安装 OpalCast 或 OpalDesk，再重新插线。</string>
+    <string name="usb_adb_no_receiver">请在接收设备安装 ZDesk，再重新插线。</string>
     <string name="usb_adb_launch_failed">无法打开接收端，请更新接收应用、解锁设备后重新插线。</string>
     <string name="usb_adb_error">连接已停止或失败，请重新插线或关闭后再开启此功能。</string>
     <!-- Core App, Shortcuts, Quick Tiles & IME (14 canonical keys preserved) -->
@@ -131,8 +131,8 @@
     <string name="toast_activate_engine_first">请先激活多窗引擎</string>
     <string name="blackout_overlay_title">本机已物理熄屏省电</string>
     <string name="blackout_overlay_hint">双击屏幕任意处或按音量键随时点亮</string>
-    <string name="exit_app_title">完全退出 OpalDesk</string>
-    <string name="exit_app_title_question">完全退出 OpalDesk？</string>
+    <string name="exit_app_title">完全退出 ZDesk</string>
+    <string name="exit_app_title_question">完全退出 ZDesk？</string>
     <string name="exit_app_subtitle_base">将停止多窗引擎守护进程、投屏及后台服务并彻底退出应用。</string>
     <string name="exit_app_subtitle_windows">当前共有 %1$d 个窗口，可选择保存到下方槽位后再退出。</string>
     <string name="exit_app_save_and_exit">保存并退出</string>
@@ -197,7 +197,7 @@
     <string name="dash_touch_blocked_desc">当前系统已拦截跨屏触控（含 UHID 虚拟屏绑定），请在手机「开发者选项」开启「USB 调试（安全设置）」后重新连接。</string>
     <string name="dash_touch_troubleshoot_desc">若桌面无法点击，请在开发者选项开启「USB 调试（安全设置）」，或在「设置」切至 /dev/uhid。</string>
     <string name="dash_touch_open_settings">去设置</string>
-    <string name="dash_complete_exit_btn">完全退出 OpalDesk</string>
+    <string name="dash_complete_exit_btn">完全退出 ZDesk</string>
     <string name="dash_complete_exit_sub">先停止引擎守护进程，再彻底退出应用</string>
 
     <!-- Interconnect Card -->
@@ -232,9 +232,9 @@
     <string name="interconnect_public_ipv6_title">公网 IPv6 访问</string>
     <string name="interconnect_public_ipv6_hint">在接收端扫码配对，需要可达的公网 IPv6 和路由器端口放行。</string>
     <string name="interconnect_ipv6_show_qr">显示配对二维码</string>
-    <string name="interconnect_ipv6_qr_hint">使用 OpalDesk 或 OpalCast 扫码。邀请 5 分钟或一次新配对请求后失效，连接仍需在本机确认。</string>
+    <string name="interconnect_ipv6_qr_hint">使用 ZDesk 扫码。邀请 5 分钟或一次新配对请求后失效，连接仍需在本机确认。</string>
     <string name="interconnect_ipv6_scan_qr">扫码连接 IPv6</string>
-    <string name="interconnect_ipv6_scan_hint">将摄像头对准 OpalDesk 的 IPv6 配对二维码。</string>
+    <string name="interconnect_ipv6_scan_hint">将摄像头对准 ZDesk 的 IPv6 配对二维码。</string>
     <string name="interconnect_ipv6_camera_error">摄像头不可用，请允许摄像头权限后重试。</string>
     <string name="interconnect_ipv6_invalid_qr">无效的配对二维码，或正在连接本机。</string>
     <string name="interconnect_public_ipv6_unavailable">未检测到公网 IPv6 地址，公网可达性尚未验证。</string>
@@ -485,7 +485,7 @@
     <string name="settings_btn_view_download">查看下载</string>
     <string name="settings_btn_install_ver">安装 %1$s</string>
     <string name="settings_btn_check_update">检查更新</string>
-    <string name="settings_guide_row_title">OpalDesk 使用指南</string>
+    <string name="settings_guide_row_title">ZDesk 使用指南</string>
     <string name="settings_guide_row_sub">特性速览、快捷键技巧与排障文档 · 云端热更新</string>
     <string name="settings_guide_open_btn">打开指南</string>
     <string name="settings_advanced_section">高级与引擎设置</string>
@@ -537,7 +537,7 @@
     <string name="settings_uninstall_keep_config">保留引擎配置</string>
     <string name="settings_uninstall_keep_config_desc">保留窗口配置及信任设备，供以后重新安装使用。关闭后同时清除这些文件。</string>
     <string name="settings_uninstall_cleanup_failed">无法确认清理成功。请重新激活引擎并重试后再卸载。</string>
-    <string name="settings_uninstall_open_failed">清理完成，请前往系统设置卸载 OpalDesk。</string>
+    <string name="settings_uninstall_open_failed">清理完成，请前往系统设置卸载 ZDesk。</string>
     <string name="settings_uninstall_requires_engine">请先激活引擎，以便卸载前清理 Shell 权限目录。</string>
 
     <!-- Advanced Settings & Slots -->
@@ -578,7 +578,7 @@
     <string name="slot_exit_saving">正在保存…</string>
 
     <!-- Activation Modal -->
-    <string name="activation_title">激活 OpalDesk 通用多窗引擎</string>
+    <string name="activation_title">激活 ZDesk 通用多窗引擎</string>
     <string name="activation_subtitle">95%+ 核心能力完全免 Root（运行于标准 ADB Shell uid=2000），适配全品牌 Android 11–17 设备</string>
     <string name="activation_tab_wireless">无线调试</string>
     <string name="activation_tab_web">Web激活</string>
@@ -787,7 +787,7 @@
     <string name="picker_connecting">正在连接 %1$s 获取应用列表…</string>
     <string name="picker_waiting_approval">等待「%1$s」点击「允许」…</string>
     <string name="picker_loading_apps">已授权，正在读取应用列表…</string>
-    <string name="picker_overlay_manual_toast">请前往系统设置手动授予 OpalDesk 悬浮窗权限</string>
+    <string name="picker_overlay_manual_toast">请前往系统设置手动授予 ZDesk 悬浮窗权限</string>
     <string name="picker_search_placeholder">搜索「%1$s」上的应用…</string>
     <string name="picker_title">独立应用小窗</string>
     <string name="picker_subtitle">来自「%1$s」· 点击即以自由悬浮窗打开</string>
@@ -898,13 +898,13 @@
     <string name="taskbar_desktop_tiling">快速分屏布局（二 / 三 / 四列…）</string>
     <string name="taskbar_desktop_dock">自定义底部 Dock 栏…</string>
     <string name="taskbar_desktop_drawer">打开应用抽屉</string>
-    <string name="taskbar_desktop_guide">打开 OpalDesk 使用指南</string>
+    <string name="taskbar_desktop_guide">打开 ZDesk 使用指南</string>
     <string name="taskbar_desktop_restore_guide">恢复桌面「使用指南」图标</string>
     <string name="taskbar_desktop_to_light">切换为浅色液态毛玻璃</string>
     <string name="taskbar_desktop_to_dark">切换为深色液态毛玻璃</string>
     <string name="taskbar_desktop_hide_trackpad">关闭手机屏幕触控板</string>
     <string name="taskbar_desktop_show_trackpad">在手机上显示触控板</string>
-    <string name="taskbar_desktop_open_console">打开 OpalDesk 主控制台</string>
+    <string name="taskbar_desktop_open_console">打开 ZDesk 主控制台</string>
     <string name="taskbar_fs_exit">退出全屏</string>
     <string name="taskbar_fs_rotate">旋转</string>
     <string name="taskbar_fs_desktop">桌面</string>
@@ -914,7 +914,7 @@
     <string name="notif_dnd_on">免打扰 · 开</string>
     <string name="notif_clear_all">清空全部</string>
     <string name="notif_enable_title">开启手机通知同步</string>
-    <string name="notif_enable_desc">授予 OpalDesk「通知使用权」后，微信、短信等手机应用通知将实时同步到 DeX 桌面，点击可直接打开窗口。</string>
+    <string name="notif_enable_desc">授予 ZDesk「通知使用权」后，微信、短信等手机应用通知将实时同步到 DeX 桌面，点击可直接打开窗口。</string>
     <string name="notif_enable_btn">去开启通知使用权</string>
     <string name="notif_empty_title">暂无未读通知</string>
     <string name="notif_empty_sub">手机收到新消息时会自动显示在这里</string>
@@ -1044,7 +1044,7 @@
     <string name="peercast_waiting_approval">等待对方设备点击「允许」…</string>
     <string name="peercast_waiting_keyframe">已连接 · 等待画面关键帧</string>
     <string name="peercast_mirror_prefix">镜像 · </string>
-    <string name="peercast_need_overlay_perm">请先授予 OpalDesk 悬浮窗权限，授权后再点击「悬浮小窗」</string>
+    <string name="peercast_need_overlay_perm">请先授予 ZDesk 悬浮窗权限，授权后再点击「悬浮小窗」</string>
     <string name="peercast_mirror_float_failed">无法启动主屏镜像悬浮窗，请检查悬浮窗权限</string>
     <string name="peercast_wait_connect_mic">请等待投屏连接完成后再开启麦克风</string>
     <string name="peercast_wait_connect_cam">请等待投屏连接完成后再开启摄像头映射</string>
@@ -1065,7 +1065,7 @@
     <string name="peercast_expand_controls">展开投屏控制</string>
     <string name="floating_mirror_title">%1$s · 主屏镜像</string>
     <string name="floating_remote_app">远程应用</string>
-    <string name="floating_need_overlay">请先授予 OpalDesk 悬浮窗权限</string>
+    <string name="floating_need_overlay">请先授予 ZDesk 悬浮窗权限</string>
     <string name="floating_start_blocked">当前不可启动远程悬浮窗</string>
     <string name="floating_connecting_peer">正在连接 %1$s…</string>
     <string name="floating_starting_mirror">正在镜像 %1$s 主屏…</string>
@@ -1244,7 +1244,7 @@
     <string name="ddns_error_storage">无法访问加密配置，请重新填写凭据。</string>
     <string name="ddns_error_inactive">请先开启公网 IPv6 分享。</string>
     <string name="ddns_show_qr">显示域名配对二维码</string>
-    <string name="ddns_qr_hint">使用新版 OpalDesk 或 OpalCast 扫码。域名须已解析到本机，DNS 缓存可能导致生效延迟。</string>
+    <string name="ddns_qr_hint">使用新版 ZDesk 扫码。域名须已解析到本机，DNS 缓存可能导致生效延迟。</string>
     <string name="ddns_provider_aliyun">阿里云 DNS</string>
     <string name="ddns_provider_dnspod">腾讯云 DNSPod</string>
     <string name="file_shelf_title">文件中转站</string>

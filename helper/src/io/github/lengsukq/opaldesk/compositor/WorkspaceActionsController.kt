@@ -346,7 +346,14 @@ internal fun handleWorkspaceSpotlightSelection(
                 runCatching {
                     android.app.AlertDialog.Builder(ctx)
                         .setTitle(chosen.title)
-                        .setMessage(if (ctx.resources.configuration.locales[0].language == "zh") "恢复此工作台布局？当前工作台可能发生变化。" else "Restore this workspace layout? The current workspace may change.")
+                        .setMessage(
+                            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                                ctx,
+                                vi = "Khôi phục bố cục không gian làm việc này? Bố cục hiện tại có thể thay đổi.",
+                                zh = "恢复此工作台布局？当前工作台可能发生变化。",
+                                en = "Restore this workspace layout? The current workspace may change.",
+                            ),
+                        )
                         .setPositiveButton(android.R.string.ok) { _, _ -> store.requestStageTemplateRestore(snapshot) }
                         .setNegativeButton(android.R.string.cancel, null).show()
                 }

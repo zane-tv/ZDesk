@@ -266,7 +266,7 @@ fun UnifiedAppLauncherPanel(
                     }
                 } else {
                     OpalText(
-                        text = if (isZh) "全部应用" else "All Apps",
+                        text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tất cả ứng dụng", "全部应用", "All Apps"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = OpalPalette.TextSecondary,

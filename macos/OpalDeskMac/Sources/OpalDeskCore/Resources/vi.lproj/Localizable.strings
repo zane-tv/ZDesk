@@ -1,5 +1,5 @@
 "hub.adb.background_connect" = "Kết nối chạy nền";
-"settings.cat.updates" = "Cập nhật phần mềm";
+"settings.cat.updates" = "Cập nhật";
 /* Language & Locale */
 "lang.title" = "Ngôn ngữ";
 "lang.section" = "Ngôn ngữ & Vùng";
@@ -130,7 +130,7 @@
 "hub.adb.empty_subtitle" = "Cắm cáp USB có bật Gỡ lỗi USB để mở Bàn làm việc hoặc Cửa sổ độc lập.";
 "hub.adb.ready_wireless" = "Sẵn sàng · ADB không dây";
 "hub.adb.ready_usb" = "Sẵn sàng · USB";
-"hub.adb.wireless_sub_fmt" = "ADB không dây: %@ · Tự nâng cấp sang Wi-Fi trực tiếp";
+"hub.adb.wireless_sub_fmt" = "ADB không dây: %@ · Tự chuyển Wi-Fi";
 "hub.adb.usb_sub_fmt" = "Số sê-ri: %@";
 "hub.row.enter_desktop" = "Vào Bàn làm việc";
 "hub.row.request_pairing" = "Ghép nối";
@@ -962,8 +962,8 @@
 "hub.nav.popouts" = "Cửa sổ";
 "hub.nav.settings" = "Cài đặt";
 "hub.nav.diagnostics" = "Chẩn đoán";
-"hub.nav.devices.title" = "Thiết bị & Đồng hành";
-"hub.nav.devices.sub" = "Kết nối thiết bị Android để truyền màn hình mượt cao và dùng chế độ Đồng hành";
+"hub.nav.devices.title" = "Thiết bị";
+"hub.nav.devices.sub" = "Kết nối Android để truyền màn hình & đồng bộ";
 "hub.nav.popouts.sub" = "Ghim ứng dụng yêu thích, nhớ vị trí cửa sổ & DPI, và mở Cửa sổ độc lập";
 "hub.nav.settings.sub" = "Bộ mã hóa, cử chỉ, Đồng bộ thông báo, Bảng cuộc gọi, Ngôn ngữ & thiết bị tin cậy";
 "hub.nav.diagnostics.sub" = "Nhật ký vận hành trực tiếp, xuất chẩn đoán và theo dõi phản hồi";

@@ -115,7 +115,14 @@ object AppUpdateManager {
 
                 if (latest == null) {
                     _stateFlow.value = if (userInitiated) {
-                        UpdateState.Error("未找到可用的正式版发布信息，请稍后再试")
+                        UpdateState.Error(
+                            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                                appCtx,
+                                "Chưa có bản phát hành mới trên zane-tv/ZDesk",
+                                "未找到可用的正式版发布信息，请稍后再试",
+                                "No published release found on zane-tv/ZDesk yet",
+                            ),
+                        )
                     } else {
                         prevState
                     }
@@ -141,7 +148,14 @@ object AppUpdateManager {
             } catch (t: Throwable) {
                 Log.w(TAG, "Update check failed: ${t.message}")
                 _stateFlow.value = if (userInitiated) {
-                    UpdateState.Error("检查更新失败：${friendlyNetworkError(t)}")
+                    UpdateState.Error(
+                        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                            appCtx,
+                            "Kiểm tra cập nhật thất bại: ${friendlyNetworkError(appCtx, t)}",
+                            "检查更新失败：${friendlyNetworkError(appCtx, t)}",
+                            "Update check failed: ${friendlyNetworkError(appCtx, t)}",
+                        ),
+                    )
                 } else {
                     prevState
                 }
@@ -154,7 +168,15 @@ object AppUpdateManager {
     fun startDownload(ctx: Context, release: AppUpdateLogic.ReleaseInfo) {
         val appCtx = ctx.applicationContext
         if (release.apkDownloadUrl.isBlank() || !AppUpdateLogic.isAllowedReleaseUrl(release.apkDownloadUrl)) {
-            _stateFlow.value = UpdateState.Error("该版本未提供有效的安装包下载链接，请前往 GitHub 页面下载", release)
+            _stateFlow.value = UpdateState.Error(
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    appCtx,
+                    "Bản phát hành này không có liên kết APK hợp lệ. Hãy tải trực tiếp từ GitHub.",
+                    "该版本未提供有效的安装包下载链接，请前往 GitHub 页面下载",
+                    "No valid APK download link in this release. Please download from GitHub.",
+                ),
+                release,
+            )
             return
         }
         val route = AppUpdateLogic.DownloadRoute.fromIndex(AppPrefs.getUpdateDownloadRoute(appCtx))
@@ -165,7 +187,7 @@ object AppUpdateManager {
 
         Thread({
             val updatesDir = File(appCtx.cacheDir, "updates").apply { mkdirs() }
-            val safeName = release.apkAssetName.ifBlank { "OpalDesk_${release.tagName}.apk" }
+            val safeName = release.apkAssetName.ifBlank { "ZDesk_${release.tagName}.apk" }
                 .replace(Regex("[^A-Za-z0-9._-]"), "_")
             val finalFile = File(updatesDir, safeName)
             val partFile = File(updatesDir, "$safeName.part")
@@ -176,7 +198,7 @@ object AppUpdateManager {
                 conn = openValidatedHttpsGet(
                     urlStr = effectiveUrl,
                     accept = "application/octet-stream",
-                    userAgent = "OpalDesk/${getCurrentVersionName(appCtx)}",
+                    userAgent = "ZDesk/${getCurrentVersionName(appCtx)}",
                     allowProxyRoute = route != AppUpdateLogic.DownloadRoute.DIRECT,
                 )
                 val code = conn.responseCode
@@ -216,7 +238,15 @@ object AppUpdateManager {
                     val actualHex = digest.digest().joinToString("") { b -> "%02x".format(b) }
                     if (!actualHex.equals(release.apkSha256, ignoreCase = true)) {
                         partFile.delete()
-                        _stateFlow.value = UpdateState.Error("安装包 SHA-256 校验未通过，请重新下载", release)
+                        _stateFlow.value = UpdateState.Error(
+                            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                                appCtx,
+                                "Kiểm tra SHA-256 gói cài đặt thất bại, vui lòng tải lại",
+                                "安装包 SHA-256 校验未通过，请重新下载",
+                                "APK SHA-256 verification failed, please download again",
+                            ),
+                            release,
+                        )
                         return@Thread
                     }
                 }
@@ -242,7 +272,15 @@ object AppUpdateManager {
             } catch (t: Throwable) {
                 partFile.delete()
                 Log.w(TAG, "APK download failed: ${t.message}")
-                _stateFlow.value = UpdateState.Error("下载失败：${friendlyNetworkError(t)}", release)
+                _stateFlow.value = UpdateState.Error(
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        appCtx,
+                        "Tải xuống thất bại: ${friendlyNetworkError(appCtx, t)}",
+                        "下载失败：${friendlyNetworkError(appCtx, t)}",
+                        "Download failed: ${friendlyNetworkError(appCtx, t)}",
+                    ),
+                    release,
+                )
             } finally {
                 try {
                     conn?.disconnect()
@@ -273,13 +311,27 @@ object AppUpdateManager {
     fun installDownloadedApk(ctx: Context, apkPath: String): Boolean {
         val file = File(apkPath)
         if (!file.isFile || file.length() < MIN_VALID_APK_BYTES) {
-            Toast.makeText(ctx, "安装包文件不存在或已失效，请重新下载", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                ctx,
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx,
+                    "Tệp APK không tồn tại hoặc đã hỏng, vui lòng tải lại",
+                    "安装包文件不存在或已失效，请重新下载",
+                    "APK file missing or invalid, please download again",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
             return false
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ctx.packageManager.canRequestPackageInstalls()) {
             Toast.makeText(
                 ctx,
-                "请先开启「允许安装来自此来源的应用」，返回后再点「立即安装」",
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx,
+                    "Hãy bật \"Cho phép cài ứng dụng từ nguồn này\", rồi quay lại nhấn Cài đặt",
+                    "请先开启「允许安装来自此来源的应用」，返回后再点「立即安装」",
+                    "Enable \"Allow from this source\" first, then return and tap Install",
+                ),
                 Toast.LENGTH_LONG,
             ).show()
             try {
@@ -307,7 +359,16 @@ object AppUpdateManager {
             true
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to launch PackageInstaller", t)
-            Toast.makeText(ctx, "无法调起系统安装器：${t.message ?: "未知错误"}", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                ctx,
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx,
+                    "Không mở được trình cài đặt hệ thống: ${t.message ?: "Lỗi không xác định"}",
+                    "无法调起系统安装器：${t.message ?: "未知错误"}",
+                    "Failed to open system installer: ${t.message ?: "Unknown error"}",
+                ),
+                Toast.LENGTH_LONG,
+            ).show()
             false
         }
     }
@@ -319,12 +380,21 @@ object AppUpdateManager {
                 Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         } catch (_: Throwable) {
-            Toast.makeText(ctx, "未找到可用浏览器", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                ctx,
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx,
+                    "Không tìm thấy trình duyệt khả dụng",
+                    "未找到可用浏览器",
+                    "No browser app found",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
         }
     }
 
     private fun fetchLatestRelease(currentVersion: String): AppUpdateLogic.ReleaseInfo? {
-        val userAgent = "OpalDesk/$currentVersion"
+        val userAgent = "ZDesk/$currentVersion"
         var conn: HttpURLConnection? = null
         try {
             conn = openValidatedHttpsGet(
@@ -414,7 +484,7 @@ object AppUpdateManager {
     private fun resolveCachedApkFile(ctx: Context, release: AppUpdateLogic.ReleaseInfo): File? {
         val updatesDir = File(ctx.cacheDir, "updates")
         if (!updatesDir.isDirectory) return null
-        val safeName = release.apkAssetName.ifBlank { "OpalDesk_${release.tagName}.apk" }
+        val safeName = release.apkAssetName.ifBlank { "ZDesk_${release.tagName}.apk" }
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
         val file = File(updatesDir, safeName)
         return if (file.isFile) file else null
@@ -426,10 +496,10 @@ object AppUpdateManager {
         release: AppUpdateLogic.ReleaseInfo,
     ): String? {
         if (!file.isFile || file.length() < MIN_VALID_APK_BYTES) {
-            return "安装包下载不完整，请重试"
+            return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tệp APK tải xuống chưa hoàn tất, hãy thử lại", "安装包下载不完整，请重试", "Incomplete APK download, please retry")
         }
         if (release.apkSizeBytes > 0L && file.length() != release.apkSizeBytes) {
-            return "安装包大小校验异常，请重试"
+            return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Kích thước tệp APK không khớp, hãy thử lại", "安装包大小校验异常，请重试", "APK size mismatch, please retry")
         }
         val info = try {
             val pm = ctx.packageManager
@@ -441,9 +511,14 @@ object AppUpdateManager {
             }
         } catch (_: Throwable) {
             null
-        } ?: return "安装包解析失败，文件可能已损坏"
+        } ?: return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Không thể đọc tệp APK, tệp có thể bị lỗi", "安装包解析失败，文件可能已损坏", "Failed to parse APK, file may be corrupted")
         if (info.packageName != ctx.packageName) {
-            return "安装包包名不匹配（${info.packageName}），已阻止安装"
+            return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                ctx,
+                "Mã gói APK không khớp (${info.packageName}), đã chặn cài đặt",
+                "安装包包名不匹配（${info.packageName}），已阻止安装",
+                "APK package mismatch (${info.packageName}), install blocked",
+            )
         }
         return null
     }
@@ -468,14 +543,29 @@ object AppUpdateManager {
         }
     }
 
-    private fun friendlyNetworkError(t: Throwable): String {
+    private fun friendlyNetworkError(ctx: Context, t: Throwable): String {
         val raw = t.message.orEmpty()
         return when {
-            t is java.net.UnknownHostException -> "无法解析服务器域名，可切换下方代理线路后重试"
-            t is java.net.SocketTimeoutException -> "连接超时，可切换下方代理一 / 代理二或用浏览器下载"
-            t is SecurityException -> "下载链接安全校验未通过"
+            t is java.net.UnknownHostException -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                ctx,
+                "Không phân giải được tên miền, hãy thử đổi tuyến tải proxy bên dưới",
+                "无法解析服务器域名，可切换下方代理线路后重试",
+                "Unable to resolve host, try switching download route below",
+            )
+            t is java.net.SocketTimeoutException -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                ctx,
+                "Kết nối quá thời gian, hãy thử đổi proxy hoặc tải bằng trình duyệt",
+                "连接超时，可切换下方代理一 / 代理二或用浏览器下载",
+                "Connection timed out, try a mirror route or download via browser",
+            )
+            t is SecurityException -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                ctx,
+                "Liên kết tải xuống không vượt qua kiểm tra bảo mật",
+                "下载链接安全校验未通过",
+                "Download URL failed security validation",
+            )
             raw.isNotBlank() -> raw.take(80)
-            else -> "网络连接异常"
+            else -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Lỗi kết nối mạng", "网络连接异常", "Network error")
         }
     }
 }

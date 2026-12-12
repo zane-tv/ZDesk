@@ -56,7 +56,7 @@ internal fun HostSessionHero(
     val title = when (stage) {
         HostSessionStage.OFFLINE -> stringResource(R.string.dash_hero_start_title)
         HostSessionStage.REACTIVATE -> stringResource(R.string.engine_upgrade_title)
-        HostSessionStage.REMOTE_DESKTOP -> stringResource(R.string.dash_hero_casting_title, remote.channelLabel)
+        HostSessionStage.REMOTE_DESKTOP -> stringResource(R.string.dash_hero_casting_title, remote.localizedChannelLabel(ctx))
         HostSessionStage.REMOTE_APP -> stringResource(R.string.dash_hero_floating_cast_title)
         HostSessionStage.EXTERNAL -> stringResource(if (wireless) R.string.dash_hero_wireless_tv_running else R.string.dash_hero_ext_running)
         HostSessionStage.READY -> stringResource(R.string.dash_hero_desktop_title)

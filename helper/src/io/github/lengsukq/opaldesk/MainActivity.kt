@@ -134,12 +134,17 @@ class MainActivity : ComponentActivity() {
                     kotlinx.coroutines.delay(1500)
                     val updates = io.github.lengsukq.opaldesk.plugins.OfficialPluginUpdateChecker.automaticReminder(applicationContext)
                     if (updates.isNotEmpty()) {
-                        val zh = resources.configuration.locales[0].language == "zh"
                         val detail = updates.joinToString(" · ")
-                        Toast.makeText(this@MainActivity,
-                            if (zh) "插件有新版本：$detail，请前往官方插件中心更新"
-                            else "Plugin updates: $detail. Open Official plugins to update.",
-                            Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            this@MainActivity,
+                            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                                this@MainActivity,
+                                vi = "Có bản cập nhật tiện ích mới: $detail. Mở Trung tâm tiện ích để cập nhật.",
+                                zh = "插件有新版本：$detail，请前往官方插件中心更新",
+                                en = "Plugin updates: $detail. Open Official plugins to update.",
+                            ),
+                            Toast.LENGTH_LONG,
+                        ).show()
                     }
                 }
                 LaunchedEffect(isDark) {

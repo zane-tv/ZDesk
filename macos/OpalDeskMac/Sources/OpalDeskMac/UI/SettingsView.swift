@@ -89,14 +89,14 @@ struct OpalSettingsContentView: View {
             }
             .padding(12)
             .background(OpalFluidPalette.cardTop, in: RoundedRectangle(cornerRadius: 12))
-            HStack {
+            ScrollView(.horizontal, showsIndicators: false) {
                 OpalSegmentedControl(
                     selection: $activeCategory,
                     options: OpalSettingsCategory.allCases.map {
                         OpalSegmentOption(value: $0, label: $0.title, icon: $0.icon)
-                    }
+                    },
+                    compact: true
                 )
-                Spacer(minLength: 0)
             }
 
             if settingsQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -138,22 +138,33 @@ struct OpalSettingsContentView: View {
     private var displaySettingsSections: some View {
         @Bindable var prefs = model.preferences
 
-        OpalSettingsGroup(title: OpalL10n.text("lang.section")) {
-            OpalSettingsRow(
-                title: OpalL10n.text("lang.title"),
-                subtitle: OpalL10n.text("lang.footer"),
-                icon: "globe",
-                iconTint: OpalFluidPalette.brandBlue,
-                showsDivider: false
-            ) {
-                OpalSegmentedControl(
-                    selection: $prefs.appLanguage,
-                    options: AppLanguage.allCases.map {
-                        OpalSegmentOption(value: $0, label: $0.displayName)
-                    },
-                    compact: true
-                )
+        OpalSettingsGroup(title: OpalL10n.text("lang.section"), footer: OpalL10n.text("lang.footer")) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 11) {
+                    OpalIconBadge(
+                        systemName: "globe",
+                        tint: OpalFluidPalette.brandBlue,
+                        size: 30,
+                        iconSize: 13.5,
+                        cornerRadius: 8.5
+                    )
+                    .accessibilityHidden(true)
+                    Text(OpalL10n.text("lang.title"))
+                        .font(.system(size: 13, weight: .medium))
+                    Spacer(minLength: 0)
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    OpalSegmentedControl(
+                        selection: $prefs.appLanguage,
+                        options: AppLanguage.allCases.map {
+                            OpalSegmentOption(value: $0, label: $0.displayName)
+                        },
+                        compact: true
+                    )
+                }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
 
         OpalSettingsGroup(title: OpalL10n.text("settings.section.codec_fps")) {

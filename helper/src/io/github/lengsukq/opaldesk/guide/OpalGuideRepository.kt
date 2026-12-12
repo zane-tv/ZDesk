@@ -99,7 +99,7 @@ object OpalGuidePolicy {
     val DEFAULT_GUIDE: OpalGuideDocument = OpalGuideDocument(
         schemaVersion = 1,
         updatedAt = "2026-11-26",
-        headline = "OpalDesk 使用指南",
+        headline = "ZDesk 使用指南",
         subtitle = "免 Root · 120fps 多窗合成工作站 · 云端热更新文档",
         announcement = OpalGuideAnnouncement(
             badge = "v1.0.17 亮点",

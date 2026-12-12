@@ -5,7 +5,7 @@
     <string name="usb_adb_title">USB ADB direct connection (Beta)</string>
     <string name="usb_adb_mirror_title">Start in mirror mode</string>
     <string name="usb_adb_mirror_subtitle">Off: start DeX. Applies to the next USB connection.</string>
-    <string name="usb_adb_idle">Use an OTG data cable. After USB authorization, opens OpalCast or OpalDesk on the other device.</string>
+    <string name="usb_adb_idle">Use an OTG data cable. After USB authorization, opens ZDesk on the other device.</string>
     <string name="usb_adb_wait">Waiting for one USB device and an idle engine</string>
     <string name="usb_adb_multiple">Multiple ADB devices attached; connect only one</string>
     <string name="usb_adb_permission">Allow USB access on this device</string>
@@ -13,7 +13,7 @@
     <string name="usb_adb_opening">Opening USB-only channel</string>
     <string name="usb_adb_receiving">Receiver started; waiting for projection</string>
     <string name="usb_adb_connected">USB ADB projection connected</string>
-    <string name="usb_adb_no_receiver">Install OpalCast or OpalDesk on the receiving device, then reconnect.</string>
+    <string name="usb_adb_no_receiver">Install ZDesk on the receiving device, then reconnect.</string>
     <string name="usb_adb_launch_failed">Could not open the receiver. Update the receiving app, unlock the device, then reconnect.</string>
     <string name="usb_adb_error">Connection stopped or failed. Reconnect the cable or turn this option off and on.</string>
     <!-- Core App, Shortcuts, Quick Tiles & IME (14 canonical keys preserved) -->
@@ -232,9 +232,9 @@
     <string name="interconnect_public_ipv6_title">Public IPv6 access</string>
     <string name="interconnect_public_ipv6_hint">Scan the host QR on the receiving device. Public IPv6 and an open firewall port are required.</string>
     <string name="interconnect_ipv6_show_qr">Show pairing QR</string>
-    <string name="interconnect_ipv6_qr_hint">Scan using OpalDesk or OpalCast. The invitation expires after 5 minutes or one new pairing request. Approve the connection on this device.</string>
+    <string name="interconnect_ipv6_qr_hint">Scan using ZDesk. The invitation expires after 5 minutes or one new pairing request. Approve the connection on this device.</string>
     <string name="interconnect_ipv6_scan_qr">Scan IPv6 pairing QR</string>
-    <string name="interconnect_ipv6_scan_hint">Point the camera at the OpalDesk IPv6 pairing QR.</string>
+    <string name="interconnect_ipv6_scan_hint">Point the camera at the ZDesk IPv6 pairing QR.</string>
     <string name="interconnect_ipv6_camera_error">Camera unavailable. Allow camera access and try again.</string>
     <string name="interconnect_ipv6_invalid_qr">Invalid pairing code or this device.</string>
     <string name="interconnect_public_ipv6_unavailable">No public IPv6 address detected. Public reachability is not verified.</string>
@@ -537,7 +537,7 @@
     <string name="settings_uninstall_keep_config">Keep engine configuration</string>
     <string name="settings_uninstall_keep_config_desc">Keep window preferences and trusted devices for a future reinstall. Turn off to erase these files too.</string>
     <string name="settings_uninstall_cleanup_failed">Cleanup could not be verified. Reactivate the engine and retry before uninstalling.</string>
-    <string name="settings_uninstall_open_failed">Cleanup complete. Please uninstall OpalDesk in system settings.</string>
+    <string name="settings_uninstall_open_failed">Cleanup complete. Please uninstall ZDesk in system settings.</string>
     <string name="settings_uninstall_requires_engine">Activate the engine to clean shell-owned files before uninstalling.</string>
 
     <!-- Advanced Settings & Slots -->
@@ -787,7 +787,7 @@
     <string name="picker_connecting">Connecting to %1$s to load apps…</string>
     <string name="picker_waiting_approval">Waiting for \"%1$s\" to allow…</string>
     <string name="picker_loading_apps">Authorized, loading app list…</string>
-    <string name="picker_overlay_manual_toast">Grant OpalDesk overlay permission in System Settings</string>
+    <string name="picker_overlay_manual_toast">Grant ZDesk overlay permission in System Settings</string>
     <string name="picker_search_placeholder">Search apps on \"%1$s\"…</string>
     <string name="picker_title">Standalone Window</string>
     <string name="picker_subtitle">From \"%1$s\" · Tap to open as floating window</string>
@@ -914,7 +914,7 @@
     <string name="notif_dnd_on">DND · On</string>
     <string name="notif_clear_all">Clear All</string>
     <string name="notif_enable_title">Enable Phone Notification Sync</string>
-    <string name="notif_enable_desc">Grant OpalDesk Notification Access to mirror phone notifications to DeX and open apps on tap.</string>
+    <string name="notif_enable_desc">Grant ZDesk Notification Access to mirror phone notifications to ZDesk and open apps on tap.</string>
     <string name="notif_enable_btn">Grant Notification Access</string>
     <string name="notif_empty_title">No Unread Notifications</string>
     <string name="notif_empty_sub">New phone messages will appear here automatically</string>
@@ -1044,7 +1044,7 @@
     <string name="peercast_waiting_approval">Waiting for peer to tap \"Allow\"…</string>
     <string name="peercast_waiting_keyframe">Connected · Waiting for video frame</string>
     <string name="peercast_mirror_prefix">Mirror · </string>
-    <string name="peercast_need_overlay_perm">Grant OpalDesk overlay permission first, then tap Floating Window</string>
+    <string name="peercast_need_overlay_perm">Grant ZDesk overlay permission first, then tap Floating Window</string>
     <string name="peercast_mirror_float_failed">Unable to start screen mirror floating window; check overlay permission</string>
     <string name="peercast_wait_connect_mic">Wait for cast connection before enabling microphone</string>
     <string name="peercast_wait_connect_cam">Wait for cast connection before enabling camera</string>
@@ -1065,7 +1065,7 @@
     <string name="peercast_expand_controls">Expand Cast Controls</string>
     <string name="floating_mirror_title">%1$s · Screen Mirror</string>
     <string name="floating_remote_app">Remote App</string>
-    <string name="floating_need_overlay">Grant OpalDesk overlay permission first</string>
+    <string name="floating_need_overlay">Grant ZDesk overlay permission first</string>
     <string name="floating_start_blocked">Unable to launch remote floating window right now</string>
     <string name="floating_connecting_peer">Connecting to %1$s…</string>
     <string name="floating_starting_mirror">Mirroring %1$s screen…</string>
@@ -1244,7 +1244,7 @@
     <string name="ddns_error_storage">Could not access encrypted configuration. Re-enter credentials.</string>
     <string name="ddns_error_inactive">Enable public IPv6 sharing first.</string>
     <string name="ddns_show_qr">Show domain pairing QR</string>
-    <string name="ddns_qr_hint">Scan with an updated OpalDesk or OpalCast. The domain must already resolve to this phone. DNS caching may delay the change.</string>
+    <string name="ddns_qr_hint">Scan with an updated ZDesk. The domain must already resolve to this phone. DNS caching may delay the change.</string>
     <string name="ddns_provider_aliyun">Alibaba Cloud DNS</string>
     <string name="ddns_provider_dnspod">Tencent Cloud DNSPod</string>
     <string name="file_shelf_title">File Shelf</string>

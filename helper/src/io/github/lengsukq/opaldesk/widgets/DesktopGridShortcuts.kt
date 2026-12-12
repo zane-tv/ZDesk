@@ -286,7 +286,12 @@ internal fun DesktopGridShortcutTile(
         Box(contentAlignment = Alignment.TopCenter) {
             when (item) {
                 DesktopGridShortcutItem.BuiltinDexSettings -> {
-                    val title = if (ctx.resources.configuration.locales[0].language == "zh") "DeX 设置" else "DeX Settings"
+                    val title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        ctx = ctx,
+                        vi = "Cài đặt ZDesk",
+                        zh = "ZDesk 设置",
+                        en = "ZDesk Settings",
+                    )
                     DexSettingsDesktopIconTile(
                         onOpen = { if (!isEditMode) onOpenDexSettings() },
                         interactionModifier = drag?.let {
@@ -412,11 +417,13 @@ private fun DexSettingsDesktopIconTile(
     interactionModifier: Modifier? = null,
 ) {
     val ctx = LocalContext.current
-    val isZh = remember(ctx) {
-        val lang = runCatching {
-            ctx.resources.configuration.locales.takeIf { !it.isEmpty }?.get(0)?.language
-        }.getOrNull() ?: Locale.getDefault().language
-        lang.equals("zh", ignoreCase = true)
+    val settingsLabel = remember(ctx) {
+        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            ctx = ctx,
+            vi = "Cài đặt ZDesk",
+            zh = "ZDesk 设置",
+            en = "ZDesk Settings",
+        )
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -435,7 +442,7 @@ private fun DexSettingsDesktopIconTile(
                 .padding(horizontal = 6.dp, vertical = 1.5.dp),
         ) {
             OpalText(
-                text = if (isZh) "DeX 设置" else "DeX Settings",
+                text = settingsLabel,
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextPrimary,

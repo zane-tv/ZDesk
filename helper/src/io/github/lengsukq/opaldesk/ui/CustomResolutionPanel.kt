@@ -43,6 +43,7 @@ import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.external.CustomResolutionPolicy
 import io.github.lengsukq.opaldesk.external.CustomResolutionSpec
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.prefs.ProfileConfigStore
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.RemoteStreamStatus
@@ -384,17 +385,18 @@ fun OutputResolutionSectionContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val sep = if (OpalLocalePolicy.currentEffectiveTag(ctx).startsWith("zh", ignoreCase = true)) "：" else ": "
                 val statusLine = when {
                     extDisplay != null -> {
                         val prefix = stringResource(if (extDisplay.isWirelessDisplay) R.string.res_prefix_wireless_tv else R.string.res_prefix_wired_ext)
-                        "$prefix：${extDisplay.name} · ${extDisplay.width}×${extDisplay.height} @ ${extDisplay.refreshRateHz}Hz"
+                        "$prefix$sep${extDisplay.name} · ${extDisplay.width}×${extDisplay.height} @ ${extDisplay.refreshRateHz}Hz"
                     }
                     remote.connected -> {
                         val fps = (remote.fpsX100 / 100f).roundToInt().coerceAtLeast(24)
-                        "${remote.channelLabel}：${remote.peerName.ifBlank { stringResource(R.string.common_peer_device) }} · ${remote.width}×${remote.height} @ ${fps}Hz"
+                        "${remote.localizedChannelLabel(ctx)}$sep${remote.peerName.ifBlank { stringResource(R.string.common_peer_device) }} · ${remote.width}×${remote.height} @ ${fps}Hz"
                     }
                     autoCustomEnabled ->
-                        stringResource(R.string.res_idle_slot_auto_apply, activeSlot.id + 1, ProfileConfigStore.localizedSlotName(activeSlot), defaultCustom.displayText)
+                        stringResource(R.string.res_idle_slot_auto_apply, activeSlot.id + 1, ProfileConfigStore.localizedSlotName(activeSlot), defaultCustom.localizedDisplayText(OpalLocalePolicy.currentEffectiveTag(ctx)))
                     else ->
                         stringResource(R.string.res_idle_slot_hint, activeSlot.id + 1, ProfileConfigStore.localizedSlotName(activeSlot))
                 }

@@ -139,12 +139,12 @@ internal fun DesktopModeSurface(
             needsNotificationAccess = !notifAccessGranted && !mediaSnap.active,
         )
     }
-    val widgetWorkstationSnapshot = remember(trayInfo, status, remote, scene.visibleWindows.size, isMuted, isExternalMonitor) {
+    val widgetWorkstationSnapshot = remember(trayInfo, status, remote, scene.visibleWindows.size, isMuted, isExternalMonitor, ctx) {
         val connLabel = when {
-            remote.connected -> remote.peerName.ifBlank { remote.channelLabel }
-            isExternalMonitor -> "External"
-            status.connected -> "Connected"
-            else -> "Offline"
+            remote.connected -> remote.peerName.ifBlank { remote.localizedChannelLabel(ctx) }
+            isExternalMonitor -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Màn hình rời", zh = "外接屏", en = "External")
+            status.connected -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Đã kết nối", zh = "已连接", en = "Connected")
+            else -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Ngoại tuyến", zh = "未连接", en = "Offline")
         }
         WidgetWorkstationSnapshot(
             batteryPercent = trayInfo.batteryPct,

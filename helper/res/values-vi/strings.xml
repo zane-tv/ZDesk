@@ -58,7 +58,7 @@
     <string name="common_auto">Tự động</string>
     <string name="common_light">Sáng</string>
     <string name="common_dark">Tối</string>
-    <string name="common_follow_system">Theo hệ thống</string>
+    <string name="common_follow_system">Hệ thống</string>
     <string name="common_enabled">Đang bật</string>
     <string name="common_disabled">Đang tắt</string>
     <string name="common_connected">Đã kết nối</string>
@@ -66,7 +66,7 @@
     <string name="common_ready">Sẵn sàng</string>
     <string name="common_running">Đang chạy</string>
     <string name="common_not_activated">Chưa kích hoạt</string>
-    <string name="common_recommended">Khuyên dùng</string>
+    <string name="common_recommended">Đề xuất</string>
     <string name="common_restore_defaults">Khôi phục mặc định</string>
     <string name="common_rename">Đổi tên</string>
     <string name="common_collapse_short">Ẩn</string>
@@ -83,7 +83,7 @@
     <!-- Language Selector -->
     <string name="lang_section_title">Ngôn ngữ</string>
     <string name="lang_section_subtitle">Chọn ngôn ngữ hiển thị cho Bảng điều khiển và Bàn làm việc ZDesk</string>
-    <string name="lang_option_system">Theo hệ thống</string>
+    <string name="lang_option_system">Hệ thống</string>
     <string name="lang_option_vi">Tiếng Việt</string>
     <string name="lang_option_zh_cn">简体中文</string>
     <string name="lang_option_en">English</string>
@@ -173,7 +173,7 @@
     <string name="dash_hero_enter_dex">Vào Bàn làm việc</string>
     <string name="dash_hero_project_tv">Truyền ra TV</string>
     <string name="dash_hero_project_ext">Toàn màn hình rời</string>
-    <string name="dash_hero_show_desktop">Hiện màn hình chính</string>
+    <string name="dash_hero_show_desktop">Màn hình chính</string>
     <string name="dash_hero_close_all_windows">Đóng tất cả cửa sổ</string>
     <string name="dash_tile_wireless_tv">TV không dây</string>
     <string name="dash_tile_ext_monitor">Màn hình rời</string>
@@ -278,11 +278,11 @@
     <string name="display_screen_off_sub_off">Tắt màn hình điện thoại khi xuất màn rời</string>
     <string name="display_screen_off_badge_on">Đang tắt</string>
     <string name="display_screen_off_badge_off">Đang bật</string>
-    <string name="display_appearance_title">Giao diện kính mờ Liquid Glass</string>
+    <string name="display_appearance_title">Giao diện Liquid Glass</string>
     <string name="display_theme_dark_glass">Kính tối Obsidian</string>
     <string name="display_theme_light_glass">Kính sáng ngọc trai</string>
     <string name="display_fps_scale_title">Tần số quét, Tỉ lệ &amp; Độ nét</string>
-    <string name="display_fps_auto">FPS tự động</string>
+    <string name="display_fps_auto">Tự động</string>
     <string name="display_target_fps">Tốc độ khung hình mục tiêu</string>
     <string name="display_ui_scale_title">Tỉ lệ giao diện Bàn làm việc</string>
     <string name="display_supersample_title">Lấy mẫu nét cửa sổ (Độ nét vs Nhiệt độ)</string>

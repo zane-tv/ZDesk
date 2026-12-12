@@ -187,6 +187,50 @@ class OpalLocalePolicyTest {
         assertEquals("ZDesk", zhEntries["app_name"])
     }
 
+    @Test
+    fun zdeskBrandingInvariantsHoldAcrossManifestTopBarAndUpdater() {
+        val manifestFile = resolveResourceFile("AndroidManifest.xml")
+        assertTrue("Missing AndroidManifest.xml at ${manifestFile.absolutePath}", manifestFile.isFile)
+        val manifest = manifestFile.readText()
+        assertTrue(
+            "MainActivity launcher label must resolve to @string/app_name (ZDesk), not hardcoded OpalDesk",
+            !manifest.contains("""android:label="OpalDesk""""),
+        )
+        assertEquals("ZDesk", io.github.lengsukq.opaldesk.bar.TopBarAppearance().title)
+        assertEquals("zane-tv", io.github.lengsukq.opaldesk.update.AppUpdateLogic.REPO_OWNER)
+        assertEquals("ZDesk", io.github.lengsukq.opaldesk.update.AppUpdateLogic.REPO_NAME)
+        val dockSettings = io.github.lengsukq.opaldesk.bar.BarComponentRegistry
+            .items(io.github.lengsukq.opaldesk.bar.BarKind.DOCK)
+            .first { it.id == io.github.lengsukq.opaldesk.bar.BarComponentId.SETTINGS }
+        assertEquals("Cài đặt ZDesk", dockSettings.vi)
+        assertEquals("ZDesk Settings", dockSettings.en)
+        assertEquals("Quay lại", io.github.lengsukq.opaldesk.input.InputBindingAction.BACK.labelVi)
+    }
+
+    @Test
+    fun compositorModelsLocalizedLabels_coverVietnameseAndEnglishWithoutCjkLeak() {
+        val tlsRemote = io.github.lengsukq.opaldesk.protocol.RemoteStreamStatus(connected = true, sinkType = 3)
+        assertEquals("Wi-Fi TLS trực tiếp", tlsRemote.localizedChannelLabel("vi"))
+        assertEquals("Wi-Fi TLS Direct", tlsRemote.localizedChannelLabel("en"))
+        assertEquals("Wi-Fi TLS 直连", tlsRemote.localizedChannelLabel("zh-CN"))
+
+        val uhidStatus = io.github.lengsukq.opaldesk.protocol.DaemonStatus(
+            connected = true,
+            daemonUid = 2000,
+            injectStatus = io.github.lengsukq.opaldesk.protocol.BridgeProtocol.InputBackend.STATUS_UHID,
+        )
+        assertEquals("Thiết bị ảo nhân Linux /dev/uhid", uhidStatus.localizedInjectBackendLabel("vi"))
+        assertEquals("Linux /dev/uhid Virtual HID", uhidStatus.localizedInjectBackendLabel("en"))
+        assertEquals("Chế độ không cần Root (uid=2000)", uhidStatus.localizedPrivilegeSummary("vi"))
+        assertEquals("Rootless mode (uid=2000)", uhidStatus.localizedPrivilegeSummary("en"))
+
+        val cjkRegex = Regex("[\\u4e00-\\u9fff]")
+        io.github.lengsukq.opaldesk.protocol.WindowTilingLayout.entries.forEach { layout ->
+            assertTrue("Vietnamese shortLabel contains CJK: ${layout.localizedShortLabel("vi")}", !cjkRegex.containsMatchIn(layout.localizedShortLabel("vi")))
+            assertTrue("English shortLabel contains CJK: ${layout.localizedShortLabel("en")}", !cjkRegex.containsMatchIn(layout.localizedShortLabel("en")))
+        }
+    }
+
     private fun resolveResourceFile(relativeFromHelper: String): File {
         val direct = File(relativeFromHelper)
         if (direct.isFile) return direct

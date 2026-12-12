@@ -10,20 +10,25 @@ enum class InputBindingAction(
     val actionId: String,
     val labelZh: String,
     val labelEn: String,
+    val labelVi: String,
 ) {
-    BACK("back", "返回", "Back"),
-    TOGGLE_MAXIMIZE("toggle_maximize", "最大化 / 还原窗口", "Toggle Maximize"),
-    TOGGLE_FULLSCREEN("toggle_fullscreen", "全屏 / 退出全屏", "Toggle Fullscreen"),
-    SNAP_LEFT("snap_left", "左半屏贴靠", "Snap Left"),
-    SNAP_RIGHT("snap_right", "右半屏贴靠", "Snap Right"),
-    TILE_2_SPLIT("tile_2_split", "左右双分屏", "2-Column Split"),
-    CLOSE_WINDOW("close_window", "关闭当前窗口", "Close Window"),
-    MINIMIZE_WINDOW("minimize_window", "最小化窗口", "Minimize Window"),
-    SWITCH_WINDOW("switch_window", "切换聚焦窗口", "Switch Window"),
-    SPOTLIGHT("spotlight", "全局搜索 Spotlight", "Spotlight Search"),
+    BACK("back", "返回", "Back", "Quay lại"),
+    TOGGLE_MAXIMIZE("toggle_maximize", "最大化 / 还原窗口", "Toggle Maximize", "Phóng to / Khôi phục cửa sổ"),
+    TOGGLE_FULLSCREEN("toggle_fullscreen", "全屏 / 退出全屏", "Toggle Fullscreen", "Toàn màn hình / Thoát"),
+    SNAP_LEFT("snap_left", "左半屏贴靠", "Snap Left", "Gắn nửa trái"),
+    SNAP_RIGHT("snap_right", "右半屏贴靠", "Snap Right", "Gắn nửa phải"),
+    TILE_2_SPLIT("tile_2_split", "左右双分屏", "2-Column Split", "Chia đôi 2 cột"),
+    CLOSE_WINDOW("close_window", "关闭当前窗口", "Close Window", "Đóng cửa sổ hiện tại"),
+    MINIMIZE_WINDOW("minimize_window", "最小化窗口", "Minimize Window", "Thu nhỏ cửa sổ"),
+    SWITCH_WINDOW("switch_window", "切换聚焦窗口", "Switch Window", "Chuyển cửa sổ"),
+    SPOTLIGHT("spotlight", "全局搜索 Spotlight", "Spotlight Search", "Tìm kiếm nhanh"),
     ;
 
-    fun displayName(isChinese: Boolean): String = if (isChinese) labelZh else labelEn
+    fun displayName(isChinese: Boolean): String = when {
+        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese() -> labelVi
+        isChinese -> labelZh
+        else -> labelEn
+    }
 
     companion object {
         fun fromId(actionId: String?): InputBindingAction? {

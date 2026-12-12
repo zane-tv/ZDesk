@@ -284,7 +284,7 @@ internal fun DexTrackpadScreen(
                                 swipeActive -> R.string.trackpad_touch_swipe_active
                                 held -> R.string.trackpad_left_dragging
                                 else -> R.string.trackpad_surface_title
-                            }), fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                            }), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, textAlign = TextAlign.Center,
                                 color = if (held || swipeActive) OpalPalette.AccentBlue else OpalPalette.TextSecondary)
                             if (padHeight >= 80.dp && !held && !swipeActive) {
                                 OpalText(stringResource(if (prefs.touchSwipe && canSwipe) R.string.trackpad_hint_touch_swipe else R.string.trackpad_hint_wheel),
@@ -342,7 +342,7 @@ internal fun DexTrackpadScreen(
             onCommitTextToFocusedWindow(imeDraft); imeDraft = ""
         }, onSendKeyTap)
     }
-    OpalAmbientBackdrop(Modifier.fillMaxSize(), wallpaperPreset = wallpaperPreset) {
+    OpalAmbientBackdrop(Modifier.fillMaxSize(), wallpaperPreset = wallpaperPreset, consoleScrim = true) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
             val landscape = maxWidth > maxHeight && maxWidth >= 440.dp
             val short = maxHeight < 330.dp
