@@ -100,7 +100,7 @@ internal fun buildWorkspaceConsoleSpotlightState(
             ctx.getString(R.string.display_shortcuts_active_count, activeShortcuts)
         },
         notifAccessGranted = notifAccessGranted,
-        slotSummary = ctx.getString(R.string.slot_exit_slot_label, profileState.activeSlotId + 1, activeSlot.name.take(6)),
+        slotSummary = ctx.getString(R.string.slot_exit_slot_label, profileState.activeSlotId + 1, io.github.lengsukq.opaldesk.prefs.ProfileConfigStore.localizedSlotName(activeSlot).take(12)),
         audioSummary = ctx.getString(
             if (audioRouteMode == BridgeProtocol.AudioRoute.SPLIT_BY_APP) R.string.settings_audio_opt_split else R.string.settings_audio_opt_all,
         ),

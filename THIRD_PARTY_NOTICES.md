@@ -1,11 +1,14 @@
 # Third-Party Notices (`THIRD_PARTY_NOTICES.md`)
 
-**OpalDesk** (`io.github.lengsukq.opaldesk`, `io.github.lengsukq.opaldesk.daemon.OpalDeskDaemon`, and `io.github.lengsukq.opaldesk.mac`) is licensed under the [MIT License](LICENSE).
+**ZDesk** (`io.github.lengsukq.opaldesk`, `io.github.lengsukq.opaldesk.daemon.OpalDeskDaemon`, and `io.github.lengsukq.opaldesk.mac`) is licensed under the [MIT License](LICENSE).
 
 ---
 
 ## 1. Upstream Project Attribution
 
+- **[OpalDesk](https://github.com/lengsukq/OpalDesk)**
+  - License: [MIT License](LICENSE)
+  - ZDesk (`zane-tv/ZDesk`) is a customized personal fork of `lengsukq/OpalDesk`, adding an Obsidian-Sapphire Liquid Glass visual identity, custom icon/wallpaper assets, UI/ergonomics refinements, and full Vietnamese localization across Android and macOS while preserving package and daemon compatibility.
 - **[ExtBridge](https://github.com/duppjuzo/ExtBridge)**
   - Copyright (c) 2026 ExtBridge Contributors (`duppjuzo`)
   - License: [MIT License](LICENSE)
@@ -71,3 +74,10 @@
 
 - **nanors**: https://github.com/sleepybishop/nanors, revision `5438d0e7a3740edd3986b3d844a0988113bfa228` (Moonlight client dependency).
 - MIT license retained in bridge/native/nanors/LICENSE and helper/assets/licenses/nanors.txt.
+
+## 7. Bundled Typography
+
+- **Be Vietnam Pro** (`helper/res/font/be_vietnam_pro_{regular,medium,semibold,bold}.ttf`)
+  - Designed by Gabriel Lam, Tony Le, and Vietanh Nguyen (<https://github.com/bettergui/BeVietnamPro>)
+  - License: **SIL Open Font License 1.1 (OFL-1.1)** (<https://openfontlicense.org/>)
+  - Bundled in the Android host APK for crisp Vietnamese diacritic legibility across phone and 1080p external displays.

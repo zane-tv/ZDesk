@@ -241,11 +241,13 @@ internal fun ControlCenterDisplayTab(
     val effActualHz = actualRefreshHz.coerceAtLeast(24)
     val effMaxHz = maxSupportedRefreshHz.coerceAtLeast(effActualHz)
     val fpsReached = targetFps <= 0 || abs(effActualHz - targetFps) <= 2
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val refreshStatusHint = ExternalDisplayPolicy.formatRefreshStatusHint(
         targetFps = targetFps,
         actualRefreshHz = effActualHz,
         maxSupportedHz = effMaxHz,
         isRemoteCast = isRemoteCast,
+        languageTag = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag(ctx),
     )
 
     Column(

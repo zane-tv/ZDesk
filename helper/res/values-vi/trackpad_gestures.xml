@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackpad_edge_scroll">Cuộn cạnh phải</string>
+    <string name="trackpad_hold_drag">Giữ để kéo thả</string>
+</resources>

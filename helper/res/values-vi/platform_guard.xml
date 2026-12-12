@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unsupported_platform_android_11">ZDesk yêu cầu Android 11 trở lên.</string>
+</resources>

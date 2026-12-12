@@ -1,12 +1,15 @@
 package io.github.lengsukq.opaldesk.ui
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Build
+import io.github.lengsukq.opaldesk.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -74,15 +77,31 @@ fun OpalAmbientBackdrop(
     playVideoWallpaper: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val ctx = LocalContext.current
     val isDark = OpalPalette.isDark
     val storedPath by AppPrefs.customWallpaperPathFlow.collectAsState()
-    val video by VideoWallpaperStore.observe(LocalContext.current).collectAsState()
+    val video by VideoWallpaperStore.observe(ctx).collectAsState()
     val customWallpaperPath = video?.poster?.absolutePath ?: storedPath
-    var loadedWallpaper by remember(customWallpaperPath) {
-        mutableStateOf(WallpaperStorage.getCachedWallpaperFast(customWallpaperPath))
+    val useBuiltInZDeskWallpaper = customWallpaperPath.isBlank() && wallpaperPreset == 0
+    var loadedWallpaper by remember(customWallpaperPath, useBuiltInZDeskWallpaper) {
+        mutableStateOf(
+            if (useBuiltInZDeskWallpaper) ZDeskBuiltInWallpaperCache.getFast()
+            else WallpaperStorage.getCachedWallpaperFast(customWallpaperPath),
+        )
     }
-    LaunchedEffect(customWallpaperPath, suspendBackdrop) {
-        if (suspendBackdrop || customWallpaperPath.isBlank()) return@LaunchedEffect
+    LaunchedEffect(customWallpaperPath, useBuiltInZDeskWallpaper, suspendBackdrop) {
+        if (suspendBackdrop) return@LaunchedEffect
+        if (useBuiltInZDeskWallpaper) {
+            val fast = ZDeskBuiltInWallpaperCache.getFast()
+            loadedWallpaper = fast ?: withContext(Dispatchers.IO) {
+                ZDeskBuiltInWallpaperCache.load(ctx)
+            }
+            return@LaunchedEffect
+        }
+        if (customWallpaperPath.isBlank()) {
+            loadedWallpaper = null
+            return@LaunchedEffect
+        }
         val fast = WallpaperStorage.getCachedWallpaperFast(customWallpaperPath)
         if (fast != null) {
             loadedWallpaper = fast
@@ -157,8 +176,10 @@ fun OpalAmbientBackdrop(
                 )
                 if (playVideoWallpaper && !consoleScrim) video?.let { VideoWallpaperLayer(it, Modifier.fillMaxSize()) }
                 val veilColor = when {
-                    consoleScrim && isDark -> Color(0xBD0A101D)
-                    consoleScrim -> Color(0xCCEEF3FA)
+                    consoleScrim && isDark -> Color(0xBA070C18)
+                    consoleScrim -> Color(0xD4EDF3FC)
+                    useBuiltInZDeskWallpaper && !isDark -> Color(0x20EAF2FF)
+                    useBuiltInZDeskWallpaper -> Color(0x16050812)
                     isDark -> Color(0x38060910)
                     else -> Color(0x16FFFFFF)
                 }
@@ -286,13 +307,30 @@ internal data class WallpaperGradientSpec(
     val glowC: Color,
 )
 
+internal object ZDeskBuiltInWallpaperCache {
+    @Volatile
+    private var cached: ImageBitmap? = null
+
+    fun getFast(): ImageBitmap? = cached
+
+    fun load(ctx: Context): ImageBitmap? {
+        cached?.let { return it }
+        return runCatching {
+            val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
+            BitmapFactory.decodeResource(ctx.resources, R.drawable.zdesk_wallpaper_obsidian_sapphire, opts)
+                ?.asImageBitmap()
+                ?.also { cached = it }
+        }.getOrNull()
+    }
+}
+
 internal fun resolveWallpaperGradientSpec(wallpaperPreset: Int, isDark: Boolean): WallpaperGradientSpec {
     val stops = if (isDark) {
         when (wallpaperPreset) {
             1 -> listOf(Color(0xFF0E1324), Color(0xFF212950), Color(0xFF422D5C), Color(0xFF1A1628))
             2 -> listOf(Color(0xFF08141E), Color(0xFF0E2C42), Color(0xFF154760), Color(0xFF0B1722))
             3 -> listOf(Color(0xFF111318), Color(0xFF1C2029), Color(0xFF171A22), Color(0xFF0D0F14))
-            else -> listOf(Color(0xFF0A1324), Color(0xFF152D4B), Color(0xFF1F3C64), Color(0xFF12192A))
+            else -> listOf(Color(0xFF060A13), Color(0xFF0E1A33), Color(0xFF172C54), Color(0xFF090F1E))
         }
     } else {
         when (wallpaperPreset) {

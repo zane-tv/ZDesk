@@ -23,33 +23,34 @@ enum OpalFluidPalette {
         })
     }
 
-    static let canvasTop = adaptive(light: (239, 243, 251), dark: (15, 19, 28))
-    static let canvasBottom = adaptive(light: (231, 237, 248), dark: (21, 26, 38))
+    // ZDesk Liquid Glass — Cool Alabaster & Deep Obsidian-Sapphire
+    static let canvasTop = adaptive(light: (242, 246, 252), dark: (11, 16, 27))
+    static let canvasBottom = adaptive(light: (234, 240, 250), dark: (16, 24, 42))
 
-    static let cardTop = adaptive(light: (255, 255, 255), dark: (34, 42, 56))
-    static let cardBottom = adaptive(light: (247, 250, 255), dark: (26, 33, 45))
-    static let cardHover = adaptive(light: (233, 239, 250), dark: (46, 58, 78))
+    static let cardTop = adaptive(light: (255, 255, 255), dark: (22, 31, 49))
+    static let cardBottom = adaptive(light: (247, 250, 255), dark: (17, 24, 39))
+    static let cardHover = adaptive(light: (233, 240, 252), dark: (31, 43, 66))
 
-    static let cardItemTop = adaptive(light: (250, 252, 255), dark: (38, 47, 62))
-    static let cardItemBottom = adaptive(light: (242, 246, 253), dark: (30, 38, 51))
+    static let cardItemTop = adaptive(light: (251, 253, 255), dark: (26, 37, 57))
+    static let cardItemBottom = adaptive(light: (243, 247, 253), dark: (20, 29, 45))
 
-    static let rim = adaptive(light: (204, 215, 234), dark: (72, 86, 110))
-    static let divider = adaptive(light: (214, 222, 236), dark: (58, 70, 90))
+    static let rim = adaptive(light: (200, 213, 236), dark: (66, 86, 122))
+    static let divider = adaptive(light: (213, 222, 238), dark: (52, 68, 96))
 
-    static let brandBlue = adaptive(light: (69, 107, 180), dark: (145, 172, 237))
-    static let brandCyan = adaptive(light: (8, 128, 168), dark: (90, 204, 238))
-    static let brandViolet = adaptive(light: (124, 66, 206), dark: (190, 152, 248))
-    static let brandIndigo = adaptive(light: (87, 80, 200), dark: (162, 158, 255))
-    static let brandEmerald = adaptive(light: (33, 135, 97), dark: (97, 189, 152))
-    static let brandAmber = adaptive(light: (212, 118, 12), dark: (246, 194, 96))
-    static let brandRed = adaptive(light: (220, 48, 52), dark: (255, 108, 114))
+    static let brandBlue = adaptive(light: (37, 99, 235), dark: (96, 165, 250))
+    static let brandCyan = adaptive(light: (8, 145, 178), dark: (56, 189, 248))
+    static let brandViolet = adaptive(light: (124, 58, 237), dark: (167, 139, 250))
+    static let brandIndigo = adaptive(light: (79, 70, 229), dark: (129, 140, 248))
+    static let brandEmerald = adaptive(light: (16, 138, 96), dark: (52, 211, 153))
+    static let brandAmber = adaptive(light: (217, 119, 6), dark: (251, 191, 36))
+    static let brandRed = adaptive(light: (220, 38, 38), dark: (248, 113, 113))
 
     /// Saturated iOS phone-banner green & red for circular call controls.
     static let iosCallGreen = Color(red: 52.0 / 255.0, green: 199.0 / 255.0, blue: 89.0 / 255.0)
     static let iosCallRed = Color(red: 255.0 / 255.0, green: 59.0 / 255.0, blue: 48.0 / 255.0)
 
-    static let secondaryText = adaptive(light: (70, 83, 101), dark: (184, 194, 209))
-    static let tertiaryText = adaptive(light: (100, 113, 132), dark: (160, 172, 190))
+    static let secondaryText = adaptive(light: (62, 75, 96), dark: (195, 208, 226))
+    static let tertiaryText = adaptive(light: (95, 110, 132), dark: (158, 173, 196))
 
     static let onAccent = Color.white
 

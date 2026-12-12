@@ -194,9 +194,9 @@ fun MacControlCenterPopover(
     val infoCardShape = OpalShapes.card
     Column(
         modifier = modifier
-            .widthIn(max = 360.dp)
+            .widthIn(max = 404.dp)
             .fillMaxWidth()
-            .heightIn(max = maxHeight.coerceAtMost(580.dp))
+            .heightIn(max = maxHeight.coerceAtMost(596.dp))
             .liquidGlassSurface(
                 shape = shape,
                 fill = OpalPalette.SolidPopoverFill,

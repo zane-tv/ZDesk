@@ -196,7 +196,7 @@ private fun ExitSlotSummaryBanner(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             OpalText(
-                text = stringResource(R.string.slot_exit_save_to, selectedSlot.id + 1, selectedSlot.name),
+                text = stringResource(R.string.slot_exit_save_to, selectedSlot.id + 1, ProfileConfigStore.localizedSlotName(selectedSlot)),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 color = OpalPalette.AccentBlue,
@@ -248,7 +248,7 @@ private fun ExitSlotPickerList(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     OpalText(
-                        text = stringResource(R.string.slot_exit_slot_label, slot.id + 1, slot.name),
+                        text = stringResource(R.string.slot_exit_slot_label, slot.id + 1, ProfileConfigStore.localizedSlotName(slot)),
                         fontSize = 12.5.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         color = if (selected) OpalPalette.AccentBlue else OpalPalette.TextPrimary,

@@ -71,8 +71,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import io.github.lengsukq.opaldesk.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -316,6 +318,17 @@ fun Modifier.onTapOrContextAction(
         }
 }
 
+/**
+ * Bundled Be Vietnam Pro font family engineered for crisp, balanced Vietnamese diacritics
+ * alongside clean Latin/numeric metrics on both 1080p external monitors and phone displays.
+ */
+val ZDeskFontFamily: FontFamily = FontFamily(
+    Font(R.font.be_vietnam_pro_regular, FontWeight.Normal),
+    Font(R.font.be_vietnam_pro_medium, FontWeight.Medium),
+    Font(R.font.be_vietnam_pro_semibold, FontWeight.SemiBold),
+    Font(R.font.be_vietnam_pro_bold, FontWeight.Bold),
+)
+
 @Composable
 fun OpalText(
     text: String,
@@ -337,7 +350,7 @@ fun OpalText(
             color = color,
             fontSize = fontSize,
             fontWeight = fontWeight,
-            fontFamily = fontFamily,
+            fontFamily = fontFamily ?: ZDeskFontFamily,
             lineHeight = lineHeight,
             textAlign = textAlign,
         ),
@@ -450,6 +463,7 @@ fun OpalTextInput(
             color = colors.textPrimary,
             fontSize = 13.5.sp,
             fontWeight = FontWeight.Medium,
+            fontFamily = ZDeskFontFamily,
         ),
         cursorBrush = SolidColor(colors.accentBlue),
         decorationBox = { inner ->
@@ -592,12 +606,15 @@ fun OpalSegmentedRow(
                             else -> Modifier
                         },
                     )
-                    .padding(vertical = 7.dp, horizontal = 6.dp),
+                    .padding(
+                        vertical = 7.dp,
+                        horizontal = if (options.size >= 4) 3.dp else 6.dp,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 OpalText(
                     text = label,
-                    fontSize = 12.sp,
+                    fontSize = if (options.size >= 4) 11.sp else 12.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     color = when {
                         disabled -> colors.textMuted.copy(alpha = 0.48f)

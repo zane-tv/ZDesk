@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and package OpalCast.app (and optionally .dmg) for macOS 14+ (Apple Silicon / Universal).
+# Build and package ZDesk.app (and optionally .dmg) for macOS 14+ (Apple Silicon / Universal).
 # Safe to invoke from any working directory (repo root or macos/OpalDeskMac).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PKG_DIR="$REPO_ROOT/macos/OpalDeskMac"
 OUT_DIR="$REPO_ROOT/build/out"
 ICON_GENERATOR="$SCRIPT_DIR/generate-macos-icon.swift"
-APP_NAME="OpalCast"
+APP_NAME="ZDesk"
 # Keep the existing SwiftPM product and bundle identifier for compatibility.
 SWIFT_PRODUCT="OpalDesk"
 BUNDLE_ID="io.github.lengsukq.opaldesk.mac"
@@ -171,6 +171,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <key>CFBundleLocalizations</key>
     <array>
         <string>en</string>
+        <string>vi</string>
         <string>zh-Hans</string>
     </array>
     <key>CFBundleDisplayName</key>
@@ -201,13 +202,13 @@ ${ICON_KEY_XML}
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>OpalCast 需要访问局域网以通过 Bonjour 自动发现并低延迟连接同网络下的 Android 桌面服务。</string>
+    <string>ZDesk needs local network access to discover and connect to your Android ZDesk host with low latency via Bonjour.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>OpalCast 需要使用蓝牙近场发现已信任的 Android 手机，并在无同局域网时一键拉起手机热点。</string>
+    <string>ZDesk uses Bluetooth to discover nearby trusted Android phones and trigger mobile hotspot tethering when off LAN.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>OpalCast 需要访问麦克风以将 Mac 的语音实时回传至投屏中的 Android 设备。</string>
+    <string>ZDesk needs microphone access to stream voice audio from your Mac to your connected Android device.</string>
     <key>NSCameraUsageDescription</key>
-    <string>OpalCast 需要访问摄像头以在 Root 模式下将 Mac 摄像头画面映射至投屏中的 Android 设备。</string>
+    <string>ZDesk needs camera access to bridge your Mac camera to your connected Android device in Root mode.</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
     <key>CFBundleURLTypes</key>
@@ -333,7 +334,7 @@ ${ICON_KEY_XML}
             <key>NSMenuItem</key>
             <dict>
                 <key>default</key>
-                <string>发送到 Android 手机 (OpalDesk)</string>
+                <string>Send to Android Phone (ZDesk)</string>
             </dict>
             <key>NSMessage</key>
             <string>sendFilesToAndroid</string>

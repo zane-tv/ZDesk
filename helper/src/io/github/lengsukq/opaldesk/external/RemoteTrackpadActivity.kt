@@ -142,15 +142,15 @@ class RemoteTrackpadActivity : ComponentActivity() {
                 }
 
                 if (targetMode == TrackpadTargetMode.PHYSICAL_DIRECT_EXTENDED) {
-                    val summary = extSession.summary.ifBlank { "外接扩展屏" }
+                    val summary = extSession.localizedSummary(this@RemoteTrackpadActivity).ifBlank { getString(R.string.trackpad_badge_external_ext) }
                     val directSink = ownership.sink
                     DexTrackpadScreen(
                         monitorSummary = summary,
                         externalDisplayId = extSession.displayId,
                         sessionReady = directSink != null,
-                        badgePrefix = if (extSession.isWirelessDisplay) "无线电视" else "外接扩展屏",
+                        badgePrefix = getString(if (extSession.isWirelessDisplay) R.string.trackpad_badge_wireless_tv else R.string.trackpad_badge_external_ext),
                         allowSwitchToLocalDesktop = false,
-                        exitButtonLabel = "退出投射",
+                        exitButtonLabel = getString(R.string.trackpad_exit_external),
                         showOverscanControl = true,
                         isWirelessDisplay = extSession.isWirelessDisplay,
                         onMoveCursor = { dx, dy -> directSink?.moveCursorBy(dx, dy) },
@@ -201,7 +201,7 @@ class RemoteTrackpadActivity : ComponentActivity() {
                     val targetW = remote.width.coerceAtLeast(640)
                     val targetH = remote.height.coerceAtLeast(480)
                     val fps = (remote.fpsX100 / 100).coerceAtLeast(30)
-                    val summary = "${remote.peerName.ifBlank { "投屏端" }} · ${targetW}×${targetH} @ ${fps}Hz"
+                    val summary = "${remote.peerName.ifBlank { getString(R.string.trackpad_peer_fallback) }} · ${targetW}×${targetH} @ ${fps}Hz"
 
                     DexTrackpadScreen(
                         monitorSummary = summary,
@@ -210,7 +210,7 @@ class RemoteTrackpadActivity : ComponentActivity() {
                         touchSwipeCapable = daemonStatus.versionState == io.github.lengsukq.opaldesk.protocol.DaemonVersionState.MATCH,
                         badgePrefix = remote.channelLabel,
                         allowSwitchToLocalDesktop = false,
-                        exitButtonLabel = "断开投屏",
+                        exitButtonLabel = getString(R.string.trackpad_exit_cast),
                         onMoveCursor = { dx, dy -> moveRemoteCursorBy(dx, dy, targetW, targetH) },
                         onSetPrimaryButton = { down -> setRemotePrimaryButton(down) },
                         onTapPrimary = { tapRemotePrimary() },

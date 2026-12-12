@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_mcp_title">Tự động hóa AI (Thử nghiệm)</string>
+    <string name="automation_mcp_summary">Chẩn đoán AI cục bộ và tùy chọn điều khiển Bàn làm việc. Tắt theo mặc định; quyền truy cập kết thúc khi tắt hoặc dừng phiên.</string>
+    <string name="automation_mcp_start_error">Không thể khởi động dịch vụ MCP cục bộ.</string>
+    <string name="automation_mcp_copy">Sao chép cấu hình kết nối nhạy cảm</string>
+    <string name="automation_mcp_local_ready">MCP cục bộ đang chạy</string>
+    <string name="automation_mcp_address">Địa chỉ máy chủ</string>
+    <string name="automation_mcp_token">Mã truy cập</string>
+    <string name="automation_mcp_adb_hint">Để kết nối từ máy tính, hãy chạy lệnh chuyển tiếp cổng ADB trên máy tính trước.</string>
+    <string name="automation_mcp_adb">Chuyển tiếp cổng ADB</string>
+    <string name="automation_mcp_client">Cấu hình máy khách</string>
+    <string name="automation_mcp_json">Cấu hình JSON</string>
+    <string name="automation_mcp_codex">Cấu hình Codex TOML</string>
+    <string name="automation_mcp_codex_hint">Với Codex, hãy đặt biến môi trường OPALDESK_MCP_TOKEN trên máy tính bằng mã truy cập đã sao chép, sau đó dán đoạn TOML vào tệp cấu hình.</string>
+    <string name="automation_mcp_copied">Đã sao chép</string>
+    <string name="automation_mcp_copy_action">Sao chép</string>
+    <string name="automation_mcp_copy_error">Không thể sao chép. Vui lòng thử lại.</string>
+    <string name="automation_mcp_rotate">Đổi mã truy cập mới</string>
+    <string name="automation_mcp_rotate_warning">Các máy khách hiện tại sẽ mất quyền truy cập và cần kết nối lại bằng mã mới.</string>
+    <string name="automation_mcp_cancel">Hủy</string>
+    <string name="automation_mcp_confirm_rotate">Đổi mã</string>
+    <string name="automation_mcp_window_grant">Cho phép điều khiển cửa sổ</string>
+    <string name="automation_mcp_window_grant_hint">Mở ứng dụng, di chuyển, đổi kích thước và đóng cửa sổ. Chỉ áp dụng trong phiên hiện tại.</string>
+    <string name="automation_mcp_capture_grant">Cho phép chụp ảnh cửa sổ</string>
+    <string name="automation_mcp_capture_grant_hint">Đọc nội dung cửa sổ không bảo mật đang hoạt động. Màn hình bảo mật hoặc không khả dụng sẽ bị từ chối.</string>
+    <string name="automation_mcp_input_grant">Cho phép gửi thao tác nhập</string>
+    <string name="automation_mcp_input_grant_hint">Gửi thao tác chạm và phím điều hướng tới cửa sổ đang tiêu điểm.</string>
+    <string name="automation_mcp_scope_read">Chẩn đoán</string>
+    <string name="automation_mcp_scope_window">Điều khiển cửa sổ</string>
+    <string name="automation_mcp_scope_capture">Chụp màn hình</string>
+    <string name="automation_mcp_scope_input">Thao tác nhập</string>
+</resources>

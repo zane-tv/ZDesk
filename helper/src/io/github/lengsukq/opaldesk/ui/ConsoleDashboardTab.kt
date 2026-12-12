@@ -120,7 +120,7 @@ fun ConsoleDashboardTab(
     val physicalExtActive = extSession.isPhysicalActive
     val hasPhysicalExt = extDisplay != null || physicalExtActive
     val activeExtDisplayId = extSession.displayId.takeIf { it > 0 } ?: (extDisplay?.displayId ?: -1)
-    val activeExtSummary = extSession.summary.ifBlank {
+    val activeExtSummary = extSession.localizedSummary(ctx).ifBlank {
         extDisplay?.let { "${it.name} · ${it.width}×${it.height} @ ${it.refreshRateHz}Hz" }.orEmpty()
     }
 

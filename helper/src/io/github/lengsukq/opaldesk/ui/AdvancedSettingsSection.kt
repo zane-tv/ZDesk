@@ -81,13 +81,13 @@ fun ConsoleSlotsAndLayoutContent(
                         )
                         .clickable {
                             BridgeClient.switchProfileSlotAndApplyDisplayAsync(ctx, slot.id) { loaded ->
-                                Toast.makeText(ctx, ctx.getString(R.string.slot_loaded_toast, slot.id + 1, loaded.name), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, ctx.getString(R.string.slot_loaded_toast, slot.id + 1, ProfileConfigStore.localizedSlotName(loaded)), Toast.LENGTH_SHORT).show()
                             }
                         }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     OpalText(
-                        text = "${slot.id + 1}. ${slot.name}",
+                        text = "${slot.id + 1}. ${ProfileConfigStore.localizedSlotName(slot)}",
                         fontSize = 12.5.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         color = if (selected) OpalPalette.AccentBlue else OpalPalette.TextPrimary,
@@ -118,7 +118,7 @@ fun ConsoleSlotsAndLayoutContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             OpalText(
-                text = stringResource(R.string.slot_current_summary, activeSlot.name, activeSlot.boundTargets.size, working.appWindowBounds.size),
+                text = stringResource(R.string.slot_current_summary, ProfileConfigStore.localizedSlotName(activeSlot), activeSlot.boundTargets.size, working.appWindowBounds.size),
                 fontSize = 11.5.sp,
                 color = OpalPalette.TextSecondary,
                 modifier = Modifier.weight(1f),
@@ -228,17 +228,21 @@ fun ConsoleAdvancedSettingsSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    OpalText(text = "场景配置槽位", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    OpalText(text = stringResource(R.string.settings_slots_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(2.dp))
                     OpalText(
-                        text = "为本机、外接屏和投屏端独立保存 DPI 与窗口布局",
+                        text = stringResource(R.string.settings_slots_sub),
                         fontSize = 12.sp,
                         color = OpalPalette.TextSecondary,
                     )
                 }
                 Spacer(Modifier.width(8.dp))
                 OpalStatusBadge(
-                    label = if (storeState.hasUnsavedChanges) "槽位 ${storeState.activeSlotId + 1} · 未保存" else "槽位 ${storeState.activeSlotId + 1}/5",
+                    label = if (storeState.hasUnsavedChanges) {
+                        stringResource(R.string.settings_slot_unsaved, storeState.activeSlotId + 1)
+                    } else {
+                        "${storeState.activeSlotId + 1}/5"
+                    },
                     color = if (storeState.hasUnsavedChanges) OpalPalette.AccentAmber else OpalPalette.AccentBlue,
                 )
             }
@@ -264,22 +268,22 @@ fun ConsoleAdvancedSettingsSection(
                             )
                             .clickable {
                                 BridgeClient.switchProfileSlotAndApplyDisplayAsync(ctx, slot.id) { loaded ->
-                                    Toast.makeText(ctx, "已载入槽位 ${slot.id + 1}「${loaded.name}」", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, ctx.getString(R.string.slot_loaded_toast, slot.id + 1, ProfileConfigStore.localizedSlotName(loaded)), Toast.LENGTH_SHORT).show()
                                 }
                             }
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         OpalText(
-                            text = "${slot.id + 1}. ${slot.name}",
+                            text = "${slot.id + 1}. ${ProfileConfigStore.localizedSlotName(slot)}",
                             fontSize = 12.5.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             color = if (selected) OpalPalette.AccentBlue else OpalPalette.TextPrimary,
                             maxLines = 1,
                         )
                         val resBadge = formatSlotResolutionSummary(slot, compact = true)
-                        val dpiBadge = if (slot.globalCustomDpi > 0) "${slot.globalCustomDpi} DPI" else "自动 DPI"
+                        val dpiBadge = if (slot.globalCustomDpi > 0) "${slot.globalCustomDpi} DPI" else stringResource(R.string.slot_auto_dpi)
                         OpalText(
-                            text = "$resBadge · $dpiBadge · ${slot.appCustomDpis.size} 应用 · ${slot.savedLayout.size} 窗",
+                            text = stringResource(R.string.slot_meta_line, resBadge, dpiBadge, slot.appCustomDpis.size, slot.savedLayout.size),
                             fontSize = 10.sp,
                             color = OpalPalette.TextMuted,
                             maxLines = 1,
@@ -290,8 +294,8 @@ fun ConsoleAdvancedSettingsSection(
 
             Spacer(Modifier.height(8.dp))
             OpalSwitchRow(
-                title = "按显示设备自动匹配槽位",
-                subtitle = "切换本机、外接屏或投屏端时自动载入对应配置",
+                title = stringResource(R.string.slot_auto_match_title),
+                subtitle = stringResource(R.string.slot_auto_match_sub),
                 checked = storeState.autoMatchTargetSlot,
                 onCheckedChange = { ProfileConfigStore.setAutoMatchTargetSlot(ctx, it) },
             )
@@ -303,13 +307,13 @@ fun ConsoleAdvancedSettingsSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 OpalText(
-                    text = "当前载入：${activeSlot.name}（已绑 ${activeSlot.boundTargets.size} 台设备 · 记住 ${working.appWindowBounds.size} 窗位置）",
+                    text = stringResource(R.string.slot_current_summary, ProfileConfigStore.localizedSlotName(activeSlot), activeSlot.boundTargets.size, working.appWindowBounds.size),
                     fontSize = 11.5.sp,
                     color = OpalPalette.TextSecondary,
                     modifier = Modifier.weight(1f),
                 )
                 OpalButton(
-                    label = if (showRenameRow) "收起" else "重命名",
+                    label = stringResource(if (showRenameRow) R.string.common_collapse_short else R.string.common_rename),
                     compact = true,
                     filled = false,
                     onClick = { showRenameRow = !showRenameRow },
@@ -326,16 +330,16 @@ fun ConsoleAdvancedSettingsSection(
                     OpalTextInput(
                         value = editingProfileName,
                         onValueChange = { editingProfileName = it },
-                        placeholder = "输入槽位名称（如：客厅 4K 屏 / Mac 投屏）",
+                        placeholder = stringResource(R.string.slot_rename_placeholder),
                         modifier = Modifier.weight(1f),
                     )
                     OpalButton(
-                        label = "保存名称",
+                        label = stringResource(R.string.slot_save_name),
                         compact = true,
                         onClick = {
                             ProfileConfigStore.renameSlot(ctx, activeSlot.id, editingProfileName)
                             showRenameRow = false
-                            Toast.makeText(ctx, "已更新槽位名称", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, ctx.getString(R.string.slot_name_updated_toast), Toast.LENGTH_SHORT).show()
                         },
                     )
                 }
@@ -343,18 +347,18 @@ fun ConsoleAdvancedSettingsSection(
         }
 
         MacGlassSectionCard {
-            OpalText(text = "布局恢复与窗口记忆", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            OpalText(text = stringResource(R.string.slot_auto_restore_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
             OpalText(
-                text = "每个应用关闭时自动记住窗口大小与位置；主动退出 DeX 或应用时可选择将当前配置与布局保存到 1–5 号任意槽位",
+                text = stringResource(R.string.slot_auto_restore_sub),
                 fontSize = 12.sp,
                 color = OpalPalette.TextSecondary,
             )
             Spacer(Modifier.height(8.dp))
 
             OpalSwitchRow(
-                title = "退出弹窗默认勾选「保留当前窗口布局」",
-                subtitle = "退出时可自由切换是否保存及选择目标槽位",
+                title = stringResource(R.string.slot_keep_layout_title),
+                subtitle = stringResource(R.string.slot_keep_layout_sub),
                 checked = working.keepLayoutOnExit,
                 onCheckedChange = { ProfileConfigStore.setWorkingKeepLayoutOnExit(it) },
             )
@@ -371,14 +375,14 @@ fun ConsoleAdvancedSettingsSection(
             if (activeSlot.stageWorkspace?.enabled != true && activeSlot.savedLayout.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 OpalButton(
-                    label = "立即恢复槽位 ${activeSlot.id + 1} 已存布局 (${activeSlot.savedLayout.size}窗)",
+                    label = stringResource(R.string.slot_restore_now_btn, activeSlot.id + 1, activeSlot.savedLayout.size),
                     compact = true,
                     filled = false,
                     accent = OpalPalette.AccentEmerald,
                     enabled = status.connected,
                     onClick = {
                         BridgeClient.restoreSavedLayoutAsync(activeSlot, status.canvasWidth, status.canvasHeight) { count ->
-                            Toast.makeText(ctx, "已恢复 $count 个窗口", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, ctx.getString(R.string.slot_restored_toast, count), Toast.LENGTH_SHORT).show()
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -481,14 +485,14 @@ fun QuickSlotSwitcherStrip(
                         )
                         .clickable {
                             BridgeClient.switchProfileSlotAndApplyDisplayAsync(ctx, slot.id) { loaded ->
-                                Toast.makeText(ctx, ctx.getString(R.string.slot_switched_toast, slot.id + 1, loaded.name), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, ctx.getString(R.string.slot_switched_toast, slot.id + 1, ProfileConfigStore.localizedSlotName(loaded)), Toast.LENGTH_SHORT).show()
                             }
                             onSlotSelected?.invoke(slot.id)
                         }
                         .padding(horizontal = if (compact) 9.dp else 10.dp, vertical = if (compact) 5.dp else 6.dp),
                 ) {
                     OpalText(
-                        text = "${slot.id + 1}. ${slot.name}",
+                        text = "${slot.id + 1}. ${ProfileConfigStore.localizedSlotName(slot)}",
                         fontSize = if (compact) 11.sp else 11.5.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         color = if (selected) OpalPalette.AccentBlue else OpalPalette.TextPrimary,

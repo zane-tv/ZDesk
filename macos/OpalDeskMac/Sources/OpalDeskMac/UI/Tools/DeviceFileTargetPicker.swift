@@ -6,27 +6,40 @@ struct DeviceFileTargetPicker: View {
     @Environment(\.openWindow) private var openWindow
     var allowSelection: Bool = true
 
+    private var selectionBinding: Binding<String> {
+        Binding(
+            get: { model.fileDeviceFingerprint ?? "" },
+            set: { model.selectFileDevice($0) }
+        )
+    }
+
+    @ViewBuilder
+    private var devicePicker: some View {
+        Picker(OpalL10n.text("files.device.target"), selection: selectionBinding) {
+            Text(OpalL10n.text("files.device.choose")).tag("")
+            ForEach(model.fileDeviceChoices) { device in
+                let online = model.backgroundDevices.contains { $0.id == device.id && $0.state.isConnected }
+                let statusKey = model.isCastingDevice(device.id)
+                    ? "files.device.casting"
+                    : (online ? "files.device.online" : "files.device.offline")
+                let label = "\(device.name) · \(OpalL10n.text(statusKey)) · \(device.id.prefix(8))"
+                Text(label).tag(device.id)
+            }
+            if let selected = model.fileDeviceFingerprint,
+               !model.fileDeviceChoices.contains(where: { $0.id == selected }) {
+                Text(model.fileDeviceName).tag(selected)
+            }
+        }
+        .labelsHidden()
+        .frame(minWidth: 140, idealWidth: 190, maxWidth: 230)
+        .disabled(!allowSelection || !model.canSwitchFileDevice)
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "iphone")
                 .foregroundStyle(.secondary)
-            Picker(OpalL10n.text("files.device.target"), selection: Binding(
-                get: { model.fileDeviceFingerprint ?? "" },
-                set: { model.selectFileDevice($0) }
-            )) {
-                Text(OpalL10n.text("files.device.choose")).tag("")
-                ForEach(model.fileDeviceChoices) { device in
-                    let online = model.backgroundDevices.contains { $0.id == device.id && $0.state.isConnected }
-                    Text(device.name + " · " + OpalL10n.text(model.isCastingDevice(device.id) ? "files.device.casting" : (online ? "files.device.online" : "files.device.offline")) + " · " + String(device.id.prefix(8))).tag(device.id)
-                }
-                if let selected = model.fileDeviceFingerprint,
-                   !model.fileDeviceChoices.contains(where: { $0.id == selected }) {
-                    Text(model.fileDeviceName).tag(selected)
-                }
-            }
-            .labelsHidden()
-            .frame(minWidth: 140, idealWidth: 190, maxWidth: 230)
-            .disabled(!allowSelection || !model.canSwitchFileDevice)
+            devicePicker
             Circle().fill(model.isFileDeviceConnected ? Color.green : Color.secondary)
                 .frame(width: 7, height: 7)
             Text(OpalL10n.text(model.isFileDeviceConnected ? "files.device.online" : "files.device.offline"))

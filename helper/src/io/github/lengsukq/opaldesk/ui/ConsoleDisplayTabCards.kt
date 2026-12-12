@@ -515,14 +515,14 @@ internal fun ConsolePeripheralsWallpaperCard(
         Spacer(Modifier.height(8.dp))
         val themes = if (isDark) {
             listOf(
-                stringResource(R.string.display_wp_dark_0) to listOf(Color(0xFF142842), Color(0xFF2A9D8F)),
+                stringResource(R.string.display_wp_dark_0) to listOf(Color(0xFF091022), Color(0xFF2563EB), Color(0xFF60A5FA)),
                 stringResource(R.string.display_wp_dark_1) to listOf(Color(0xFF2B2752), Color(0xFFE07A5F)),
                 stringResource(R.string.display_wp_dark_2) to listOf(Color(0xFF0E293D), Color(0xFF38BDF8)),
                 stringResource(R.string.display_wp_dark_3) to listOf(Color(0xFF1C1F26), Color(0xFF4B5563)),
             )
         } else {
             listOf(
-                stringResource(R.string.display_wp_light_0) to listOf(Color(0xFFC8DEFB), Color(0xFF60A5FA)),
+                stringResource(R.string.display_wp_light_0) to listOf(Color(0xFF0B142A), Color(0xFF2563EB), Color(0xFF93C5FD)),
                 stringResource(R.string.display_wp_light_1) to listOf(Color(0xFFFBDCE8), Color(0xFFF472B6)),
                 stringResource(R.string.display_wp_light_2) to listOf(Color(0xFFBFE7F4), Color(0xFF38BDF8)),
                 stringResource(R.string.display_wp_light_3) to listOf(Color(0xFFE9EEF6), Color(0xFFCBD5E1)),

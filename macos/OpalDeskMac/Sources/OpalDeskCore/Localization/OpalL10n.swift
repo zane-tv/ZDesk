@@ -4,22 +4,25 @@ import os
 /// User-selectable display language preference persisted in `PreferencesStore`.
 public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case system = "system"
-    case zhHans = "zh-Hans"
+    case vi = "vi"
     case en = "en"
+    case zhHans = "zh-Hans"
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
         case .system: return OpalL10n.text("lang.system")
-        case .zhHans: return "简体中文"
+        case .vi: return "Tiếng Việt"
         case .en: return "English"
+        case .zhHans: return "简体中文"
         }
     }
 }
 
-/// Concrete resolved locale supported by OpalDesk (`en` canonical default or `zh-Hans`).
+/// Concrete resolved locale supported by ZDesk (`vi`, `en` canonical default, or `zh-Hans`).
 public enum ResolvedLanguage: String, CaseIterable, Sendable {
+    case vi = "vi"
     case en = "en"
     case zhHans = "zh-Hans"
 
@@ -30,7 +33,7 @@ public enum ResolvedLanguage: String, CaseIterable, Sendable {
     }
 }
 
-/// Single Source of Truth for OpalDesk macOS localization (Swift 6 strict-concurrency safe).
+/// Single Source of Truth for ZDesk macOS localization (Swift 6 strict-concurrency safe).
 public enum OpalL10n {
     public static let resourceBundleName = "OpalDeskMac_OpalDeskCore"
 
@@ -42,15 +45,18 @@ public enum OpalL10n {
         set { preferenceLock.withLock { $0 = newValue } }
     }
 
-    /// Pure, deterministic locale resolver following `docs/I18N_SPEC.md`:
+    /// Pure, deterministic locale resolver:
+    /// - Explicit `.vi` -> `.vi`
     /// - Explicit `.zhHans` -> `.zhHans`
     /// - Explicit `.en` -> `.en`
-    /// - `.system` -> inspects primary preferred language tag; any `zh*` (case-insensitive) -> `.zhHans`, else `.en`.
+    /// - `.system` -> inspects primary preferred language tag; `vi*` -> `.vi`, `zh*` -> `.zhHans`, else `.en`.
     public static func resolveLanguage(
         preference: AppLanguage,
         preferredLanguages: [String] = Locale.preferredLanguages
     ) -> ResolvedLanguage {
         switch preference {
+        case .vi:
+            return .vi
         case .zhHans:
             return .zhHans
         case .en:
@@ -61,6 +67,9 @@ public enum OpalL10n {
                 .first { !$0.isEmpty }
             guard let primary else { return .en }
             let normalized = primary.lowercased()
+            if normalized == "vi" || normalized.hasPrefix("vi-") || normalized.hasPrefix("vi_") {
+                return .vi
+            }
             if normalized == "zh" || normalized.hasPrefix("zh-") || normalized.hasPrefix("zh_") {
                 return .zhHans
             }
@@ -69,7 +78,7 @@ public enum OpalL10n {
     }
 
     /// Safe resource bundle lookup that works both in SwiftPM (`Bundle.module`) and inside a
-    /// standalone packaged `OpalDesk.app/Contents/Resources/OpalDeskMac_OpalDeskCore.bundle`.
+    /// standalone packaged `ZDesk.app/Contents/Resources/OpalDeskMac_OpalDeskCore.bundle`.
     public static var resourceBundle: Bundle {
         if let mainResources = Bundle.main.resourceURL {
             let packagedURL = mainResources.appendingPathComponent("\(resourceBundleName).bundle")

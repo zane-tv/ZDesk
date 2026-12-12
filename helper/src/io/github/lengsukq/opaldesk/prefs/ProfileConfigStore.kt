@@ -146,6 +146,27 @@ object ProfileConfigStore {
         WorkspaceProfileConfig(id = 4, name = "自定义方案 5"),
     )
 
+    /**
+     * Maps untouched default slot names into the active UI locale while preserving any
+     * custom name renamed by the user.
+     */
+    fun localizedSlotName(
+        slot: WorkspaceProfileConfig,
+        languageTag: String = OpalLocalePolicy.currentEffectiveTag(),
+    ): String {
+        val raw = slot.name.trim()
+        if (languageTag == OpalLocalePolicy.LANG_ZH_CN) return raw
+        val isVi = languageTag == OpalLocalePolicy.LANG_VI
+        return when (raw) {
+            "本机桌面" -> if (isVi) "Bàn làm việc máy" else "Local Desktop"
+            "外接显示器" -> if (isVi) "Màn hình rời" else "External Monitor"
+            "投屏电脑 / Mac" -> if (isVi) "Truyền PC / Mac" else "PC / Mac Cast"
+            "投屏平板 / 手机" -> if (isVi) "Truyền Máy tính bảng" else "Tablet / Phone Cast"
+            "自定义方案 5" -> if (isVi) "Hồ sơ tùy chỉnh 5" else "Custom Slot 5"
+            else -> raw
+        }
+    }
+
     fun clampDpiOrAuto(dpi: Int): Int =
         if (dpi <= 0) 0 else dpi.coerceIn(MIN_DPI, MAX_DPI)
 

@@ -65,7 +65,7 @@ data class OpalGuideUiState(
  * fallback for OpalDesk's hot-updateable in-desktop Feature Guide (`site/guide.json`).
  */
 object OpalGuidePolicy {
-    const val GITHUB_REPO_URL = "https://github.com/lengsukq/OpalDesk"
+    const val GITHUB_REPO_URL = "https://github.com/zane-tv/ZDesk"
     const val GITHUB_PAGES_HOME_URL = "https://lengsukq.github.io/OpalDesk/"
     const val GITHUB_PAGES_GUIDE_URL = "https://lengsukq.github.io/OpalDesk/guide.json"
     const val RAW_GITHUB_GUIDE_URL =

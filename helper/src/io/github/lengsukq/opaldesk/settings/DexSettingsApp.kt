@@ -232,7 +232,7 @@ internal fun DexSettingsOverlay(
                 ) {
                     OpalGlyphIcon(glyph = ChromeGlyph.CONTROL_CENTER, tint = OpalPalette.TextSecondary, size = 14.dp)
                     Spacer(Modifier.width(7.dp))
-                    OpalText(text = if (isZh) "设置" else "Settings",
+                    OpalText(text = dexCopy(isZh, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
                         fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
                 if (swapHeaderButtons) {
@@ -249,7 +249,7 @@ internal fun DexSettingsOverlay(
                 DexSettingsLayoutMode.EXPANDED_PC,
                 DexSettingsLayoutMode.MEDIUM_TABLET,
                 -> {
-                    val sidebarWidth = if (layoutMode == DexSettingsLayoutMode.EXPANDED_PC) 214.dp else 172.dp
+                    val sidebarWidth = if (layoutMode == DexSettingsLayoutMode.EXPANDED_PC) 244.dp else 188.dp
                     DexSettingsDualPaneLayout(
                         sidebarWidth = sidebarWidth,
                         isZh = isZh,
@@ -360,7 +360,7 @@ private fun DexSettingsDualPaneLayout(
                     size = 28.dp,
                 )
                 OpalText(
-                    text = if (isZh) "DeX 设置" else "DeX Settings",
+                    text = dexCopy(isZh, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
                     fontSize = 15.5.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -378,7 +378,7 @@ private fun DexSettingsDualPaneLayout(
                 DexSettingResultList(searchResults, isZh, onSelectResult)
                 if (categories.isEmpty()) {
                     OpalText(
-                        text = if (isZh) "未找到匹配分类" else "No matching categories",
+                        text = dexCopy(isZh, "Không có danh mục khớp", "未找到匹配分类", "No matching categories"),
                         fontSize = 12.sp,
                         color = OpalPalette.TextMuted,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
@@ -470,7 +470,7 @@ private fun DexSettingsPhoneLayout(
                         size = 30.dp,
                     )
                     OpalText(
-                        text = if (isZh) "DeX 设置" else "DeX Settings",
+                        text = dexCopy(isZh, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -491,7 +491,7 @@ private fun DexSettingsPhoneLayout(
                 DexSettingResultList(searchResults, isZh, onSelectResult)
                 if (categories.isEmpty()) {
                     OpalText(
-                        text = if (isZh) "未找到匹配分类，试试其他关键词" else "No matching categories found",
+                        text = dexCopy(isZh, "Không tìm thấy mục phù hợp", "未找到匹配分类，试试其他关键词", "No matching categories found"),
                         fontSize = 13.sp,
                         color = OpalPalette.TextMuted,
                         modifier = Modifier.padding(vertical = 20.dp),
@@ -523,7 +523,7 @@ private fun DexSettingsPhoneLayout(
                     modifier = Modifier.weight(1f),
                 ) {
                     OpalButton(
-                        label = if (isZh) "← 设置" else "← Settings",
+                        label = dexCopy(isZh, "← Cài đặt", "← 设置", "← Settings"),
                         compact = true,
                         filled = false,
                         accent = OpalPalette.AccentBlue,
@@ -613,7 +613,7 @@ private fun DexSettingsCategoryContent(
 @Composable
 private fun DexSettingResultList(results: List<DexSettingResult>, isZh: Boolean, onSelect: (DexSettingResult) -> Unit) {
     if (results.isEmpty()) return
-    OpalText(text = if (isZh) "设置项" else "Matching settings", color = OpalPalette.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(6.dp))
+    OpalText(text = dexCopy(isZh, "Mục cài đặt khớp", "设置项", "Matching settings"), color = OpalPalette.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(6.dp))
     results.forEach { result ->
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(OpalPalette.GlassSurface)
             .desktopMotionClick { onSelect(result) }.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -759,15 +759,15 @@ internal fun DexSettingsInlineChip(
 
 private fun settingsNavigationGroups(categories: List<DexSettingsCategory>, isZh: Boolean): List<Pair<String, List<DexSettingsCategory>>> =
     listOf(
-        (if (isZh) "个性化" else "Personalization") to listOf(DexSettingsCategory.APPEARANCE, DexSettingsCategory.THEME, DexSettingsCategory.DOCK),
-        (if (isZh) "工作空间" else "Workspace") to listOf(DexSettingsCategory.WINDOWS, DexSettingsCategory.DISPLAY_CAST, DexSettingsCategory.INPUT_IME, DexSettingsCategory.AUDIO),
-        (if (isZh) "系统" else "System") to listOf(DexSettingsCategory.PLUGINS, DexSettingsCategory.SYSTEM_DIAG, DexSettingsCategory.ABOUT),
+        dexCopy(isZh, "Cá nhân hóa", "个性化", "Personalization") to listOf(DexSettingsCategory.APPEARANCE, DexSettingsCategory.THEME, DexSettingsCategory.DOCK),
+        dexCopy(isZh, "Không gian làm việc", "工作空间", "Workspace") to listOf(DexSettingsCategory.WINDOWS, DexSettingsCategory.DISPLAY_CAST, DexSettingsCategory.INPUT_IME, DexSettingsCategory.AUDIO),
+        dexCopy(isZh, "Hệ thống", "系统", "System") to listOf(DexSettingsCategory.PLUGINS, DexSettingsCategory.SYSTEM_DIAG, DexSettingsCategory.ABOUT),
     ).map { (heading, entries) -> heading to entries.filter { it in categories } }.filter { it.second.isNotEmpty() }
 
 @Composable
 private fun SettingsSearchField(query: String, onChange: (String) -> Unit, isZh: Boolean) {
     OpalTextInput(value = query, onValueChange = onChange,
-        placeholder = if (isZh) "搜索设置" else "Search settings", modifier = Modifier.fillMaxWidth(),
+        placeholder = dexCopy(isZh, "Tìm cài đặt", "搜索设置", "Search settings"), modifier = Modifier.fillMaxWidth(),
         leading = { OpalGlyphIcon(ChromeGlyph.SEARCH, tint = OpalPalette.TextMuted, size = 15.dp) },
         trailing = if (query.isEmpty()) null else ({ OpalGlyphButton(ChromeGlyph.CLOSE, size = 20.dp, onClick = { onChange("") }) }),
     )

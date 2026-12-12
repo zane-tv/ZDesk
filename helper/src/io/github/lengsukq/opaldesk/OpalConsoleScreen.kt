@@ -709,7 +709,7 @@ private fun buildConsoleSpotlightState(
         notifAccessGranted = notifAccessGranted,
         callControlEnabled = callControlEnabled,
         bleNearbyEnabled = bleNearbyEnabled,
-        slotSummary = stringResource(R.string.settings_slot_named, profileState.activeSlotId + 1, activeSlot.name.take(6)),
+        slotSummary = stringResource(R.string.settings_slot_named, profileState.activeSlotId + 1, ProfileConfigStore.localizedSlotName(activeSlot).take(12)),
         audioSummary = stringResource(if (audioRouteMode == BridgeProtocol.AudioRoute.SPLIT_BY_APP) R.string.settings_audio_sum_split else R.string.settings_audio_sum_all),
         usbTetherEnabled = usbTetherEnabled,
         inputBackendSummary = stringResource(R.string.settings_engine_lowlevel_summary, backendShort, effectiveQuota),

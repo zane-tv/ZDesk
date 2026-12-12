@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="air_mouse_title">Chuột bay</string>
+    <string name="air_mouse_back_trackpad">Bàn di chuột</string>
+    <string name="air_mouse_start">Bắt đầu</string>
+    <string name="air_mouse_pause">Tạm dừng</string>
+    <string name="air_mouse_recenter">Căn giữa lại</string>
+    <string name="air_mouse_active">Đang điều khiển chuyển động</string>
+    <string name="air_mouse_paused">Đã tạm dừng chuyển động</string>
+    <string name="air_mouse_unavailable">Không có cảm biến chuyển động</string>
+    <string name="air_mouse_disconnected">Đã ngắt kết nối Bàn làm việc</string>
+    <string name="air_mouse_left">Chuột trái</string>
+    <string name="air_mouse_right">Chuột phải</string>
+    <string name="air_mouse_wheel">Cuộn trang</string>
+    <string name="air_mouse_speed">Độ nhạy</string>
+    <string name="air_mouse_hint">Xoay điện thoại để di chuyển con trỏ. Giữ Chuột trái để kéo thả.</string>
+</resources>

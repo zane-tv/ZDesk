@@ -13,8 +13,8 @@ private struct CastMacRelease: Sendable {
 }
 
 private enum CastMacUpdate {
-    static let repo = "https://github.com/lengsukq/OpalDesk/releases/download/"
-    static let api = URL(string: "https://api.github.com/repos/lengsukq/OpalDesk/releases?per_page=100")!
+    static let repo = "https://github.com/zane-tv/ZDesk/releases/download/"
+    static let api = URL(string: "https://api.github.com/repos/zane-tv/ZDesk/releases?per_page=100")!
     static let hosts: Set<String> = ["github.com", "api.github.com", "objects.githubusercontent.com",
         "release-assets.githubusercontent.com", "github-releases.githubusercontent.com"]
 
@@ -36,7 +36,7 @@ private enum CastMacUpdate {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 900
-        config.httpAdditionalHeaders = ["User-Agent": "OpalCast-macOS"]
+        config.httpAdditionalHeaders = ["User-Agent": "ZDesk-macOS"]
         return URLSession(configuration: config, delegate: CastUpdateRedirectGuard(), delegateQueue: nil)
     }
 
@@ -74,7 +74,7 @@ private enum CastMacUpdate {
         for release in releases where !release.draft && !release.prerelease {
             guard let candidate = version(release.tag_name),
                   bestVersion.lexicographicallyPrecedes(candidate) else { continue }
-            let name = "OpalCast_\(release.tag_name)-macos.zip"
+            let name = "ZDesk_\(release.tag_name)-macos.zip"
             let expected = repo + release.tag_name + "/" + name
             for asset in release.assets where asset.name == name && asset.browser_download_url == expected {
                 guard let url = URL(string: expected), let digest = asset.digest,
@@ -131,7 +131,7 @@ private enum CastMacUpdate {
         let folder = try FileManager.default.url(for: .downloadsDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         let destination = folder.appendingPathComponent(release.name)
         let unique = FileManager.default.fileExists(atPath: destination.path)
-            ? folder.appendingPathComponent("OpalCast-\(UUID().uuidString).zip") : destination
+            ? folder.appendingPathComponent("ZDesk-\(UUID().uuidString).zip") : destination
         try FileManager.default.moveItem(at: temp, to: unique)
         return unique
     }
@@ -157,12 +157,14 @@ struct CastUpdateView: View {
     private var current: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
     }
-    private func t(_ zh: String, _ en: String) -> String {
-        locale.identifier.hasPrefix("zh") ? zh : en
+    private func t(_ vi: String, _ zh: String, _ en: String) -> String {
+        if locale.identifier.lowercased().hasPrefix("vi") { return vi }
+        if locale.identifier.lowercased().hasPrefix("zh") { return zh }
+        return en
     }
 
     var body: some View {
-        OpalSettingsGroup(title: t("软件更新", "Software update")) {
+        OpalSettingsGroup(title: t("Cập nhật phần mềm", "软件更新", "Software update")) {
             VStack(alignment: .leading, spacing: OpalSpacing.md) {
                 HStack(spacing: OpalSpacing.md) {
                     OpalIconBadge(
@@ -174,7 +176,7 @@ struct CastUpdateView: View {
                     )
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: OpalSpacing.sm) {
-                            Text("OpalCast").font(.headline)
+                            Text("ZDesk").font(.headline)
                             StatusBadgeView(text: "v\(current)", color: OpalFluidPalette.brandBlue)
                         }
                         if !status.isEmpty {
@@ -187,10 +189,10 @@ struct CastUpdateView: View {
                     if busy {
                         if let percent { ProgressView(value: Double(percent), total: 100).frame(width: 75) }
                         else { ProgressView().controlSize(.small) }
-                        Button(t("取消", "Cancel")) { work?.cancel() }
+                        Button(t("Hủy", "取消", "Cancel")) { work?.cancel() }
                             .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
                     } else {
-                        Button(t("检查更新", "Check for updates")) { check() }
+                        Button(t("Kiểm tra cập nhật", "检查更新", "Check for updates")) { check() }
                             .buttonStyle(OpalLiquidButtonStyle(variant: .prominent, size: .small, isPill: true))
                     }
                 }
@@ -205,7 +207,7 @@ struct CastUpdateView: View {
                                 color: OpalFluidPalette.brandCyan
                             )
                             Spacer()
-                            Button(t("下载更新", "Download update")) { download(release) }
+                            Button(t("Tải bản cập nhật", "下载更新", "Download update")) { download(release) }
                                 .buttonStyle(OpalLiquidButtonStyle(variant: .emerald, size: .small, isPill: true))
                                 .disabled(busy)
                         }
@@ -228,7 +230,7 @@ struct CastUpdateView: View {
                 if let downloaded {
                     HStack {
                         Spacer()
-                        Button(t("在 Finder 中查看", "Show in Finder")) {
+                        Button(t("Mở trong Finder", "在 Finder 中查看", "Show in Finder")) {
                             NSWorkspace.shared.activateFileViewerSelecting([downloaded])
                         }
                         .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
@@ -243,14 +245,14 @@ struct CastUpdateView: View {
     private func check() {
         busy = true
         release = nil
-        status = t("正在检查…", "Checking…")
+        status = t("Đang kiểm tra…", "正在检查…", "Checking…")
         work = Task {
             defer { busy = false; work = nil }
             do {
                 release = try await CastMacUpdate.latest(current: current)
-                status = release == nil ? t("未找到适用的新稳定版本。", "No newer compatible stable release.") : ""
+                status = release == nil ? t("Chưa có phiên bản ổn định mới hơn.", "未找到适用的新稳定版本。", "No newer compatible stable release.") : ""
             } catch {
-                status = Task.isCancelled ? t("已取消", "Cancelled") : t("检查失败：", "Check failed: ") + error.localizedDescription
+                status = Task.isCancelled ? t("Đã hủy", "已取消", "Cancelled") : t("Kiểm tra thất bại: ", "检查失败：", "Check failed: ") + error.localizedDescription
             }
         }
     }
@@ -259,16 +261,16 @@ struct CastUpdateView: View {
         busy = true
         percent = 0
         downloaded = nil
-        status = t("正在下载并校验…", "Downloading and verifying…")
+        status = t("Đang tải xuống và xác minh…", "正在下载并校验…", "Downloading and verifying…")
         work = Task {
             defer { busy = false; work = nil; percent = nil }
             do {
                 downloaded = try await CastMacUpdate.download(release) { value in
                     await MainActor.run { percent = value }
                 }
-                status = t("校验通过。请解压 ZIP，退出 OpalCast 后替换应用。", "Verified. Extract the ZIP and replace OpalCast after quitting.")
+                status = t("Đã xác minh thành công. Giải nén ZIP, thoát ZDesk rồi thay thế ứng dụng.", "校验通过。请解压 ZIP，退出 ZDesk 后替换应用。", "Verified. Extract the ZIP and replace ZDesk after quitting.")
             } catch {
-                status = Task.isCancelled ? t("已取消", "Cancelled") : t("下载失败：", "Download failed: ") + error.localizedDescription
+                status = Task.isCancelled ? t("Đã hủy", "已取消", "Cancelled") : t("Tải thất bại: ", "下载失败：", "Download failed: ") + error.localizedDescription
             }
         }
     }

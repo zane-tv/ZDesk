@@ -17,27 +17,27 @@
     <string name="usb_adb_launch_failed">Could not open the receiver. Update the receiving app, unlock the device, then reconnect.</string>
     <string name="usb_adb_error">Connection stopped or failed. Reconnect the cable or turn this option off and on.</string>
     <!-- Core App, Shortcuts, Quick Tiles & IME (14 canonical keys preserved) -->
-    <string name="app_name">OpalDesk</string>
-    <string name="shortcut_workstation_short">Enter DeX</string>
-    <string name="shortcut_workstation_long">Enter OpalDesk Desktop Workstation</string>
-    <string name="shortcut_landscape_short">Landscape DeX</string>
-    <string name="shortcut_landscape_long">Force Landscape DeX Desktop</string>
+    <string name="app_name">ZDesk</string>
+    <string name="shortcut_workstation_short">Enter ZDesk</string>
+    <string name="shortcut_workstation_long">Enter ZDesk Desktop Workstation</string>
+    <string name="shortcut_landscape_short">Landscape ZDesk</string>
+    <string name="shortcut_landscape_long">Force Landscape ZDesk Desktop</string>
     <string name="shortcut_activate_short">Activate Engine</string>
     <string name="shortcut_activate_long">Open Multi-Window Engine Activation</string>
     <string name="shortcut_console_short">Console</string>
-    <string name="shortcut_console_long">Open OpalDesk Console</string>
-    <string name="tile_enter_dex_label">OpalDesk Desktop</string>
+    <string name="shortcut_console_long">Open ZDesk Console</string>
+    <string name="tile_enter_dex_label">ZDesk Desktop</string>
     <string name="tile_host_screen_label">Host Screen Off</string>
     <string name="tile_wifi_share_label">Wireless Share</string>
-    <string name="opaldesk_ime_label">OpalDesk Channel IME</string>
-    <string name="opaldesk_ime_subtype_label">OpalDesk Direct Input Channel</string>
+    <string name="opaldesk_ime_label">ZDesk Channel IME</string>
+    <string name="opaldesk_ime_subtype_label">ZDesk Direct Input Channel</string>
 
     <!-- Manifest Activity & Service Labels -->
-    <string name="activity_desktop_label">OpalDesk Desktop Workstation</string>
-    <string name="activity_external_desktop_label">OpalDesk External Workstation</string>
-    <string name="activity_remote_trackpad_label">OpalDesk Cast Trackpad</string>
-    <string name="activity_peer_cast_viewer_label">OpalDesk Cast Receiver</string>
-    <string name="service_notification_listener_label">OpalDesk Notification Bridge</string>
+    <string name="activity_desktop_label">ZDesk Desktop Workstation</string>
+    <string name="activity_external_desktop_label">ZDesk External Workstation</string>
+    <string name="activity_remote_trackpad_label">ZDesk Trackpad</string>
+    <string name="activity_peer_cast_viewer_label">ZDesk Cast Receiver</string>
+    <string name="service_notification_listener_label">ZDesk Notification Bridge</string>
 
     <!-- Common Labels & Actions -->
     <string name="common_close">Close</string>
@@ -81,8 +81,9 @@
 
     <!-- Language Selector -->
     <string name="lang_section_title">Language</string>
-    <string name="lang_section_subtitle">Choose display language for OpalDesk Console and DeX Workstation</string>
+    <string name="lang_section_subtitle">Choose display language for ZDesk Console and Desktop Workstation</string>
     <string name="lang_option_system">Follow System</string>
+    <string name="lang_option_vi">Tiếng Việt</string>
     <string name="lang_option_zh_cn">简体中文</string>
     <string name="lang_option_en">English</string>
     <string name="lang_applied_toast">Language updated</string>
@@ -130,8 +131,8 @@
     <string name="toast_activate_engine_first">Please activate the multi-window engine first</string>
     <string name="blackout_overlay_title">Host Screen Off (Power Saver)</string>
     <string name="blackout_overlay_hint">Double-tap anywhere or press volume key to wake</string>
-    <string name="exit_app_title">Quit OpalDesk</string>
-    <string name="exit_app_title_question">Quit OpalDesk?</string>
+    <string name="exit_app_title">Quit ZDesk</string>
+    <string name="exit_app_title_question">Quit ZDesk?</string>
     <string name="exit_app_subtitle_base">Stops the multi-window daemon, casting, and background services, then exits completely.</string>
     <string name="exit_app_subtitle_windows"> %1$d open window(s) can be saved to a slot below before exiting.</string>
     <string name="exit_app_save_and_exit">Save &amp; Quit</string>
@@ -196,7 +197,7 @@
     <string name="dash_touch_blocked_desc">Cross-display touch is blocked by the OS. Enable \"USB Debugging (Security Settings)\" in Developer Options and reconnect.</string>
     <string name="dash_touch_troubleshoot_desc">If taps don\'t work in DeX, enable \"USB Debugging (Security Settings)\" in Developer Options or switch to /dev/uhid in Settings.</string>
     <string name="dash_touch_open_settings">Settings</string>
-    <string name="dash_complete_exit_btn">Quit OpalDesk</string>
+    <string name="dash_complete_exit_btn">Quit ZDesk</string>
     <string name="dash_complete_exit_sub">Stop engine daemon first, then exit completely</string>
 
     <!-- Interconnect Card -->
@@ -349,11 +350,11 @@
     <string name="display_wallpaper_restore_preset">Restore Preset</string>
     <string name="display_wallpaper_restored_toast">Restored preset wallpaper</string>
     <string name="display_wallpaper_pick_gallery">Choose Image or Video</string>
-    <string name="display_wp_dark_0">Sequoia Deep</string>
+    <string name="display_wp_dark_0">ZDesk Sapphire</string>
     <string name="display_wp_dark_1">Sonoma Dusk</string>
     <string name="display_wp_dark_2">Arctic Glacier</string>
     <string name="display_wp_dark_3">Obsidian Night</string>
-    <string name="display_wp_light_0">Clear Sky</string>
+    <string name="display_wp_light_0">ZDesk Sapphire</string>
     <string name="display_wp_light_1">Morning Mist</string>
     <string name="display_wp_light_2">Glacier Dew</string>
     <string name="display_wp_light_3">Frost White</string>
@@ -484,7 +485,7 @@
     <string name="settings_btn_view_download">View Download</string>
     <string name="settings_btn_install_ver">Install %1$s</string>
     <string name="settings_btn_check_update">Check Updates</string>
-    <string name="settings_guide_row_title">OpalDesk Feature Guide</string>
+    <string name="settings_guide_row_title">ZDesk Feature Guide</string>
     <string name="settings_guide_row_sub">Feature tour, shortcut tips &amp; troubleshooting · Cloud hot-update</string>
     <string name="settings_guide_open_btn">Open Guide</string>
     <string name="settings_advanced_section">Advanced &amp; Engine Settings</string>
@@ -577,7 +578,7 @@
     <string name="slot_exit_saving">Saving…</string>
 
     <!-- Activation Modal -->
-    <string name="activation_title">Activate OpalDesk Multi-Window Engine</string>
+    <string name="activation_title">Activate ZDesk Multi-Window Engine</string>
     <string name="activation_subtitle">95%+ features run rootlessly (ADB Shell uid=2000) across Android 11–17</string>
     <string name="activation_tab_wireless">Wireless ADB</string>
     <string name="activation_tab_web">Web Activate</string>
@@ -809,7 +810,7 @@
     <string name="taskbar_recents">Overview</string>
     <string name="taskbar_fullscreen">Fullscreen</string>
     <string name="taskbar_ext_workstation">External Workstation</string>
-    <string name="taskbar_workstation">Desktop Workstation</string>
+    <string name="taskbar_workstation">ZDesk Workstation</string>
     <string name="taskbar_dnd_short">DND</string>
     <string name="taskbar_drawer_search">Search apps (Tap to launch · Right-click/hold to pin)</string>
     <string name="taskbar_profile_auto">Auto</string>
@@ -873,7 +874,7 @@
     <string name="taskbar_cc_pick_gallery">From Gallery…</string>
     <string name="taskbar_cc_guide">Guide</string>
     <string name="taskbar_cc_console">Console</string>
-    <string name="taskbar_cc_exit_dex">Exit DeX</string>
+    <string name="taskbar_cc_exit_dex">Exit ZDesk</string>
     <string name="taskbar_ctx_focus">Focus / Restore Window</string>
     <string name="taskbar_ctx_launch">Launch App</string>
     <string name="taskbar_ctx_custom_dpi">App display settings…</string>
@@ -897,13 +898,13 @@
     <string name="taskbar_desktop_tiling">Quick Tiling (2 / 3 / 4 Cols…)</string>
     <string name="taskbar_desktop_dock">Customize Bottom Dock…</string>
     <string name="taskbar_desktop_drawer">Open App Drawer</string>
-    <string name="taskbar_desktop_guide">Open OpalDesk Guide</string>
+    <string name="taskbar_desktop_guide">Open ZDesk Guide</string>
     <string name="taskbar_desktop_restore_guide">Restore \"Guide\" Desktop Icon</string>
     <string name="taskbar_desktop_to_light">Switch to Light Glass</string>
     <string name="taskbar_desktop_to_dark">Switch to Dark Glass</string>
     <string name="taskbar_desktop_hide_trackpad">Close Phone Trackpad</string>
     <string name="taskbar_desktop_show_trackpad">Show Phone Trackpad</string>
-    <string name="taskbar_desktop_open_console">Open OpalDesk Console</string>
+    <string name="taskbar_desktop_open_console">Open ZDesk Console</string>
     <string name="taskbar_fs_exit">Exit Fullscreen</string>
     <string name="taskbar_fs_rotate">Rotate</string>
     <string name="taskbar_fs_desktop">Desktop</string>
@@ -1009,7 +1010,7 @@
     <string name="trackpad_touch_speed">Touch Speed</string>
     <string name="trackpad_ime_placeholder">Type text to send to the focused external window…</string>
     <string name="trackpad_send_to_window">Send</string>
-    <string name="trackpad_surface_title">DeX Precision Trackpad · Bluetooth/USB Mouse Ready</string>
+    <string name="trackpad_surface_title">ZDesk Precision Trackpad · Bluetooth/USB Mouse Ready</string>
     <string name="trackpad_surface_gestures">1-finger move · Tap left-click · Double-tap drag\n2-finger scroll · 2-finger tap back</string>
     <string name="trackpad_left_dragging">Left Held · Dragging</string>
     <string name="trackpad_left_drag_hint">Left · Hold to Drag</string>
@@ -1019,6 +1020,19 @@
     <string name="trackpad_left_held">Left Held</string>
     <string name="trackpad_left_short">Left · Drag</string>
     <string name="trackpad_screen_off_btn">Screen Off</string>
+    <string name="trackpad_badge_wireless_tv">Wireless TV</string>
+    <string name="trackpad_badge_external_ext">External Display</string>
+    <string name="trackpad_badge_fullbleed">Full-Bleed</string>
+    <string name="trackpad_exit_external">Exit Monitor</string>
+    <string name="trackpad_exit_cast">Disconnect Cast</string>
+    <string name="trackpad_peer_fallback">Receiver</string>
+    <string name="slot_default_local">Local Desktop</string>
+    <string name="slot_default_external">External Monitor</string>
+    <string name="transport_wired_ext">Wired Monitor</string>
+    <string name="transport_wireless_tv">Wireless TV</string>
+    <string name="res_preset_1080p_high">1080p High Hz</string>
+    <string name="res_preset_2k_high">2K High Hz</string>
+    <string name="res_preset_ultrawide">21:9 Ultrawide</string>
 
     <!-- Peer Cast Viewer & Floating App Service -->
     <string name="peercast_connecting_tls">Establishing TLS encrypted connection…</string>
@@ -1128,7 +1142,7 @@
     <!-- Top Menu Bar & 4-Tab Control Center -->
     <string name="topbar_migrated_top_dock_toast">Top Bar enabled — Dock moved to Bottom automatically</string>
     <string name="topbar_tile_short">Tile</string>
-    <string name="topbar_menu_dex_settings">DeX Settings…</string>
+    <string name="topbar_menu_dex_settings">ZDesk Settings…</string>
     <string name="topbar_menu_widget_store">Widget Store</string>
     <string name="topbar_menu_edit_desktop">Edit Desktop</string>
     <string name="topbar_menu_exit_edit_desktop">Done Editing Desktop</string>
@@ -1137,7 +1151,7 @@
     <string name="topbar_menu_show_top_bar">Show Top Menu Bar</string>
     <string name="topbar_menu_faq">FAQ &amp; Troubleshooting</string>
     <string name="taskbar_cc_tab_desktop">Desktop</string>
-    <string name="taskbar_cc_dex_settings">DeX Settings</string>
+    <string name="taskbar_cc_dex_settings">ZDesk Settings</string>
     <string name="taskbar_cc_phone_speaker">Local Audio</string>
     <string name="taskbar_cc_clarity">Window Clarity</string>
     <string name="taskbar_cc_clarity_compat">Compat</string>

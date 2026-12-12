@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dex_about_tagline">Bàn làm việc Android thế hệ mới</string>
+    <string name="dex_about_software">Phần mềm</string>
+    <string name="dex_about_version">Phiên bản</string>
+    <string name="dex_about_build">Mã bản dựng</string>
+    <string name="dex_about_repo">Kho mã nguồn GitHub</string>
+    <string name="dex_about_open">Mở GitHub</string>
+    <string name="dex_about_copy">Sao chép liên kết</string>
+    <string name="dex_about_copied">Đã sao chép liên kết</string>
+    <string name="dex_about_copy_failed">Không thể sao chép liên kết</string>
+    <string name="dex_about_device">Thiết bị này</string>
+    <string name="dex_about_device_hint">Máy chủ Android đang chạy ZDesk.</string>
+    <string name="dex_about_brand">Hãng sản xuất</string>
+    <string name="dex_about_model">Kiểu máy</string>
+    <string name="dex_about_android">Phiên bản Android</string>
+    <string name="dex_about_android_with_api">%1$s (API %2$d)</string>
+    <string name="dex_about_api">API %1$d</string>
+    <string name="dex_about_display">Độ phân giải Bàn làm việc</string>
+    <string name="dex_about_pixels">%1$d × %2$d px</string>
+</resources>

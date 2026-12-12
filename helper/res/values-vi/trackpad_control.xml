@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackpad_control_title">Điều khiển Bàn làm việc</string>
+    <string name="trackpad_control_settings">Cài đặt</string>
+    <string name="trackpad_done">Xong</string>
+    <string name="trackpad_back_action">Quay lại</string>
+    <string name="trackpad_touch_swipe_active">Đang vuốt trên Bàn làm việc</string>
+    <string name="trackpad_hint_touch_swipe">Chạm để nhấp · Hai ngón để vuốt màn hình</string>
+    <string name="trackpad_hint_wheel">Chạm để nhấp · Hai ngón để cuộn</string>
+    <string name="trackpad_hint_hold">Giữ và di chuyển để kéo thả</string>
+    <string name="trackpad_hint_double_hold">Chạm đúp rồi giữ để kéo thả</string>
+    <string name="trackpad_hint_two_finger_right">Chạm hai ngón: nhấp chuột phải</string>
+    <string name="trackpad_hint_two_finger_back">Chạm hai ngón: Quay lại</string>
+    <string name="trackpad_edge_description">Vuốt một ngón dọc cạnh phải để cuộn trang.</string>
+    <string name="trackpad_touch_swipe_option">Vuốt cảm ứng hai ngón</string>
+    <string name="trackpad_swipe_unavailable">Phiên này cần nhân xử lý khớp phiên bản và đã khởi động lại. Chế độ cuộn con lăn vẫn khả dụng.</string>
+    <string name="trackpad_touch_swipe_description">Gửi thao tác kéo cảm ứng tại vị trí con trỏ thay vì cuộn con lăn. Thanh cuộn cạnh phải vẫn hoạt động.</string>
+    <string name="trackpad_real_right_option">Nhấp chuột phải chuẩn</string>
+    <string name="trackpad_real_right_description">Dùng nút chuột phải thay cho phím Quay lại. Nút Quay lại riêng vẫn luôn sẵn sàng.</string>
+    <string name="trackpad_haptic">Phản hồi rung</string>
+    <string name="trackpad_device_settings">Màn hình và thiết bị</string>
+    <string name="trackpad_session_actions">Thao tác phiên</string>
+    <string name="trackpad_reset_gestures">Đặt lại cử chỉ</string>
+    <string name="air_mouse_calibration_hint">Giữ điện thoại cố định thoải mái rồi nhấn Bắt đầu. Căn giữa lại sẽ đặt lại mốc cảm biến, không đổi vị trí con trỏ.</string>
+    <string name="air_mouse_active_hint">Di chuyển điện thoại để ngắm con trỏ. Hãy tạm dừng trước khi đổi tư thế cầm.</string>
+</resources>

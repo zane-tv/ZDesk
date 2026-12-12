@@ -9,9 +9,24 @@ final class OpalLocalizationTests: XCTestCase {
             .en
         )
         XCTAssertEqual(
+            OpalL10n.resolveLanguage(preference: .vi, preferredLanguages: ["en-US", "zh-CN"]),
+            .vi
+        )
+        XCTAssertEqual(
             OpalL10n.resolveLanguage(preference: .zhHans, preferredLanguages: ["en-US", "fr-FR"]),
             .zhHans
         )
+    }
+
+    func testSystemPreferenceResolvesVietnameseVariantsToVietnamese() {
+        let vietnameseTags = ["vi", "vi-VN", "vi_VN", "VI-VN"]
+        for tag in vietnameseTags {
+            XCTAssertEqual(
+                OpalL10n.resolveLanguage(preference: .system, preferredLanguages: [tag, "en-US"]),
+                .vi,
+                "Expected '\(tag)' to resolve to .vi"
+            )
+        }
     }
 
     func testSystemPreferenceResolvesChineseVariantsToSimplifiedChinese() {
@@ -47,13 +62,16 @@ final class OpalLocalizationTests: XCTestCase {
 
     func testBundleLoadsEnglishAndSimplifiedChineseCopy() {
         XCTAssertEqual(OpalL10n.text("lang.system", language: .en), "Follow System")
+        XCTAssertEqual(OpalL10n.text("lang.system", language: .vi), "Theo hệ thống")
         XCTAssertEqual(OpalL10n.text("lang.system", language: .zhHans), "跟随系统")
 
         XCTAssertEqual(OpalL10n.text("lang.title", language: .en), "Language")
+        XCTAssertEqual(OpalL10n.text("lang.title", language: .vi), "Ngôn ngữ")
         XCTAssertEqual(OpalL10n.text("lang.title", language: .zhHans), "语言")
 
-        XCTAssertEqual(OpalL10n.text("menu.quit_opaldesk", language: .en), "Quit OpalCast")
-        XCTAssertEqual(OpalL10n.text("menu.quit_opaldesk", language: .zhHans), "退出 OpalCast")
+        XCTAssertEqual(OpalL10n.text("menu.quit_opaldesk", language: .en), "Quit ZDesk")
+        XCTAssertEqual(OpalL10n.text("menu.quit_opaldesk", language: .vi), "Thoát ZDesk")
+        XCTAssertEqual(OpalL10n.text("menu.quit_opaldesk", language: .zhHans), "退出 ZDesk")
 
         XCTAssertEqual(OpalL10n.text("files.tab.files", language: .en), "Phone Files")
         XCTAssertEqual(OpalL10n.text("files.tab.files", language: .zhHans), "手机文件管理")
@@ -86,16 +104,26 @@ final class OpalLocalizationTests: XCTestCase {
 
     func testEnglishAndSimplifiedChineseStringsHave100PercentKeyParity() throws {
         let enBundle = OpalL10n.localizationBundle(for: .en)
+        let viBundle = OpalL10n.localizationBundle(for: .vi)
         let zhBundle = OpalL10n.localizationBundle(for: .zhHans)
         XCTAssertNotEqual(
             enBundle.bundleURL.standardizedFileURL,
             zhBundle.bundleURL.standardizedFileURL,
             "Simplified Chinese localization bundle must resolve distinctly from English bundle"
         )
+        XCTAssertNotEqual(
+            enBundle.bundleURL.standardizedFileURL,
+            viBundle.bundleURL.standardizedFileURL,
+            "Vietnamese localization bundle must resolve distinctly from English bundle"
+        )
 
         let enURL = try XCTUnwrap(
             enBundle.url(forResource: "Localizable", withExtension: "strings"),
             "Missing Localizable.strings in en.lproj localization bundle"
+        )
+        let viURL = try XCTUnwrap(
+            viBundle.url(forResource: "Localizable", withExtension: "strings"),
+            "Missing Localizable.strings in vi.lproj localization bundle"
         )
         let zhURL = try XCTUnwrap(
             zhBundle.url(forResource: "Localizable", withExtension: "strings"),
@@ -103,20 +131,29 @@ final class OpalLocalizationTests: XCTestCase {
         )
 
         let enDict = try XCTUnwrap(NSDictionary(contentsOf: enURL) as? [String: String])
+        let viDict = try XCTUnwrap(NSDictionary(contentsOf: viURL) as? [String: String])
         let zhDict = try XCTUnwrap(NSDictionary(contentsOf: zhURL) as? [String: String])
 
         XCTAssertGreaterThan(enDict.count, 300, "Expected comprehensive localization catalog")
 
         let enKeys = Set(enDict.keys)
+        let viKeys = Set(viDict.keys)
         let zhKeys = Set(zhDict.keys)
+        let missingInVi = enKeys.subtracting(viKeys).sorted()
+        let extraInVi = viKeys.subtracting(enKeys).sorted()
         let missingInZh = enKeys.subtracting(zhKeys).sorted()
         let missingInEn = zhKeys.subtracting(enKeys).sorted()
 
+        XCTAssertTrue(missingInVi.isEmpty, "Keys present in en.lproj but missing in vi.lproj: \(missingInVi)")
+        XCTAssertTrue(extraInVi.isEmpty, "Keys present in vi.lproj but missing in en.lproj: \(extraInVi)")
         XCTAssertTrue(missingInZh.isEmpty, "Keys present in en.lproj but missing in zh-Hans.lproj: \(missingInZh)")
         XCTAssertTrue(missingInEn.isEmpty, "Keys present in zh-Hans.lproj but missing in en.lproj: \(missingInEn)")
 
         for (key, value) in enDict {
             XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Empty en value for key '\(key)'")
+        }
+        for (key, value) in viDict {
+            XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Empty vi value for key '\(key)'")
         }
         for (key, value) in zhDict {
             XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Empty zh-Hans value for key '\(key)'")

@@ -382,22 +382,53 @@ object ExternalDisplayPolicy {
         actualRefreshHz: Int,
         maxSupportedHz: Int,
         isRemoteCast: Boolean,
+        languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_ZH_CN,
     ): String {
         val cleanActual = actualRefreshHz.coerceAtLeast(24)
         val cleanMax = maxSupportedHz.coerceAtLeast(cleanActual)
-        return when {
-            isRemoteCast && targetFps <= 0 ->
-                "自动匹配投屏端 · 当前输出 ${cleanActual}Hz"
-            isRemoteCast ->
-                "目标 ${targetFps}Hz · 当前投屏输出 ${cleanActual}Hz"
-            targetFps <= 0 ->
-                "自动匹配屏幕最高刷新率 · 当前 ${cleanActual}Hz（上限 ${cleanMax}Hz）"
-            targetFps > cleanMax + 2 ->
-                "当前屏幕最高支持 ${cleanMax}Hz，已按上限 ${cleanActual}Hz 输出"
-            kotlin.math.abs(cleanActual - targetFps) <= 2 ->
-                "目标 ${targetFps}Hz 已生效 · 当前 ${cleanActual}Hz"
-            else ->
-                "已请求 ${targetFps}Hz · 当前面板 ${cleanActual}Hz（上限 ${cleanMax}Hz）"
+        return when (languageTag) {
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_VI -> when {
+                isRemoteCast && targetFps <= 0 ->
+                    "Tự khớp thiết bị nhận · Đang xuất ${cleanActual}Hz"
+                isRemoteCast ->
+                    "Mục tiêu ${targetFps}Hz · Đang xuất ${cleanActual}Hz"
+                targetFps <= 0 ->
+                    "Tự khớp tần số cao nhất · Hiện tại ${cleanActual}Hz (tối đa ${cleanMax}Hz)"
+                targetFps > cleanMax + 2 ->
+                    "Màn hình hỗ trợ tối đa ${cleanMax}Hz, đang xuất ${cleanActual}Hz"
+                kotlin.math.abs(cleanActual - targetFps) <= 2 ->
+                    "Mục tiêu ${targetFps}Hz đang hoạt động · Hiện tại ${cleanActual}Hz"
+                else ->
+                    "Đã yêu cầu ${targetFps}Hz · Tấm nền ${cleanActual}Hz (tối đa ${cleanMax}Hz)"
+            }
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_EN -> when {
+                isRemoteCast && targetFps <= 0 ->
+                    "Auto-matched to receiver · Output ${cleanActual}Hz"
+                isRemoteCast ->
+                    "Target ${targetFps}Hz · Cast output ${cleanActual}Hz"
+                targetFps <= 0 ->
+                    "Auto max refresh rate · Current ${cleanActual}Hz (max ${cleanMax}Hz)"
+                targetFps > cleanMax + 2 ->
+                    "Display supports up to ${cleanMax}Hz; running at ${cleanActual}Hz"
+                kotlin.math.abs(cleanActual - targetFps) <= 2 ->
+                    "Target ${targetFps}Hz active · Current ${cleanActual}Hz"
+                else ->
+                    "Requested ${targetFps}Hz · Panel ${cleanActual}Hz (max ${cleanMax}Hz)"
+            }
+            else -> when {
+                isRemoteCast && targetFps <= 0 ->
+                    "自动匹配投屏端 · 当前输出 ${cleanActual}Hz"
+                isRemoteCast ->
+                    "目标 ${targetFps}Hz · 当前投屏输出 ${cleanActual}Hz"
+                targetFps <= 0 ->
+                    "自动匹配屏幕最高刷新率 · 当前 ${cleanActual}Hz（上限 ${cleanMax}Hz）"
+                targetFps > cleanMax + 2 ->
+                    "当前屏幕最高支持 ${cleanMax}Hz，已按上限 ${cleanActual}Hz 输出"
+                kotlin.math.abs(cleanActual - targetFps) <= 2 ->
+                    "目标 ${targetFps}Hz 已生效 · 当前 ${cleanActual}Hz"
+                else ->
+                    "已请求 ${targetFps}Hz · 当前面板 ${cleanActual}Hz（上限 ${cleanMax}Hz）"
+            }
         }
     }
 

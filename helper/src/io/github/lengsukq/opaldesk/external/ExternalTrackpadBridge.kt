@@ -72,6 +72,29 @@ data class ExternalDesktopSession(
             val hz = refreshRateHz.coerceAtLeast(24)
             return "$label · ${widthPx}×${heightPx} @ ${hz}Hz"
         }
+
+    fun localizedSummary(ctx: android.content.Context? = null): String {
+        if (!isActive || widthPx <= 0 || heightPx <= 0) return ""
+        val label = displayName.ifBlank {
+            if (isWirelessDisplay) {
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx = ctx,
+                    vi = "TV không dây",
+                    zh = "无线电视",
+                    en = "Wireless TV",
+                )
+            } else {
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    ctx = ctx,
+                    vi = "Màn hình rời",
+                    zh = "外接屏",
+                    en = "External Monitor",
+                )
+            }
+        }
+        val hz = refreshRateHz.coerceAtLeast(24)
+        return "$label · ${widthPx}×${heightPx} @ ${hz}Hz"
+    }
 }
 
 object ExternalTrackpadPolicy {

@@ -38,10 +38,15 @@ internal fun DexThemeCenter(isZh: Boolean, uiState: WorkspaceUiState, onPickCust
     val extracted by produceState<DesktopAccent?>(null, customPath) {
         value = withContext(Dispatchers.IO) { runCatching { DesktopAccent.fromWallpaper(customPath) }.getOrNull() }
     }
-    val names = if (isZh) listOf("默认蓝", "紫罗兰", "青绿", "玫瑰", "琥珀", "石墨", "随壁纸") else
-        listOf("Blue", "Violet", "Teal", "Rose", "Amber", "Graphite", "Wallpaper")
-    DexSettingsGroupCard(title = if (isZh) "主题强调色" else "Accent color",
-        subtitle = if (isZh) "应用到按钮、选中状态与窗口边框" else "Applied to controls, selections and window borders") {
+    val names = when {
+        OpalLocalePolicy.isVietnamese(ctx) -> listOf("Sapphire", "Tím", "Ngọc lam", "Hồng", "Hổ phách", "Than chì", "Theo nền")
+        isZh -> listOf("蓝宝石", "紫罗兰", "青绿", "玫瑰", "琥珀", "石墨", "随壁纸")
+        else -> listOf("Sapphire", "Violet", "Teal", "Rose", "Amber", "Graphite", "Wallpaper")
+    }
+    DexSettingsGroupCard(
+        title = dexCopy(isZh, "Màu nhấn giao diện", "主题强调色", "Accent color"),
+        subtitle = dexCopy(isZh, "Áp dụng cho nút bấm, trạng thái chọn và viền cửa sổ", "应用到按钮、选中状态与窗口边框", "Applied to controls, selections and window borders"),
+    ) {
         DesktopAccent.entries.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { option ->
@@ -59,13 +64,24 @@ internal fun DexThemeCenter(isZh: Boolean, uiState: WorkspaceUiState, onPickCust
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        DexSettingsActionRow(title = if (isZh) "恢复默认强调色" else "Reset accent", subtitle = "", actionLabel = if (isZh) "恢复" else "Reset", onClick = {
-            DesktopThemePrefs.update(ctx) { it.copy(accent = DesktopAccent.DEFAULT) }
-        })
+        DexSettingsActionRow(
+            title = dexCopy(isZh, "Khôi phục màu nhấn mặc định", "恢复默认强调色", "Reset accent"),
+            subtitle = "",
+            actionLabel = dexCopy(isZh, "Khôi phục", "恢复", "Reset"),
+            onClick = {
+                DesktopThemePrefs.update(ctx) { it.copy(accent = DesktopAccent.DEFAULT) }
+            },
+        )
     }
-    DexSettingsGroupCard(title = if (isZh) "应用图标风格" else "App icon style",
-        subtitle = if (isZh) "桌面、Dock 与应用列表实时同步" else "Live across desktop, Dock and launcher") {
-        val iconLabels = if (isZh) listOf("原生", "统一圆角", "单色") else listOf("Native", "Rounded", "Monochrome")
+    DexSettingsGroupCard(
+        title = dexCopy(isZh, "Kiểu biểu tượng ứng dụng", "应用图标风格", "App icon style"),
+        subtitle = dexCopy(isZh, "Đồng bộ trực tiếp trên Bàn làm việc, Thanh ứng dụng và Ngăn ứng dụng", "桌面、Dock 与应用列表实时同步", "Live across desktop, Dock and launcher"),
+    ) {
+        val iconLabels = when {
+            OpalLocalePolicy.isVietnamese(ctx) -> listOf("Nguyên bản", "Bo tròn", "Đơn sắc")
+            isZh -> listOf("原生", "统一圆角", "单色")
+            else -> listOf("Native", "Rounded", "Monochrome")
+        }
         val sampleApps = remember(uiState.allApps) { uiState.allApps.filter { it.userId == 0 }.take(3) }
         val sampleIcons by produceState<List<androidx.compose.ui.graphics.ImageBitmap>>(emptyList(), sampleApps) {
             value = withContext(Dispatchers.IO) {
@@ -100,7 +116,11 @@ internal fun DexThemeCenter(isZh: Boolean, uiState: WorkspaceUiState, onPickCust
 internal fun DockFinishPreview(config: DockCustomizationConfig, isZh: Boolean, onSelect: (DockGlassStyle) -> Unit) {
     val preset by AppPrefs.wallpaperPresetFlow.collectAsState()
     val dark = OpalPalette.isDark
-    val names = if (isZh) listOf("通透", "平衡", "磨砂") else listOf("Clear", "Balanced", "Frosted")
+    val names = when {
+        OpalLocalePolicy.isVietnamese() -> listOf("Trong suốt", "Cân bằng", "Mờ sâu")
+        isZh -> listOf("通透", "平衡", "磨砂")
+        else -> listOf("Clear", "Balanced", "Frosted")
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DockGlassStyle.entries.forEach { style ->
             val opacity = io.github.lengsukq.opaldesk.compositor.DockAppearancePolicy.effectiveGlassOpacity(config.copy(glassStyle = style).toDockOpacity(), style)
@@ -130,11 +150,18 @@ internal fun DexThemeWallpaperSection(isZh: Boolean, onPickCustomWallpaper: () -
     val custom by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, customPath) {
         value = withContext(Dispatchers.IO) { WallpaperStorage.loadCachedWallpaper(customPath) }
     }
-    val labels = if (isZh) listOf("海湾晴空", "霞光暮色", "冰川青蓝", "星夜静谧") else
-        listOf("Azure Sky", "Sunset Glow", "Glacier Cyan", "Obsidian Mist")
-    DexSettingsGroupCard(title = if (isZh) "主题与壁纸" else "Theme & Wallpaper") {
+    val labels = when {
+        OpalLocalePolicy.isVietnamese(ctx) -> listOf("ZDesk Sapphire", "Hoàng hôn", "Băng hà Lam", "Đêm Obsidian")
+        isZh -> listOf("ZDesk 蓝宝石", "霞光暮色", "冰川青蓝", "星夜静谧")
+        else -> listOf("ZDesk Sapphire", "Sunset Glow", "Glacier Cyan", "Obsidian Mist")
+    }
+    DexSettingsGroupCard(title = dexCopy(isZh, "Chủ đề & Hình nền", "主题与壁纸", "Theme & Wallpaper")) {
         OpalSegmentedRow(
-            options = if (isZh) listOf("浅色玻璃", "跟随系统", "深色玻璃") else listOf("Light", "System", "Dark"),
+            options = when {
+                OpalLocalePolicy.isVietnamese(ctx) -> listOf("Kính sáng", "Theo hệ thống", "Kính tối")
+                isZh -> listOf("浅色玻璃", "跟随系统", "深色玻璃")
+                else -> listOf("Light", "System", "Dark")
+            },
             selectedIndex = themeMode.coerceIn(AppPrefs.THEME_LIGHT, AppPrefs.THEME_DARK),
             onSelect = { AppPrefs.setThemeMode(ctx, it) },
         )
@@ -157,18 +184,46 @@ internal fun DexThemeWallpaperSection(isZh: Boolean, onPickCustomWallpaper: () -
                 }
             }
         }
-        DexSettingsActionRow(title = if (isZh) "自定义壁纸" else "Custom wallpaper", subtitle = if (isZh) "选择图片或视频（60 秒 / 100 MB 内）" else "Choose an image or video (up to 60 s / 100 MB)",
-            actionLabel = if (isZh) "选择" else "Choose", onClick = onPickCustomWallpaper)
+        DexSettingsActionRow(
+            title = dexCopy(isZh, "Hình nền tùy chỉnh", "自定义壁纸", "Custom wallpaper"),
+            subtitle = dexCopy(isZh, "Chọn ảnh hoặc video (tối đa 60 giây / 100 MB)", "选择图片或视频（60 秒 / 100 MB 内）", "Choose an image or video (up to 60 s / 100 MB)"),
+            actionLabel = dexCopy(isZh, "Chọn", "选择", "Choose"),
+            onClick = onPickCustomWallpaper,
+        )
         if (customPath.isNotBlank()) {
             custom?.let { Image(it, null, Modifier.fillMaxWidth().height(100.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop) }
-            DexSettingsActionRow(title = if (video != null) { if (isZh) "动态视频壁纸使用中" else "Video wallpaper active" } else { if (isZh) "自定义壁纸使用中" else "Custom wallpaper active" }, subtitle = "", actionLabel = if (isZh) "恢复默认" else "Clear",
-                accent = OpalPalette.AccentAmber, onClick = { AppPrefs.clearCustomWallpaper(ctx) })
+            DexSettingsActionRow(
+                title = if (video != null) {
+                    dexCopy(isZh, "Đang dùng hình nền video", "动态视频壁纸使用中", "Video wallpaper active")
+                } else {
+                    dexCopy(isZh, "Đang dùng hình nền tùy chỉnh", "自定义壁纸使用中", "Custom wallpaper active")
+                },
+                subtitle = "",
+                actionLabel = dexCopy(isZh, "Khôi phục", "恢复默认", "Clear"),
+                accent = OpalPalette.AccentAmber,
+                onClick = { AppPrefs.clearCustomWallpaper(ctx) },
+            )
         }
     }
 }
 
 @Composable
 internal fun WallpaperPreview(index: Int, dark: Boolean) {
+    if (index == 0) {
+        val ctx = LocalContext.current
+        val wp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(ZDeskBuiltInWallpaperCache.getFast()) {
+            if (value == null) value = withContext(Dispatchers.IO) { ZDeskBuiltInWallpaperCache.load(ctx) }
+        }
+        if (wp != null) {
+            Image(
+                bitmap = wp!!,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            return
+        }
+    }
     val spec = resolveWallpaperGradientSpec(index, dark)
     Canvas(Modifier.fillMaxSize().background(Brush.linearGradient(spec.stops))) {
         listOf(spec.glowA to Offset(size.width * .2f, size.height * .22f), spec.glowB to Offset(size.width * .82f, size.height * .72f)).forEach { (color, center) ->

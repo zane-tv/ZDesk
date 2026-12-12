@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="host_manage_connection">Quản lý kết nối</string>
+    <string name="host_update_available">Có bản cập nhật mới: %1$s</string>
+    <string name="host_version_line">%1$s · v%2$s</string>
+    <string name="host_launch_local_desktop">Mở Bàn làm việc trên máy</string>
+</resources>

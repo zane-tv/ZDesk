@@ -17,27 +17,27 @@
     <string name="usb_adb_launch_failed">无法打开接收端，请更新接收应用、解锁设备后重新插线。</string>
     <string name="usb_adb_error">连接已停止或失败，请重新插线或关闭后再开启此功能。</string>
     <!-- Core App, Shortcuts, Quick Tiles & IME (14 canonical keys preserved) -->
-    <string name="app_name">OpalDesk</string>
-    <string name="shortcut_workstation_short">进入 DeX</string>
-    <string name="shortcut_workstation_long">进入 OpalDesk 桌面工作站</string>
-    <string name="shortcut_landscape_short">横屏 DeX</string>
-    <string name="shortcut_landscape_long">强制横屏进入 DeX 桌面</string>
+    <string name="app_name">ZDesk</string>
+    <string name="shortcut_workstation_short">进入 ZDesk</string>
+    <string name="shortcut_workstation_long">进入 ZDesk 桌面工作站</string>
+    <string name="shortcut_landscape_short">横屏工作站</string>
+    <string name="shortcut_landscape_long">强制横屏进入 ZDesk 桌面</string>
     <string name="shortcut_activate_short">激活引擎</string>
     <string name="shortcut_activate_long">打开多窗引擎激活引导</string>
     <string name="shortcut_console_short">控制台</string>
-    <string name="shortcut_console_long">直接打开 OpalDesk 控制台</string>
-    <string name="tile_enter_dex_label">OpalDesk 桌面</string>
+    <string name="shortcut_console_long">直接打开 ZDesk 控制台</string>
+    <string name="tile_enter_dex_label">ZDesk 桌面</string>
     <string name="tile_host_screen_label">物理息屏</string>
     <string name="tile_wifi_share_label">无线共享</string>
-    <string name="opaldesk_ime_label">OpalDesk 通道输入法</string>
-    <string name="opaldesk_ime_subtype_label">OpalDesk 无感直输通道</string>
+    <string name="opaldesk_ime_label">ZDesk 通道输入法</string>
+    <string name="opaldesk_ime_subtype_label">ZDesk 无感直输通道</string>
 
     <!-- Manifest Activity & Service Labels -->
-    <string name="activity_desktop_label">OpalDesk 桌面工作站</string>
-    <string name="activity_external_desktop_label">OpalDesk 外接屏工作站</string>
-    <string name="activity_remote_trackpad_label">OpalDesk 投屏触控板</string>
-    <string name="activity_peer_cast_viewer_label">OpalDesk 设备互投接收端</string>
-    <string name="service_notification_listener_label">OpalDesk 桌面通知桥接</string>
+    <string name="activity_desktop_label">ZDesk 桌面工作站</string>
+    <string name="activity_external_desktop_label">ZDesk 外接屏工作站</string>
+    <string name="activity_remote_trackpad_label">ZDesk 触控板</string>
+    <string name="activity_peer_cast_viewer_label">ZDesk 设备互投接收端</string>
+    <string name="service_notification_listener_label">ZDesk 桌面通知桥接</string>
 
     <!-- Common Labels & Actions -->
     <string name="common_close">关闭</string>
@@ -81,8 +81,9 @@
 
     <!-- Language Selector -->
     <string name="lang_section_title">语言</string>
-    <string name="lang_section_subtitle">选择 OpalDesk 控制台与 DeX 桌面工作站的界面显示语言</string>
+    <string name="lang_section_subtitle">选择 ZDesk 控制台与桌面工作站的界面显示语言</string>
     <string name="lang_option_system">跟随系统</string>
+    <string name="lang_option_vi">Tiếng Việt</string>
     <string name="lang_option_zh_cn">简体中文</string>
     <string name="lang_option_en">English</string>
     <string name="lang_applied_toast">已切换界面语言</string>
@@ -349,11 +350,11 @@
     <string name="display_wallpaper_restore_preset">恢复预设</string>
     <string name="display_wallpaper_restored_toast">已恢复预设壁纸</string>
     <string name="display_wallpaper_pick_gallery">选择图片或视频壁纸</string>
-    <string name="display_wp_dark_0">红杉深海</string>
+    <string name="display_wp_dark_0">ZDesk 蓝宝石</string>
     <string name="display_wp_dark_1">索诺玛暮色</string>
     <string name="display_wp_dark_2">极地冰川</string>
     <string name="display_wp_dark_3">曜石暗夜</string>
-    <string name="display_wp_light_0">晴空云雾</string>
+    <string name="display_wp_light_0">ZDesk 蓝宝石</string>
     <string name="display_wp_light_1">晨曦薄暮</string>
     <string name="display_wp_light_2">冰川清露</string>
     <string name="display_wp_light_3">素白霜华</string>
@@ -1019,6 +1020,19 @@
     <string name="trackpad_left_held">左键按下中</string>
     <string name="trackpad_left_short">左键 · 拖拽</string>
     <string name="trackpad_screen_off_btn">一键息屏</string>
+    <string name="trackpad_badge_wireless_tv">无线电视</string>
+    <string name="trackpad_badge_external_ext">外接扩展屏</string>
+    <string name="trackpad_badge_fullbleed">独立满屏</string>
+    <string name="trackpad_exit_external">退出投射</string>
+    <string name="trackpad_exit_cast">断开投屏</string>
+    <string name="trackpad_peer_fallback">投屏端</string>
+    <string name="slot_default_local">本机桌面</string>
+    <string name="slot_default_external">外接显示器</string>
+    <string name="transport_wired_ext">有线外接屏</string>
+    <string name="transport_wireless_tv">无线电视</string>
+    <string name="res_preset_1080p_high">1080p 高刷</string>
+    <string name="res_preset_2k_high">2K 高刷</string>
+    <string name="res_preset_ultrawide">21:9 带鱼屏</string>
 
     <!-- Peer Cast Viewer & Floating App Service -->
     <string name="peercast_connecting_tls">正在建立 TLS 加密连接…</string>

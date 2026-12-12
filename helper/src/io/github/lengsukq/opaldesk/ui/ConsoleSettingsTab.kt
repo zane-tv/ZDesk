@@ -180,7 +180,7 @@ fun ConsoleEngineSettingsTab(
         val slotSummary = if (profileState.hasUnsavedChanges) {
             stringResource(R.string.settings_slot_unsaved, profileState.activeSlotId + 1)
         } else {
-            stringResource(R.string.settings_slot_named, profileState.activeSlotId + 1, activeSlot.name.take(6))
+            stringResource(R.string.settings_slot_named, profileState.activeSlotId + 1, ProfileConfigStore.localizedSlotName(activeSlot).take(12))
         }
         OpalCollapsibleSectionCard(
             title = stringResource(R.string.settings_slots_title),
@@ -193,11 +193,17 @@ fun ConsoleEngineSettingsTab(
         ) {
             ConsoleSlotsAndLayoutContent(status = status, scene = scene)
         }
-        val languageOptions = listOf(OpalLocalePolicy.LANG_SYSTEM, OpalLocalePolicy.LANG_ZH_CN, OpalLocalePolicy.LANG_EN)
+        val languageOptions = listOf(
+            OpalLocalePolicy.LANG_SYSTEM,
+            OpalLocalePolicy.LANG_VI,
+            OpalLocalePolicy.LANG_EN,
+            OpalLocalePolicy.LANG_ZH_CN,
+        )
         val languageNames = listOf(
             stringResource(R.string.lang_option_system),
-            stringResource(R.string.lang_option_zh_cn),
+            stringResource(R.string.lang_option_vi),
             stringResource(R.string.lang_option_en),
+            stringResource(R.string.lang_option_zh_cn),
         )
         val selectedLanguage = languageOptions.indexOf(OpalLocalePolicy.normalizeLanguagePref(languagePref)).coerceAtLeast(0)
         OpalCollapsibleSectionCard(

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="console_group_engine">Trạng thái nhân xử lý</string>
+    <string name="console_group_desktop">Bàn làm việc &amp; khởi động</string>
+    <string name="console_startup_summary">Khởi động Bàn làm việc, danh sách ứng dụng và nút cửa sổ</string>
+    <string name="console_group_connectivity">Thiết bị kết nối &amp; quyền truy cập</string>
+    <string name="console_companion_title">Thông báo, cuộc gọi &amp; thiết bị lân cận</string>
+    <string name="console_companion_summary">Quản lý quyền đọc thông báo, điều khiển cuộc gọi và dò Bluetooth</string>
+    <string name="console_group_support">Cập nhật &amp; trợ giúp</string>
+    <string name="console_group_home_help">Trợ giúp &amp; thoát</string>
+    <string name="console_group_tools">Công cụ phát triển &amp; bảo trì</string>
+    <string name="console_maintenance_title">Bảo trì phiên &amp; gỡ cài đặt</string>
+    <string name="console_maintenance_summary">Đóng cửa sổ, dừng nhân xử lý hoặc chuẩn bị gỡ cài đặt</string>
+    <string name="console_home_connections">Màn hình &amp; ghép nối</string>
+    <string name="console_expanded">Đang mở rộng</string>
+    <string name="console_collapsed">Đang thu gọn</string>
+    <string name="console_search_label">Tìm cài đặt và thao tác</string>
+</resources>

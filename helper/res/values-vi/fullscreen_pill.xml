@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taskbar_fs_drag">Kéo thanh điều khiển toàn màn hình</string>
+    <string name="taskbar_fs_back">Quay lại trong ứng dụng</string>
+    <string name="taskbar_fs_exit_app">Thoát toàn màn hình</string>
+</resources>

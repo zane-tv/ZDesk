@@ -13,7 +13,7 @@ import io.github.lengsukq.opaldesk.R
 internal fun OpalBrandIcon(modifier: Modifier = Modifier, tint: Color = OpalPalette.TextPrimary) {
     Image(
         painter = painterResource(R.drawable.ic_stat_opaldesk),
-        contentDescription = "OpalDesk",
+        contentDescription = "ZDesk",
         modifier = modifier,
         colorFilter = ColorFilter.tint(tint),
     )

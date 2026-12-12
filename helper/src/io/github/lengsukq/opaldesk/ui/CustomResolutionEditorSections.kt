@@ -243,7 +243,7 @@ internal fun BuiltinResolutionPresetsSection(
                 verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
                 OpalText(
-                    text = preset.label.ifBlank { preset.shortResolutionText },
+                    text = CustomResolutionPolicy.localizedPresetLabel(preset),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isCurrent) OpalPalette.AccentBlue else OpalPalette.TextPrimary,

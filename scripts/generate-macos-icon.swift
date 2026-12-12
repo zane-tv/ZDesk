@@ -4,6 +4,7 @@ import Foundation
 
 enum IconGeneratorError: Error, CustomStringConvertible {
     case invalidArguments(program: String)
+    case masterImageMissing(path: String)
     case bitmapCreationFailed(px: Int)
     case graphicsContextFailed(px: Int)
     case gradientCreationFailed
@@ -17,6 +18,8 @@ enum IconGeneratorError: Error, CustomStringConvertible {
               swift \(program) <output-iconset-dir>
               swift \(program) --android <helper-res-dir>
             """
+        case .masterImageMissing(let path):
+            return "Master ZDesk icon artwork not found at \(path)"
         case .bitmapCreationFailed(let px):
             return "Failed to allocate \(px)x\(px) RGBA bitmap buffer"
         case .graphicsContextFailed(let px):
@@ -50,6 +53,7 @@ let macIconSpecs: [(px: Int, filename: String)] = [
 ]
 
 let androidLegacySpecs: [(dir: String, px: Int)] = [
+    ("mipmap-mdpi", 48),
     ("mipmap-hdpi", 72),
     ("mipmap-xhdpi", 96),
     ("mipmap-xxhdpi", 144),
@@ -57,6 +61,7 @@ let androidLegacySpecs: [(dir: String, px: Int)] = [
 ]
 
 let androidAdaptiveSpecs: [(dir: String, px: Int)] = [
+    ("mipmap-mdpi", 108),
     ("mipmap-hdpi", 162),
     ("mipmap-xhdpi", 216),
     ("mipmap-xxhdpi", 324),
@@ -68,309 +73,202 @@ func makeRGBA(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat) -> CGColor
 }
 
 func roundedPath(_ rect: CGRect, radius: CGFloat) -> CGPath {
-    CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).cgPath
 }
 
-func drawRadialGlow(
-    in cg: CGContext,
-    colorSpace: CGColorSpace,
-    center: CGPoint,
-    radius: CGFloat,
-    innerColor: CGColor,
-    outerColor: CGColor
-) throws {
-    guard let grad = CGGradient(
-        colorsSpace: colorSpace,
-        colors: [innerColor, outerColor] as CFArray,
-        locations: [0.0, 1.0]
-    ) else {
+func resolveMasterImageURL() -> URL {
+    let scriptURL = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
+    let repoRoot = scriptURL.deletingLastPathComponent().deletingLastPathComponent()
+    return repoRoot.appendingPathComponent("site/assets/zdesk-icon-master.png")
+}
+
+func loadMasterCGImage() throws -> CGImage {
+    let url = resolveMasterImageURL()
+    guard let nsImage = NSImage(contentsOf: url) else {
+        throw IconGeneratorError.masterImageMissing(path: url.path)
+    }
+    var rect = CGRect(origin: .zero, size: nsImage.size)
+    guard let cg = nsImage.cgImage(forProposedRect: &rect, context: nil, hints: nil) else {
+        throw IconGeneratorError.masterImageMissing(path: url.path)
+    }
+    return cg
+}
+
+/// Extracts the Layered Glass Prism 'Z' cleanly with zero dark background halo using
+/// border-seeded BFS flood-fill (the prism's glowing silver-blue glass rim forms a crisp closed boundary).
+func makeForegroundCutout(from master: CGImage) -> CGImage? {
+    let w = master.width
+    let h = master.height
+    let bytesPerPixel = 4
+    let bytesPerRow = w * bytesPerPixel
+    var data = [UInt8](repeating: 0, count: h * bytesPerRow)
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    guard let ctx = CGContext(
+        data: &data,
+        width: w,
+        height: h,
+        bitsPerComponent: 8,
+        bytesPerRow: bytesPerRow,
+        space: colorSpace,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ) else { return nil }
+    ctx.draw(master, in: CGRect(x: 0, y: 0, width: w, height: h))
+
+    let total = w * h
+    var isBg = [Bool](repeating: false, count: total)
+    var queue = [Int]()
+    queue.reserveCapacity(total / 2)
+
+    @inline(__always)
+    func isDarkBackdrop(_ pixelIndex: Int) -> Bool {
+        let i = pixelIndex * 4
+        let r = Int(data[i])
+        let g = Int(data[i + 1])
+        let b = Int(data[i + 2])
+        let mx = max(r, max(g, b))
+        let mn = min(r, min(g, b))
+        let chroma = mx - mn
+        // Pure obsidian backdrop stays dark (b <= 72, r <= 42) and low-saturation (chroma <= 42)
+        return r <= 42 && g <= 52 && b <= 74 && chroma <= 44
+    }
+
+    for x in 0..<w {
+        for y in [0, h - 1] {
+            let p = y * w + x
+            if !isBg[p] && isDarkBackdrop(p) {
+                isBg[p] = true
+                queue.append(p)
+            }
+        }
+    }
+    for y in 0..<h {
+        for x in [0, w - 1] {
+            let p = y * w + x
+            if !isBg[p] && isDarkBackdrop(p) {
+                isBg[p] = true
+                queue.append(p)
+            }
+        }
+    }
+
+    var head = 0
+    while head < queue.count {
+        let p = queue[head]
+        head += 1
+        let x = p % w
+        let y = p / w
+        if x > 0 {
+            let n = p - 1
+            if !isBg[n] && isDarkBackdrop(n) { isBg[n] = true; queue.append(n) }
+        }
+        if x + 1 < w {
+            let n = p + 1
+            if !isBg[n] && isDarkBackdrop(n) { isBg[n] = true; queue.append(n) }
+        }
+        if y > 0 {
+            let n = p - w
+            if !isBg[n] && isDarkBackdrop(n) { isBg[n] = true; queue.append(n) }
+        }
+        if y + 1 < h {
+            let n = p + w
+            if !isBg[n] && isDarkBackdrop(n) { isBg[n] = true; queue.append(n) }
+        }
+    }
+
+    // Build smooth 1-pixel anti-aliased alpha along the prism perimeter
+    var alphaMap = [Double](repeating: 1.0, count: total)
+    for p in 0..<total where isBg[p] {
+        alphaMap[p] = 0.0
+    }
+    var smoothAlpha = alphaMap
+    for y in 1..<(h - 1) {
+        for x in 1..<(w - 1) {
+            let p = y * w + x
+            if isBg[p] { continue }
+            var bgNeighbors = 0
+            for dy in -1...1 {
+                for dx in -1...1 where !(dx == 0 && dy == 0) {
+                    if isBg[(y + dy) * w + (x + dx)] { bgNeighbors += 1 }
+                }
+            }
+            if bgNeighbors > 0 {
+                smoothAlpha[p] = max(0.25, 1.0 - Double(bgNeighbors) * 0.09)
+            }
+        }
+    }
+
+    for p in 0..<total {
+        let a = smoothAlpha[p]
+        let i = p * 4
+        if a <= 0.001 {
+            data[i] = 0; data[i + 1] = 0; data[i + 2] = 0; data[i + 3] = 0
+        } else if a < 0.999 {
+            data[i] = UInt8((Double(data[i]) * a).rounded())
+            data[i + 1] = UInt8((Double(data[i + 1]) * a).rounded())
+            data[i + 2] = UInt8((Double(data[i + 2]) * a).rounded())
+            data[i + 3] = UInt8((a * 255.0).rounded())
+        }
+    }
+    return ctx.makeImage()
+}
+
+func drawObsidianBackdrop(in cg: CGContext, rect: CGRect, cornerRadius: CGFloat) throws {
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    let path = cornerRadius > 0 ? roundedPath(rect, radius: cornerRadius) : CGPath(rect: rect, transform: nil)
+    cg.saveGState()
+    cg.addPath(path)
+    cg.clip()
+
+    // Base deep obsidian-navy radial atmosphere matching the ZDesk master artwork
+    let colors = [
+        makeRGBA(0.082, 0.125, 0.235, 1.0), // #15203C center glow
+        makeRGBA(0.047, 0.071, 0.133, 1.0), // #0C1222 mid
+        makeRGBA(0.024, 0.039, 0.075, 1.0), // #060A13 deep edge
+    ] as CFArray
+    guard let grad = CGGradient(colorsSpace: colorSpace, colors: colors, locations: [0.0, 0.56, 1.0]) else {
         throw IconGeneratorError.gradientCreationFailed
     }
+    let center = CGPoint(x: rect.midX, y: rect.midY)
     cg.drawRadialGradient(
         grad,
         startCenter: center,
         startRadius: 0,
         endCenter: center,
-        endRadius: radius,
+        endRadius: rect.width * 0.72,
         options: [.drawsAfterEndLocation]
     )
+    cg.restoreGState()
 }
 
-func drawOpalBackdrop(in cg: CGContext, rect: CGRect, cornerRadius: CGFloat, drawRim: Bool) throws {
+func drawSpecularBezel(in cg: CGContext, rect: CGRect, cornerRadius: CGFloat, lineWidth: CGFloat) throws {
     let colorSpace = CGColorSpaceCreateDeviceRGB()
-    let path = cornerRadius > 0 ? roundedPath(rect, radius: cornerRadius) : CGPath(rect: rect, transform: nil)
+    let insetRect = rect.insetBy(dx: lineWidth * 0.5, dy: lineWidth * 0.5)
+    let strokePath = roundedPath(insetRect, radius: max(1, cornerRadius - lineWidth * 0.5))
 
     cg.saveGState()
-    cg.addPath(path)
+    cg.addPath(strokePath)
+    cg.setLineWidth(lineWidth)
+    cg.replacePathWithStrokedPath()
     cg.clip()
 
-    // Deep obsidian-sapphire studio base gradient
-    let baseColors = [
-        makeRGBA(0.055, 0.085, 0.175, 1.0),
-        makeRGBA(0.095, 0.150, 0.295, 1.0),
-        makeRGBA(0.065, 0.105, 0.220, 1.0),
+    let rimColors = [
+        makeRGBA(0.86, 0.94, 1.0, 0.58), // cool silver-ice top-left glint
+        makeRGBA(0.38, 0.65, 0.98, 0.22), // cobalt mid
+        makeRGBA(0.58, 0.77, 0.99, 0.36), // subtle lower reflection
     ] as CFArray
-    guard let baseGrad = CGGradient(colorsSpace: colorSpace, colors: baseColors, locations: [0.0, 0.55, 1.0]) else {
+    guard let rimGrad = CGGradient(colorsSpace: colorSpace, colors: rimColors, locations: [0.0, 0.5, 1.0]) else {
         throw IconGeneratorError.gradientCreationFailed
     }
     cg.drawLinearGradient(
-        baseGrad,
+        rimGrad,
         start: CGPoint(x: rect.minX, y: rect.maxY),
         end: CGPoint(x: rect.maxX, y: rect.minY),
         options: []
     )
-
-    // Iridescent Opal ambient aurora glows (aqua cyan, opalescent violet, soft pearl rose)
-    try drawRadialGlow(
-        in: cg,
-        colorSpace: colorSpace,
-        center: CGPoint(x: rect.minX + rect.width * 0.80, y: rect.minY + rect.height * 0.82),
-        radius: rect.width * 0.68,
-        innerColor: makeRGBA(0.18, 0.84, 0.92, 0.62),
-        outerColor: makeRGBA(0.18, 0.84, 0.92, 0.0)
-    )
-    try drawRadialGlow(
-        in: cg,
-        colorSpace: colorSpace,
-        center: CGPoint(x: rect.minX + rect.width * 0.22, y: rect.minY + rect.height * 0.26),
-        radius: rect.width * 0.65,
-        innerColor: makeRGBA(0.50, 0.42, 0.98, 0.58),
-        outerColor: makeRGBA(0.50, 0.42, 0.98, 0.0)
-    )
-    try drawRadialGlow(
-        in: cg,
-        colorSpace: colorSpace,
-        center: CGPoint(x: rect.minX + rect.width * 0.74, y: rect.minY + rect.height * 0.20),
-        radius: rect.width * 0.48,
-        innerColor: makeRGBA(0.95, 0.52, 0.78, 0.32),
-        outerColor: makeRGBA(0.95, 0.52, 0.78, 0.0)
-    )
-
-    cg.restoreGState()
-
-    if drawRim {
-        cg.saveGState()
-        cg.addPath(path)
-        cg.setLineWidth(max(1.0, rect.width * 0.012))
-        cg.setStrokeColor(makeRGBA(1.0, 1.0, 1.0, 0.22))
-        cg.strokePath()
-        cg.restoreGState()
-    }
-}
-
-func drawGlassPane(
-    in cg: CGContext,
-    rect: CGRect,
-    cornerRadius: CGFloat,
-    topColor: CGColor,
-    bottomColor: CGColor,
-    rimAlpha: CGFloat,
-    shadowOffset: CGSize,
-    shadowBlur: CGFloat,
-    shadowAlpha: CGFloat
-) throws {
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    let path = roundedPath(rect, radius: cornerRadius)
-
-    // Soft studio drop shadow
-    cg.saveGState()
-    cg.setShadow(offset: shadowOffset, blur: shadowBlur, color: makeRGBA(0.02, 0.04, 0.10, shadowAlpha))
-    cg.addPath(path)
-    cg.setFillColor(makeRGBA(0.10, 0.16, 0.28, 0.55))
-    cg.fillPath()
-    cg.restoreGState()
-
-    // Translucent frosted glass fill gradient
-    guard let grad = CGGradient(colorsSpace: colorSpace, colors: [topColor, bottomColor] as CFArray, locations: [0.0, 1.0]) else {
-        throw IconGeneratorError.gradientCreationFailed
-    }
-    cg.saveGState()
-    cg.addPath(path)
-    cg.clip()
-    cg.drawLinearGradient(
-        grad,
-        start: CGPoint(x: rect.minX, y: rect.maxY),
-        end: CGPoint(x: rect.maxX, y: rect.minY),
-        options: []
-    )
-
-    // Top specular glass highlight band
-    let sheenRect = CGRect(x: rect.minX, y: rect.maxY - rect.height * 0.36, width: rect.width, height: rect.height * 0.36)
-    guard let sheenGrad = CGGradient(
-        colorsSpace: colorSpace,
-        colors: [makeRGBA(1, 1, 1, 0.26), makeRGBA(1, 1, 1, 0.0)] as CFArray,
-        locations: [0.0, 1.0]
-    ) else {
-        throw IconGeneratorError.gradientCreationFailed
-    }
-    cg.drawLinearGradient(
-        sheenGrad,
-        start: CGPoint(x: sheenRect.midX, y: sheenRect.maxY),
-        end: CGPoint(x: sheenRect.midX, y: sheenRect.minY),
-        options: []
-    )
-    cg.restoreGState()
-
-    // Specular rim stroke
-    cg.saveGState()
-    cg.addPath(path)
-    cg.setLineWidth(max(1.0, rect.width * 0.018))
-    cg.setStrokeColor(makeRGBA(1.0, 1.0, 1.0, rimAlpha))
-    cg.strokePath()
     cg.restoreGState()
 }
 
-func drawOpalForeground(in cg: CGContext, box: CGRect) throws {
-    let w = box.width
-    let h = box.height
-    let ox = box.minX
-    let oy = box.minY
-
-    // Back frosted secondary window (upper-left — evokes multi-window / dual-screen projection)
-    let backRect = CGRect(
-        x: ox + w * 0.12,
-        y: oy + h * 0.42,
-        width: w * 0.46,
-        height: h * 0.40
-    )
-    try drawGlassPane(
-        in: cg,
-        rect: backRect,
-        cornerRadius: w * 0.085,
-        topColor: makeRGBA(0.58, 0.90, 0.98, 0.42),
-        bottomColor: makeRGBA(0.35, 0.56, 0.94, 0.28),
-        rimAlpha: 0.48,
-        shadowOffset: CGSize(width: 0, height: -w * 0.015),
-        shadowBlur: w * 0.045,
-        shadowAlpha: 0.32
-    )
-
-    // Front main Liquid Glass desktop window (center-right)
-    let frontRect = CGRect(
-        x: ox + w * 0.26,
-        y: oy + h * 0.28,
-        width: w * 0.62,
-        height: h * 0.50
-    )
-    try drawGlassPane(
-        in: cg,
-        rect: frontRect,
-        cornerRadius: w * 0.10,
-        topColor: makeRGBA(0.95, 0.98, 1.0, 0.88),
-        bottomColor: makeRGBA(0.76, 0.88, 0.99, 0.72),
-        rimAlpha: 0.82,
-        shadowOffset: CGSize(width: 0, height: -w * 0.025),
-        shadowBlur: w * 0.075,
-        shadowAlpha: 0.44
-    )
-
-    // Minimalist window control dots inside front window top-left
-    let dotDia = w * 0.036
-    let dotY = frontRect.maxY - w * 0.068
-    let dotStartX = frontRect.minX + w * 0.062
-    let dotGap = w * 0.052
-    let dotColors: [CGColor] = [
-        makeRGBA(0.98, 0.41, 0.44, 0.95),
-        makeRGBA(0.99, 0.74, 0.25, 0.95),
-        makeRGBA(0.24, 0.82, 0.48, 0.95),
-    ]
-    for (idx, col) in dotColors.enumerated() {
-        let dotRect = CGRect(x: dotStartX + CGFloat(idx) * dotGap, y: dotY, width: dotDia, height: dotDia)
-        cg.setFillColor(col)
-        cg.fillEllipse(in: dotRect)
-    }
-
-    // Split / Tiling content cards inside the front desktop window
-    let innerTopY = frontRect.maxY - w * 0.125
-    let innerBotY = frontRect.minY + w * 0.055
-    let innerH = innerTopY - innerBotY
-    let leftTile = CGRect(
-        x: frontRect.minX + w * 0.055,
-        y: innerBotY,
-        width: frontRect.width * 0.48,
-        height: innerH
-    )
-    let rightTileTop = CGRect(
-        x: leftTile.maxX + w * 0.035,
-        y: innerBotY + innerH * 0.46,
-        width: frontRect.maxX - (leftTile.maxX + w * 0.035) - w * 0.055,
-        height: innerH * 0.54
-    )
-    let rightTileBot = CGRect(
-        x: rightTileTop.minX,
-        y: innerBotY,
-        width: rightTileTop.width,
-        height: innerH * 0.36
-    )
-
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    if let tileGrad = CGGradient(
-        colorsSpace: colorSpace,
-        colors: [makeRGBA(0.14, 0.54, 0.96, 0.85), makeRGBA(0.10, 0.74, 0.82, 0.82)] as CFArray,
-        locations: [0.0, 1.0]
-    ) {
-        cg.saveGState()
-        cg.addPath(roundedPath(leftTile, radius: w * 0.045))
-        cg.clip()
-        cg.drawLinearGradient(
-            tileGrad,
-            start: CGPoint(x: leftTile.minX, y: leftTile.maxY),
-            end: CGPoint(x: leftTile.maxX, y: leftTile.minY),
-            options: []
-        )
-        cg.restoreGState()
-    }
-
-    cg.setFillColor(makeRGBA(0.46, 0.42, 0.94, 0.65))
-    cg.addPath(roundedPath(rightTileTop, radius: w * 0.04))
-    cg.fillPath()
-
-    cg.setFillColor(makeRGBA(0.20, 0.30, 0.50, 0.24))
-    cg.addPath(roundedPath(rightTileBot, radius: w * 0.036))
-    cg.fillPath()
-
-    // Floating Liquid Glass Dock capsule at bottom
-    let dockW = w * 0.54
-    let dockH = h * 0.115
-    let dockRect = CGRect(
-        x: ox + (w - dockW) * 0.5,
-        y: oy + h * 0.115,
-        width: dockW,
-        height: dockH
-    )
-    try drawGlassPane(
-        in: cg,
-        rect: dockRect,
-        cornerRadius: dockH * 0.5,
-        topColor: makeRGBA(1.0, 1.0, 1.0, 0.66),
-        bottomColor: makeRGBA(0.84, 0.92, 1.0, 0.42),
-        rimAlpha: 0.78,
-        shadowOffset: CGSize(width: 0, height: -w * 0.014),
-        shadowBlur: w * 0.04,
-        shadowAlpha: 0.36
-    )
-
-    // 4 luminous opal app gems inside the floating dock
-    let gemSize = dockH * 0.52
-    let gemGap = w * 0.05
-    let totalGemsW = gemSize * 4 + gemGap * 3
-    let gemStartX = dockRect.midX - totalGemsW * 0.5
-    let gemY = dockRect.midY - gemSize * 0.5
-    let gemColors: [CGColor] = [
-        makeRGBA(0.14, 0.62, 0.99, 0.96),
-        makeRGBA(0.14, 0.80, 0.78, 0.96),
-        makeRGBA(0.56, 0.44, 0.98, 0.96),
-        makeRGBA(0.96, 0.48, 0.72, 0.94),
-    ]
-    for (idx, col) in gemColors.enumerated() {
-        let gRect = CGRect(x: gemStartX + CGFloat(idx) * (gemSize + gemGap), y: gemY, width: gemSize, height: gemSize)
-        cg.setFillColor(col)
-        cg.addPath(roundedPath(gRect, radius: gemSize * 0.34))
-        cg.fillPath()
-    }
-}
-
-func renderIcon(px: Int, style: RenderStyle) throws -> Data {
+func renderIcon(px: Int, style: RenderStyle, master: CGImage, foreground: CGImage?) throws -> Data {
     guard let rep = NSBitmapImageRep(
         bitmapDataPlanes: nil,
         pixelsWide: px,
@@ -385,96 +283,132 @@ func renderIcon(px: Int, style: RenderStyle) throws -> Data {
     ) else {
         throw IconGeneratorError.bitmapCreationFailed(px: px)
     }
-    rep.size = NSSize(width: px, height: px)
 
-    guard let ctx = NSGraphicsContext(bitmapImageRep: rep) else {
+    guard let nsCtx = NSGraphicsContext(bitmapImageRep: rep) else {
         throw IconGeneratorError.graphicsContextFailed(px: px)
     }
 
     NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = nsCtx
     defer { NSGraphicsContext.restoreGraphicsState() }
-    NSGraphicsContext.current = ctx
 
-    let cg = ctx.cgContext
+    let cg = nsCtx.cgContext
     cg.interpolationQuality = .high
     cg.setAllowsAntialiasing(true)
     cg.setShouldAntialias(true)
 
-    let s = CGFloat(px)
-    let fullRect = CGRect(x: 0, y: 0, width: s, height: s)
+    let size = CGFloat(px)
+    let fullRect = CGRect(x: 0, y: 0, width: size, height: size)
+    cg.clear(fullRect)
 
     switch style {
     case .macOSSquircle:
-        let inset = s * 0.08
-        let bgRect = fullRect.insetBy(dx: inset, dy: inset)
-        // Subtle macOS icon outer shadow
+        // Apple macOS HIG icon geometry: 824/1024 continuous squircle centered with subtle drop shadow
+        let inset = size * (100.0 / 1024.0)
+        let cardRect = fullRect.insetBy(dx: inset, dy: inset)
+        let radius = cardRect.width * 0.2237
+        let cardPath = roundedPath(cardRect, radius: radius)
+
+        // Subtle ambient macOS dock drop shadow
         cg.saveGState()
-        cg.setShadow(offset: CGSize(width: 0, height: -s * 0.015), blur: s * 0.032, color: makeRGBA(0, 0, 0, 0.34))
-        cg.addPath(roundedPath(bgRect, radius: s * 0.21))
-        cg.setFillColor(makeRGBA(0.06, 0.09, 0.18, 1.0))
+        cg.setShadow(
+            offset: CGSize(width: 0, height: -size * 0.018),
+            blur: size * 0.036,
+            color: makeRGBA(0.01, 0.02, 0.05, 0.44)
+        )
+        cg.addPath(cardPath)
+        cg.setFillColor(makeRGBA(0.03, 0.05, 0.09, 1.0))
         cg.fillPath()
         cg.restoreGState()
 
-        try drawOpalBackdrop(in: cg, rect: bgRect, cornerRadius: s * 0.21, drawRim: true)
-        try drawOpalForeground(in: cg, box: bgRect.insetBy(dx: bgRect.width * 0.04, dy: bgRect.height * 0.04))
+        // Draw master artwork clipped inside squircle (slightly zoomed 1.06x for bold Z presence)
+        cg.saveGState()
+        cg.addPath(cardPath)
+        cg.clip()
+        let zoomInset = -cardRect.width * 0.045
+        let artRect = cardRect.insetBy(dx: zoomInset, dy: zoomInset)
+        cg.draw(master, in: artRect)
+        cg.restoreGState()
+
+        // Crisp Liquid Glass specular rim bezel
+        try drawSpecularBezel(in: cg, rect: cardRect, cornerRadius: radius, lineWidth: max(1.0, size * 0.0085))
 
     case .androidLegacyRounded:
-        let inset = s * 0.03
-        let bgRect = fullRect.insetBy(dx: inset, dy: inset)
-        try drawOpalBackdrop(in: cg, rect: bgRect, cornerRadius: s * 0.22, drawRim: true)
-        try drawOpalForeground(in: cg, box: bgRect.insetBy(dx: bgRect.width * 0.05, dy: bgRect.height * 0.05))
+        let inset = size * 0.04
+        let cardRect = fullRect.insetBy(dx: inset, dy: inset)
+        let radius = cardRect.width * 0.225
+        let cardPath = roundedPath(cardRect, radius: radius)
+
+        cg.saveGState()
+        cg.addPath(cardPath)
+        cg.clip()
+        let artRect = cardRect.insetBy(dx: -cardRect.width * 0.04, dy: -cardRect.height * 0.04)
+        cg.draw(master, in: artRect)
+        cg.restoreGState()
+
+        try drawSpecularBezel(in: cg, rect: cardRect, cornerRadius: radius, lineWidth: max(0.8, size * 0.011))
 
     case .androidAdaptiveBackground:
-        try drawOpalBackdrop(in: cg, rect: fullRect, cornerRadius: 0, drawRim: false)
+        try drawObsidianBackdrop(in: cg, rect: fullRect, cornerRadius: 0)
 
     case .androidAdaptiveForeground:
-        // Android adaptive icon safe zone is centered 66/108 (~61%); place emblem cleanly within 62% box.
-        let margin = s * 0.19
-        try drawOpalForeground(in: cg, box: fullRect.insetBy(dx: margin, dy: margin))
+        // Fit Z prism cleanly inside Android adaptive safe zone (central 66/108 = 61.1%)
+        // The Z in master occupies ~56% of master width, so scaling master to ~88% places Z nicely inside ~50% safe diameter.
+        let fgImg = foreground ?? master
+        let fgScale: CGFloat = 0.86
+        let fgSize = size * fgScale
+        let fgOffset = (size - fgSize) * 0.5
+        let fgRect = CGRect(x: fgOffset, y: fgOffset, width: fgSize, height: fgSize)
+        cg.draw(fgImg, in: fgRect)
     }
 
-    guard let png = rep.representation(using: .png, properties: [:]) else {
+    guard let pngData = rep.representation(using: .png, properties: [:]) else {
         throw IconGeneratorError.pngEncodingFailed(px: px)
     }
-    return png
+    return pngData
+}
+
+func run() throws {
+    let args = CommandLine.arguments
+    let fm = FileManager.default
+    let master = try loadMasterCGImage()
+
+    if args.count == 2 && !args[1].hasPrefix("-") {
+        let outDir = URL(fileURLWithPath: args[1], isDirectory: true)
+        try fm.createDirectory(at: outDir, withIntermediateDirectories: true)
+        for spec in macIconSpecs {
+            let data = try renderIcon(px: spec.px, style: .macOSSquircle, master: master, foreground: nil)
+            try data.write(to: outDir.appendingPathComponent(spec.filename), options: .atomic)
+        }
+        return
+    }
+
+    if args.count == 3 && args[1] == "--android" {
+        let resDir = URL(fileURLWithPath: args[2], isDirectory: true)
+        let fg = makeForegroundCutout(from: master)
+        for spec in androidLegacySpecs {
+            let dir = resDir.appendingPathComponent(spec.dir, isDirectory: true)
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            let data = try renderIcon(px: spec.px, style: .androidLegacyRounded, master: master, foreground: fg)
+            try data.write(to: dir.appendingPathComponent("ic_launcher.png"), options: .atomic)
+        }
+        for spec in androidAdaptiveSpecs {
+            let dir = resDir.appendingPathComponent(spec.dir, isDirectory: true)
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            let bgData = try renderIcon(px: spec.px, style: .androidAdaptiveBackground, master: master, foreground: fg)
+            try bgData.write(to: dir.appendingPathComponent("ic_launcher_background.png"), options: .atomic)
+            let fgData = try renderIcon(px: spec.px, style: .androidAdaptiveForeground, master: master, foreground: fg)
+            try fgData.write(to: dir.appendingPathComponent("ic_launcher_foreground.png"), options: .atomic)
+        }
+        return
+    }
+
+    throw IconGeneratorError.invalidArguments(program: args.first ?? "generate-macos-icon.swift")
 }
 
 do {
-    let args = CommandLine.arguments
-    if args.count == 3 && args[1] == "--android" && !args[2].isEmpty {
-        let resDir = URL(fileURLWithPath: args[2], isDirectory: true)
-        let fm = FileManager.default
-
-        for (dirName, px) in androidLegacySpecs {
-            let dir = resDir.appendingPathComponent(dirName, isDirectory: true)
-            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-            let legacyPng = try renderIcon(px: px, style: .androidLegacyRounded)
-            try legacyPng.write(to: dir.appendingPathComponent("ic_launcher.png"), options: .atomic)
-        }
-
-        for (dirName, px) in androidAdaptiveSpecs {
-            let dir = resDir.appendingPathComponent(dirName, isDirectory: true)
-            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-            let bgPng = try renderIcon(px: px, style: .androidAdaptiveBackground)
-            try bgPng.write(to: dir.appendingPathComponent("ic_launcher_background.png"), options: .atomic)
-            let fgPng = try renderIcon(px: px, style: .androidAdaptiveForeground)
-            try fgPng.write(to: dir.appendingPathComponent("ic_launcher_foreground.png"), options: .atomic)
-        }
-    } else if args.count == 2 && !args[1].isEmpty {
-        let outDir = URL(fileURLWithPath: args[1], isDirectory: true)
-        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
-
-        for (px, filename) in macIconSpecs {
-            let png = try renderIcon(px: px, style: .macOSSquircle)
-            try png.write(to: outDir.appendingPathComponent(filename), options: .atomic)
-        }
-    } else {
-        throw IconGeneratorError.invalidArguments(program: args.first ?? "generate-macos-icon.swift")
-    }
+    try run()
 } catch {
-    let message = "ERROR: \(error)\n"
-    if let data = message.data(using: .utf8) {
-        FileHandle.standardError.write(data)
-    }
+    fputs("ERROR: \(error)\n", stderr)
     exit(1)
 }

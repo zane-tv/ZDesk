@@ -7,13 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 enum class DesktopAccent(val light: Long, val dark: Long) {
-    DEFAULT(0xFF007AFF, 0xFF0A84FF),
+    DEFAULT(0xFF2563EB, 0xFF60A5FA),
     VIOLET(0xFF7048C9, 0xFFB699FF),
     TEAL(0xFF007E73, 0xFF58D6C4),
     ROSE(0xFFBC386C, 0xFFFF98BC),
     AMBER(0xFF976000, 0xFFFFCB70),
     GRAPHITE(0xFF526075, 0xFFB5C2D3),
-    WALLPAPER(0xFF007AFF, 0xFF0A84FF);
+    WALLPAPER(0xFF2563EB, 0xFF60A5FA);
 
     fun color(isDark: Boolean, wallpaperPreset: Int): Color {
         val choice = if (this == WALLPAPER) when (wallpaperPreset) {

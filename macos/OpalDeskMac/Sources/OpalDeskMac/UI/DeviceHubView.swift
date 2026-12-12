@@ -188,11 +188,19 @@ public struct DeviceHubView: View {
     private var floatingSidebarRail: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "rectangle.connected.to.line.below")
-                    .font(.system(size: 21, weight: .semibold))
-                    .foregroundStyle(OpalFluidPalette.brandBlue)
+                if let appIcon = NSApplication.shared.applicationIconImage {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 24, height: 24)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                } else {
+                    Image(systemName: "rectangle.connected.to.line.below")
+                        .font(.system(size: 21, weight: .semibold))
+                        .foregroundStyle(OpalFluidPalette.brandBlue)
+                }
                 if sidebarExpanded {
-                    Text("OpalCast")
+                    Text("ZDesk")
                         .font(.system(size: 17, weight: .semibold))
                         .lineLimit(1)
                     Spacer(minLength: 0)

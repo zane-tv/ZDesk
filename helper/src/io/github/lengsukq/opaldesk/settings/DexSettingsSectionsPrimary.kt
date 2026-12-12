@@ -74,7 +74,7 @@ internal fun DexAppearanceSettingsSection(
 
     // 2. Desktop Profile Slots (Slot 0..4)
     DexSettingsGroupCard(
-        title = if (isZh) "桌面配置插槽 (1–5)" else "Profile Slots (1–5)",
+        title = dexCopy(isZh, "Hồ sơ cấu hình (1–5)", "桌面配置插槽 (1–5)", "Profile Slots (1–5)"),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -87,9 +87,15 @@ internal fun DexAppearanceSettingsSection(
                     selected = active,
                     onClick = {
                         bridge.switchProfileSlotAndApplyDisplayAsync(ctx, slot.id) { loaded ->
+                            val slotName = ProfileConfigStore.localizedSlotName(loaded)
                             Toast.makeText(
                                 ctx,
-                                if (isZh) "已切换到插槽 ${loaded.id + 1} · ${loaded.name}" else "Switched to Slot ${loaded.id + 1} · ${loaded.name}",
+                                dexCopy(
+                                    isZh,
+                                    "Đã chuyển sang Hồ sơ ${loaded.id + 1} · $slotName",
+                                    "已切换到插槽 ${loaded.id + 1} · $slotName",
+                                    "Switched to Slot ${loaded.id + 1} · $slotName",
+                                ),
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -99,7 +105,13 @@ internal fun DexAppearanceSettingsSection(
             }
         }
         val activeSlot = profileState.activeSavedSlot
-        val slotResBadge = SlotResolutionPolicy.formatSlotResolutionBadge(activeSlot, isZh, compact = true)
+        val activeSlotName = ProfileConfigStore.localizedSlotName(activeSlot)
+        val slotResBadge = SlotResolutionPolicy.formatSlotResolutionBadge(
+            activeSlot,
+            isZh,
+            compact = true,
+            languageTag = OpalLocalePolicy.currentEffectiveTag(ctx),
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -107,22 +119,37 @@ internal fun DexAppearanceSettingsSection(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 OpalText(
-                    text = if (isZh) "当前插槽：${activeSlot.id + 1} · ${activeSlot.name}" else "Active Slot: ${activeSlot.id + 1} · ${activeSlot.name}",
+                    text = dexCopy(
+                        isZh,
+                        "Hồ sơ hiện tại: ${activeSlot.id + 1} · $activeSlotName",
+                        "当前插槽：${activeSlot.id + 1} · $activeSlotName",
+                        "Active Slot: ${activeSlot.id + 1} · $activeSlotName",
+                    ),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                 )
                 OpalText(
                     text = if (profileState.hasUnsavedChanges) {
-                        if (isZh) "$slotResBadge · 有未保存的实时调整" else "$slotResBadge · Unsaved live tweaks"
+                        dexCopy(
+                            isZh,
+                            "$slotResBadge · Có thay đổi chưa lưu",
+                            "$slotResBadge · 有未保存的实时调整",
+                            "$slotResBadge · Unsaved live tweaks",
+                        )
                     } else {
-                        if (isZh) "$slotResBadge · 已保存 ${activeSlot.savedLayout.size} 个窗口布局" else "$slotResBadge · ${activeSlot.savedLayout.size} saved windows"
+                        dexCopy(
+                            isZh,
+                            "$slotResBadge · Đã lưu ${activeSlot.savedLayout.size} cửa sổ",
+                            "$slotResBadge · 已保存 ${activeSlot.savedLayout.size} 个窗口布局",
+                            "$slotResBadge · ${activeSlot.savedLayout.size} saved windows",
+                        )
                     },
                     fontSize = 11.5.sp,
                     color = if (profileState.hasUnsavedChanges) OpalPalette.AccentAmber else OpalPalette.TextSecondary,
                 )
             }
             OpalButton(
-                label = if (isZh) "保存到当前插槽" else "Save Slot",
+                label = dexCopy(isZh, "Lưu hồ sơ", "保存到当前插槽", "Save Slot"),
                 compact = true,
                 filled = profileState.hasUnsavedChanges,
                 enabled = !uiState.stage.busy,
@@ -136,7 +163,12 @@ internal fun DexAppearanceSettingsSection(
                     )
                     Toast.makeText(
                         ctx,
-                        if (isZh) "已保存到插槽 ${profileState.activeSlotId + 1}" else "Saved to Slot ${profileState.activeSlotId + 1}",
+                        dexCopy(
+                            isZh,
+                            "Đã lưu vào Hồ sơ ${profileState.activeSlotId + 1}",
+                            "已保存到插槽 ${profileState.activeSlotId + 1}",
+                            "Saved to Slot ${profileState.activeSlotId + 1}",
+                        ),
                         Toast.LENGTH_SHORT,
                     ).show()
                 },
@@ -144,9 +176,15 @@ internal fun DexAppearanceSettingsSection(
         }
         val savedStage = activeSlot.stageWorkspace
         if (savedStage?.enabled == true) {
-            OpalText(if (isZh) "工作台 · 已保存 \${savedStage.groups.size} 个任务组 / \${savedStage.windowCount} 个应用"
-                else "Stage · \${savedStage.groups.size} saved groups / \${savedStage.windowCount} apps",
-                color = OpalPalette.TextSecondary, fontSize = 12.sp)
+            OpalText(
+                dexCopy(
+                    isZh,
+                    "Điều phối tác vụ · Đã lưu ${savedStage.groups.size} nhóm / ${savedStage.windowCount} ứng dụng",
+                    "工作台 · 已保存 ${savedStage.groups.size} 个任务组 / ${savedStage.windowCount} 个应用",
+                    "Stage · ${savedStage.groups.size} saved groups / ${savedStage.windowCount} apps",
+                ),
+                color = OpalPalette.TextSecondary, fontSize = 12.sp,
+            )
         }
         OpalSwitchRow(
             title = stringResource(R.string.slot_auto_restore_title),
@@ -155,12 +193,14 @@ internal fun DexAppearanceSettingsSection(
             onCheckedChange = { ProfileConfigStore.setWorkingAutoRestoreLayout(it) },
         )
         if (!savedStage?.groups.isNullOrEmpty()) {
-            OpalButton(label = if (isZh) "恢复已保存的工作台" else "Restore saved Stage",
+            OpalButton(
+                label = dexCopy(isZh, "Khôi phục không gian Điều phối", "恢复已保存的工作台", "Restore saved Stage"),
                 compact = true, enabled = !uiState.stage.busy, filled = false,
-                onClick = { ProfileConfigStore.requestStageRestore(activeSlot.id) })
+                onClick = { ProfileConfigStore.requestStageRestore(activeSlot.id) },
+            )
         }
         OpalSwitchRow(
-            title = if (isZh) "按显示设备自动匹配插槽" else "Auto-match slot by display",
+            title = dexCopy(isZh, "Tự chọn hồ sơ theo màn hình", "按显示设备自动匹配插槽", "Auto-match slot by display"),
             subtitle = "",
             checked = profileState.autoMatchTargetSlot,
             onCheckedChange = { ProfileConfigStore.setAutoMatchTargetSlot(ctx, it) },
@@ -169,12 +209,12 @@ internal fun DexAppearanceSettingsSection(
 
     // 3. Desktop Widgets & Quick Actions
     DexSettingsGroupCard(
-        title = if (isZh) "桌面小组件" else "Desktop Widgets",
+        title = dexCopy(isZh, "Tiện ích Bàn làm việc", "桌面小组件", "Desktop Widgets"),
     ) {
         DexSettingsActionRow(
-            title = if (isZh) "组件商店" else "Widget Store",
+            title = dexCopy(isZh, "Kho tiện ích", "组件商店", "Widget Store"),
             subtitle = "",
-            actionLabel = if (isZh) "打开" else "Open",
+            actionLabel = dexCopy(isZh, "Mở", "打开", "Open"),
             filled = true,
             onClick = {
                 onDismiss()
@@ -183,12 +223,12 @@ internal fun DexAppearanceSettingsSection(
         )
         DexSettingsDivider()
         DexSettingsActionRow(
-            title = if (isZh) "编辑桌面" else "Edit Desktop",
+            title = dexCopy(isZh, "Sửa Bàn làm việc", "编辑桌面", "Edit Desktop"),
             subtitle = "",
             actionLabel = if (uiState.isWidgetEditMode) {
-                if (isZh) "退出编辑" else "Done"
+                dexCopy(isZh, "Xong", "退出编辑", "Done")
             } else {
-                if (isZh) "开始编辑" else "Edit"
+                dexCopy(isZh, "Chỉnh sửa", "开始编辑", "Edit")
             },
             accent = if (uiState.isWidgetEditMode) OpalPalette.AccentEmerald else OpalPalette.AccentCyan,
             onClick = {
@@ -200,12 +240,22 @@ internal fun DexAppearanceSettingsSection(
 
     // 4. App Language
     DexSettingsGroupCard(
-        title = if (isZh) "应用语言" else "Language",
+        title = stringResource(R.string.lang_section_title),
     ) {
-        val langOptions = listOf(OpalLocalePolicy.LANG_SYSTEM, OpalLocalePolicy.LANG_ZH_CN, OpalLocalePolicy.LANG_EN)
+        val langOptions = listOf(
+            OpalLocalePolicy.LANG_SYSTEM,
+            OpalLocalePolicy.LANG_VI,
+            OpalLocalePolicy.LANG_EN,
+            OpalLocalePolicy.LANG_ZH_CN,
+        )
         val selectedIdx = langOptions.indexOf(OpalLocalePolicy.normalizeLanguagePref(languagePref)).coerceAtLeast(0)
         OpalSegmentedRow(
-            options = if (isZh) listOf("跟随系统", "简体中文", "English") else listOf("System", "简体中文", "English"),
+            options = listOf(
+                stringResource(R.string.lang_option_system),
+                stringResource(R.string.lang_option_vi),
+                stringResource(R.string.lang_option_en),
+                stringResource(R.string.lang_option_zh_cn),
+            ),
             selectedIndex = selectedIdx,
             onSelect = { idx ->
                 val chosen = langOptions.getOrElse(idx) { OpalLocalePolicy.LANG_SYSTEM }

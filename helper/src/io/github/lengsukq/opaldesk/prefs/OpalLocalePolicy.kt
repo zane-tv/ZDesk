@@ -11,24 +11,24 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * Single Source of Truth (SSOT) for OpalDesk `:helper` locale resolution and runtime switching.
+ * Single Source of Truth (SSOT) for ZDesk `:helper` locale resolution and runtime switching.
  *
- * Follows `docs/I18N_SPEC.md`:
- * - Supported locales: English (`en`, canonical default/fallback) and Simplified Chinese (`zh-CN`).
+ * - Supported locales: Vietnamese (`vi`), English (`en`, canonical default/fallback), and Simplified Chinese (`zh-CN`).
  * - Default preference: `system` (follow OS locale automatically).
- * - Deterministic rule: any `zh*` tag resolves to `zh-CN`; everything else resolves to `en`.
+ * - Deterministic rule: any `vi*` tag resolves to `vi`; any `zh*` tag resolves to `zh-CN`; everything else resolves to `en`.
  *
  * Pure functions ([normalizeLanguagePref], [resolveEffectiveLanguageTag], [toLocale]) have zero
  * Android runtime dependencies so they are deterministically JVM-tested in `OpalLocalePolicyTest`.
  */
 object OpalLocalePolicy {
     const val LANG_SYSTEM = "system"
+    const val LANG_VI = "vi"
     const val LANG_ZH_CN = "zh-CN"
     const val LANG_EN = "en"
 
     /**
      * Normalizes a persisted or user-supplied language preference into one of
-     * [LANG_SYSTEM], [LANG_ZH_CN], or [LANG_EN].
+     * [LANG_SYSTEM], [LANG_VI], [LANG_ZH_CN], or [LANG_EN].
      */
     fun normalizeLanguagePref(raw: String?): String {
         val cleaned = raw?.trim().orEmpty()
@@ -36,6 +36,7 @@ object OpalLocalePolicy {
         val lower = cleaned.lowercase(Locale.ROOT).replace('_', '-')
         return when {
             lower == LANG_SYSTEM -> LANG_SYSTEM
+            lower == "vi" || lower.startsWith("vi-") -> LANG_VI
             lower == "zh" || lower == "zh-cn" || lower == "zh-hans" || lower.startsWith("zh-hans-") -> LANG_ZH_CN
             lower == "en" || lower.startsWith("en-") -> LANG_EN
             else -> LANG_SYSTEM
@@ -43,18 +44,20 @@ object OpalLocalePolicy {
     }
 
     /**
-     * Resolves the effective language tag ([LANG_ZH_CN] or [LANG_EN]) from the user's explicit
+     * Resolves the effective language tag ([LANG_VI], [LANG_ZH_CN], or [LANG_EN]) from the user's explicit
      * preference and the OS language tag list.
      *
+     * - Explicit `vi` / `vi-*` -> `vi`
      * - Explicit `zh` / `zh-CN` / `zh-Hans` -> `zh-CN`
      * - Explicit `en` / `en-*` -> `en`
-     * - `system` or unrecognized -> `zh-CN` if any system tag starts with `zh` (case-insensitive),
+     * - `system` or unrecognized -> `vi` if primary system tag starts with `vi`, `zh-CN` if `zh`,
      *   otherwise `en`.
      */
     fun resolveEffectiveLanguageTag(
         pref: String?,
         systemLanguageTags: List<String>,
     ): String = when (normalizeLanguagePref(pref)) {
+        LANG_VI -> LANG_VI
         LANG_ZH_CN -> LANG_ZH_CN
         LANG_EN -> LANG_EN
         else -> {
@@ -64,12 +67,38 @@ object OpalLocalePolicy {
                 ?.lowercase(Locale.ROOT)
                 ?.replace('_', '-')
                 .orEmpty()
-            if (primary == "zh" || primary.startsWith("zh-")) LANG_ZH_CN else LANG_EN
+            when {
+                primary == "vi" || primary.startsWith("vi-") -> LANG_VI
+                primary == "zh" || primary.startsWith("zh-") -> LANG_ZH_CN
+                else -> LANG_EN
+            }
         }
     }
 
-    fun toLocale(languageTag: String): Locale =
-        if (normalizeLanguagePref(languageTag) == LANG_ZH_CN) Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH
+    fun toLocale(languageTag: String): Locale = when (normalizeLanguagePref(languageTag)) {
+        LANG_VI -> Locale.forLanguageTag(LANG_VI)
+        LANG_ZH_CN -> Locale.SIMPLIFIED_CHINESE
+        else -> Locale.ENGLISH
+    }
+
+    fun currentEffectiveTag(ctx: Context? = null): String {
+        val pref = ctx?.let { AppPrefs.getLanguagePref(it) } ?: AppPrefs.languagePrefFlow.value
+        return resolveEffectiveLanguageTag(pref, readSystemLanguageTags())
+    }
+
+    fun isVietnamese(ctx: Context? = null): Boolean = currentEffectiveTag(ctx) == LANG_VI
+
+    fun isChinese(ctx: Context? = null): Boolean = currentEffectiveTag(ctx) == LANG_ZH_CN
+
+    /** Concise tri-locale selector for Compose panels that maintain inline copy. */
+    fun pick(tag: String, vi: String, zh: String, en: String): String = when (tag) {
+        LANG_VI -> vi
+        LANG_ZH_CN -> zh
+        else -> en
+    }
+
+    fun pick(ctx: Context? = null, vi: String, zh: String, en: String): String =
+        pick(currentEffectiveTag(ctx), vi = vi, zh = zh, en = en)
 
     fun readSystemLanguageTags(): List<String> {
         val localeList = runCatching { Resources.getSystem().configuration.locales }.getOrNull()
@@ -89,8 +118,8 @@ object OpalLocalePolicy {
 
     /**
      * Wraps a base [Context] (typically in `attachBaseContext`) with the resolved locale
-     * configuration so resources (`R.string.*`) load in English or Simplified Chinese on
-     * Android 11–12 and remain aligned with `LocaleManager` on Android 13+.
+     * configuration so resources (`R.string.*`) load in Vietnamese, English, or Simplified Chinese
+     * on Android 11–12 and remain aligned with `LocaleManager` on Android 13+.
      */
     fun wrapContext(base: Context): Context {
         val pref = AppPrefs.getLanguagePref(base)
@@ -125,6 +154,7 @@ object OpalLocalePolicy {
             val appliedViaManager = runCatching {
                 val manager = context.getSystemService(LocaleManager::class.java) ?: return@runCatching false
                 manager.applicationLocales = when (normalized) {
+                    LANG_VI -> LocaleList.forLanguageTags(LANG_VI)
                     LANG_ZH_CN -> LocaleList.forLanguageTags(LANG_ZH_CN)
                     LANG_EN -> LocaleList.forLanguageTags(LANG_EN)
                     else -> LocaleList.getEmptyLocaleList()

@@ -365,7 +365,7 @@ fun OutputResolutionSectionContent(
                     listOf(1, 2).forEach { targetIdx ->
                         val targetSlot = profileState.slots.getOrNull(targetIdx) ?: return@forEach
                         OpalButton(
-                            label = stringResource(R.string.res_jump_to_slot_btn, targetSlot.id + 1, targetSlot.name),
+                            label = stringResource(R.string.res_jump_to_slot_btn, targetSlot.id + 1, ProfileConfigStore.localizedSlotName(targetSlot)),
                             compact = true,
                             filled = false,
                             accent = OpalPalette.AccentBlue,
@@ -394,9 +394,9 @@ fun OutputResolutionSectionContent(
                         "${remote.channelLabel}：${remote.peerName.ifBlank { stringResource(R.string.common_peer_device) }} · ${remote.width}×${remote.height} @ ${fps}Hz"
                     }
                     autoCustomEnabled ->
-                        stringResource(R.string.res_idle_slot_auto_apply, activeSlot.id + 1, activeSlot.name, defaultCustom.displayText)
+                        stringResource(R.string.res_idle_slot_auto_apply, activeSlot.id + 1, ProfileConfigStore.localizedSlotName(activeSlot), defaultCustom.displayText)
                     else ->
-                        stringResource(R.string.res_idle_slot_hint, activeSlot.id + 1, activeSlot.name)
+                        stringResource(R.string.res_idle_slot_hint, activeSlot.id + 1, ProfileConfigStore.localizedSlotName(activeSlot))
                 }
                 OpalText(
                     text = statusLine,
@@ -664,7 +664,7 @@ fun OutputResolutionSectionContent(
 
         // 8. Auto-Apply Saved Custom Resolution Toggle (Bound to Active Slot)
         OpalSwitchRow(
-            title = stringResource(R.string.res_auto_apply_slot_title, activeSlot.id + 1, activeSlot.name),
+            title = stringResource(R.string.res_auto_apply_slot_title, activeSlot.id + 1, ProfileConfigStore.localizedSlotName(activeSlot)),
             subtitle = if (isLocalSlot) {
                 stringResource(R.string.res_local_slot_immutable_toast)
             } else {
@@ -749,7 +749,7 @@ private fun SlotResolutionContextStrip(
                         .padding(horizontal = 9.dp, vertical = 5.dp),
                 ) {
                     OpalText(
-                        text = "${slot.id + 1}. ${slot.name}",
+                        text = "${slot.id + 1}. ${ProfileConfigStore.localizedSlotName(slot)}",
                         fontSize = 11.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         color = if (selected) OpalPalette.AccentBlue else OpalPalette.TextPrimary,

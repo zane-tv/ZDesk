@@ -929,7 +929,7 @@ extension AppModel {
         }
     }
 
-    private static func destinationKey(_ url: URL) -> String {
+    private nonisolated static func destinationKey(_ url: URL) -> String {
         url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
             .appendingPathComponent(url.lastPathComponent).path.lowercased()
     }

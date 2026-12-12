@@ -383,7 +383,7 @@ internal fun DexTrackpadScreen(
                         }
                     } else if (landscape) {
                         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            surface(Modifier.weight(1.7f).fillMaxHeight(), false)
+                            surface(Modifier.weight(2.05f).fillMaxHeight(), false)
                             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 deck()
@@ -391,7 +391,13 @@ internal fun DexTrackpadScreen(
                                     OpalButton(stringResource(if (imeVisible) R.string.trackpad_hide_ime else R.string.trackpad_show_ime),
                                         modifier = Modifier.weight(1f), filled = imeVisible, compact = true,
                                         onClick = { imeVisible = !imeVisible })
-                                    if (prefs.trackpadRightClick && onMouseSecondary != null) OpalButton(stringResource(R.string.trackpad_back_action), modifier = Modifier.weight(1f),
+                                    OpalButton(stringResource(R.string.trackpad_dim_mode),
+                                        modifier = Modifier.weight(1f), filled = false, compact = true,
+                                        accent = OpalPalette.AccentCyan,
+                                        onClick = { openDim() })
+                                }
+                                if (prefs.trackpadRightClick && onMouseSecondary != null) {
+                                    OpalButton(stringResource(R.string.trackpad_back_action), modifier = Modifier.fillMaxWidth(),
                                         filled = false, compact = true, onClick = { if (ready && !held && !swipeActive) onSecondaryAction() })
                                 }
                                 keyboard()
@@ -401,11 +407,15 @@ internal fun DexTrackpadScreen(
                         keyboard()
                         surface(Modifier.weight(1f).fillMaxWidth(), false)
                         if (!short || !imeVisible) deck()
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OpalButton(stringResource(if (imeVisible) R.string.trackpad_hide_ime else R.string.trackpad_show_ime),
                                 modifier = Modifier.weight(1f), compact = true, filled = imeVisible,
                                 onClick = { imeVisible = !imeVisible })
-                            if (prefs.trackpadRightClick && onMouseSecondary != null) OpalButton(stringResource(R.string.trackpad_back_action), modifier = Modifier.weight(1f),
+                            OpalButton(stringResource(R.string.trackpad_dim_mode),
+                                modifier = Modifier.weight(1f), compact = true, filled = false,
+                                accent = OpalPalette.AccentCyan,
+                                onClick = { openDim() })
+                            if (prefs.trackpadRightClick && onMouseSecondary != null) OpalButton(stringResource(R.string.trackpad_back_action), modifier = Modifier.weight(0.9f),
                                 compact = true, filled = false, onClick = { if (ready && !held && !swipeActive) onSecondaryAction() })
                         }
                     }

@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -319,7 +320,7 @@ internal fun bindPresentationTrackpadContent(
                     externalDisplayId = getTargetDisplayId(),
                     sessionReady = pres.isShowing,
                     allowSwitchToLocalDesktop = false,
-                    badgePrefix = if (isWireless) "无线电视" else "独立满屏",
+                    badgePrefix = stringResource(if (isWireless) R.string.trackpad_badge_wireless_tv else R.string.trackpad_badge_fullbleed),
                     showOverscanControl = true,
                     isWirelessDisplay = isWireless,
                     onMoveCursor = { dx, dy -> pres.moveCursorBy(dx, dy) },
@@ -359,7 +360,7 @@ internal fun bindPresentationTrackpadContent(
             } else {
                 PresentationStandbyScreen(
                     monitorSummary = getPresentationSummary(),
-                    badgePrefix = if (isWireless) "无线电视" else "独立满屏",
+                    badgePrefix = stringResource(if (isWireless) R.string.trackpad_badge_wireless_tv else R.string.trackpad_badge_fullbleed),
                     onOpenTrackpad = onOpenTrackpad,
                     onOpenConsole = { openConsoleOnPrimaryDisplay(activity) },
                     onExitExternal = { exitExternalDesktopByUser(activity, getTargetDisplayId()) },

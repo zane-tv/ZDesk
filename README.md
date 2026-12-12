@@ -1,139 +1,138 @@
-**简体中文** | [English](./README.en.md)
+**Tiếng Việt** | [English](./README.en.md)
 
-# <img src="site/assets/icon.svg" alt="OpalDesk Icon" width="42" height="42" align="top" /> OpalDesk
+# <img src="site/assets/zdesk-icon-squircle.png" alt="ZDesk Icon" width="46" height="46" align="top" /> ZDesk
 
-> [3D 产品舞台](https://lengsukq.github.io/OpalDesk/) · [真机画廊与交互式布局示意](https://lengsukq.github.io/OpalDesk/overview.html) · [Web 接收端与局域网激活](https://lengsukq.github.io/OpalDesk/cast/) · [下载 Releases](https://github.com/lengsukq/OpalDesk/releases/latest) · [更新日志](CHANGELOG.md)
+> **Trạm làm việc màn hình rời & truyền màn hình đa nền tảng phong cách Liquid Glass cho Android và macOS**  
+> [Mã nguồn `zane-tv/ZDesk`](https://github.com/zane-tv/ZDesk) · [Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Kiến trúc cửa sổ](docs/ANDROID_WINDOW_ENGINE_DESIGN.md) · [Nhật ký thay đổi](CHANGELOG.md) · [Giấy phép & Nguồn mở](THIRD_PARTY_NOTICES.md)
 
-OpalDesk 是面向 Android 手机、平板和外接屏的桌面工作站。它在标准全屏应用任务与独立 VirtualDisplay 上管理窗口，由 OpalDesk 客户端绘制窗口边框、Dock、工作区和任务视图。项目优先使用 Wireless Debugging、Shizuku 或 ADB 启动 shell 守护进程，不要求常规使用 Root，也不依赖厂商私有 Freeform 窗口模式。
+<p align="center">
+  <img src="site/assets/zdesk-wallpaper.jpg" alt="ZDesk Liquid Glass Obsidian-Sapphire Wallpaper" width="100%" />
+</p>
 
-## 两种工作模式，一套窗口引擎
+**ZDesk** là phiên bản tùy biến sâu giao diện, nhận diện và bản địa hóa tiếng Việt dựa trên [OpalDesk](https://github.com/lengsukq/OpalDesk). Dự án biến điện thoại/máy tính bảng Android thành bàn làm việc đa cửa sổ thực thụ trên màn hình rời (USB-C / DisplayPort Alt Mode) hoặc truyền màn hình độ trễ thấp sang macOS (`ZDesk.app`) — không cần Root, không phụ thuộc Freeform độc quyền của hãng.
 
-| 普通桌面 | 台前调度（预览功能） |
+> **Tương thích hoàn toàn với tiến trình nền gốc:** ZDesk giữ nguyên mã gói Android (`io.github.lengsukq.opaldesk`), daemon (`opaldesk.jar`) và bundle ID macOS (`io.github.lengsukq.opaldesk.mac`) để mọi kịch bản kích hoạt ADB/Shizuku và giao thức truyền màn hình hoạt động liền mạch.
+
+---
+
+## Điểm nổi bật của ZDesk
+
+### 1. Ngôn ngữ thiết kế Liquid Glass (Obsidian-Sapphire)
+- **Hệ thống màu đồng bộ Android & macOS**: Nền kính mờ Obsidian sâu, điểm nhấn Xanh Cobalt / Sapphire (`#2563EB` / `#60A5FA`), viền kính tinh tế và độ tương phản chữ cao ở cả chế độ Sáng lẫn Tối.
+- **Bộ nhận diện ZDesk mới**: Biểu tượng monogram chữ **"Z"** dạng lăng kính kính chồng lớp (*Layered Glass Prism*) đầy đủ Android Adaptive Icon (`mdpi`–`xxxhdpi` + biểu tượng đơn sắc *Themed Icon*) và macOS `AppIcon.icns`, đi kèm hình nền Liquid Glass mặc định độ phân giải 1080p.
+- **Typography tối ưu tiếng Việt**: Tích hợp bộ chữ **Be Vietnam Pro** (SIL OFL) giúp hiển thị dấu thanh tiếng Việt sắc nét trên màn hình điện thoại và màn hình rời 1080p/120Hz.
+
+### 2. Việt hóa thuần Việt toàn diện (`Theo hệ thống`)
+- Hỗ trợ đầy đủ **4 lựa chọn ngôn ngữ**: `Theo hệ thống` (mặc định), `Tiếng Việt`, `English`, `简体中文` trên cả Android và macOS.
+- Tự động nhận ngôn ngữ hệ thống (`vi*` → Tiếng Việt, `zh*` → 简体中文, các ngôn ngữ khác → English).
+- Toàn bộ thuật ngữ giao diện được Việt hóa nhất quán (*Bàn di chuột*, *Thanh ứng dụng*, *Trung tâm điều khiển*, *Bàn làm việc*, *Truyền màn hình*, *Bảng điều khiển*…), chỉ giữ lại các ký hiệu kỹ thuật chuẩn (`HDMI`, `USB-C`, `FPS`, `DPI`, `ADB`, `HEVC`, `H.264`).
+- Dọn sạch các chuỗi tiếng Trung mã hóa cứng trên Bàn di chuột, cấu hình độ phân giải và bảng điều khiển.
+
+### 3. Tinh chỉnh 4 bề mặt giao diện chính
+| Bề mặt | Cải tiến trong ZDesk |
 | --- | --- |
-| 自由窗口、桌面图标、小组件与 Dock | 独立任务组、专注工作区与自动隐藏 Dock |
-| 自由拖动、缩放与窗口布局 | 拖拽吸附、智能分屏、组内布局记忆 |
-| 个性化桌面与快捷方式 | 侧边任务组切换、应用中心添加并打开应用 |
+| **Bàn làm việc màn hình rời** | Thanh tiêu đề cửa sổ thanh thoát hơn (`32dp`), mở rộng Trung tâm điều khiển (`404dp`) và thanh bên Cài đặt (`244dp`) chống cắt chữ tiếng Việt, hình nền Liquid Glass mặc định với hiệu ứng làm mờ thời gian thực. |
+| **Bàn di chuột điện thoại** | Mở rộng vùng cảm ứng ở chế độ xoay ngang (`2.05:1`), đưa nút **Làm tối** (*Dim Pad*) ra thanh thao tác nhanh 1 chạm ngay cạnh **Bàn phím** và **Quay lại**, dọn sạch nhãn chữ Trung. |
+| **Bảng điều khiển điện thoại** | Thẻ kính mờ gọn gàng, nhận diện ZDesk đồng bộ, bộ chọn 4 ngôn ngữ không bị vỡ bố cục, nhãn hồ sơ và cấu hình màn hình thuần Việt. |
+| **Ứng dụng macOS (`ZDesk.app`)** | Đổi tên & biểu tượng thành `ZDesk.app`, đồng bộ bảng màu Obsidian-Sapphire Liquid Glass, bản địa hóa đầy đủ `vi.lproj` (1.010 chuỗi), hỗ trợ kết nối USB ADB & mạng LAN độ trễ thấp. |
 
-通过控制中心、设置或 Dock 切换模式。台前调度拥有独立状态和布局策略，复用底层窗口引擎；当前仍需进一步真机验证，任务组布局记忆不等同于跨重启恢复。
+---
 
-## 平台与组件
+## Nền tảng & Thành phần
 
-| 组件 | 运行环境 | 用途 |
+| Thành phần | Môi trường | Vai trò |
 | --- | --- | --- |
-| **OpalDesk Android 核心主机（被控端）** | Android 11–17（API 30–37） | 本机工作站、外接显示器、窗口和输入管理、跨设备发送端 |
-| **OpalCast Android 控制端** | Android 5.0+（API 21+） | 独立 Android 接收 App；不需要启动 OpalDesk 守护进程 |
-| OpalCast macOS 控制端 | macOS 14+ | 原生桌面接收端，支持 USB ADB 与局域网连接 |
-| OpalCast Windows 控制端 | Windows 10/11 x64 | Tauri v2 桌面接收端，使用 WebView2 |
-| OpalCast Web 控制端 | 支持所需 WebCodecs 的现代浏览器 | 无需安装桌面客户端；通过局域网连接 OpalDesk |
-| Linux / 平板浏览器 | 支持所需 WebCodecs 的现代浏览器 | 使用 Web 接收端；具体编解码能力取决于浏览器和设备 |
+| **ZDesk Android (máy chủ)** | Android 11–17 (API 30–37) | Bàn làm việc cục bộ, màn hình rời USB-C, quản lý cửa sổ/đầu vào, phát truyền màn hình |
+| **ZDesk macOS (`ZDesk.app`)** | macOS 14+ (Apple Silicon / Intel) | Ứng dụng nhận màn hình bản địa viết bằng Swift 6, hỗ trợ USB ADB và mạng LAN |
+| **Bộ thu Android (`receiver`)** | Android 5.0+ (API 21+) | Ứng dụng nhận màn hình độc lập trên điện thoại/máy tính bảng khác |
+| **Bộ thu Windows / Web** | Windows 10/11 x64 / Trình duyệt WebCodecs | Tauri v2 (Windows) và giao diện WebCast qua mạng LAN |
 
-主机端 Android 版本与 OpalCast 接收端的 Android 版本要求不同。外接显示器、无线显示、高刷新率、编码器和跨屏输入支持均取决于设备、ROM、连接方式与目标应用。
+---
 
-## 真机截图
+## Hai chế độ làm việc trên một lõi cửa sổ
 
-以下画面来自页面标注的 Xiaomi Pad 8 Pro（Android 17）与 Xiaomi 14 Pro（Android 16），展示本机工作站、跨设备投屏和触控板界面。截图记录的是对应设备与版本，不代表所有机型上的兼容性或性能结果。更多画面见[真机画廊](https://lengsukq.github.io/OpalDesk/overview.html#gallery)。
+| Chế độ Bàn làm việc (Desktop) | Chế độ Sắp xếp tầng (Stage Manager) |
+| --- | --- |
+| Cửa sổ tự do, biểu tượng màn hình, tiện ích & Thanh ứng dụng | Nhóm tác vụ tập trung & Thanh ứng dụng tự ẩn |
+| Kéo, đổi kích thước, bám cạnh, phóng to & lưu bố cục | Tự động bám cạnh, chia đôi màn hình & ghi nhớ nhóm ứng dụng |
+| Tùy chỉnh tỉ lệ hiển thị độc lập cho từng ứng dụng | Chuyển nhanh giữa các nhóm công việc ở thanh bên |
 
-<table>
-  <tr>
-    <td align="center"><img src="site/assets/screenshots/dex-workstation-light.jpg" alt="OpalDesk 本机桌面工作站实拍" /><br />本机桌面工作站</td>
-    <td align="center"><img src="site/assets/screenshots/cast-desktop-phone-to-tablet.jpg" alt="OpalDesk 手机向平板投屏实拍" /><br />手机到平板投屏</td>
-    <td align="center"><img src="site/assets/screenshots/phone-trackpad.jpg" alt="OpalDesk 手机触控板实拍" /><br />手机触控板</td>
-  </tr>
-</table>
+---
 
-## 能做什么
+## Kiến trúc mã nguồn
 
-- **多窗口工作站**：在独立虚拟显示屏中运行应用，由客户端合成窗口 chrome、Dock、菜单栏、任务切换视图和工作区。支持拖动、缩放、吸附、最大化、窗口布局与已保存的任务布局。
-- **自适应应用显示**：统一自动布局，无需手动选择手机、平板或桌面显示模式。窗口大小与界面缩放分别管理，大屏工作区预留足够的逻辑显示空间。支持响应式布局的应用可根据可用空间呈现单栏或多栏界面。
-- **独立应用缩放**：从窗口标题栏或应用菜单打开显示设置，以百分比调整文字及控件大小，松开滑块即应用并记忆配置，也可恢复默认。窗口位置、大小和显示配置分别保存。
-- **窗口资源管理**：后台窗口可保存 TaskSnapshot 并在使用时重新取得虚拟显示屏；恢复耗时会随设备和应用而变。
-- **触控与输入**：转发触摸、键鼠、滚轮与手写笔输入；提供输入法显示策略、快捷键和自定义键鼠映射。特定 ROM 可能限制跨显示器事件，兼容回退是否可用也取决于设备权限。
-- **外接显示器**：连接支持 DisplayPort Alt Mode 的 USB-C 扩展坞或显示器后，可使用独立外屏工作区。分辨率、方向和刷新率列表由设备及显示器决定；有线显示兼容模式默认关闭，按需开启。
-- **跨设备连接**：手机与平板之间可共享桌面或单个应用。控制端统一为 OpalCast（Android、macOS、Windows、Web）。支持的音频、剪贴板、文件、通知、媒体和摄像头/麦克风功能依各端和已授权选项而定。
-- **个性化与设置**：主题中心、全局配色、图标风格、主题方案保存、本机与外屏界面缩放、设置搜索定位，以及可选三指手势。
-- **桌面工具**：包括统一应用搜索、Dock 与桌面快捷方式、窗口布局保存、桌面小组件、通知中心、控制中心及深浅主题。
-- **免 Root 优先**：可通过设备内 Wireless Debugging、Shizuku/Sui 或电脑 ADB 激活。通过 Root 启动时，守护进程会在注册服务前尝试降权至 Android shell 身份；Root 增强设置为可选项。
+- **`bridge`**: Tiến trình nền Java thuần chạy ở quyền `shell` (`uid=2000`). Quản lý phiên cửa sổ, cụm `VirtualDisplay`, định tuyến đầu vào, màn hình rời và giao tiếp Binder/Socket có xác thực chữ ký APK.
+- **`helper`**: Ứng dụng chủ Android (Jetpack Compose). Bao gồm Bảng điều khiển, Bàn làm việc, Bàn di chuột, Trung tâm điều khiển, Cài đặt và các tài nguyên đa ngôn ngữ (`values-vi`, `values`, `values-zh`).
+- **`macos/OpalDeskMac`**: Ứng dụng macOS bản địa Swift 6 (`OpalDeskCore` + `OpalDeskMac`) với đầy đủ tài nguyên `vi.lproj`, `en.lproj`, `zh-Hans.lproj`.
+- **`receiver` / `windows` / `site` / `plugins`**: Các thành phần bộ thu phụ, trang web tĩnh và plugin chính thức kế thừa từ upstream.
 
-### 当前开发版（尚未正式发布）
+---
 
-- **官方插件中心**：Moonlight 与 IPv6 公网远程控制采用独立签名插件、独立版本和声明式设置；正式发布模式需先完成两个插件的公开资产验证。
-- **多设备工作台**：一个 OpalCast 可维护多个后台设备连接，任一时刻只选择一台作为投屏目标。文件、通知和剪贴板操作按已验证设备归属；不同平台的连接方式与功能范围有所差异。
-- **桌面体验**：窗口动效速度、关闭收缩幅度和玻璃通透度可调；增加区域截图、显示器名片与 Dock 计数器等工具。
-- **传输与更新**：强化断点恢复和下载防覆盖，Android、macOS、Windows 接收端增加手动检查更新入口（Web 无安装器更新）。Windows 原生构建、正式插件发布和多设备真机验收仍待完成。
+## Hướng dẫn tự biên dịch & cài đặt
 
-## 快速开始
+### Yêu cầu môi trường
+- **Android**: JDK 21, Android SDK (`platforms;android-37` / `build-tools;37.0.0`).
+- **macOS**: macOS 14+, Swift 6 toolchain (`xcode-select --install` hoặc Xcode).
 
-**手机 A 被控制，手机 B 控制 A：** A 安装 `OpalDesk_v<版本>.apk`，B 安装 `OpalCast_v<版本>.apk`。电脑控制 A 时安装 `OpalCast_v<版本>-macos.zip` 或 `OpalCast_v<版本>-windows-x64-setup.exe` / `.msi`，也可打开 [OpalCast Web](https://lengsukq.github.io/OpalDesk/cast/)。旧版电脑客户端曾使用 OpalDesk 名称；Android 两个包的名称不变。
+### 1. Chạy kiểm thử tự động (Android JVM)
+```bash
+./gradlew :bridge:test :helper:testDebugUnitTest
+```
 
-1. 从 [GitHub Releases](https://github.com/lengsukq/OpalDesk/releases/latest) 下载 Android 主机 APK 并安装。
-2. 打开 OpalDesk，按激活引导启动引擎。首次使用可选设备内 Wireless Debugging；也可用 Shizuku/Sui 或电脑 ADB。设备重启后通常需要重新激活。
-3. 在 OpalDesk 控制台进入桌面工作站，打开应用并通过 Dock、窗口菜单或键盘快捷键管理窗口。
-   - 窗口可自由拉伸、吸附、最大化或全屏；如文字过大或过小，可在标题栏的百分比按钮中调整应用界面缩放。
-   - 若应用在尺寸变化后未及时更新布局，可通过窗口菜单的「重新加载应用」或关闭后重新打开；具体是否支持动态单双栏切换取决于应用。
-4. 连接另一台接收设备时，让两台设备处于同一局域网，在互联页面选择接收端并确认配对。桌面浏览器也可直接打开 [Web 接收端](https://lengsukq.github.io/OpalDesk/cast/)。
-5. 使用 USB-C 外接屏前，确认手机/平板支持有线视频输出；不支持 DP Alt Mode 的接口或扩展坞无法提供独立视频输出。
+### 2. Tạo khóa ký cá nhân (giữ ngoài kho Git) & biên dịch bản Release Android
+> **Lưu ý bảo mật:** Không bao giờ đưa tệp `.p12`, mật khẩu khóa ký hay `local.properties` lên Git.
 
-更多步骤与排障见 [使用指南](docs/USER_GUIDE.md)。
+```bash
+# Tạo keystore cá nhân bên ngoài thư mục git (hoặc dùng ./scripts/init-signing.sh)
+mkdir -p ../.keystore
+keytool -genkeypair -v -storetype PKCS12 \
+  -keystore ../.keystore/zdesk-release.p12 \
+  -alias opaldesk -keyalg RSA -keysize 4096 -validity 36500
 
-## 权限与兼容性说明
+# Tạo symlink vào thư mục dự án (đã được .gitignore)
+ln -sf "$(pwd)/../.keystore/zdesk-release.p12" opaldesk.p12
 
-核心工作站不需要无障碍服务，也不使用悬浮标题栏拼接窗口。系统在具体功能启用时可能请求通知、局域网、蓝牙、通知读取、麦克风、摄像头或其他权限。接收端独立应用小窗需要接收设备授予悬浮窗权限；通话控制、通知同步和媒体回传也各自需要相应的可选权限。
+# Khai báo mật khẩu trong local.properties (đã được .gitignore):
+# opaldesk.keystore.password=<MẬT_KHẨU_CỦA_BẠN>
 
-不同设备对 VirtualDisplay、任务启动、外接显示器、刷新率和输入注入的实现有差异。受保护内容、拒绝副屏启动的应用、系统后台限制或 ROM 对隐藏平台接口的限制，可能造成黑屏、无法启动或输入不完整。兼容设置默认关闭，建议只在相应设备出现问题时开启。部分 OEM ROM 的任务启动和 Windows 伴侣端全屏仍需进一步验证。
+# Biên dịch bản Release (tự động đồng bộ opaldesk.jar khớp chữ ký)
+./gradlew :helper:assembleRelease
+```
+Tệp APK sau khi ký nằm tại: `helper/build/outputs/apk/release/helper-release.apk`.
 
-应用的响应式布局由 Android 配置与应用自身实现共同决定。较大的界面缩放可能减少可用逻辑空间；部分应用需要重新加载才会切换布局。窗口引擎针对异常系统装饰层和状态栏 inset 提供受管任务范围内的兼容处理，不强制裁剪应用画面；实际效果因系统和应用而异。
+Khi chuyển từ bản phát hành chính thức sang bản tự ký lần đầu, gỡ bản cũ một lần duy nhất rồi cài APK mới và kích hoạt daemon bằng `start_opaldesk.sh`:
+```bash
+adb uninstall io.github.lengsukq.opaldesk
+adb install -r helper/build/outputs/apk/release/helper-release.apk
+adb push start_opaldesk.sh /data/local/tmp/start_opaldesk.sh
+adb shell sh /data/local/tmp/start_opaldesk.sh
+```
+Các lần cập nhật ZDesk về sau dùng chung keystore có thể cài đè trực tiếp (`adb install -r`) mà không mất dữ liệu hay thiết lập.
 
-网页上的多窗口模拟器和 3D 舞台是交互式产品示意，不会创建真实 Android VirtualDisplay，也不代表某台设备的帧率、唤醒耗时或兼容性测量。真机画廊中的截图来自页面标注的设备。
+### 3. Biên dịch & đóng gói ứng dụng macOS (`ZDesk.app`)
+```bash
+./scripts/build-macos-app.sh
+```
+Ứng dụng hoàn chỉnh nằm tại `build/out/ZDesk.app` (kèm `AppIcon.icns`, `vi.lproj`, `en.lproj`, `zh-Hans.lproj`). Để cài vào máy Mac:
+```bash
+rm -rf /Applications/ZDesk.app
+cp -R build/out/ZDesk.app /Applications/ZDesk.app
+```
 
-## 架构概览
+---
 
-- **bridge**：纯 Java Android shell 守护进程。管理窗口会话、VirtualDisplay 池、显示驱动、任务对账、输入路由、远程连接与 Binder/Socket 通信。
-- **helper**：Android 主机 APK。提供控制台、Compose 工作区、窗口画面宿主、激活、桌面、外屏、跨设备和设置界面。
-- **receiver**：单独的 OpalCast Android 接收 APK，面向 API 21 及以上设备。
-- **macos / windows**：原生 Swift 6 macOS 客户端和 Tauri v2 Windows 客户端。
-- **site**：GitHub Pages 产品展示、Web Cast 接收端与局域网激活页面。
-- **plugins / shared/plugins**：官方插件独立源码、共享签名格式与 SDK 契约；正式模式下与主程序分离构建。
-- **docs**：用户指南、Android 窗口引擎实现说明与国际化规范。
+## Tài liệu tham khảo
 
-守护进程与主机 APK 通过经过签名校验的 Binder IPC 通信。应用画面通过 TextureView/SurfaceTexture 进入 Compose 工作区；窗口移动主要改变客户端的窗口几何，窗口尺寸变化在提交后调整对应显示屏。显示屏配额不足时，后台窗口可进入快照休眠。详细说明见 [Android 窗口引擎实现说明](docs/ANDROID_WINDOW_ENGINE_DESIGN.md)。
+- [Hướng dẫn sử dụng](docs/USER_GUIDE.md)
+- [Thiết kế lõi cửa sổ Android](docs/ANDROID_WINDOW_ENGINE_DESIGN.md)
+- [Quy chuẩn đa ngôn ngữ](docs/I18N_SPEC.md)
+- [Nhật ký thay đổi](CHANGELOG.md)
+- [Thông báo mã nguồn bên thứ ba](THIRD_PARTY_NOTICES.md)
 
-## 本地开发
+---
 
-环境要求：Android SDK（API 37 / Build Tools 37.0.0）、JDK 21；桌面客户端需要对应平台工具链。签名与设备连接按各脚本提示配置。
+## Giấy phép & Ghi nhận nguồn gốc
 
-    # 调试 APK；构建过程中会同步 bridge 守护进程 JAR
-    ./gradlew :helper:assembleDebug
-
-    # 安装到已连接设备并启动守护进程
-    ./scripts/dev-deploy.sh --logs
-
-    # 构建 OpalCast Android 接收端
-    ./scripts/build-receiver.sh
-
-    # macOS 原生客户端
-    cd macos/OpalDeskMac
-    swift build
-
-Windows 客户端需在 Windows 10/11 x64 环境中构建：
-
-    cd windows
-    npm run build
-
-Android JVM 单元测试：`./gradlew :bridge:test :helper:testDebugUnitTest`。发行版签名流程见 [scripts/init-signing.sh](scripts/init-signing.sh)、[scripts/init-receiver-signing.sh](scripts/init-receiver-signing.sh) 及 [更新日志](CHANGELOG.md)。
-
-## 项目文档
-
-- [使用指南](docs/USER_GUIDE.md)
-- [Android 窗口引擎实现说明](docs/ANDROID_WINDOW_ENGINE_DESIGN.md)
-- [跨端国际化规范](docs/I18N_SPEC.md)
-- [官方插件构建与发布](plugins/README.md)
-- [官方插件注册与开发指南](plugins/REGISTRATION.md)
-- [OpalCast 应用内更新](docs/OPALCAST_IN_APP_UPDATE.md)
-- [OpalCast 四端布局与验收](docs/OPALCAST_UI_OPTIMIZATION_PLAN.md)
-- [更新日志](CHANGELOG.md)
-- [Windows 客户端开发说明](windows/README.md)
-- [第三方组件声明](THIRD_PARTY_NOTICES.md)
-
-## 许可
-
-OpalDesk 使用 MIT License。早期外接显示器探索源自 [ExtBridge](https://github.com/duppjuzo/ExtBridge)，当前项目有独立的包名、版本、客户端和实现。第三方组件声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- **ZDesk** được phát hành theo giấy phép **[MIT License](LICENSE)**.
+- Dự án được phát triển và tùy biến từ **[OpalDesk](https://github.com/lengsukq/OpalDesk)** (MIT License), có tiền thân từ **[ExtBridge](https://github.com/duppjuzo/ExtBridge)**.
+- Bộ phông chữ **Be Vietnam Pro** sử dụng theo giấy phép **SIL Open Font License 1.1**. Xem chi tiết toàn bộ thư viện bên thứ ba tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

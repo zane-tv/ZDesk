@@ -784,7 +784,7 @@ class ExternalDesktopActivity : ComponentActivity() {
             owner = this,
         ).also { session ->
             if (session.isActive) {
-                directDisplaySummary = session.summary
+                directDisplaySummary = session.localizedSummary(this)
             }
         }
     }

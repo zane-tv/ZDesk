@@ -415,7 +415,7 @@ private fun BoxWithConstraintsScope.WorkspaceCanvasContent(
         .coerceAtLeast(180.dp)
     val shortcutRowsPerCol = (usableHeightDp.value / 88f).toInt().coerceIn(3, 8)
     val activeSlot = profileState.activeSavedSlot
-    val activeSlotLabel = "${activeSlot.id + 1} · ${activeSlot.name}"
+    val activeSlotLabel = "${activeSlot.id + 1} · ${io.github.lengsukq.opaldesk.prefs.ProfileConfigStore.localizedSlotName(activeSlot)}"
     val fullscreenWin = scene.visibleWindows.firstOrNull { it.isFullscreen }
     val activeDisplayMetrics = remember(isExternalMonitor, remote.connected, remote.fpsX100, extSession.refreshRateHz, extDisplay, status.targetFps, canvasW, canvasH) {
         val hostDisp = runCatching { ctx.display }.getOrNull()

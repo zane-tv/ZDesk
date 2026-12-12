@@ -73,6 +73,24 @@ object CustomResolutionPolicy {
         CustomResolutionSpec(1080, 1920, 60, "竖屏 9:16"),
     )
 
+    fun localizedPresetLabel(
+        spec: CustomResolutionSpec,
+        languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag(),
+    ): String {
+        val raw = spec.label.ifBlank { return spec.shortResolutionText }
+        if (languageTag == io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_ZH_CN) return raw
+        val isVi = languageTag == io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_VI
+        return when (raw) {
+            "1080p 高刷" -> if (isVi) "1080p Tần số cao" else "1080p High Hz"
+            "2K 高刷" -> if (isVi) "2K Tần số cao" else "2K High Hz"
+            "21:9 带鱼屏" -> if (isVi) "21:9 Siêu rộng" else "21:9 Ultrawide"
+            "21:9 准带鱼" -> if (isVi) "21:9 Rộng 1080p" else "21:9 Wide 1080p"
+            "720p 流畅" -> if (isVi) "720p Mượt" else "720p Smooth"
+            "竖屏 9:16" -> if (isVi) "Màn dọc 9:16" else "Portrait 9:16"
+            else -> raw
+        }
+    }
+
     fun sanitize(width: Int, height: Int, fps: Int = 0, label: String = ""): CustomResolutionSpec? {
         if (width <= 0 || height <= 0) return null
         val portrait = height > width

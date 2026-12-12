@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="region_shot_title">Chụp vùng màn hình</string>
+    <string name="region_shot_hint">Kéo chọn vùng trên màn hình đã cố định. Ảnh chỉ được lưu khi bạn xác nhận.</string>
+    <string name="region_shot_size">Vùng chọn: %1$d × %2$d px</string>
+    <string name="region_shot_save">Lưu vùng chọn</string>
+    <string name="region_shot_unavailable">Bàn làm việc chưa sẵn sàng hoặc đang được bảo vệ nên không thể chụp.</string>
+</resources>
