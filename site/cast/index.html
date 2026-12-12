@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="./cast.css" />
   <link rel="stylesheet" href="./workspace.css" />
   <link rel="stylesheet" href="./device-lobby.css" />
+  <link rel="stylesheet" href="./dev-mode.css" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -90,6 +91,9 @@
           <button id="tabSettingsBtn" type="button" class="seg-btn" role="tab" aria-selected="false" data-i18n="workspace.settingsTab">Settings</button>
           <button id="tabLogsBtn" type="button" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabs.logs">
             Diagnostics &amp; Feedback
+          </button>
+          <button id="tabDevBtn" type="button" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabs.developer" hidden>
+            Developer
           </button>
         </div>
 
@@ -235,6 +239,12 @@
           <label id="hideToTrayRow" class="switch-row" hidden>
             <input id="hideToTrayCheck" type="checkbox" checked />
             <span data-i18n="cast.hideToTrayLabel">Minimize to system tray on close (keeps notifications, Call HUD &amp; Companion Mode online)</span>
+          </label>
+
+          <h3 class="workspace-setting-heading" data-i18n="dev.settingsHeading">Developer</h3>
+          <label id="devModeToggleRow" class="switch-row">
+            <input id="devModeToggleCheck" type="checkbox" />
+            <span data-i18n="dev.settingsToggleLabel">Enable Developer Mode (ADB Logcat, Shell, Ports, UI Debug, Telemetry · Ctrl+Shift+D)</span>
           </label>
 
           <p id="workspaceSettingsEmpty" class="hint-text" role="status" data-i18n="workspace.noSettings" hidden>No matching settings</p>
@@ -565,6 +575,11 @@
             <div id="diagLogConsole" class="diag-log-console mono"></div>
           </div>
         </div>
+
+        <!-- ===== TAB 4: DEVELOPER MODE ===== -->
+        <div id="paneDevHost">
+          <div id="paneDev" class="tab-pane" role="tabpanel" aria-labelledby="tabDevBtn" hidden></div>
+        </div>
       </section>
     </main>
 
@@ -624,6 +639,7 @@
         <button id="tbRecordBtn" type="button" class="tb-btn" data-i18n-title="stage.recordTitle" title="Start / Stop screen recording"><span id="tbRecordLabel" data-i18n="cast.recordLabel">Record</span></button>
         <button id="tbInputModeBtn" type="button" class="tb-btn active" data-i18n="stage.touchBtn" data-i18n-title="stage.inputModeTitle" title="Left-drag mode: Touch Swipe (recommended) / Mouse Pointer">Touch</button>
         <button id="tbStatsBtn" type="button" class="tb-btn" aria-pressed="false" data-i18n="workspace.performance">Performance</button>
+        <button id="tbDevHudBtn" type="button" class="tb-btn" aria-pressed="false" data-i18n="dev.hudBtn" hidden>Dev HUD</button>
         <button id="tbQualityBtn" type="button" class="tb-btn" data-i18n="stage.qualityBtn" data-i18n-title="stage.qualityTitle" title="Resolution &amp; Refresh Rate">Quality</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <button id="tbKeyboardBtn" type="button" class="tb-btn tb-icon-btn" data-i18n-title="stage.keyboardTitle" data-i18n-aria="stage.keyboardAria" title="Toggle soft keyboard" aria-label="Soft Keyboard">
@@ -660,6 +676,24 @@
     </div>
 
     <aside id="workspaceStatsHud" class="workspace-stats-hud" hidden aria-live="off"><strong data-i18n="workspace.performance">Performance</strong><div id="workspaceStatsText" class="mono"></div></aside>
+
+    <!-- Translucent Floating Developer Mode HUD (shown only when Dev Mode is ON and toggled) -->
+    <aside id="devHudOverlay" class="dev-hud-overlay" hidden aria-live="off">
+      <div class="dev-hud-head">
+        <strong data-i18n="dev.hudTitle">Developer HUD</strong>
+        <button id="devHudCloseBtn" type="button" class="mini-btn" data-i18n="common.close">Close</button>
+      </div>
+      <div class="dev-hud-metrics mono">
+        <div class="dev-hud-metric"><span data-i18n="dev.metricFps">FPS</span><strong id="devHudFps">0</strong></div>
+        <div class="dev-hud-metric"><span data-i18n="dev.metricBitrate">Bitrate</span><strong id="devHudBitrate">0.0 Mbps</strong></div>
+        <div class="dev-hud-metric"><span data-i18n="dev.metricRtt">RTT</span><strong id="devHudRtt">0 ms</strong></div>
+        <div class="dev-hud-metric"><span data-i18n="dev.metricDropped">Dropped</span><strong id="devHudDropped">0</strong></div>
+      </div>
+      <div class="dev-hud-actions">
+        <button id="devHudLayoutBoundsBtn" type="button" class="tb-btn" data-i18n="dev.hudLayoutBoundsBtn">Layout Bounds</button>
+        <button id="devHudLogcatBtn" type="button" class="tb-btn" data-i18n="dev.hudLogcatBtn">Open Logcat</button>
+      </div>
+    </aside>
 
     <!-- Waiting for Phone Consent Modal -->
     <div id="approvalOverlay" class="stage-overlay workspace-pairing" role="dialog" aria-modal="true" aria-labelledby="approvalTitle" hidden>
@@ -1024,6 +1058,29 @@
       <button id="webCallHudMuteBtn" type="button" class="btn-pill small" data-i18n="call.muteBtn" hidden>Mute</button>
       <button id="webCallHudSpeakerBtn" type="button" class="btn-pill small" data-i18n="call.speakerBtn" hidden>Speaker</button>
       <button id="webCallHudHangupBtn" type="button" class="btn-pill small danger" data-i18n="call.hangupBtn" hidden>Hang Up</button>
+    </div>
+  </div>
+
+  <!-- Stage Slide-Over Developer Drawer (live Logcat / Dev tools without disconnecting Cast) -->
+  <div id="devStageDrawerOverlay" class="stage-overlay" hidden>
+    <div class="overlay-card glass-surface dev-stage-drawer-card">
+      <div class="pop-head">
+        <strong data-i18n="dev.drawerTitle">Developer Tools</strong>
+        <button id="devStageDrawerCloseBtn" type="button" class="mini-btn" data-i18n="common.close">Close</button>
+      </div>
+      <div id="devStageDrawerBody" class="dev-stage-drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Destructive Developer Action Confirmation Modal -->
+  <div id="devConfirmModalOverlay" class="stage-overlay" hidden>
+    <div class="overlay-card glass-surface dev-confirm-card">
+      <h2 id="devConfirmTitle" data-i18n="dev.confirmDefaultTitle">Confirm Destructive Action</h2>
+      <p id="devConfirmMessage"></p>
+      <div class="cta-row modal-footer-actions">
+        <button id="devConfirmCancelBtn" type="button" class="ghost-btn" data-i18n="common.cancel">Cancel</button>
+        <button id="devConfirmOkBtn" type="button" class="primary-btn danger-btn" data-i18n="dev.confirmBtn">Confirm</button>
+      </div>
     </div>
   </div>
 

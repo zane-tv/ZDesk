@@ -3,12 +3,47 @@ import AudioToolbox
 import Foundation
 import os
 
+/// Lightweight, lock-only live audio jitter-buffer telemetry snapshot for Developer Mode HUD and charts.
+public struct AudioStreamMetrics: Sendable, Equatable {
+    public let isConfigured: Bool
+    public let isMuted: Bool
+    public let isPrebuffering: Bool
+    public let bufferedPackets: Int
+    public let pendingScheduledBuffers: Int
+    public let prebufferTargetPackets: Int
+    public let decodedPackets: UInt64
+    public let droppedPackets: UInt64
+    public let underrunCount: UInt64
+
+    public init(
+        isConfigured: Bool = false,
+        isMuted: Bool = false,
+        isPrebuffering: Bool = true,
+        bufferedPackets: Int = 0,
+        pendingScheduledBuffers: Int = 0,
+        prebufferTargetPackets: Int = AudioStreamPlayer.prebufferPackets,
+        decodedPackets: UInt64 = 0,
+        droppedPackets: UInt64 = 0,
+        underrunCount: UInt64 = 0
+    ) {
+        self.isConfigured = isConfigured
+        self.isMuted = isMuted
+        self.isPrebuffering = isPrebuffering
+        self.bufferedPackets = bufferedPackets
+        self.pendingScheduledBuffers = pendingScheduledBuffers
+        self.prebufferTargetPackets = prebufferTargetPackets
+        self.decodedPackets = decodedPackets
+        self.droppedPackets = droppedPackets
+        self.underrunCount = underrunCount
+    }
+}
+
 /// Real-time low-latency audio decoder and playback engine backed by `AVAudioEngine` + `AVAudioConverter`.
 /// Decodes Android OpalCast AAC-LC (48kHz stereo) or PCM-16 audio streams with jitter pre-buffering,
 /// mute support, and bounded overflow protection.
 public final class AudioStreamPlayer: @unchecked Sendable {
-    static let maxScheduledBuffers = 24
-    static let prebufferPackets = 4
+    public static let maxScheduledBuffers = 24
+    public static let prebufferPackets = 4
     static let prebufferFlushDelayMs = 90
     private static let aacFramesPerPacket: AVAudioFrameCount = 1024
     private static let minimumSampleRate: UInt32 = 8000
@@ -71,10 +106,14 @@ public final class AudioStreamPlayer: @unchecked Sendable {
     }
 
     private struct AtomicMetrics: Sendable {
+        var isConfigured: Bool = false
         var isMuted: Bool = false
+        var isPriming: Bool = true
+        var primedBufferCount: Int = 0
         var pendingBufferCount: Int = 0
         var droppedPackets: UInt64 = 0
         var decodedPackets: UInt64 = 0
+        var underrunCount: UInt64 = 0
         var playbackGeneration: UInt64 = 0
     }
 
@@ -127,6 +166,34 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         metrics.withLock { $0.isMuted }
     }
 
+    /// Returns a lock-only live audio jitter/buffer metrics snapshot safe to call from any thread without blocking `audioQueue`.
+    public func telemetrySnapshot() -> AudioStreamMetrics {
+        let m = metrics.withLock { $0 }
+        return AudioStreamMetrics(
+            isConfigured: m.isConfigured,
+            isMuted: m.isMuted,
+            isPrebuffering: m.isPriming,
+            bufferedPackets: m.pendingBufferCount + m.primedBufferCount,
+            pendingScheduledBuffers: m.pendingBufferCount,
+            prebufferTargetPackets: Self.prebufferPackets,
+            decodedPackets: m.decodedPackets,
+            droppedPackets: m.droppedPackets,
+            underrunCount: m.underrunCount
+        )
+    }
+
+    private func syncPrebufferMetricsOnQueue(recordUnderrun: Bool = false) {
+        let priming = prebuffer.isPriming
+        let primed = prebuffer.bufferedCount
+        metrics.withLock { s in
+            s.isPriming = priming
+            s.primedBufferCount = primed
+            if recordUnderrun {
+                s.underrunCount += 1
+            }
+        }
+    }
+
     public func setMuted(_ muted: Bool) {
         metrics.withLock { $0.isMuted = muted }
         audioQueue.async { [weak self] in
@@ -137,6 +204,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
                 self.cancelPrebufferFlushTimerOnQueue()
                 if self.prebuffer.isPriming {
                     self.prebuffer.resetToPriming()
+                    self.syncPrebufferMetricsOnQueue()
                 }
             }
         }
@@ -377,6 +445,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
     private func resetPrebufferOnQueue() {
         cancelPrebufferFlushTimerOnQueue()
         prebuffer.resetToPriming()
+        syncPrebufferMetricsOnQueue()
     }
 
     private func armPrebufferFlushTimerOnQueue() {
@@ -396,9 +465,11 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         guard isConfigured else { return }
         if metrics.withLock({ $0.isMuted }) {
             prebuffer.resetToPriming()
+            syncPrebufferMetricsOnQueue()
             return
         }
         let buffers = prebuffer.flushOnTimeout()
+        syncPrebufferMetricsOnQueue()
         guard !buffers.isEmpty else { return }
         if !scheduleBuffersOnQueue(buffers) {
             resetPrebufferOnQueue()
@@ -412,6 +483,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         }
         guard trulyDrained else { return }
         if prebuffer.enterPrimingOnDrain() {
+            syncPrebufferMetricsOnQueue(recordUnderrun: true)
             cancelPrebufferFlushTimerOnQueue()
             if playerNode.isPlaying {
                 playerNode.pause()
@@ -427,6 +499,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
             engine.stop()
         }
         isConfigured = false
+        metrics.withLock { $0.isConfigured = false }
         currentConfig = nil
         converter = nil
         inputFormat = nil
@@ -490,6 +563,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         converter = pipeline.converter
         resetPrebufferOnQueue()
         isConfigured = true
+        metrics.withLock { $0.isConfigured = true }
         OpalDeskLog.info("audio", "Playback initialized (jitter pre-buffer: \(Self.prebufferPackets) packets)")
     }
 
@@ -510,6 +584,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         guard hasUsableOutput() else {
             OpalDeskLog.warn("audio", "Playback output unavailable after route change")
             isConfigured = false
+            metrics.withLock { $0.isConfigured = false }
             return
         }
 
@@ -521,10 +596,15 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         do {
             engine.prepare()
             try engine.start()
-            guard engine.isRunning else { isConfigured = false; return }
+            guard engine.isRunning else {
+                isConfigured = false
+                metrics.withLock { $0.isConfigured = false }
+                return
+            }
             // Remain in priming state until `prebufferPackets` arrive (or short-blip timer flushes).
         } catch {
             isConfigured = false
+            metrics.withLock { $0.isConfigured = false }
             OpalDeskLog.error("audio", "Failed to restart AVAudioEngine after audio route change: \(error.localizedDescription)")
         }
     }
@@ -609,6 +689,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
             invalidateScheduledBuffers()
             playerNode.stop()
             if prebuffer.enterPrimingOnDrain() {
+                syncPrebufferMetricsOnQueue(recordUnderrun: true)
                 cancelPrebufferFlushTimerOnQueue()
             }
         }
@@ -636,6 +717,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         let currentPending = metrics.withLock { $0.pendingBufferCount }
         if !prebuffer.isPriming && currentPending == 0 {
             if prebuffer.enterPrimingOnDrain() {
+                syncPrebufferMetricsOnQueue(recordUnderrun: true)
                 cancelPrebufferFlushTimerOnQueue()
                 if playerNode.isPlaying {
                     playerNode.pause()
@@ -643,7 +725,9 @@ public final class AudioStreamPlayer: @unchecked Sendable {
             }
         }
 
-        switch prebuffer.push(pcmBuffer) {
+        let pushResult = prebuffer.push(pcmBuffer)
+        syncPrebufferMetricsOnQueue()
+        switch pushResult {
         case .buffered(let shouldArmFlushTimer):
             if shouldArmFlushTimer {
                 armPrebufferFlushTimerOnQueue()

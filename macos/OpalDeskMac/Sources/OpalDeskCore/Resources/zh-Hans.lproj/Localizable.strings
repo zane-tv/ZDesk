@@ -131,7 +131,11 @@
 "hub.adb.ready_wireless" = "已就绪 · 无线调试";
 "hub.adb.ready_usb" = "已就绪 · USB 有线";
 "hub.adb.wireless_sub_fmt" = "无线调试地址：%@ · 连接后自动切换高速无线直连";
+"hub.adb.wireless_sub_masked" = "无线调试 · 局域网已隐藏 · 连接后自动切换高速无线直连";
 "hub.adb.usb_sub_fmt" = "设备标识：%@";
+"hub.adb.usb_sub_masked" = "USB 调试 · 序列号已隐藏";
+"hub.adb.wireless_device_fallback" = "无线调试设备";
+"hub.adb.usb_device_fallback" = "USB 调试设备";
 "hub.row.enter_desktop" = "进入 DeX";
 "hub.row.request_pairing" = "请求配对";
 "hub.row.standalone_window" = "独立小窗";
@@ -160,7 +164,7 @@
 "hub.ble.get_hotspot" = "获取热点信息";
 "hub.ble.enable_hotspot" = "一键开启手机热点";
 "hub.manual.title" = "手动输入局域网 IP 连接";
-"hub.manual.host_placeholder" = "手机局域网 IP（如 192.168.31.102）";
+"hub.manual.host_placeholder" = "手机局域网 IP 或主机名";
 "hub.manual.port_placeholder" = "端口";
 "hub.manual.connect" = "连接";
 
@@ -1290,3 +1294,186 @@
 "hub.specs.companion_link" = "伴侣 · 在线";
 "hub.specs.ram" = "内存";
 "hub.specs.storage" = "存储";
+
+/* Device Hub Privacy Masking */
+"hub.privacy.private_lan" = "局域网已隐藏";
+"hub.privacy.show_addresses" = "显示 IP";
+"hub.privacy.hide_addresses" = "隐藏 IP";
+"hub.privacy.show_help" = "显示局域网 IP 地址与设备序列号";
+"hub.privacy.hide_help" = "隐藏局域网 IP 地址与设备序列号";
+
+/* 开发者模式 */
+"hub.nav.developer" = "开发者";
+"hub.nav.developer.title" = "开发者模式";
+"hub.nav.developer.sub" = "实时 ADB Logcat、Shell、端口转发/反向代理、UI 调试与推流遥测";
+"dev.window.title" = "开发者工具";
+"menu.developer_mode" = "开发者模式";
+"menu.open_developer_tools" = "打开开发者工具…";
+"settings.dev_mode.group" = "开发者模式";
+"settings.dev_mode.title" = "启用开发者模式";
+"settings.dev_mode.sub" = "显示开发者标签页（Logcat、ADB Shell、端口转发/反向代理、UI 调试）与投屏窗口 Dev HUD（⌘⇧D）";
+"settings.dev_mode.footer" = "默认关闭。关闭开发者模式会立即终止正在运行的 adb logcat 子进程并隐藏所有开发者工具。";
+"dev.toast.enabled" = "已开启开发者模式";
+"dev.toast.disabled" = "已关闭开发者模式";
+"dev.toast.copied" = "已复制到剪贴板";
+"dev.toast.saved_fmt" = "已保存 %@";
+"dev.common.copy" = "复制";
+
+"dev.tab.logcat" = "Logcat";
+"dev.tab.shell_ports" = "Shell 与端口";
+"dev.tab.apps_links" = "应用与深链";
+"dev.tab.ui_debug" = "UI 调试";
+"dev.tab.telemetry" = "实时遥测";
+
+"dev.header.target_device" = "目标 ADB 设备";
+"dev.header.select_device" = "选择设备";
+"dev.header.no_adb_device" = "无 ADB 设备";
+"dev.header.connect_adb_hint" = "连接已授权的 USB 或无线 ADB 设备即可使用 ADB 开发工具";
+"dev.empty.no_device_title" = "未检测到已授权的 ADB 设备";
+"dev.empty.no_device_sub" = "请通过 USB 或无线调试连接 Android 设备后点击刷新。实时遥测无需 ADB 即可查看。";
+
+"dev.err.no_device" = "未选择已授权的 ADB 设备。";
+"dev.err.empty_command" = "请先输入 Shell 命令。";
+"dev.err.invalid_package_fmt" = "无效的 Android 包名：%@";
+"dev.err.invalid_uri" = "请输入有效的 URI（如 https://example.com 或 myapp://screen）。";
+"dev.err.invalid_override" = "请输入有效的分辨率（240–7680）和/或 DPI（120–960）。";
+
+"dev.logcat.title" = "实时 Logcat";
+"dev.logcat.start" = "开始";
+"dev.logcat.stop" = "停止";
+"dev.logcat.pause" = "暂停";
+"dev.logcat.resume" = "继续";
+"dev.logcat.clear" = "清空";
+"dev.logcat.save" = "保存…";
+"dev.logcat.autoscroll" = "自动滚动";
+"dev.logcat.package_placeholder" = "过滤 Tag / 包名…";
+"dev.logcat.keyword_placeholder" = "过滤关键字 / PID…";
+"dev.logcat.empty_idle" = "点击“开始”实时查看所选 Android 设备的 logcat（最多保留 2,000 行）。";
+"dev.logcat.empty_running" = "正在等待匹配的 logcat 日志…";
+"dev.logcat.cleared_toast" = "已清空 Logcat 缓冲区";
+"dev.logcat.export_title" = "保存 Logcat 日志";
+"dev.logcat.level.verbose" = "详细";
+"dev.logcat.level.debug" = "调试";
+"dev.logcat.level.info" = "信息";
+"dev.logcat.level.warn" = "警告";
+"dev.logcat.level.error" = "错误";
+"dev.logcat.level.fatal" = "严重";
+
+"dev.ports.title" = "端口反向代理与转发";
+"dev.ports.presets_label" = "一键反向代理预设（手机 → Mac localhost）";
+"dev.ports.reverse" = "Reverse";
+"dev.ports.forward" = "Forward";
+"dev.ports.device_port" = "设备端口";
+"dev.ports.mac_port" = "Mac 端口";
+"dev.ports.add" = "添加规则";
+"dev.ports.empty" = "当前设备暂无活动的 ADB reverse 或 forward 规则。";
+"dev.ports.remove_help" = "移除端口规则";
+"dev.ports.added_toast_fmt" = "已添加端口规则（%d → %d）";
+
+"dev.quick.title" = "快捷 ADB 命令";
+"dev.quick.restart_daemon" = "重启 ZDesk 守护进程";
+"dev.quick.wifi_adb" = "开启 Wi-Fi ADB (5555)";
+"dev.quick.dump_activity" = "获取前台 Activity";
+"dev.quick.screenshot" = "ADB 截图 → 桌面";
+"dev.quick.reboot" = "重启设备";
+"dev.quick.reboot_recovery" = "重启至 Recovery";
+"dev.quick.daemon_restarted" = "已重启 ZDesk 守护进程";
+"dev.quick.wifi_adb_enabled" = "已在 5555 端口开启 Wi-Fi ADB";
+"dev.quick.reboot_sent_toast" = "已发送重启指令";
+
+"dev.shell.title" = "ADB Shell";
+"dev.shell.history" = "历史";
+"dev.shell.placeholder" = "例如：getprop ro.build.version.release";
+"dev.shell.run" = "运行";
+"dev.shell.empty" = "在所选设备上运行任意 adb shell 命令，输出将显示在此处。";
+
+"dev.apps.foreground_title" = "当前前台 Activity";
+"dev.apps.foreground_empty" = "点击刷新以查看当前 Android 前台 Activity。";
+"dev.apps.foreground_unknown" = "无法检测当前前台 Activity";
+"dev.apps.filter_logcat" = "Logcat";
+"dev.apps.force_stop" = "强行停止";
+"dev.apps.clear_data" = "清除数据";
+"dev.apps.uninstall" = "卸载";
+"dev.apps.packages_title" = "已安装应用包";
+"dev.apps.third_party_only" = "仅第三方应用";
+"dev.apps.search_placeholder" = "搜索应用包名…";
+"dev.apps.loading" = "正在加载应用列表…";
+"dev.apps.empty" = "未找到匹配的应用包。";
+"dev.apps.stopped_toast_fmt" = "已强行停止 %@";
+"dev.apps.cleared_toast_fmt" = "已清除 %@ 的应用数据";
+"dev.apps.uninstalled_toast_fmt" = "已卸载 %@";
+
+"dev.deeplink.title" = "深链 / Intent 启动器";
+"dev.deeplink.placeholder" = "https://example.com 或 myapp://route?id=1";
+"dev.deeplink.open" = "打开";
+"dev.deeplink.launched_toast" = "已向设备发送深链";
+
+"dev.ui.title" = "Android UI 与 QA 调试";
+"dev.ui.visual_group" = "视觉与布局检查";
+"dev.ui.system_group" = "QA 测试环境";
+"dev.ui.layout_bounds" = "显示布局边界";
+"dev.ui.layout_bounds_sub" = "在 Android 界面上绘制视图边界、外边距与裁剪区域";
+"dev.ui.show_taps" = "显示点按操作";
+"dev.ui.show_taps_sub" = "在屏幕上显示触摸反馈圆点";
+"dev.ui.pointer_location" = "指针位置";
+"dev.ui.pointer_location_sub" = "叠加显示触摸坐标、速度与手势轨迹";
+"dev.ui.animation_scale" = "动画缩放";
+"dev.ui.animation_scale_sub" = "统一设置窗口动画、过渡动画和动画程序时长缩放";
+"dev.ui.anim_off" = "关闭";
+"dev.ui.dark_mode" = "深色模式";
+"dev.ui.dark_mode_sub" = "立即切换 Android 系统深色/浅色主题";
+"dev.ui.stay_awake" = "保持唤醒 (USB)";
+"dev.ui.stay_awake_sub" = "USB 连接期间保持设备屏幕常亮";
+"dev.ui.demo_status_bar" = "演示状态栏";
+"dev.ui.demo_status_bar_sub" = "固定显示 09:41、100% 电量与满格信号，便于截图";
+"dev.ui.display_override_title" = "屏幕分辨率与 DPI 覆盖";
+"dev.ui.physical_fmt" = "物理屏幕：%@ · %@ DPI";
+"dev.ui.override_active_fmt" = "当前覆盖：%@ · %@ DPI";
+"dev.ui.width_placeholder" = "宽度";
+"dev.ui.height_placeholder" = "高度";
+"dev.ui.apply_override" = "应用";
+"dev.ui.reset_override" = "重置覆盖";
+"dev.ui.override_applied_toast" = "已应用屏幕覆盖参数";
+"dev.ui.override_reset_toast" = "已恢复默认分辨率与 DPI";
+
+"dev.confirm.clear_data_title_fmt" = "清除 %@ 的全部数据？";
+"dev.confirm.clear_data_msg" = "将执行 `pm clear`，删除该应用的全部数据、登录状态和缓存文件。";
+"dev.confirm.uninstall_title_fmt" = "卸载 %@？";
+"dev.confirm.uninstall_msg" = "将从 Android 设备永久卸载该应用及其本地数据。";
+"dev.confirm.reboot_title" = "重启 Android 设备？";
+"dev.confirm.reboot_msg" = "设备将立即重启并断开当前的 ZDesk 连接。";
+"dev.confirm.reboot_recovery_title" = "重启进入 Recovery 模式？";
+"dev.confirm.reboot_recovery_msg" = "设备将重启进入 Android Recovery 并断开 ZDesk 连接。";
+"dev.confirm.reset_display_title" = "重置屏幕分辨率与 DPI？";
+"dev.confirm.reset_display_msg" = "将执行 `wm size reset` 和 `wm density reset` 以恢复设备物理显示参数。";
+
+"dev.telemetry.title" = "实时推流遥测";
+"dev.telemetry.live" = "实时";
+"dev.telemetry.idle" = "空闲";
+"dev.telemetry.export_bundle" = "导出诊断包";
+"dev.telemetry.export_title" = "导出开发者诊断包";
+"dev.telemetry.resolution" = "分辨率";
+"dev.telemetry.codec" = "编码器";
+"dev.telemetry.transport" = "传输通道";
+"dev.telemetry.samples" = "采样数";
+"dev.telemetry.audio_underruns" = "音频欠载";
+"dev.telemetry.fps" = "帧率 (FPS)";
+"dev.telemetry.avg_fps_fmt" = "平均 %.1f fps";
+"dev.telemetry.bitrate" = "视频码率";
+"dev.telemetry.avg_mbps_fmt" = "平均 %.2f Mbps";
+"dev.telemetry.rtt" = "网络延迟 (RTT)";
+"dev.telemetry.peak_rtt_fmt" = "峰值 %.0f ms";
+"dev.telemetry.dropped" = "丢帧数";
+"dev.telemetry.decoded_fmt" = "已解码 %d 帧";
+"dev.telemetry.audio_buffer" = "音频抖动缓冲";
+"dev.telemetry.audio_detail_fmt" = "欠载 %d · 丢包 %d · 目标 %d 包";
+"dev.telemetry.audio_idle" = "空闲";
+"dev.telemetry.audio_muted" = "已静音";
+"dev.telemetry.audio_priming" = "预缓冲中";
+"dev.telemetry.audio_playing" = "播放中";
+
+"dev.hud.title" = "Dev 遥测 HUD";
+"dev.hud.toggle_help" = "显示或隐藏实时开发者遥测 HUD";
+"dev.hud.layout_bounds" = "布局边界";
+"dev.hud.open_logcat" = "打开 Logcat";
+"dev.hud.open_logcat_help" = "打开开发者工具窗口并直接跳转到实时 Logcat";

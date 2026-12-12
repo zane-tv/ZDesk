@@ -730,6 +730,12 @@ public struct MenuBarView: View {
             OpalMenuActionRow(title: OpalL10n.text("menubar.tools.shortcuts"), systemImage: "sparkles.rectangle.stack", tint: .purple) {
                 model.openShortcutManager()
             }
+            if model.preferences.developerModeEnabled {
+                OpalMenuActionRow(title: OpalL10n.text("dev.window.title"), systemImage: "hammer.fill", tint: OpalFluidPalette.brandAmber) {
+                    openWindow(id: WindowID.developer)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+            }
         }
         .padding(OpalSpacing.sm)
         .opalGlassSurface(.card, cornerRadius: OpalRadius.card)

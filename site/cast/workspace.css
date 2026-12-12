@@ -13,7 +13,7 @@
   --shadow-card: none; --shadow-glass: 0 1px 3px #17243a0b;
 }
 .workspace-setting-heading { font-size:14px; margin:10px 0 0; color:var(--text-primary); }
-@media(max-width:919px){.lobby-shell .workspace-tabs.three-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:919px){.lobby-shell .workspace-tabs.three-tabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
 @media(max-width:420px){.lobby-shell .workspace-tabs.three-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stage-toolbar:not(.workspace-controls-expanded) .workspace-secondary-control { display:none !important; }
 #tbMoreControlsBtn[aria-expanded="true"] { background:#34445f; border-color:#91aced; }
@@ -191,7 +191,7 @@ body { background: linear-gradient(155deg, var(--bg-page) 0%, var(--bg-page-bott
 }
 @media (max-width: 919px) {
   .lobby-shell, body.desktop-app .lobby-shell { padding: 12px 14px 24px; }
-  .lobby-shell .segmented-bar.three-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lobby-shell .segmented-bar.three-tabs { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
   .lobby-shell .seg-btn { text-align: center; padding: 8px 4px; font-size: 12px; }
   .lobby-shell .cast-primary-col { padding: 16px; }
 }

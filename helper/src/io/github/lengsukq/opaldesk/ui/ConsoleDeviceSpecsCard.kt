@@ -13,8 +13,10 @@ import android.view.Display
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -35,10 +38,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -191,6 +199,28 @@ object DeviceSpecsFormatter {
         return totalMb to availMb
     }
 
+    const val MASKED_IPV4 = "•••.•••.•••.•••"
+    const val MASKED_IPV6 = "••••:••••:••••"
+
+    /**
+     * Masks an IPv4 or IPv6 address (optionally with `:port`) for privacy-by-default UI display.
+     * Blank input stays blank so callers can display an offline state.
+     */
+    fun maskIpAddress(raw: String?): String {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty()) return ""
+        return if (trimmed.count { it == ':' } >= 2) MASKED_IPV6 else MASKED_IPV4
+    }
+
+    /**
+     * Formats an IP address for display, keeping it masked until the user explicitly reveals it.
+     */
+    fun formatDisplayIp(raw: String?, revealed: Boolean): String {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty()) return ""
+        return if (revealed) trimmed else maskIpAddress(trimmed)
+    }
+
     private fun extractFirstLong(raw: String): Long {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return -1L
@@ -214,6 +244,7 @@ fun ConsoleDeviceSpecsCard(
     val ctx = LocalContext.current
     val staticSpecs = remember(ctx) { readLocalStaticSpecs(ctx) }
     var specs by remember(staticSpecs) { mutableStateOf(staticSpecs) }
+    var ipRevealed by remember { mutableStateOf(false) }
 
     LaunchedEffect(ctx, staticSpecs, remote.lanIp) {
         while (true) {
@@ -316,14 +347,30 @@ fun ConsoleDeviceSpecsCard(
                     modifier = Modifier.weight(1f),
                 )
                 val ipText = specs.localIp.ifBlank { remote.lanIp }
+                val hasIp = ipText.isNotBlank()
+                val networkPrimary = if (hasIp) {
+                    DeviceSpecsFormatter.formatDisplayIp(ipText, revealed = ipRevealed)
+                } else {
+                    stringResource(R.string.device_specs_offline)
+                }
+                val networkSecondary = when {
+                    !hasIp -> stringResource(R.string.device_specs_network_lan)
+                    !ipRevealed -> stringResource(R.string.device_specs_ip_hidden_hint)
+                    remote.isLanShareActive -> stringResource(R.string.device_specs_network_cast_ready)
+                    else -> stringResource(R.string.device_specs_ip_revealed_hint)
+                }
+                val networkToggleLabel = stringResource(
+                    if (ipRevealed) R.string.device_specs_ip_hide_action else R.string.device_specs_ip_show_action,
+                )
                 DeviceSpecTile(
                     label = stringResource(R.string.device_specs_network_label),
-                    primary = ipText.ifBlank { stringResource(R.string.device_specs_offline) },
-                    secondary = stringResource(
-                        if (remote.isLanShareActive) R.string.device_specs_network_cast_ready else R.string.device_specs_network_lan,
-                    ),
-                    accent = if (ipText.isNotBlank() && remote.isLanShareActive) OpalPalette.AccentCyan else null,
-                    primaryMonospace = ipText.isNotBlank(),
+                    primary = networkPrimary,
+                    secondary = networkSecondary,
+                    accent = if (hasIp && ipRevealed && remote.isLanShareActive) OpalPalette.AccentCyan else null,
+                    primaryMonospace = hasIp,
+                    privacyRevealed = if (hasIp) ipRevealed else null,
+                    onClickLabel = if (hasIp) networkToggleLabel else null,
+                    onClick = if (hasIp) ({ ipRevealed = !ipRevealed }) else null,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -356,24 +403,50 @@ private fun DeviceSpecTile(
     secondary: String,
     accent: Color? = null,
     primaryMonospace: Boolean = false,
+    privacyRevealed: Boolean? = null,
+    onClickLabel: String? = null,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(14.dp)
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(
+            role = Role.Button,
+            onClickLabel = onClickLabel,
+            onClick = onClick,
+        )
+    } else {
+        Modifier
+    }
     Column(
         modifier = modifier
             .clip(shape)
             .background(OpalPalette.ChipFill)
             .border(0.75.dp, OpalPalette.BorderHairline, shape)
+            .then(clickModifier)
             .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        OpalText(
-            text = label,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.Medium,
-            color = OpalPalette.TextMuted,
-            maxLines = 1,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OpalText(
+                text = label,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.Medium,
+                color = OpalPalette.TextMuted,
+                maxLines = 1,
+            )
+            if (privacyRevealed != null) {
+                PrivacyEyeGlyph(
+                    revealed = privacyRevealed,
+                    tint = if (privacyRevealed) OpalPalette.AccentCyan else OpalPalette.TextMuted,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
         OpalText(
             text = primary,
             fontSize = 13.sp,
@@ -388,6 +461,44 @@ private fun DeviceSpecTile(
             color = OpalPalette.TextSecondary,
             maxLines = 1,
         )
+    }
+}
+
+@Composable
+private fun PrivacyEyeGlyph(
+    revealed: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val sw = 1.35.dp.toPx()
+        val eyePath = Path().apply {
+            moveTo(w * 0.08f, h * 0.50f)
+            quadraticTo(w * 0.50f, h * 0.12f, w * 0.92f, h * 0.50f)
+            quadraticTo(w * 0.50f, h * 0.88f, w * 0.08f, h * 0.50f)
+            close()
+        }
+        drawPath(
+            path = eyePath,
+            color = tint,
+            style = Stroke(width = sw, cap = StrokeCap.Round),
+        )
+        drawCircle(
+            color = tint,
+            radius = w * 0.13f,
+            center = Offset(w * 0.50f, h * 0.50f),
+        )
+        if (!revealed) {
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.16f, h * 0.84f),
+                end = Offset(w * 0.84f, h * 0.16f),
+                strokeWidth = sw,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 

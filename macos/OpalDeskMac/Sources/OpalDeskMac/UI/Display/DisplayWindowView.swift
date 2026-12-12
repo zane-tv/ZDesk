@@ -183,6 +183,29 @@ public struct DisplayWindowView: View {
                 .allowsHitTesting(false)
             }
 
+            if model.preferences.developerModeEnabled && model.dev.isDisplayDevHudExpanded && model.isAuthenticated {
+                VStack {
+                    HStack {
+                        Spacer()
+                        DisplayDevHudOverlay(
+                            model: model,
+                            onOpenLogcat: {
+                                model.dev.selectedSubTab = .logcat
+                                openWindow(id: WindowID.developer)
+                                NSApp.activate(ignoringOtherApps: true)
+                            },
+                            onClose: {
+                                model.dev.isDisplayDevHudExpanded = false
+                            }
+                        )
+                    }
+                    Spacer()
+                }
+                .padding(.top, model.preferences.showHUDStats ? 46 : OpalSpacing.md)
+                .padding(.horizontal, OpalSpacing.md)
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+
             if !model.isAuthenticated || model.videoMetrics.totalFramesDecoded == 0 {
                 connectionOverlay
             }
@@ -256,6 +279,18 @@ public struct DisplayWindowView: View {
                     mediaAndCaptureControls
                     OpalGlassIconButton(systemName: "waveform.path.ecg", tint: model.preferences.showHUDStats ? OpalFluidPalette.brandBlue : .white, helpText: OpalL10n.text("settings.hud.title")) {
                         model.preferences.showHUDStats.toggle()
+                    }
+                    if model.preferences.developerModeEnabled {
+                        OpalGlassIconButton(
+                            systemName: "hammer.fill",
+                            tint: model.dev.isDisplayDevHudExpanded ? OpalFluidPalette.brandAmber : .white,
+                            isActive: model.dev.isDisplayDevHudExpanded,
+                            helpText: OpalL10n.text("dev.hud.toggle_help")
+                        ) {
+                            withAnimation(OpalMotion.animation(OpalMotion.smooth, reduceMotion: reduceMotion)) {
+                                model.dev.isDisplayDevHudExpanded.toggle()
+                            }
+                        }
                     }
                     topBarDivider
                     workspaceAndDisplayControls

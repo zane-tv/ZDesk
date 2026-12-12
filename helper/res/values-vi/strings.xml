@@ -1309,6 +1309,10 @@
     <string name="device_specs_on_battery">Dùng pin</string>
     <string name="device_specs_network_lan">Wi-Fi / LAN</string>
     <string name="device_specs_network_cast_ready">Sẵn sàng truyền</string>
+    <string name="device_specs_ip_hidden_hint">Đã ẩn · Chạm để xem</string>
+    <string name="device_specs_ip_revealed_hint">LAN · Chạm để ẩn</string>
+    <string name="device_specs_ip_show_action">Hiện địa chỉ IP mạng LAN</string>
+    <string name="device_specs_ip_hide_action">Ẩn địa chỉ IP mạng LAN</string>
     <string name="device_specs_offline">Ngoại tuyến</string>
     <string name="device_specs_unknown">Không rõ</string>
 </resources>

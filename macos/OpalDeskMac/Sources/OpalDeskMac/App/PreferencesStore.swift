@@ -33,6 +33,7 @@ public final class PreferencesStore {
     }
 
     private let defaults: UserDefaults
+    private let corePreferences: OpalPreferences
 
     public var preferredCodec: OpalCastVideoCodec {
         didSet { defaults.set(Int(preferredCodec.rawValue), forKey: Key.preferredCodec) }
@@ -146,6 +147,12 @@ public final class PreferencesStore {
         }
     }
 
+    /// Reveals Developer Mode tools (ADB Logcat, Shell, Port Reverse/Forward, UI Debug, Live Telemetry HUD).
+    /// Persisted in `UserDefaults` via `OpalPreferences`, default `false` (OFF).
+    public var developerModeEnabled: Bool {
+        didSet { corePreferences.developerModeEnabled = developerModeEnabled }
+    }
+
     /// Display language preference (`system`, `zh-Hans`, or `en`).
     public var appLanguage: AppLanguage {
         didSet {
@@ -160,6 +167,8 @@ public final class PreferencesStore {
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        let corePrefs = OpalPreferences(defaults: defaults)
+        self.corePreferences = corePrefs
 
         let codecRaw = defaults.object(forKey: Key.preferredCodec) as? Int
         self.preferredCodec = codecRaw.flatMap { OpalCastVideoCodec(rawValue: UInt8($0)) } ?? .hevc
@@ -211,6 +220,8 @@ public final class PreferencesStore {
         } else {
             self.fileDirectOpenMaxMB = FileBrowserPresentation.defaultDirectOpenMaxMB
         }
+
+        self.developerModeEnabled = corePrefs.developerModeEnabled
 
         let langRaw = defaults.string(forKey: Key.appLanguage) ?? AppLanguage.system.rawValue
         let resolvedPref = AppLanguage(rawValue: langRaw) ?? .system

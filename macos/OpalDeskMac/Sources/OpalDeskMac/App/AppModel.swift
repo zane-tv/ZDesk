@@ -66,6 +66,7 @@ public final class AppModel {
     public let feedbackHistoryStore: FeedbackHistoryStore
     public let feedbackQuotaStorage: UserDefaultsFeedbackQuotaStorage
     public let feedbackRateLimiter: FeedbackRateLimiter
+    public let dev: DeveloperState
 
     // Active connection & stream state
     public var activeConnection: ActiveConnectionInfo?
@@ -269,6 +270,7 @@ public final class AppModel {
         self.feedbackHistoryStore = fbHistoryStore
         self.feedbackQuotaStorage = fbQuotaStorage
         self.feedbackRateLimiter = fbLimiter
+        self.dev = DeveloperState(service: AdbDeveloperService(adbManager: discoveryCoord.adbManager))
         self.deviceState = DeviceStatePayload()
         self.popoutHistory = popoutStore.snapshot()
         self.popoutAppPrefs = popoutPrefsStore.snapshot()
@@ -283,6 +285,7 @@ public final class AppModel {
         applyInitialSessionPreferences()
         configureCallbacks()
         configureCompanionSubsystem()
+        configureDeveloperSubsystem()
         OpalLogStore.shared.setEntriesObserver { [weak self] entries in
             Task { @MainActor [weak self] in
                 self?.logEntries = entries
@@ -658,6 +661,7 @@ public final class AppModel {
 
         _ = wifiUpgrade.reset()
         activeAdbForward = nil
+        dev.terminateAllImmediately()
         discovery.adbManager.detachRemoveAllForwardsForTermination()
     }
 
@@ -696,7 +700,7 @@ public final class AppModel {
         videoRenderer.setCallbacks(
             onRequestIDR: { [weak self] in self?.session.send(.requestIdr()) },
             onMetricsUpdate: { [weak self] metrics in
-                Task { @MainActor [weak self] in self?.videoMetrics = metrics }
+                Task { @MainActor [weak self] in self?.handleVideoMetricsUpdate(metrics) }
             }
         )
     }

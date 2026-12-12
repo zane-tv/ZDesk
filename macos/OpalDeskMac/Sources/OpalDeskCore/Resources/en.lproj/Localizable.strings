@@ -131,7 +131,11 @@
 "hub.adb.ready_wireless" = "Ready · Wireless ADB";
 "hub.adb.ready_usb" = "Ready · USB";
 "hub.adb.wireless_sub_fmt" = "Wireless ADB: %@ · Auto-upgrades to direct Wi-Fi";
+"hub.adb.wireless_sub_masked" = "Wireless ADB · Private LAN · Auto-upgrades to direct Wi-Fi";
 "hub.adb.usb_sub_fmt" = "Serial: %@";
+"hub.adb.usb_sub_masked" = "USB Debugging · Serial hidden";
+"hub.adb.wireless_device_fallback" = "Wireless Android Device";
+"hub.adb.usb_device_fallback" = "USB Android Device";
 "hub.row.enter_desktop" = "Enter Desktop";
 "hub.row.request_pairing" = "Pair";
 "hub.row.standalone_window" = "Standalone Window";
@@ -160,7 +164,7 @@
 "hub.ble.get_hotspot" = "Get Hotspot Info";
 "hub.ble.enable_hotspot" = "Enable Phone Hotspot";
 "hub.manual.title" = "Manual LAN IP Connection";
-"hub.manual.host_placeholder" = "Phone LAN IP (e.g. 192.168.31.102)";
+"hub.manual.host_placeholder" = "Phone LAN IP or hostname";
 "hub.manual.port_placeholder" = "Port";
 "hub.manual.connect" = "Connect";
 
@@ -1290,3 +1294,186 @@
 "hub.specs.companion_link" = "Companion · Live";
 "hub.specs.ram" = "RAM";
 "hub.specs.storage" = "Storage";
+
+/* Device Hub Privacy Masking */
+"hub.privacy.private_lan" = "Private LAN";
+"hub.privacy.show_addresses" = "Show IPs";
+"hub.privacy.hide_addresses" = "Hide IPs";
+"hub.privacy.show_help" = "Reveal private LAN IP addresses and device serials";
+"hub.privacy.hide_help" = "Hide private LAN IP addresses and device serials";
+
+/* Developer Mode */
+"hub.nav.developer" = "Developer";
+"hub.nav.developer.title" = "Developer Mode";
+"hub.nav.developer.sub" = "Live ADB Logcat, Shell, Port Reverse/Forward, UI Debug & Stream Telemetry";
+"dev.window.title" = "Developer Tools";
+"menu.developer_mode" = "Developer Mode";
+"menu.open_developer_tools" = "Open Developer Tools…";
+"settings.dev_mode.group" = "Developer Mode";
+"settings.dev_mode.title" = "Enable Developer Mode";
+"settings.dev_mode.sub" = "Reveals the Developer tab (Logcat, ADB Shell, Port Reverse/Forward, UI Debug) and Display Dev HUD (⌘⇧D)";
+"settings.dev_mode.footer" = "Off by default. Turning Developer Mode off immediately stops any running adb logcat process and hides all developer tools.";
+"dev.toast.enabled" = "Developer Mode enabled";
+"dev.toast.disabled" = "Developer Mode disabled";
+"dev.toast.copied" = "Copied to clipboard";
+"dev.toast.saved_fmt" = "Saved %@";
+"dev.common.copy" = "Copy";
+
+"dev.tab.logcat" = "Logcat";
+"dev.tab.shell_ports" = "Shell & Ports";
+"dev.tab.apps_links" = "Apps & Deep Links";
+"dev.tab.ui_debug" = "UI Debug";
+"dev.tab.telemetry" = "Telemetry";
+
+"dev.header.target_device" = "Target ADB Device";
+"dev.header.select_device" = "Select Device";
+"dev.header.no_adb_device" = "No ADB Device";
+"dev.header.connect_adb_hint" = "Connect an authorized USB or Wireless ADB device to use ADB tools";
+"dev.empty.no_device_title" = "No Authorized ADB Device";
+"dev.empty.no_device_sub" = "Connect an Android device with USB or Wireless Debugging enabled, then click Refresh. Stream Telemetry remains available without ADB.";
+
+"dev.err.no_device" = "No authorized ADB device selected.";
+"dev.err.empty_command" = "Enter a shell command first.";
+"dev.err.invalid_package_fmt" = "Invalid Android package name: %@";
+"dev.err.invalid_uri" = "Enter a valid URI (e.g. https://example.com or myapp://screen).";
+"dev.err.invalid_override" = "Enter a valid resolution (240–7680) and/or DPI (120–960).";
+
+"dev.logcat.title" = "Live Logcat";
+"dev.logcat.start" = "Start";
+"dev.logcat.stop" = "Stop";
+"dev.logcat.pause" = "Pause";
+"dev.logcat.resume" = "Resume";
+"dev.logcat.clear" = "Clear";
+"dev.logcat.save" = "Save…";
+"dev.logcat.autoscroll" = "Auto-scroll";
+"dev.logcat.package_placeholder" = "Filter tag / package…";
+"dev.logcat.keyword_placeholder" = "Filter keyword / PID…";
+"dev.logcat.empty_idle" = "Click Start to stream live logcat from the selected Android device (2,000-line buffer).";
+"dev.logcat.empty_running" = "Listening for matching logcat entries…";
+"dev.logcat.cleared_toast" = "Logcat buffer cleared";
+"dev.logcat.export_title" = "Save Logcat Output";
+"dev.logcat.level.verbose" = "Verbose";
+"dev.logcat.level.debug" = "Debug";
+"dev.logcat.level.info" = "Info";
+"dev.logcat.level.warn" = "Warn";
+"dev.logcat.level.error" = "Error";
+"dev.logcat.level.fatal" = "Fatal";
+
+"dev.ports.title" = "Port Reverse & Forward";
+"dev.ports.presets_label" = "1-Click Reverse Presets (Device → Mac localhost)";
+"dev.ports.reverse" = "Reverse";
+"dev.ports.forward" = "Forward";
+"dev.ports.device_port" = "Device Port";
+"dev.ports.mac_port" = "Mac Port";
+"dev.ports.add" = "Add Rule";
+"dev.ports.empty" = "No active ADB reverse or forward rules for this device.";
+"dev.ports.remove_help" = "Remove port rule";
+"dev.ports.added_toast_fmt" = "Port rule added (%d → %d)";
+
+"dev.quick.title" = "Quick ADB Actions";
+"dev.quick.restart_daemon" = "Restart ZDesk Daemon";
+"dev.quick.wifi_adb" = "Enable Wi-Fi ADB (5555)";
+"dev.quick.dump_activity" = "Dump Top Activity";
+"dev.quick.screenshot" = "ADB Screenshot → Desktop";
+"dev.quick.reboot" = "Reboot Device";
+"dev.quick.reboot_recovery" = "Reboot Recovery";
+"dev.quick.daemon_restarted" = "ZDesk daemon restarted";
+"dev.quick.wifi_adb_enabled" = "Wi-Fi ADB enabled on port 5555";
+"dev.quick.reboot_sent_toast" = "Reboot command sent";
+
+"dev.shell.title" = "ADB Shell";
+"dev.shell.history" = "History";
+"dev.shell.placeholder" = "e.g. getprop ro.build.version.release";
+"dev.shell.run" = "Run";
+"dev.shell.empty" = "Run any adb shell command on the selected device. Results appear here.";
+
+"dev.apps.foreground_title" = "Foreground Activity";
+"dev.apps.foreground_empty" = "Click Refresh to inspect the current foreground Android activity.";
+"dev.apps.foreground_unknown" = "Unable to detect foreground activity";
+"dev.apps.filter_logcat" = "Logcat";
+"dev.apps.force_stop" = "Force Stop";
+"dev.apps.clear_data" = "Clear Data";
+"dev.apps.uninstall" = "Uninstall";
+"dev.apps.packages_title" = "Installed Packages";
+"dev.apps.third_party_only" = "3rd-Party Only";
+"dev.apps.search_placeholder" = "Search package name…";
+"dev.apps.loading" = "Loading packages…";
+"dev.apps.empty" = "No matching packages found.";
+"dev.apps.stopped_toast_fmt" = "Force-stopped %@";
+"dev.apps.cleared_toast_fmt" = "Cleared app data for %@";
+"dev.apps.uninstalled_toast_fmt" = "Uninstalled %@";
+
+"dev.deeplink.title" = "Deep Link / Intent Launcher";
+"dev.deeplink.placeholder" = "https://example.com or myapp://route?id=1";
+"dev.deeplink.open" = "Launch";
+"dev.deeplink.launched_toast" = "Deep link sent to device";
+
+"dev.ui.title" = "Android UI & QA Debug";
+"dev.ui.visual_group" = "Visual & Layout Inspection";
+"dev.ui.system_group" = "Device QA Environment";
+"dev.ui.layout_bounds" = "Show Layout Bounds";
+"dev.ui.layout_bounds_sub" = "Draws clip bounds, margins, and view frames on Android UI";
+"dev.ui.show_taps" = "Show Taps";
+"dev.ui.show_taps_sub" = "Displays visual touch feedback circles on screen";
+"dev.ui.pointer_location" = "Pointer Location";
+"dev.ui.pointer_location_sub" = "Overlays touch coordinates, velocity, and gesture trails";
+"dev.ui.animation_scale" = "Animation Scale";
+"dev.ui.animation_scale_sub" = "Sets window, transition, and animator duration scale";
+"dev.ui.anim_off" = "Off";
+"dev.ui.dark_mode" = "Dark Mode";
+"dev.ui.dark_mode_sub" = "Toggles Android system night mode immediately";
+"dev.ui.stay_awake" = "Stay Awake (USB)";
+"dev.ui.stay_awake_sub" = "Keeps the screen awake while connected over USB";
+"dev.ui.demo_status_bar" = "Demo Status Bar";
+"dev.ui.demo_status_bar_sub" = "Clean 09:41 clock, 100% battery, and full signal for screenshots";
+"dev.ui.display_override_title" = "Display Size & Density Override";
+"dev.ui.physical_fmt" = "Physical: %@ · %@ DPI";
+"dev.ui.override_active_fmt" = "Override: %@ · %@ DPI";
+"dev.ui.width_placeholder" = "Width";
+"dev.ui.height_placeholder" = "Height";
+"dev.ui.apply_override" = "Apply";
+"dev.ui.reset_override" = "Reset Override";
+"dev.ui.override_applied_toast" = "Display override applied";
+"dev.ui.override_reset_toast" = "Display size and density reset";
+
+"dev.confirm.clear_data_title_fmt" = "Clear all data for %@?";
+"dev.confirm.clear_data_msg" = "This runs `pm clear` and deletes all app data, accounts, and cached files for this package.";
+"dev.confirm.uninstall_title_fmt" = "Uninstall %@?";
+"dev.confirm.uninstall_msg" = "This permanently removes the application and its data from the Android device.";
+"dev.confirm.reboot_title" = "Reboot Android device?";
+"dev.confirm.reboot_msg" = "The device will restart immediately and disconnect active ZDesk sessions.";
+"dev.confirm.reboot_recovery_title" = "Reboot into Recovery mode?";
+"dev.confirm.reboot_recovery_msg" = "The device will restart into Android Recovery and disconnect ZDesk.";
+"dev.confirm.reset_display_title" = "Reset Display Size & Density?";
+"dev.confirm.reset_display_msg" = "Runs `wm size reset` and `wm density reset` to restore the device's physical display metrics.";
+
+"dev.telemetry.title" = "Live Stream Telemetry";
+"dev.telemetry.live" = "Live";
+"dev.telemetry.idle" = "Idle";
+"dev.telemetry.export_bundle" = "Export Diagnostics Bundle";
+"dev.telemetry.export_title" = "Export Developer Diagnostics Bundle";
+"dev.telemetry.resolution" = "Resolution";
+"dev.telemetry.codec" = "Codec";
+"dev.telemetry.transport" = "Transport";
+"dev.telemetry.samples" = "Samples";
+"dev.telemetry.audio_underruns" = "Audio Underruns";
+"dev.telemetry.fps" = "Frame Rate (FPS)";
+"dev.telemetry.avg_fps_fmt" = "Avg %.1f fps";
+"dev.telemetry.bitrate" = "Video Bitrate";
+"dev.telemetry.avg_mbps_fmt" = "Avg %.2f Mbps";
+"dev.telemetry.rtt" = "Latency (RTT)";
+"dev.telemetry.peak_rtt_fmt" = "Peak %.0f ms";
+"dev.telemetry.dropped" = "Dropped Frames";
+"dev.telemetry.decoded_fmt" = "Decoded %d frames";
+"dev.telemetry.audio_buffer" = "Audio Jitter Buffer";
+"dev.telemetry.audio_detail_fmt" = "Underruns %d · Dropped %d · Target %d pkt";
+"dev.telemetry.audio_idle" = "Idle";
+"dev.telemetry.audio_muted" = "Muted";
+"dev.telemetry.audio_priming" = "Priming";
+"dev.telemetry.audio_playing" = "Playing";
+
+"dev.hud.title" = "Dev Telemetry HUD";
+"dev.hud.toggle_help" = "Toggle live Developer Telemetry HUD";
+"dev.hud.layout_bounds" = "Layout Bounds";
+"dev.hud.open_logcat" = "Open Logcat";
+"dev.hud.open_logcat_help" = "Open Developer Tools window directly on Live Logcat";

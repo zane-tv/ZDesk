@@ -8,6 +8,8 @@ import { formatAppKey } from './protocol.js';
 import { t } from './i18n.js';
 
 export const STORAGE_STANDALONE_PREFS = 'opaldesk_standalone_app_prefs_v1';
+export const STORAGE_DEVELOPER_MODE = 'opaldesk_developer_mode_enabled_v1';
+export const DEFAULT_DEVELOPER_PREFS = Object.freeze({ developerModeEnabled: false });
 
 export const POPOUT_ASPECT_PRESETS = Object.freeze({
   phone: Object.freeze({
@@ -342,4 +344,59 @@ export function createStandalonePrefsStore({ storage = null, storageKey = STORAG
     savedFavoriteTargets,
     sortAppsWithFavorites,
   };
+}
+
+export function normalizeDeveloperPrefs(raw = {}) {
+  return {
+    developerModeEnabled: Boolean(raw?.developerModeEnabled),
+  };
+}
+
+function resolveDefaultStorage(storage) {
+  if (storage) return storage;
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function loadDeveloperModePref(storage = null, storageKey = STORAGE_DEVELOPER_MODE) {
+  const store = resolveDefaultStorage(storage);
+  if (!store) return DEFAULT_DEVELOPER_PREFS.developerModeEnabled;
+  try {
+    const raw = store.getItem(storageKey);
+    if (raw === null || raw === undefined || raw === '') {
+      return DEFAULT_DEVELOPER_PREFS.developerModeEnabled;
+    }
+    if (raw === '1' || raw === 'true') return true;
+    if (raw === '0' || raw === 'false') return false;
+    const parsed = JSON.parse(raw);
+    return Boolean(parsed?.developerModeEnabled);
+  } catch {
+    return DEFAULT_DEVELOPER_PREFS.developerModeEnabled;
+  }
+}
+
+export function saveDeveloperModePref(enabled, storage = null, storageKey = STORAGE_DEVELOPER_MODE) {
+  const value = Boolean(enabled);
+  const store = resolveDefaultStorage(storage);
+  if (!store) return value;
+  try {
+    store.setItem(storageKey, value ? '1' : '0');
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+  return value;
+}
+
+export function resolveDeveloperModeEnabled({
+  nativePrefs = null,
+  storage = null,
+  storageKey = STORAGE_DEVELOPER_MODE,
+} = {}) {
+  if (typeof nativePrefs?.developerModeEnabled === 'boolean') {
+    return nativePrefs.developerModeEnabled;
+  }
+  return loadDeveloperModePref(storage, storageKey);
 }

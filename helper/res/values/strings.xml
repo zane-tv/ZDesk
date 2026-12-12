@@ -1308,6 +1308,10 @@
     <string name="device_specs_on_battery">On battery</string>
     <string name="device_specs_network_lan">Wi-Fi / LAN</string>
     <string name="device_specs_network_cast_ready">Cast ready</string>
+    <string name="device_specs_ip_hidden_hint">Hidden · Tap to show</string>
+    <string name="device_specs_ip_revealed_hint">LAN · Tap to hide</string>
+    <string name="device_specs_ip_show_action">Show LAN IP address</string>
+    <string name="device_specs_ip_hide_action">Hide LAN IP address</string>
     <string name="device_specs_offline">Offline</string>
     <string name="device_specs_unknown">Unknown</string>
 </resources>

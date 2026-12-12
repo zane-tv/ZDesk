@@ -5,6 +5,7 @@ import SwiftUI
 enum HubSection: String, CaseIterable, Identifiable {
     case devices
     case popouts
+    case developer
     case settings
     case diagnostics
 
@@ -14,6 +15,7 @@ enum HubSection: String, CaseIterable, Identifiable {
         switch self {
         case .devices: return OpalL10n.text("hub.nav.devices")
         case .popouts: return OpalL10n.text("hub.nav.popouts")
+        case .developer: return OpalL10n.text("hub.nav.developer")
         case .settings: return OpalL10n.text("hub.nav.settings")
         case .diagnostics: return OpalL10n.text("hub.nav.diagnostics")
         }
@@ -23,6 +25,7 @@ enum HubSection: String, CaseIterable, Identifiable {
         switch self {
         case .devices: return OpalL10n.text("hub.nav.devices.title")
         case .popouts: return OpalL10n.text("hub.nav.popouts")
+        case .developer: return OpalL10n.text("hub.nav.developer.title")
         case .settings: return OpalL10n.text("hub.nav.settings")
         case .diagnostics: return OpalL10n.text("hub.nav.diagnostics")
         }
@@ -32,6 +35,7 @@ enum HubSection: String, CaseIterable, Identifiable {
         switch self {
         case .devices: return OpalL10n.text("hub.nav.devices.sub")
         case .popouts: return OpalL10n.text("hub.nav.popouts.sub")
+        case .developer: return OpalL10n.text("hub.nav.developer.sub")
         case .settings: return OpalL10n.text("hub.nav.settings.sub")
         case .diagnostics: return OpalL10n.text("hub.nav.diagnostics.sub")
         }
@@ -41,6 +45,7 @@ enum HubSection: String, CaseIterable, Identifiable {
         switch self {
         case .devices: return "macbook.and.iphone"
         case .popouts: return "square.grid.2x2"
+        case .developer: return "hammer.fill"
         case .settings: return "slider.horizontal.3"
         case .diagnostics: return "waveform.path.ecg"
         }
@@ -50,6 +55,7 @@ enum HubSection: String, CaseIterable, Identifiable {
         switch self {
         case .devices: return OpalFluidPalette.brandBlue
         case .popouts: return OpalFluidPalette.brandCyan
+        case .developer: return OpalFluidPalette.brandAmber
         case .settings: return OpalFluidPalette.brandIndigo
         case .diagnostics: return OpalFluidPalette.brandViolet
         }
@@ -96,6 +102,35 @@ public struct DeviceHubView: View {
     @State var manualPortText: String = String(OpalCastProtocol.defaultWifiPort)
     @State var showManualConnect: Bool = false
     @State var isQuickDialPopoverShown: Bool = false
+    @State var revealedDeviceKeys: Set<String> = []
+
+    func isAddressRevealed(for key: String) -> Bool {
+        revealedDeviceKeys.contains(key)
+    }
+
+    func toggleAddressVisibility(for key: String) {
+        withAnimation(OpalMotion.animation(OpalMotion.smooth, reduceMotion: reduceMotion)) {
+            if revealedDeviceKeys.contains(key) {
+                revealedDeviceKeys.remove(key)
+            } else {
+                revealedDeviceKeys.insert(key)
+            }
+        }
+    }
+
+    func areAllAddressesRevealed(for keys: [String]) -> Bool {
+        !keys.isEmpty && keys.allSatisfy { revealedDeviceKeys.contains($0) }
+    }
+
+    func toggleAllAddressVisibility(for keys: [String]) {
+        withAnimation(OpalMotion.animation(OpalMotion.smooth, reduceMotion: reduceMotion)) {
+            if areAllAddressesRevealed(for: keys) {
+                for key in keys { revealedDeviceKeys.remove(key) }
+            } else {
+                for key in keys { revealedDeviceKeys.insert(key) }
+            }
+        }
+    }
 
     public init(model: AppModel) {
         self.model = model
@@ -144,6 +179,13 @@ public struct DeviceHubView: View {
                 model.handleMainWindowFullscreenTransition(isTransitioning)
             }
         ))
+        .onChange(of: model.preferences.developerModeEnabled) { _, enabled in
+            if !enabled && activeSection == .developer {
+                withAnimation(OpalMotion.animation(OpalMotion.navigation, reduceMotion: reduceMotion)) {
+                    activeSection = .devices
+                }
+            }
+        }
         .sheet(item: $model.pairingContext) { ctx in
             PairingSheetView(
                 context: ctx,
@@ -210,7 +252,7 @@ public struct DeviceHubView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 16)
             Divider().padding(.bottom, 4)
-            ForEach(Array(HubSection.allCases.enumerated()), id: \.element.id) { index, section in
+            ForEach(Array(visibleHubSections.enumerated()), id: \.element.id) { index, section in
                 railNavItem(section, shortcutDigit: index + 1)
             }
 
@@ -530,6 +572,11 @@ public struct DeviceHubView: View {
             standaloneHistorySection
             shortcutManagerQuickCard
 
+        case .developer:
+            if model.preferences.developerModeEnabled {
+                DeveloperWorkspaceView(model: model)
+            }
+
         case .settings:
             OpalSettingsContentView(model: model, isEmbeddedInHub: true)
 
@@ -670,6 +717,12 @@ public struct DeviceHubView: View {
         }
         .padding(OpalSpacing.lg)
         .opalGlassSurface(.panel)
+    }
+
+    private var visibleHubSections: [HubSection] {
+        HubSection.allCases.filter { section in
+            section != .developer || model.preferences.developerModeEnabled
+        }
     }
 
     func openFileBrowserWindow() {

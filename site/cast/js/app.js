@@ -7,8 +7,10 @@
 import { buildTrustPageUrl } from './activation_client.js';
 import { OpalAudioPlayer } from './audio_player.js';
 import { DEFAULT_CAMERA_FPS, DEFAULT_CAMERA_HEIGHT, DEFAULT_CAMERA_WIDTH, OpalCameraCapturer } from './camera_capturer.js';
+import { applyAppUrlParams, copyAppText, showAppToast } from './cast_app_helpers.js';
 import { OpalCompanionController } from './companion_controller.js';
 import { OpalDesktopBridge } from './desktop_bridge.js';
+import { OpalDevModeController } from './dev_mode_controller.js';
 import { OpalDiagnosticsController } from './diagnostics_controller.js';
 import { OpalFileBrowserClient } from './file_browser_client.js';
 import { OpalFileBrowserController } from './file_browser_controller.js';
@@ -16,7 +18,6 @@ import { OpalInputController } from './input_mapper.js';
 import { OpalScreenRecorder } from './media_capture.js';
 import { DEFAULT_MIC_SAMPLE_RATE, OpalMicCapturer } from './mic_capturer.js';
 import { OpalStandaloneController } from './standalone_controller.js';
-import { getProfileBadgeText } from './standalone_pip_window.js';
 import { OpalVideoDecoder, probeVideoCodecs } from './video_decoder.js';
 import {
   encodeFrame,
@@ -53,7 +54,6 @@ import {
   isSafariBrowser,
   loadCustomBitrateMbps,
   loadLocalCustomAdbPath,
-  loadSavedDevices,
   loadUsbTetherBetaPref,
   resolveMergedCastPrefs,
   resolveSelectedBitrateConfig,
@@ -236,6 +236,7 @@ class OpalCastWebApp {
     });
     this.standalone = new OpalStandaloneController(this);
     this.companion = new OpalCompanionController(this);
+    this.devMode = new OpalDevModeController(this);
     this.fileBrowserClient = new OpalFileBrowserClient({
       sendFrame: () => false,
     });
@@ -278,6 +279,7 @@ class OpalCastWebApp {
     this.input.attach();
     if (this.desktop.enabled) await this.initDesktopMode();
     restoreSavedCastPrefsUi(this);
+    this.devMode.initialize();
     await Promise.all([this.diagnostics.initialize(), this.standalone.initialize(), this.companion.initialize()]);
     if (!this.isStandaloneSession) {
       this.renderRecentDevices();
@@ -378,6 +380,7 @@ class OpalCastWebApp {
     this.diagnostics?.renderMetrics();
     this.diagnostics?.renderLogConsole();
     this.diagnostics?.renderFeedbackRecords();
+    this.devMode?.refreshLocalizedUi();
     this.fileBrowser?.renderQuickNav();
     this.fileBrowser?.renderBreadcrumbs();
     this.fileBrowser?.syncDirectOpenThresholdUi();
@@ -410,6 +413,7 @@ class OpalCastWebApp {
       if (info?.micaApplied) document.body.classList.add('desktop-mica-ready');
       if ($('hideToTrayRow')) $('hideToTrayRow').hidden = false;
       if ($('hideToTrayCheck')) $('hideToTrayCheck').checked = info?.prefs?.hideToTrayOnClose !== false;
+      this.devMode?.syncFromNativePrefs(info?.prefs);
       if (!this.isStandaloneSession && info?.initialDeepLink) {
         setTimeout(() => this.companion.handleDeepLinkUrl(info.initialDeepLink), 450);
       }
@@ -454,79 +458,7 @@ class OpalCastWebApp {
   }
 
   applyUrlParams() {
-    const url = new URL(window.location.href);
-    const params = url.searchParams;
-    const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
-    const mode = params.get('mode') || '';
-    const host = params.get('host') || '';
-    const port = params.get('port') || params.get('castPort') || '';
-    const actPort = params.get('actPort') || '';
-    const transport = params.get('transport') || '';
-    const role = params.get('role') || '';
-    const pkg = params.get('pkg') || '';
-    const cls = params.get('cls') || '';
-    const appLabel = params.get('appLabel') || '';
-    const userId = Math.max(0, Math.round(Number(params.get('userId') || 0)));
-    const profileType = params.get('profileType') || '';
-    const deviceKey = params.get('deviceKey') || '';
-    const deviceName = params.get('deviceName') || '';
-    const pin = params.get('pin') || '';
-    const fp = params.get('fp') || '';
-    const sessionCode = hashParams.get('code') || '';
-    if (fp) this.explicitCertPin = fp;
-    if (sessionCode) {
-      try { url.hash = ''; window.history.replaceState(null, '', url.toString()); } catch {}
-    }
-
-    if (host) {
-      $('castHostInput').value = host;
-      $('actHostInput').value = host;
-    } else {
-      const recent = (this.desktop.enabled && this.desktop.trustedDevices[0]) || loadSavedDevices()[0];
-      if (recent) {
-        $('castHostInput').value = recent.host;
-        $('castPortInput').value = String(recent.port || 19878);
-        $('actHostInput').value = recent.host;
-      }
-    }
-    if (port) $('castPortInput').value = port;
-    if (actPort) $('actPortInput').value = actPort;
-    if (sessionCode) $('actCodeInput').value = sessionCode;
-    if (transport === 'usb') this.selectTransportMode('usb');
-
-    if (role === SESSION_ROLE_STANDALONE_APP && pkg) {
-      this.sessionRole = SESSION_ROLE_STANDALONE_APP;
-      this.standaloneAppPkg = pkg;
-      this.standaloneAppCls = cls;
-      this.standaloneAppUserId = userId;
-      this.standaloneAppProfileType = profileType;
-      this.standaloneAppLabel = appLabel || pkg;
-      this.standaloneDeviceKey = deviceKey;
-      this.standaloneDeviceName = deviceName;
-      const appKey = userId > 0 ? `${pkg}#u${userId}` : pkg;
-      const profileBadge = getProfileBadgeText(userId, profileType);
-      const titleDisplay = profileBadge && !this.standaloneAppLabel.includes(profileBadge)
-        ? `${this.standaloneAppLabel} (${profileBadge})`
-        : this.standaloneAppLabel;
-      document.title = `ZDesk · ${titleDisplay}`;
-      const preset = params.get('preset') || '';
-      const dpiParam = Number(params.get('dpi') || 0);
-      const compatParam = params.get('compat') === '1';
-      if (preset || dpiParam > 0 || compatParam) {
-        const patch = {};
-        if (preset) patch.preferredPreset = preset;
-        if (dpiParam > 0) patch.customDpi = dpiParam;
-        if (compatParam) patch.compatibilityResolution = true;
-        this.standalone.prefsStore.updatePref(deviceKey, appKey, patch);
-      }
-      this.standalone.applyInitialStandalonePin(pin === '1');
-      this.standalone.syncStandaloneToolbarPrefsUi();
-      if (host) { setTimeout(() => this.startCastConnection(), 200); return; }
-    }
-    if (mode === 'activate') {
-      this.selectLobbyTab('activate');
-      if (host && sessionCode) setTimeout(() => startActivationConnection(this), 250);
-    }
+    applyAppUrlParams(this);
   }
 
   bindUiEvents() {
@@ -547,10 +479,12 @@ class OpalCastWebApp {
     $('tabActivateBtn').addEventListener('click', () => this.selectLobbyTab('activate'));
     $('tabLogsBtn')?.addEventListener('click', () => this.selectLobbyTab('logs'));
     $('tabSettingsBtn')?.addEventListener('click', () => this.selectLobbyTab('settings'));
+    $('tabDevBtn')?.addEventListener('click', () => this.selectLobbyTab('developer'));
     this.diagnostics.bindEvents();
     this.standalone.bindEvents();
     this.fileBrowser.bindEvents();
     this.companion.bindEvents();
+    this.devMode.bindEvents();
     $('hideToTrayCheck')?.addEventListener('change', (e) => this.persistCastPrefs({ hideToTrayOnClose: Boolean(e.target.checked) }));
     $('modeWifiBtn').addEventListener('click', () => this.selectTransportMode('wifi'));
     $('modeUsbBtn').addEventListener('click', () => this.selectTransportMode('usb'));
@@ -688,12 +622,15 @@ class OpalCastWebApp {
   }
 
   selectLobbyTab(tab) {
-    const activeTab = ['activate', 'logs', 'settings'].includes(tab) ? tab : 'cast';
+    const allowed = ['activate', 'logs', 'settings'];
+    if (this.devMode?.enabled) allowed.push('developer');
+    const activeTab = allowed.includes(tab) ? tab : 'cast';
     const tabs = [
       { key: 'cast', btn: $('tabCastBtn'), pane: $('paneCast') },
       { key: 'activate', btn: $('tabActivateBtn'), pane: $('paneActivate') },
       { key: 'logs', btn: $('tabLogsBtn'), pane: $('paneLogs') },
       { key: 'settings', btn: $('tabSettingsBtn'), pane: $('paneSettings') },
+      { key: 'developer', btn: $('tabDevBtn'), pane: $('paneDev') },
     ];
     for (const item of tabs) {
       const sel = item.key === activeTab;
@@ -703,6 +640,7 @@ class OpalCastWebApp {
     }
     if (activeTab === 'logs') this.diagnostics?.onTabActivated();
     else if (activeTab === 'cast') this.standalone?.refreshActiveWindows();
+    else if (activeTab === 'developer') this.devMode?.onTabActivated();
   }
 
   selectTransportMode(mode) {
@@ -819,51 +757,11 @@ class OpalCastWebApp {
   }
 
   showToast(text, actionLabelOrOpts = '', actionFn = null) {
-    let actionLabel = '';
-    let resolvedFn = actionFn;
-    if (actionLabelOrOpts && typeof actionLabelOrOpts === 'object') {
-      actionLabel = String(actionLabelOrOpts.actionText || actionLabelOrOpts.actionLabel || '');
-      resolvedFn = typeof actionLabelOrOpts.actionFn === 'function' ? actionLabelOrOpts.actionFn : null;
-    } else {
-      actionLabel = String(actionLabelOrOpts || '');
-    }
-    $('toastText').textContent = text;
-    const btn = $('toastActionBtn');
-    this.toastActionFn = resolvedFn;
-    if (actionLabel && resolvedFn) { btn.textContent = actionLabel; btn.hidden = false; }
-    else { btn.hidden = true; }
-    $('toastIsland').hidden = false;
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => { $('toastIsland').hidden = true; }, actionLabel ? 6500 : 3200);
+    showAppToast(this, text, actionLabelOrOpts, actionFn);
   }
 
   copyText(text, successMsg) {
-    if (!text) return;
-    if (this.desktop?.enabled && typeof this.desktop.writeClipboardText === 'function') {
-      this.desktop.writeClipboardText(text).then(
-        (ok) => {
-          if (ok) {
-            this.showToast(successMsg);
-          } else {
-            navigator.clipboard?.writeText(text).then(
-              () => this.showToast(successMsg),
-              () => this.showToast(t('cast.clipboardWriteRestricted'))
-            );
-          }
-        },
-        () => {
-          navigator.clipboard?.writeText(text).then(
-            () => this.showToast(successMsg),
-            () => this.showToast(t('cast.clipboardWriteRestricted'))
-          );
-        }
-      );
-      return;
-    }
-    navigator.clipboard?.writeText(text).then(
-      () => this.showToast(successMsg),
-      () => this.showToast(t('cast.clipboardWriteRestricted'))
-    );
+    copyAppText(this, text, successMsg);
   }
 }
 

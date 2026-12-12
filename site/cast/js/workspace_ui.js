@@ -33,6 +33,7 @@ export const workspaceModalClose = new Map([
   ['reloadStandaloneModalOverlay','reloadCancelBtn'], ['feedbackModalOverlay','fbCancelBtn'],
   ['fileManagerOverlay','closeFileManagerBtn'], ['fmPreviewOverlay','fmPreviewCloseBtn'],
   ['dialerModalOverlay','closeDialerModalBtn'],
+  ['devStageDrawerOverlay','devStageDrawerCloseBtn'], ['devConfirmModalOverlay','devConfirmCancelBtn'],
 ]);
 export function syncWorkspaceModals(stack, doc, visible, candidatesIn, close = workspaceModalClose) {
   // Opening/closing a legacy overlay asynchronously must not move focus out

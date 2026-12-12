@@ -13,10 +13,24 @@ extension DeviceHubView {
             if let selected = workspaceDevice { return selected == .adb(device.id) }
             return matchesDevice(device.displayName, device.serial)
         }
+        let privacyKeys = usbDevices.map { "adb:\($0.id)" }
+        let allRevealed = areAllAddressesRevealed(for: privacyKeys)
 
         return VStack(alignment: .leading, spacing: OpalSpacing.md) {
             OpalSectionHeader(title: OpalL10n.text("hub.adb.title"), systemImage: "cable.connector") {
                 if discovery.isScanningUSB { ProgressView().controlSize(.small) }
+                if !usbDevices.isEmpty {
+                    Button { toggleAllAddressVisibility(for: privacyKeys) } label: {
+                        Label(
+                            allRevealed ? OpalL10n.text("hub.privacy.hide_addresses") : OpalL10n.text("hub.privacy.show_addresses"),
+                            systemImage: allRevealed ? "eye" : "eye.slash"
+                        )
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(allRevealed ? OpalFluidPalette.brandBlue : .secondary)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(allRevealed ? OpalL10n.text("hub.privacy.hide_help") : OpalL10n.text("hub.privacy.show_help"))
+                }
                 Button { Task { await model.refreshUSBDevices() } } label: {
                     Label(OpalL10n.text("common.refresh"), systemImage: "arrow.clockwise").font(.caption.weight(.medium))
                 }
@@ -48,21 +62,23 @@ extension DeviceHubView {
                 } else {
                     LazyVGrid(columns: workspaceColumns, spacing: 12) {
                     ForEach(Array(usbDevices.enumerated()), id: \.element.id) { _, device in
+                        let privacyKey = "adb:\(device.id)"
+                        let isRevealed = isAddressRevealed(for: privacyKey)
                         DeviceConnectionRow(
                             icon: device.isWirelessAdb ? "iphone.radiowaves.left.and.right" : "iphone.gen3",
                             iconTint: device.isReady ? .accentColor : .secondary,
-                            title: device.displayName,
+                            title: DeviceHubPrivacyMask.displayTitle(for: device, revealed: isRevealed),
                             badgeText: device.isReady
                                 ? (device.isWirelessAdb ? OpalL10n.text("hub.adb.ready_wireless") : OpalL10n.text("hub.adb.ready_usb"))
                                 : device.state.displayLabel,
                             badgeColor: device.isReady ? .green : .orange,
-                            subtitle: device.isWirelessAdb
-                                ? OpalL10n.format("hub.adb.wireless_sub_fmt", device.serial)
-                                : OpalL10n.format("hub.adb.usb_sub_fmt", device.serial),
+                            subtitle: DeviceHubPrivacyMask.displaySubtitle(for: device, revealed: isRevealed),
                             primaryTitle: OpalL10n.text("hub.row.enter_desktop"),
                             isDisabled: !device.isReady || model.isConnectingFlow,
                             isDetail: workspaceDevice != nil,
                             largeCard: workspaceLayout == "large",
+                            isAddressRevealed: isRevealed,
+                            onTogglePrivacy: { toggleAddressVisibility(for: privacyKey) },
                             onOpen: { workspaceDevice = .adb(device.id) },
                             onPopout: { model.openRemoteAppPicker(for: .adb(device)) },
                             onPrimary: { Task { await model.connectWiredUSB(device) } },
@@ -86,10 +102,24 @@ extension DeviceHubView {
             if let selected = workspaceDevice { return selected == .tether(device.id) }
             return matchesDevice(device.displayName, device.host, String(device.port))
         }
+        let privacyKeys = tetherDevices.map { "tether:\($0.id)" }
+        let allRevealed = areAllAddressesRevealed(for: privacyKeys)
 
         return VStack(alignment: .leading, spacing: OpalSpacing.md) {
             OpalSectionHeader(title: OpalL10n.text("hub.tether.title"), systemImage: "network", badgeText: "Beta", badgeColor: .orange) {
                 if discovery.isScanningUsbTether { ProgressView().controlSize(.small) }
+                if !tetherDevices.isEmpty {
+                    Button { toggleAllAddressVisibility(for: privacyKeys) } label: {
+                        Label(
+                            allRevealed ? OpalL10n.text("hub.privacy.hide_addresses") : OpalL10n.text("hub.privacy.show_addresses"),
+                            systemImage: allRevealed ? "eye" : "eye.slash"
+                        )
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(allRevealed ? OpalFluidPalette.brandBlue : .secondary)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(allRevealed ? OpalL10n.text("hub.privacy.hide_help") : OpalL10n.text("hub.privacy.show_help"))
+                }
                 Button { Task { await model.refreshUsbTetherDevices() } } label: {
                     Label(OpalL10n.text("common.refresh"), systemImage: "arrow.clockwise").font(.caption.weight(.medium))
                 }
@@ -109,8 +139,10 @@ extension DeviceHubView {
                     LazyVGrid(columns: workspaceColumns, spacing: 12) {
                     ForEach(Array(tetherDevices.enumerated()), id: \.element.id) { _, device in
                         let isTrusted = discovery.isTrusted(device)
+                        let privacyKey = "tether:\(device.id)"
+                        let isRevealed = isAddressRevealed(for: privacyKey)
                         let detailParts = [
-                            "\(device.host):\(device.port)",
+                            DeviceHubPrivacyMask.displayHostEndpoint(host: device.host, port: device.port, revealed: isRevealed),
                             device.interfaceLabel,
                             device.shortFingerprint.isEmpty ? nil : OpalL10n.format("hub.fingerprint_fmt", device.shortFingerprint),
                         ].compactMap { $0 }.joined(separator: " · ")
@@ -126,6 +158,8 @@ extension DeviceHubView {
                             isDisabled: model.isConnectingFlow || model.isProbingManualHost,
                             isDetail: workspaceDevice != nil,
                             largeCard: workspaceLayout == "large",
+                            isAddressRevealed: isRevealed,
+                            onTogglePrivacy: { toggleAddressVisibility(for: privacyKey) },
                             onOpen: { workspaceDevice = .tether(device.id) },
                             onPopout: { model.openRemoteAppPicker(for: .usbTether(device)) },
                             onPrimary: { model.connectUsbTetherDevice(device) }
@@ -328,6 +362,74 @@ extension DeviceHubView {
     }
 }
 
+// MARK: - Privacy-by-Default Network & Serial Masking
+
+enum DeviceHubPrivacyMask {
+    static let maskedIPv4 = "•••.•••.•••.•••"
+    static let maskedIPv6 = "••••:••••:••••"
+
+    static func isIpOrEndpoint(_ value: String) -> Bool {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        if trimmed.contains("_adb-tls-connect") || trimmed.contains("_adb._tcp") {
+            return true
+        }
+        // Strip optional [IPv6]:port or IPv4:port suffix
+        let host: String
+        if trimmed.hasPrefix("["), let closeBracket = trimmed.firstIndex(of: "]") {
+            host = String(trimmed[trimmed.index(after: trimmed.startIndex)..<closeBracket])
+        } else if trimmed.filter({ $0 == ":" }).count == 1, let colon = trimmed.lastIndex(of: ":") {
+            host = String(trimmed[..<colon])
+        } else {
+            host = trimmed
+        }
+        // IPv6 check (2+ colons with hex characters)
+        if host.filter({ $0 == ":" }).count >= 2 {
+            let validHex = CharacterSet(charactersIn: "0123456789abcdefABCDEF:%")
+            return host.unicodeScalars.allSatisfy { validHex.contains($0) }
+        }
+        // IPv4 check (4 numeric octets 0..255)
+        let octets = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard octets.count == 4 else { return false }
+        return octets.allSatisfy { part in
+            guard let num = Int(part), num >= 0, num <= 255 else { return false }
+            return !part.isEmpty && part.allSatisfy(\.isNumber)
+        }
+    }
+
+    static func maskAddress(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+        return trimmed.filter({ $0 == ":" }).count >= 2 ? maskedIPv6 : maskedIPv4
+    }
+
+    static func displayTitle(for device: AdbDevice, revealed: Bool) -> String {
+        let raw = device.displayName
+        guard !revealed else { return raw }
+        if isIpOrEndpoint(raw) || raw == device.serial {
+            return device.isWirelessAdb
+                ? OpalL10n.text("hub.adb.wireless_device_fallback")
+                : OpalL10n.text("hub.adb.usb_device_fallback")
+        }
+        return raw
+    }
+
+    static func displaySubtitle(for device: AdbDevice, revealed: Bool) -> String {
+        if device.isWirelessAdb {
+            return revealed
+                ? OpalL10n.format("hub.adb.wireless_sub_fmt", device.serial)
+                : OpalL10n.text("hub.adb.wireless_sub_masked")
+        }
+        return revealed
+            ? OpalL10n.format("hub.adb.usb_sub_fmt", device.serial)
+            : OpalL10n.text("hub.adb.usb_sub_masked")
+    }
+
+    static func displayHostEndpoint(host: String, port: UInt16, revealed: Bool) -> String {
+        revealed ? "\(host):\(port)" : OpalL10n.text("hub.privacy.private_lan")
+    }
+}
+
 // MARK: - Unified Device Row Components (DRY across ADB, USB Tether, Bonjour & BLE)
 
 private struct HubDeviceListRowContainer<Content: View>: View {
@@ -356,6 +458,8 @@ private struct DeviceConnectionRow: View {
     let isDisabled: Bool
     let isDetail: Bool
     let largeCard: Bool
+    var isAddressRevealed: Bool = false
+    var onTogglePrivacy: (() -> Void)? = nil
     let onOpen: () -> Void
     let onPopout: () -> Void
     let onPrimary: () -> Void
@@ -364,7 +468,10 @@ private struct DeviceConnectionRow: View {
     @ViewBuilder var body: some View {
         if isDetail {
             VStack(alignment: .leading, spacing: 16) {
-                identity
+                HStack(alignment: .top, spacing: 8) {
+                    identity
+                    privacyToggleButton
+                }
                 connectAction
                 Divider()
                 ViewThatFits(in: .horizontal) {
@@ -376,15 +483,41 @@ private struct DeviceConnectionRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .opalGlassSurface(.floatingBar, cornerRadius: 24)
         } else {
-            Button(action: onOpen) {
-                identity
-                    .padding(largeCard ? 20 : 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            HStack(spacing: 8) {
+                Button(action: onOpen) {
+                    identity
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                privacyToggleButton
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .allowsHitTesting(false)
             }
-            .buttonStyle(.plain)
+            .padding(largeCard ? 20 : 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .opalGlassSurface(.card, cornerRadius: 20)
             .opalInteractiveHover(cornerRadius: 20, lift: false)
+        }
+    }
+
+    @ViewBuilder
+    private var privacyToggleButton: some View {
+        if let onTogglePrivacy {
+            Button(action: onTogglePrivacy) {
+                Image(systemName: isAddressRevealed ? "eye" : "eye.slash")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(isAddressRevealed ? OpalFluidPalette.brandBlue : Color.secondary.opacity(0.75))
+                    .frame(width: 28, height: 28)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help(isAddressRevealed ? OpalL10n.text("hub.privacy.hide_help") : OpalL10n.text("hub.privacy.show_help"))
+            .accessibilityLabel(isAddressRevealed ? OpalL10n.text("hub.privacy.hide_addresses") : OpalL10n.text("hub.privacy.show_addresses"))
         }
     }
 
@@ -397,7 +530,6 @@ private struct DeviceConnectionRow: View {
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 4)
-            if !isDetail { Image(systemName: "chevron.right").foregroundStyle(.secondary) }
         }
         .contentShape(Rectangle())
     }

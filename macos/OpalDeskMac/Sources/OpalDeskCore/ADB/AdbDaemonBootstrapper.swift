@@ -17,6 +17,14 @@ enum AdbDaemonBootstrapper {
         if try await isDaemonRunning(adbPath: adbPath, serial: serial) {
             return
         }
+        try await startOrRestartDaemon(adbPath: adbPath, serial: serial)
+    }
+
+    static func restartDaemon(adbPath: String, serial: String) async throws {
+        try await startOrRestartDaemon(adbPath: adbPath, serial: serial)
+    }
+
+    private static func startOrRestartDaemon(adbPath: String, serial: String) async throws {
 
         let helperInstalled = try await isHelperInstalled(adbPath: adbPath, serial: serial)
         let remoteScript = buildRemoteBootstrapScript(expectHelperInstalled: helperInstalled)

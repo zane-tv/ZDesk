@@ -67,7 +67,7 @@ struct OpalSettingsContentView: View {
             switch category {
             case .display: keys = ["lang.title", "settings.codec.label", "settings.fps.label", "settings.bitrate.label", "settings.display_mode.label", "settings.dpi.label", "settings.audio.toggle", "settings.hud.title"]
             case .companion: keys = ["settings.companion.toggle", "settings.notifications.toggle", "settings.otp.toggle", "settings.section.calls", "settings.section.media", "settings.section.ble", "settings.direct_open.title", "settings.section.input_engine", "settings.cmd_ctrl.title", "settings.clipboard.title", "settings.section.gestures"]
-            case .devices: keys = ["settings.adb.detected_title", "settings.adb.custom_title", "settings.usb_tether.toggle", "settings.trusted.empty_title"]
+            case .devices: keys = ["settings.adb.detected_title", "settings.adb.custom_title", "settings.usb_tether.toggle", "settings.trusted.empty_title", "settings.dev_mode.title", "settings.dev_mode.sub"]
             case .updates: keys = ["settings.cat.updates"]
             }
             let haystack = ([category.title] + keys.map { OpalL10n.text($0) }).joined(separator: " ")
@@ -496,6 +496,26 @@ struct OpalSettingsContentView: View {
     @ViewBuilder
     private var adbAndTrustedDevicesSections: some View {
         @Bindable var prefs = model.preferences
+
+        OpalSettingsGroup(
+            title: OpalL10n.text("settings.dev_mode.group"),
+            footer: OpalL10n.text("settings.dev_mode.footer")
+        ) {
+            OpalSettingsRow(
+                title: OpalL10n.text("settings.dev_mode.title"),
+                subtitle: OpalL10n.text("settings.dev_mode.sub"),
+                icon: "hammer.fill",
+                iconTint: OpalFluidPalette.brandAmber,
+                showsDivider: false
+            ) {
+                Toggle("", isOn: Binding(
+                    get: { prefs.developerModeEnabled },
+                    set: { model.setDeveloperModeEnabled($0) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+            }
+        }
 
         OpalSettingsGroup(
             title: OpalL10n.text("settings.adb.group"),

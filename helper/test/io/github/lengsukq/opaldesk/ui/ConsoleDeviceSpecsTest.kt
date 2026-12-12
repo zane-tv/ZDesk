@@ -49,6 +49,25 @@ class ConsoleDeviceSpecsTest {
     }
 
     @Test
+    fun masksIpAddressesByDefaultAndRevealsOnDemand() {
+        assertEquals("•••.•••.•••.•••", DeviceSpecsFormatter.maskIpAddress("192.168.0.155"))
+        assertEquals("•••.•••.•••.•••", DeviceSpecsFormatter.maskIpAddress("10.0.0.42"))
+        assertEquals("•••.•••.•••.•••", DeviceSpecsFormatter.maskIpAddress("192.168.0.114:5555"))
+        assertEquals("••••:••••:••••", DeviceSpecsFormatter.maskIpAddress("fe80::1a2b:3c4d"))
+        assertEquals("••••:••••:••••", DeviceSpecsFormatter.maskIpAddress("2001:db8::1"))
+        assertEquals("", DeviceSpecsFormatter.maskIpAddress(""))
+        assertEquals("", DeviceSpecsFormatter.maskIpAddress("   "))
+        assertEquals("", DeviceSpecsFormatter.maskIpAddress(null))
+
+        assertEquals("•••.•••.•••.•••", DeviceSpecsFormatter.formatDisplayIp("192.168.0.155", revealed = false))
+        assertEquals("192.168.0.155", DeviceSpecsFormatter.formatDisplayIp("192.168.0.155", revealed = true))
+        assertEquals("192.168.0.114", DeviceSpecsFormatter.formatDisplayIp("  192.168.0.114  ", revealed = true))
+        assertEquals("••••:••••:••••", DeviceSpecsFormatter.formatDisplayIp("2001:db8::1", revealed = false))
+        assertEquals("", DeviceSpecsFormatter.formatDisplayIp("", revealed = false))
+        assertEquals("", DeviceSpecsFormatter.formatDisplayIp("", revealed = true))
+    }
+
+    @Test
     fun spotlightCatalogFindsDeviceSpecsInEnglishAndVietnamese() {
         val items = ConsoleSearchCatalog.buildItems()
         for (query in listOf("specs", "ram", "storage", "thông số", "cấu hình máy")) {

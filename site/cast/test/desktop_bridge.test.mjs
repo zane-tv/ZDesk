@@ -152,8 +152,12 @@ test('normalizeCastPrefs validates codec, fps, bitrate, cursor, and ADB path; br
     companionAutoConnect: null,
     bleNearbyEnabled: null,
     directOpenMaxMb: null,
+    developerModeEnabled: null,
     customAdbPath: 'C:\\Android\\adb.exe',
   });
+
+  assert.equal(normalizeCastPrefs({ developerModeEnabled: true }).developerModeEnabled, true);
+  assert.equal(normalizeCastPrefs({ developerModeEnabled: false }).developerModeEnabled, false);
 
   assert.equal(normalizeCastPrefs({ directOpenMaxMb: 25 }).directOpenMaxMb, 25);
   assert.equal(normalizeCastPrefs({ directOpenMaxMb: 999 }).directOpenMaxMb, 200);

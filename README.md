@@ -1,200 +1,200 @@
-**Tiếng Việt** | [English](./README.en.md)
+**English** | [Tiếng Việt](README.vi.md)
 
 <p align="center">
-  <img src="docs/assets/zdesk-poster.jpg" alt="ZDesk — Trạm làm việc đa màn hình phong cách Liquid Glass" width="100%" />
+  <img src="docs/assets/zdesk-poster.jpg" alt="ZDesk — Liquid Glass Multi-Display Workstation" width="100%" />
 </p>
 
 <h1 align="center">
-  <img src="site/assets/zdesk-icon-squircle.png" alt="Biểu tượng ZDesk" width="42" height="42" align="absmiddle" />&nbsp; ZDesk
+  <img src="site/assets/zdesk-icon-squircle.png" alt="ZDesk Icon" width="42" height="42" align="absmiddle" />&nbsp; ZDesk
 </h1>
 
 <p align="center">
-  <strong>Trạm làm việc đa cửa sổ không cần Root cho Android &amp; Hệ sinh thái truyền màn hình độ trễ thấp đa nền tảng</strong>
+  <strong>Rootless Multi-Window Android Desktop Workstation &amp; Cross-Platform Low-Latency Casting Suite</strong>
 </p>
 
 <p align="center">
-  <a href="https://zane-tv.github.io/ZDesk/">Trang chủ</a> &nbsp;&middot;&nbsp;
+  <a href="https://zane-tv.github.io/ZDesk/">Website</a> &nbsp;&middot;&nbsp;
   <a href="https://zane-tv.github.io/ZDesk/cast/">Web Cast</a> &nbsp;&middot;&nbsp;
-  <a href="https://github.com/zane-tv/ZDesk/releases">Tải về (Releases)</a> &nbsp;&middot;&nbsp;
-  <a href="docs/USER_GUIDE.vi.md">Hướng dẫn sử dụng</a> &nbsp;&middot;&nbsp;
-  <a href="docs/ANDROID_WINDOW_ENGINE_DESIGN.md">Kiến trúc cửa sổ</a> &nbsp;&middot;&nbsp;
-  <a href="CHANGELOG.md">Nhật ký thay đổi</a>
+  <a href="https://github.com/zane-tv/ZDesk/releases">Releases</a> &nbsp;&middot;&nbsp;
+  <a href="docs/USER_GUIDE.md">User Guide</a> &nbsp;&middot;&nbsp;
+  <a href="docs/ANDROID_WINDOW_ENGINE_DESIGN.md">Window Architecture</a> &nbsp;&middot;&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
-**ZDesk** biến điện thoại hoặc máy tính bảng Android (Android 11–17) thành một **trạm làm việc đa cửa sổ thực thụ** trên màn hình máy, màn hình rời USB-C / HDMI, hoặc truyền trực tiếp sang macOS (`ZDesk.app`), Windows, trình duyệt Web và thiết bị Android khác — **không cần Root**, không phụ thuộc chế độ Freeform độc quyền của từng hãng và không yêu cầu Dịch vụ Trợ năng (Accessibility).
+**ZDesk** turns any Android 11–17 phone or tablet into a **true multi-window desktop workstation** — locally on-device, on a USB-C / HDMI external monitor, or cast with low latency to macOS (`ZDesk.app`), Windows, Web browsers, and secondary Android devices. It requires **no Root**, no OEM-specific Freeform hacks, and no Accessibility Service.
 
-Toàn bộ giao diện được thiết kế theo ngôn ngữ **Liquid Glass (Obsidian-Sapphire)** đồng nhất giữa Android và macOS, đi kèm bộ phông chữ **Be Vietnam Pro** sắc nét và bản địa hóa **Tiếng Việt & English** hoàn chỉnh.
-
----
-
-## Tính năng cốt lõi
-
-### 1. Lõi đa cửa sổ VirtualDisplay không cần Root (lên đến 120Hz)
-- **Độc lập hoàn toàn với ROM hãng**: Mỗi ứng dụng chạy ở chế độ toàn màn hình chuẩn AOSP bên trong một `VirtualDisplay` riêng biệt, kết hợp trong một canvas GPU thống nhất — kéo thả cửa sổ mượt mà không cần gửi lệnh `resize` từng khung hình.
-- **Tối ưu hiệu năng & pin**: Hỗ trợ tần số quét tự thích ứng LTPO / VRR lên đến **120Hz**, cơ chế ngủ đông `TaskSnapshot` theo thuật toán LRU (tự giải phóng VirtualDisplay cho cửa sổ nền để vượt giới hạn hiển thị Android 14+), và tùy chỉnh **tỉ lệ hiển thị / DPI độc lập** cho từng ứng dụng.
-
-### 2. Hai chế độ làm việc: Bàn làm việc & Sắp xếp tầng (Stage Manager)
-- **Chế độ Bàn làm việc (Desktop)**: Cửa sổ tự do với kéo thả, đổi kích thước 8 hướng, bám cạnh chia đôi/tư màn hình, phóng to toàn màn hình, tiện ích màn hình Liquid Glass, thanh Dock tùy biến (hỗ trợ chế độ bong bóng nổi) và 5 hồ sơ cấu hình độc lập.
-- **Chế độ Sắp xếp tầng (Stage Manager)**: Nhóm ứng dụng theo ngữ cảnh công việc, tự động gợi ý lấp vùng chia đôi/tư màn hình, kéo thả ứng dụng trực tiếp từ ngăn ứng dụng vào nhóm tác vụ và lưu bố cục tức thì.
-
-### 3. Màn hình rời USB-C / HDMI & Bàn di chuột điện thoại
-- **Cắm là chạy qua DisplayPort Alt Mode**: Tự động nhận màn hình ngoài qua USB-C / HDMI, tùy chọn độ phân giải, hướng hiển thị, tần số quét và chế độ tương thích ổn định cho màn hình có dây.
-- **Bàn di chuột điện thoại tiện dụng**: Vùng cảm ứng ngang mở rộng (`2.05:1`), hỗ trợ thao tác đa chạm, cuộn mượt, chuột bay (air-mouse), nút **Làm tối bàn di (Dim Pad)** 1 chạm ngay thanh nhanh cạnh **Bàn phím** và **Quay lại** giúp tiết kiệm pin màn hình OLED.
-
-### 4. Truyền màn hình độ trễ thấp đa nền tảng & Âm thanh tách luồng
-- **macOS bản địa (`ZDesk.app`, Swift 6)**: Tự động khám phá qua mạng LAN (mDNS + ghim dấu vân tay TLS) hoặc kết nối USB ADB độ trễ cực thấp; hiển thị **biểu tượng ứng dụng Android thật** trong bộ chọn ứng dụng và trung tâm thiết bị, hỗ trợ gắn bộ nhớ điện thoại lên Finder qua WebDAV và quản lý nhiều thiết bị song song.
-- **Windows, Web & Android Receiver**: Ứng dụng Windows Tauri v2 bản địa, [Web Cast](https://zane-tv.github.io/ZDesk/cast/) chạy ngay trên trình duyệt hỗ trợ WebCodecs không cần cài đặt, và bộ thu Android độc lập (Android 5.0+).
-- **Truyền cửa sổ đơn lẻ & Tách luồng âm thanh**: Mở từng ứng dụng Android thành cửa sổ độc lập ngay trên máy tính, bộ đệm chống giật âm thanh tối ưu cả tai nghe Bluetooth A2DP, tùy chọn phát âm thanh trên điện thoại (Theo hệ thống / Loa ngoài / Tương thích tai nghe) hoặc truyền sang thiết bị nhận.
-
-### 5. Tắt màn hình máy chủ (Host Screen Off)
-- Tắt hoàn toàn tấm nền hiển thị vật lý trên điện thoại Android trong khi phiên làm việc màn hình rời hoặc truyền màn hình vẫn hoạt động liên tục — giảm nóng máy, tiết kiệm pin và bảo vệ màn hình OLED khỏi lưu ảnh (kèm chế độ dự phòng an toàn khi phần cứng giới hạn).
-
-### 6. Hệ sinh thái năng suất liền mạch & Đa ngôn ngữ
-- **Đồng bộ Bảng nhớ tạm (Clipboard)** hai chiều (văn bản & hình ảnh) giữa Android và máy tính.
-- **Trung tâm Thông báo (Notifications)**: Nhận, xem và thao tác thông báo Android trực tiếp trên bàn làm việc hoặc máy Mac/Windows.
-- **Trình duyệt Tệp & Cài APK không dây**: Duyệt, tải lên/tải xuống tệp tốc độ cao có hỗ trợ nối tiếp khi gián đoạn, kéo thả tệp trực tiếp và cài đặt APK từ xa.
-- **Thông số & Cấu hình máy trực tiếp (Hardware Telemetry)**: Theo dõi tức thời vi xử lý (SoC, số nhân, ABI), phiên bản Android/API, độ phân giải & tần số quét màn hình, phần trăm & nhiệt độ pin, địa chỉ IP mạng LAN cùng thanh dung lượng **RAM** và **Bộ nhớ** cập nhật trực tiếp trên cả Bảng điều khiển Android lẫn Trung tâm thiết bị macOS (`ZDesk.app`).
-- **Lối tắt ứng dụng & Phím tắt**: Tạo lối tắt mở nhanh từng ứng dụng Android ngay trên macOS/Windows, hỗ trợ đầy đủ phím tắt bàn phím rời và gõ tiếng Việt bản địa (Local-First IME).
-- **Việt hóa thuần Việt & Tiếng Anh**: Hỗ trợ chế độ `Theo hệ thống` mặc định cùng tùy chọn chuyển đổi **Tiếng Việt** / **English** đồng bộ trên toàn bộ bề mặt giao diện.
+Crafted with a unified **Obsidian-Sapphire Liquid Glass** aesthetic across Android and macOS, crisp **Be Vietnam Pro** typography, privacy-by-default network masking, and complete **English & Vietnamese** localization.
 
 ---
 
-## Thư viện ảnh chụp màn hình
+## Core Features
 
-| Bàn làm việc đa cửa sổ trên Android | Hướng dẫn bàn làm việc (Tiếng Việt) |
-| --- | --- |
-| ![Bàn làm việc đa cửa sổ ZDesk](docs/assets/screenshots/desktop-workstation.png) | ![Hướng dẫn bàn làm việc ZDesk tiếng Việt](docs/assets/screenshots/desktop-guide-vi.png) |
+### 1. No-Root VirtualDisplay Multi-Window Engine (up to 120Hz)
+- **100% OEM-Agnostic Compositor**: Every app runs in standard AOSP fullscreen mode inside its own dedicated `VirtualDisplay`, composited onto a single client GPU canvas so dragging windows requires zero per-frame Binder or resize overhead.
+- **Smooth & Power-Efficient**: Supports adaptive LTPO / VRR refresh rates up to **120Hz**, LRU `TaskSnapshot` hibernation (automatically reclaiming background `VirtualDisplay` slots to bypass Android 14+ per-UID display limits), and **independent per-app scaling & DPI**.
 
-| Bảng điều khiển điện thoại (Tiếng Việt) | Thông số & Cấu hình máy trực tiếp (Android) |
-| --- | --- |
-| ![Bảng điều khiển ZDesk trên điện thoại](docs/assets/screenshots/phone-console-vi.png) | ![Thẻ Thông số & Cấu hình máy ZDesk trên Android](docs/assets/screenshots/phone-specs-vi.png) |
+### 2. Two Workspace Modes on One Engine: Desktop & Stage Manager
+- **Desktop Mode**: Freeform floating windows with drag, 8-way resize, half/quarter edge snapping, maximize, Liquid Glass desktop widgets, customizable Dock (including Floating Orb mode), and 5 independent profile slots.
+- **Stage Manager Mode**: Focused task groups with automatic split-screen vacancy pickers, drag-and-drop from the app drawer into groups or split slots, and instant layout memory.
 
-| Trung tâm thiết bị macOS (`ZDesk.app`) | Thông số phần cứng trực tiếp trên macOS (`ZDesk.app`) |
+### 3. USB-C / HDMI External Monitor & Ergonomic Phone Trackpad
+- **Plug-and-Play External Workstation**: Automatically launches a dedicated external workspace over USB-C DisplayPort Alt Mode or HDMI, with configurable resolution, orientation, refresh rate, and opt-in wired stability compatibility mode.
+- **Built-in Phone Trackpad**: Expanded landscape touch surface (`2.05:1` ratio), multi-touch scrolling and gestures, air-mouse support, plus a 1-tap **Dim Pad** button on the quick bar alongside **Keyboard** and **Back** to protect OLED panels and conserve battery.
+
+### 4. Low-Latency Cross-Platform Casting & Split Audio
+- **Native macOS Client (`ZDesk.app`, Swift 6)**: Zero-config LAN discovery (mDNS + pinned TLS trust) and ultra-low-latency USB ADB bridge, featuring **real Android app icons** in the app picker and device hub, Finder WebDAV mounting, privacy-masked LAN endpoints (click-to-reveal), and concurrent multi-device management.
+- **Windows, Web & Android Receivers**: Native Tauri v2 Windows client, zero-install WebCodecs [Web Cast](https://zane-tv.github.io/ZDesk/cast/) in Chrome/Edge, and standalone Android Receiver (Android 5.0+).
+- **Standalone App Windows & Split Audio Routing**: Cast either the full desktop or individual Android apps into native computer windows. Includes jitter-buffered audio streaming with Bluetooth A2DP headroom and flexible host/receiver audio routing (*Follow System*, *Force Phone Speaker*, *Headset-Friendly*, or cast output).
+
+### 5. Host Screen Off (Physical Display Power-Off)
+- Turn off the Android phone's physical display while keeping your external monitor or remote casting session running continuously — reducing heat, extending battery life, and preventing OLED burn-in (with a safe simulated fallback on restricted hardware).
+
+### 6. Seamless Productivity & Full English / Vietnamese Localization
+- **Bidirectional Clipboard Sync**: Copy and paste text and images seamlessly between Android and macOS/Windows/Web.
+- **Notification Center Mirroring**: View, dismiss, and act on Android notifications right from the desktop workstation or your computer.
+- **Remote File Browser & Wireless APK Installer**: Browse files, run resumable large-file transfers, drag-and-drop uploads, and install APKs wirelessly.
+- **Live Device Specs & Hardware Telemetry**: Monitor SoC, CPU cores/ABI, Android OS/API, display resolution & refresh rate, battery percentage & temperature, privacy-masked LAN IP (tap to reveal), and live **RAM** & **Storage** usage bars inside both the Android Phone Console and the macOS Device Hub (`ZDesk.app`).
+- **App Shortcuts & Local-First IME**: Create native desktop shortcuts for individual Android apps, enjoy full hardware keyboard shortcuts, and type naturally with your computer's native IME.
+- **English & Vietnamese Localization**: Defaults to `Follow System` with consistent, unclipped **English** and **Vietnamese** terminology across every Android and macOS screen.
+
+---
+
+## Screenshots Gallery
+
+| Multi-Window Desktop Workstation | Interactive Desktop User Guide |
 | --- | --- |
-| ![Trung tâm thiết bị ZDesk trên macOS](docs/assets/screenshots/macos-zdesk-hub.png) | ![Bảng thông số thiết bị trực tiếp trên ZDesk macOS](docs/assets/screenshots/macos-device-specs.png) |
+| ![ZDesk Multi-Window Desktop Workstation](docs/assets/screenshots/desktop-workstation.png) | ![ZDesk Interactive Desktop User Guide](docs/assets/screenshots/desktop-guide.png) |
+
+| Android Phone Console | Live Device Specs & Hardware Telemetry (Android) |
+| --- | --- |
+| ![ZDesk Android Phone Console](docs/assets/screenshots/phone-console.png) | ![ZDesk Android Live Device Specs Card](docs/assets/screenshots/phone-specs.png) |
+
+| macOS Device Hub (`ZDesk.app`) | macOS Live Hardware Telemetry (`ZDesk.app`) |
+| --- | --- |
+| ![ZDesk macOS Device Hub](docs/assets/screenshots/macos-zdesk-hub.png) | ![ZDesk macOS Live Device Specs Panel](docs/assets/screenshots/macos-device-specs.png) |
 
 <p align="center">
-  <strong>Bộ chọn ứng dụng Android với biểu tượng thật trên macOS (<code>ZDesk.app</code>)</strong><br />
-  <img src="docs/assets/screenshots/macos-app-picker.png" alt="Bộ chọn ứng dụng Android với biểu tượng thật trên ZDesk macOS" width="76%" />
+  <strong>macOS Remote App Picker with Real Android App Icons (<code>ZDesk.app</code>)</strong><br />
+  <img src="docs/assets/screenshots/macos-app-picker.png" alt="ZDesk macOS Remote App Picker with Real Android App Icons" width="82%" />
 </p>
 
 ---
 
-## Nền tảng & Thành phần
+## Platforms & Components
 
-| Thành phần | Hệ điều hành | Vai trò |
+| Component | Runtime | Role |
 | --- | --- | --- |
-| **ZDesk Android (Máy chủ)** | Android 11–17 (API 30–37) | Bàn làm việc cục bộ, màn hình rời USB-C/HDMI, lõi cửa sổ VirtualDisplay & phát truyền màn hình |
-| **ZDesk macOS (`ZDesk.app`)** | macOS 14+ (Apple Silicon / Intel) | Ứng dụng nhận màn hình bản địa viết bằng Swift 6, kết nối USB ADB & mạng LAN |
-| **ZDesk Windows** | Windows 10/11 x64 (WebView2) | Ứng dụng nhận màn hình Tauri v2 với khám phá mDNS, USB ADB & cửa sổ ứng dụng độc lập |
-| **ZDesk Web Cast** | Chrome / Edge / trình duyệt WebCodecs | Giao diện nhận màn hình không cần cài đặt tại [`zane-tv.github.io/ZDesk/cast/`](https://zane-tv.github.io/ZDesk/cast/) |
-| **Bộ thu Android (`receiver`)** | Android 5.0+ (API 21+) | Ứng dụng nhận màn hình độc lập cho điện thoại/máy tính bảng phụ hoặc Android TV Box |
+| **ZDesk Android Host (`helper` + `bridge`)** | Android 11–17 (API 30–37) | On-device & external multi-window workstation, VirtualDisplay shell daemon, casting host |
+| **ZDesk macOS (`ZDesk.app`)** | macOS 14+ (Apple Silicon / Intel) | Native Swift 6 casting client with USB ADB, LAN mDNS, WebDAV mount & real Android app icons |
+| **ZDesk Windows** | Windows 10/11 x64 (WebView2) | Tauri v2 desktop client with mDNS discovery, USB ADB forwarding & standalone app windows |
+| **ZDesk Web Cast** | Modern WebCodecs browsers | Zero-install LAN web receiver hosted at [`zane-tv.github.io/ZDesk/cast/`](https://zane-tv.github.io/ZDesk/cast/) |
+| **Android Receiver (`receiver`)** | Android 5.0+ (API 21+) | Standalone Android receiver for secondary phones, tablets, or TV boxes |
 
 ---
 
-## Bắt đầu nhanh
+## Quick Start
 
-### 1. Cài đặt ứng dụng
-- Tải bản phát hành mới nhất từ [GitHub Releases](https://github.com/zane-tv/ZDesk/releases):
-  - **Android máy chủ**: `ZDesk_v<phiên_bản>.apk`
-  - **macOS**: `ZDesk_v<phiên_bản>-macos.zip` (kéo `ZDesk.app` vào `/Applications`)
-  - **Windows / Bộ thu Android**: xem chi tiết tài sản tương ứng trong Releases hoặc mở trực tiếp [Web Cast](https://zane-tv.github.io/ZDesk/cast/).
+### 1. Download & Install
+Grab the latest packages from [GitHub Releases](https://github.com/zane-tv/ZDesk/releases):
+- **Android Host**: `ZDesk_v<version>.apk`
+- **macOS Client**: `ZDesk_v<version>-macos.zip` (move `ZDesk.app` to `/Applications`)
+- **Windows / Android Receiver**: download the matching release assets, or open [Web Cast](https://zane-tv.github.io/ZDesk/cast/) directly in your browser.
 
-### 2. Kích hoạt lõi động cơ (không cần Root)
-Mở **ZDesk** trên điện thoại Android và chọn một trong 4 cách kích hoạt:
-1. **Gỡ lỗi không dây tích hợp (Khuyên dùng)**: Bật *Tùy chọn nhà phát triển → Gỡ lỗi không dây*, ghép nối bằng mã 6 số trực tiếp trên điện thoại mà không cần máy tính.
-2. **Shizuku / Sui**: Cấp quyền trực tiếp nếu thiết bị đã chạy sẵn Shizuku hoặc Sui.
-3. **ADB từ máy tính**: Kết nối cáp USB và chạy lệnh sao chép từ mục kích hoạt ADB trong ứng dụng:
+### 2. Activate the Engine (No Root Required)
+Open **ZDesk** on Android and choose one of 4 activation channels:
+1. **Built-in Wireless Debugging (Recommended)**: Enable *Developer Options → Wireless Debugging* and pair on-device with a 6-digit pairing code — no computer required.
+2. **Shizuku / Sui**: Authorize directly if Shizuku or Sui is already running.
+3. **PC ADB**: Connect via USB and run the activation command shown in the app:
    ```bash
    adb push start_opaldesk.sh /data/local/tmp/start_opaldesk.sh
    adb shell sh /data/local/tmp/start_opaldesk.sh
    ```
-4. **Root tùy chọn**: Khởi động nhanh qua `su`, sau đó tiến trình nền tự động hạ đặc quyền an toàn (`fail-closed`) xuống `uid=2000` (`shell`) trước khi mở kênh IPC.
+4. **Optional Root**: Launches via `su` and immediately drops privileges fail-closed to `uid=2000` (`shell`) before opening Binder IPC or sockets.
 
-### 3. Bắt đầu làm việc
-- **Màn hình rời**: Cắm cáp USB-C sang HDMI/DisplayPort và mở **Bàn làm việc màn hình rời** từ bảng điều khiển.
-- **Truyền sang macOS / Windows / Web**: Kết nối cùng mạng Wi-Fi (hoặc cắm cáp USB với ADB), mở `ZDesk.app` hoặc [Web Cast](https://zane-tv.github.io/ZDesk/cast/), xác nhận dấu vân tay thiết bị lần đầu và chọn truyền toàn bộ bàn làm việc hoặc từng ứng dụng riêng lẻ.
+### 3. Start Working
+- **External Monitor**: Plug in a USB-C to HDMI/DisplayPort cable and launch **External Desktop** from the Console.
+- **macOS / Windows / Web Casting**: Connect on the same LAN (or over USB ADB), open `ZDesk.app` or [Web Cast](https://zane-tv.github.io/ZDesk/cast/), verify the device fingerprint on first pairing, and cast either the full desktop or individual apps.
 
-Xem hướng dẫn chi tiết từng bước tại [docs/USER_GUIDE.vi.md](docs/USER_GUIDE.vi.md).
+See the complete step-by-step walkthrough in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
 ---
 
-## Kiến trúc hệ thống
+## Architecture
 
 ```text
 ZDesk/
-├── bridge/                  # Tiến trình nền Java thuần (uid=2000 -> assets/opaldesk.jar)
-│                            # Quản lý VirtualDisplayPool, CompositorEngine, đầu vào, TLS & truyền phát
-├── helper/                  # Ứng dụng chủ Android (Kotlin + Jetpack Compose)
-│                            # Bảng điều khiển, Bàn làm việc, Stage Manager, Bàn di chuột, Trung tâm điều khiển
-├── macos/OpalDeskMac/       # Ứng dụng macOS bản địa Swift 6 (ZDesk.app)
-├── windows/                 # Ứng dụng Windows Tauri v2 (Rust + WebView2)
-├── receiver/                # Ứng dụng nhận màn hình độc lập Android (API 21+)
-├── site/                    # Trang giới thiệu sản phẩm & Web Cast (GitHub Pages)
-├── plugins/                 # Plugin chính thức ký tách rời (Moonlight LAN, IPv6 & DDNS)
-└── docs/                    # Tài liệu hướng dẫn, kiến trúc lõi cửa sổ & quy chuẩn i18n
+├── bridge/                  # Pure Java shell daemon (uid=2000 -> assets/opaldesk.jar)
+│                            # VirtualDisplayPool, CompositorEngine, input routing, TLS & streaming
+├── helper/                  # Android host APK (Kotlin + Jetpack Compose)
+│                            # Console, Desktop & Stage Manager workspace, Trackpad, Control Center
+├── macos/OpalDeskMac/       # Native macOS Swift 6 application (ZDesk.app)
+├── windows/                 # Windows Tauri v2 client (Rust + WebView2)
+├── receiver/                # Standalone Android receiver APK (API 21+)
+├── site/                    # Product landing page & Web Cast client (GitHub Pages)
+├── plugins/                 # Independently signed official plugins (Moonlight LAN, IPv6 & DDNS)
+└── docs/                    # User guides, window engine design & cross-client i18n specs
 ```
 
-- **Ranh giới bảo mật**: Kênh giao tiếp Binder giữa ứng dụng Android và tiến trình nền `opaldesk.jar` xác thực chặt chẽ cả UID gọi lẫn chữ ký SHA-256 của APK; kết nối mạng LAN được bảo vệ bằng TLS và ghim chứng chỉ thiết bị.
-- **Tương thích mã gói kỹ thuật**: Để giữ khả năng tương thích trọn vẹn với kịch bản kích hoạt ADB/Shizuku và giao thức truyền tải, mã gói kỹ thuật Android giữ nguyên `io.github.lengsukq.opaldesk` và mã định danh macOS giữ nguyên `io.github.lengsukq.opaldesk.mac`.
+- **Security Boundary**: The Binder control channel between the host app and `opaldesk.jar` enforces fail-closed caller UID and APK signing certificate SHA-256 verification; LAN sessions use TLS with certificate fingerprint pinning.
+- **Technical Package Compatibility**: To preserve compatibility with ADB/Shizuku activation scripts and companion protocols, technical package IDs intentionally remain `io.github.lengsukq.opaldesk` (Android host) and `io.github.lengsukq.opaldesk.mac` (macOS bundle).
 
 ---
 
-## Tự biên dịch & GitHub Actions CI/CD
+## Build from Source & GitHub Actions CI/CD
 
-### Biên dịch cục bộ
-- **Yêu cầu**: JDK 21, Android SDK (`platforms;android-37` / `build-tools;37.0.0`), macOS 14+ với Swift 6 (cho `ZDesk.app`).
+### Local Build
+- **Requirements**: JDK 21, Android SDK (`platforms;android-37` / `build-tools;37.0.0`), macOS 14+ with Swift 6 (for `ZDesk.app`).
 
 ```bash
-# 1. Chạy toàn bộ kiểm thử đơn vị Android JVM
+# 1. Run JVM unit tests across Android modules
 ./gradlew :bridge:test :helper:testDebugUnitTest :receiver:testDebugUnitTest
 
-# 2. Khởi tạo khóa ký PKCS12 cục bộ (được .gitignore tự động bỏ qua)
+# 2. Initialize a local PKCS#12 signing keystore (gitignored)
 ./scripts/init-signing.sh
 
-# 3. Biên dịch Android Release APK (tự đồng bộ opaldesk.jar khớp chữ ký)
+# 3. Build signed Android Release APK (auto-bundles matching opaldesk.jar)
 ./gradlew :helper:assembleRelease
-# Đầu ra: helper/build/outputs/apk/release/helper-release.apk
+# Output: helper/build/outputs/apk/release/helper-release.apk
 
-# 4. Biên dịch & đóng gói ứng dụng macOS (ZDesk.app)
+# 4. Build & package native macOS ZDesk.app
 ./scripts/build-macos-app.sh
-# Đầu ra: build/out/ZDesk.app
+# Output: build/out/ZDesk.app
 ```
 
-### Quy trình GitHub Actions CI/CD & Bí mật ký phát hành (tùy chọn)
-Kho mã nguồn tích hợp sẵn các workflow tự động tại `.github/workflows/`:
-- **`ci.yml`**: Tự động chạy kiểm thử `:bridge`, `:helper`, `:receiver`, Web Cast và kiểm tra biên dịch trên mỗi PR/push.
-- **`build.yml`**: Đóng gói bản phát hành Android APK, `opaldesk.jar` và macOS `ZDesk.app` khi đẩy tag `v*` hoặc kích hoạt thủ công (`workflow_dispatch`).
-- **`pages.yml`**: Tự động triển khai trang giới thiệu và [Web Cast](https://zane-tv.github.io/ZDesk/cast/) lên GitHub Pages.
+### GitHub Actions CI/CD & Optional Release Signing Secrets
+Automated workflows live under `.github/workflows/`:
+- **`ci.yml`**: Runs `:bridge`, `:helper`, `:receiver`, and Web Cast test suites on every push and pull request.
+- **`build.yml`**: Builds and publishes Android APKs, `opaldesk.jar`, and macOS `ZDesk.app` archives on `v*` tag pushes or manual `workflow_dispatch`.
+- **`pages.yml`**: Deploys the product site and [Web Cast](https://zane-tv.github.io/ZDesk/cast/) to GitHub Pages.
 
-Để phát hành bản Android APK có chữ ký phát hành công khai qua `build.yml`, cấu hình các khóa bí mật tùy chọn trong **Settings → Secrets and variables → Actions**:
+To produce publicly signed release APKs in `build.yml`, configure the following optional secrets under **Settings → Secrets and variables → Actions**:
 
-| Tên Secret | Bắt buộc cho bản ký Release | Mô tả |
+| Secret Name | Required for Signed Release | Purpose |
 | --- | --- | --- |
-| `ZDESK_KEYSTORE_BASE64` | Có | Nội dung tệp keystore PKCS#12 (`.p12`) hoặc JKS đã mã hóa Base64 |
-| `ZDESK_KEYSTORE_PASS` | Có | Mật khẩu mở keystore |
-| `ZDESK_KEY_ALIAS` | Tùy chọn | Bí danh khóa ký (mặc định: `opaldesk`) |
-| `ZDESK_KEY_PASS` | Tùy chọn | Mật khẩu khóa riêng (mặc định dùng chung `ZDESK_KEYSTORE_PASS`) |
+| `ZDESK_KEYSTORE_BASE64` | Yes | Base64-encoded PKCS#12 (`.p12`) or JKS release keystore |
+| `ZDESK_KEYSTORE_PASS` | Yes | Keystore password |
+| `ZDESK_KEY_ALIAS` | Optional | Signing key alias (defaults to `opaldesk`) |
+| `ZDESK_KEY_PASS` | Optional | Private key password (defaults to `ZDESK_KEYSTORE_PASS`) |
 
-> **Cơ chế dự phòng an toàn**: Khi chưa cấu hình bí mật ký phát hành, GitHub Actions vẫn biên dịch và chạy toàn bộ kiểm thử bình thường, đồng thời tạo bản **Draft Release** dùng chữ ký debug để kiểm thử mà không làm gián đoạn pipeline. Không bao giờ đưa tệp `.p12`, mật khẩu hoặc `local.properties` lên Git.
-
----
-
-## Quyền hạn & Khả năng tương thích
-
-- **Thiết bị máy chủ Android**: Android 11–17 (API 30–37). Màn hình rời có dây yêu cầu thiết bị, cáp và hub hỗ trợ **USB-C DisplayPort Alt Mode**.
-- **Không yêu cầu Trợ năng (Accessibility)** cho toàn bộ tính năng quản lý cửa sổ cốt lõi.
-- **Quyền tùy chọn theo nhu cầu**:
-  - *Thông báo & Mạng cục bộ / Thiết bị lân cận*: duy trì dịch vụ nền, khám phá mDNS và kết nối không dây.
-  - *Truy cập Thông báo*: đồng bộ thông báo Android lên bàn làm việc và máy tính.
-  - *Micrô / Máy ảnh / Điện thoại*: chỉ yêu cầu khi bạn chủ động bật truyền mic, camera từ xa hoặc điều khiển cuộc gọi.
-  - *Hiển thị trên ứng dụng khác*: chỉ dùng trên bộ thu Android cho chế độ cửa sổ nổi đơn ứng dụng.
+> **Graceful Fallback**: If signing secrets are not set, GitHub Actions still builds and verifies all tests cleanly and publishes a **Draft Release** with a debug-signed APK instead of failing the workflow. Never commit `.p12` keystores, passwords, or `local.properties` to Git.
 
 ---
 
-## Giấy phép & Ghi nhận nguồn mở
+## Permissions & Compatibility
 
-**ZDesk** được phát hành theo giấy phép **[MIT License](LICENSE)**.  
-Dự án được phát triển dựa trên nền tảng mã nguồn mở giấy phép MIT của **OpalDesk** và **ExtBridge**, đồng thời tích hợp bộ phông chữ **Be Vietnam Pro** theo giấy phép **SIL Open Font License 1.1**. Xem danh sách đầy đủ các thư viện và ghi nhận bản quyền tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Android Host**: Android 11–17 (API 30–37). Wired external displays require a device, cable, and dock supporting **USB-C DisplayPort Alt Mode**.
+- **Zero Accessibility Service**: Core multi-window management does not require Accessibility permissions.
+- **Opt-In Permissions**:
+  - *Notifications & Local Network / Nearby Devices*: foreground daemon status, mDNS discovery, and wireless pairing.
+  - *Notification Access*: mirrors and manages Android notifications on your desktop or computer.
+  - *Microphone / Camera / Phone*: requested only when enabling remote mic, remote camera, or call control bridging.
+  - *Display Over Other Apps*: used only by the standalone Android receiver for single-app floating windows.
+
+---
+
+## License & Attribution
+
+**ZDesk** is released under the **[MIT License](LICENSE)**.  
+Built upon the MIT-licensed open-source foundations of **OpalDesk** and **ExtBridge**, and bundles **Be Vietnam Pro** under the **SIL Open Font License 1.1**. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for complete third-party notices and license attributions.

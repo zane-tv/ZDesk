@@ -191,6 +191,7 @@ export function handleDownlinkFrame(app, frame) {
     }
 
     case TYPE_VIDEO_FRAME: {
+      app.devMode?.recordVideoFrame?.(frame.payload?.byteLength || 0);
       app.video.decodeFrame(frame.payload, frame.flags, frame.timestampUs);
       break;
     }
@@ -202,6 +203,7 @@ export function handleDownlinkFrame(app, frame) {
     }
 
     case TYPE_AUDIO_FRAME: {
+      app.devMode?.recordAudioFrame?.();
       app.audio.decodeFrame(frame.payload, frame.timestampUs);
       break;
     }

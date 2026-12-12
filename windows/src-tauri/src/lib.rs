@@ -3,6 +3,7 @@ pub mod ble_nearby;
 pub mod call_hud;
 pub mod clipboard;
 pub mod commands;
+pub mod dev_tools;
 pub mod feedback;
 pub mod file_io;
 pub mod fingerprint;
@@ -20,6 +21,7 @@ mod update;
 
 use adb::{AdbManager, AdbStatusInfo};
 use call_hud::CallHudManager;
+use dev_tools::DevToolsManager;
 use feedback::FeedbackManager;
 use file_io::FileDownloadManager;
 use logs::LogStore;
@@ -60,6 +62,7 @@ pub struct DesktopState {
     pub tls_bridges: Arc<TlsBridgeRegistry>,
     pub mdns_scanner: Arc<MdnsScanner>,
     pub adb_manager: Arc<AdbManager>,
+    pub dev_tools: Arc<DevToolsManager>,
     pub log_store: Arc<LogStore>,
     pub feedback_manager: Arc<FeedbackManager>,
     pub file_downloads: Arc<FileDownloadManager>,
@@ -229,7 +232,10 @@ pub fn run() {
                     let hide_to_tray = window
                         .app_handle()
                         .try_state::<DesktopState>()
-                        .map(|s| s.prefs_store.get().hide_to_tray_on_close)
+                        .map(|s| {
+                            s.dev_tools.stop_logcat();
+                            s.prefs_store.get().hide_to_tray_on_close
+                        })
                         .unwrap_or(true);
                     api.prevent_close();
                     if hide_to_tray {
@@ -265,6 +271,7 @@ pub fn run() {
             let tls_bridges = Arc::new(TlsBridgeRegistry::new());
             let mdns_scanner = Arc::new(MdnsScanner::start());
             let adb_manager = Arc::new(AdbManager::new(resource_dir));
+            let dev_tools = Arc::new(DevToolsManager::new());
             let saved_prefs = prefs_store.get();
             if let Some(ref custom_adb) = saved_prefs.custom_adb_path {
                 adb_manager.set_custom_adb_path(Some(custom_adb.clone()));
@@ -315,6 +322,7 @@ pub fn run() {
                 tls_bridges,
                 mdns_scanner,
                 adb_manager,
+                dev_tools,
                 log_store,
                 feedback_manager,
                 file_downloads,
@@ -400,6 +408,20 @@ pub fn run() {
             commands::files::register_url_protocol,
             commands::device::scan_ble_nearby,
             commands::device::trigger_ble_hotspot,
+            commands::developer::dev_list_adb_devices,
+            commands::developer::dev_logcat_start,
+            commands::developer::dev_logcat_stop,
+            commands::developer::dev_logcat_clear,
+            commands::developer::dev_run_adb_shell,
+            commands::developer::dev_list_ports,
+            commands::developer::dev_add_port,
+            commands::developer::dev_remove_port,
+            commands::developer::dev_open_deeplink,
+            commands::developer::dev_foreground_activity,
+            commands::developer::dev_list_packages,
+            commands::developer::dev_package_action,
+            commands::developer::dev_read_ui_debug,
+            commands::developer::dev_set_ui_debug,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ZDesk Tauri application");
@@ -416,6 +438,7 @@ pub fn run() {
                 file_io::cleanup_preview_temp_dir();
                 state.mdns_scanner.shutdown();
                 state.tls_bridges.shutdown_all();
+                state.dev_tools.stop_logcat();
                 state.adb_manager.cleanup_all_forwards_sync();
             }
         }

@@ -54,6 +54,8 @@ pub struct ClientPrefs {
     pub language: String,
     #[serde(default = "default_direct_open_max_mb")]
     pub direct_open_max_mb: u16,
+    #[serde(default)]
+    pub developer_mode_enabled: bool,
 }
 
 impl Default for ClientPrefs {
@@ -71,6 +73,7 @@ impl Default for ClientPrefs {
             ble_nearby_enabled: true,
             language: default_language(),
             direct_open_max_mb: default_direct_open_max_mb(),
+            developer_mode_enabled: false,
         }
     }
 }
@@ -89,6 +92,7 @@ pub struct ClientPrefsPatch {
     pub ble_nearby_enabled: Option<bool>,
     pub language: Option<String>,
     pub direct_open_max_mb: Option<u16>,
+    pub developer_mode_enabled: Option<bool>,
 }
 
 fn sanitize_codec(raw: &str) -> String {
@@ -197,6 +201,9 @@ impl PrefsStore {
         if let Some(next_direct_open) = patch.direct_open_max_mb {
             guard.direct_open_max_mb = sanitize_direct_open_max_mb(next_direct_open);
         }
+        if let Some(next_dev_mode) = patch.developer_mode_enabled {
+            guard.developer_mode_enabled = next_dev_mode;
+        }
         guard.version = PREFS_SCHEMA_VERSION;
 
         let snapshot = guard.clone();
@@ -264,6 +271,7 @@ mod tests {
                 ble_nearby_enabled: Some(false),
                 language: Some("en-US".to_string()),
                 direct_open_max_mb: Some(25),
+                developer_mode_enabled: Some(true),
             })
             .expect("save prefs");
 
@@ -278,6 +286,7 @@ mod tests {
         assert!(updated.hide_local_cursor);
         assert_eq!(updated.language, "en");
         assert_eq!(updated.direct_open_max_mb, 25);
+        assert!(updated.developer_mode_enabled);
 
         // Reload from disk simulating full process restart
         let reloaded = PrefsStore::new(path.clone()).get();
@@ -327,6 +336,7 @@ mod tests {
         assert!(saved.audio_enabled);
         assert_eq!(saved.language, "system");
         assert_eq!(saved.direct_open_max_mb, MAX_DIRECT_OPEN_MAX_MB);
+        assert!(!ClientPrefs::default().developer_mode_enabled);
         let _ = fs::remove_file(path);
     }
 }

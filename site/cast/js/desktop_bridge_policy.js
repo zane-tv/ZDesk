@@ -330,6 +330,7 @@ export function normalizeCastPrefs(raw = {}) {
   const directOpenRaw = raw?.directOpenMaxMb;
   const directOpenNum = directOpenRaw === null || directOpenRaw === undefined || directOpenRaw === '' ? NaN : Number(directOpenRaw);
   const directOpenMaxMb = Number.isFinite(directOpenNum) ? Math.max(0, Math.min(200, Math.round(directOpenNum))) : null;
+  const developerModeEnabled = typeof raw?.developerModeEnabled === 'boolean' ? raw.developerModeEnabled : null;
   const customAdbPath = sanitizeCustomAdbPath(raw?.customAdbPath);
   return {
     preferredCodec: codec,
@@ -344,6 +345,7 @@ export function normalizeCastPrefs(raw = {}) {
     companionAutoConnect,
     bleNearbyEnabled,
     directOpenMaxMb,
+    developerModeEnabled,
     customAdbPath,
   };
 }

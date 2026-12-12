@@ -58,6 +58,9 @@ pub fn update_client_prefs(
     let adb_changed = patch.custom_adb_path.is_some();
     let lang_changed = patch.language.is_some();
     let saved = state.prefs_store.update(patch)?;
+    if !saved.developer_mode_enabled {
+        state.dev_tools.stop_logcat();
+    }
     if adb_changed {
         state.adb_manager.set_custom_adb_path(saved.custom_adb_path.clone());
     }

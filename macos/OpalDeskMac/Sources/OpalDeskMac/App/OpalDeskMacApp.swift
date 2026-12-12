@@ -5,6 +5,7 @@ import SwiftUI
 enum WindowID {
     static let main = "main"
     static let fileBrowser = "file-browser"
+    static let developer = "developer-tools"
 }
 
 @MainActor
@@ -96,6 +97,12 @@ struct OpalDeskMacApp: App {
                 .environment(\.locale, resolvedLocale)
         }
         .defaultSize(width: 560, height: 600)
+
+        Window(OpalL10n.text("dev.window.title"), id: WindowID.developer) {
+            DeveloperWindowHostView(model: model)
+                .environment(\.locale, resolvedLocale)
+        }
+        .defaultSize(width: 960, height: 680)
 
         MenuBarExtra {
             MenuBarHostView(model: model, appDelegate: appDelegate)
@@ -421,7 +428,7 @@ private struct OpalDeskCommands: Commands {
             .disabled(!activeIsAuthenticated)
 
             Button(OpalL10n.text("menu.toggle_mode")) { model.toggleDisplayMode() }
-                .keyboardShortcut("d", modifiers: [.command, .shift])
+                .keyboardShortcut("x", modifiers: [.command, .shift])
                 .disabled(!model.isAuthenticated)
 
             Button(OpalL10n.text("menu.rotate_cw")) { model.rotateClockwise() }
@@ -436,6 +443,24 @@ private struct OpalDeskCommands: Commands {
                 }
             }
             .disabled(!activeIsAuthenticated)
+
+            Divider()
+
+            Toggle(
+                OpalL10n.text("menu.developer_mode"),
+                isOn: Binding(
+                    get: { model.preferences.developerModeEnabled },
+                    set: { model.setDeveloperModeEnabled($0) }
+                )
+            )
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+
+            if model.preferences.developerModeEnabled {
+                Button(OpalL10n.text("menu.open_developer_tools")) {
+                    openWindow(id: WindowID.developer)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+            }
 
             Divider()
 

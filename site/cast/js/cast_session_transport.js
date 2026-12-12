@@ -567,6 +567,7 @@ export function disconnectCast(app, reasonMessage = '') {
   app.syncRemoteFullscreenUi();
   teardownCastSocket(app);
   app.companion?.onCastOwnerChanged?.();
+  app.devMode?.onStageDisconnected?.();
   app.video.reset();
   app.audio.reset();
   $('stageView').hidden = true;

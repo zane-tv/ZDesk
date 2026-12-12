@@ -1308,6 +1308,10 @@
     <string name="device_specs_on_battery">电池供电</string>
     <string name="device_specs_network_lan">Wi-Fi / 局域网</string>
     <string name="device_specs_network_cast_ready">可投屏</string>
+    <string name="device_specs_ip_hidden_hint">已隐藏 · 点击显示</string>
+    <string name="device_specs_ip_revealed_hint">局域网 · 点击隐藏</string>
+    <string name="device_specs_ip_show_action">显示局域网 IP 地址</string>
+    <string name="device_specs_ip_hide_action">隐藏局域网 IP 地址</string>
     <string name="device_specs_offline">未联网</string>
     <string name="device_specs_unknown">未知</string>
 </resources>

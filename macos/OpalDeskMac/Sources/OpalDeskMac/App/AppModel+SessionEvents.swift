@@ -329,6 +329,7 @@ extension AppModel {
         notifyMainSessionAuthChanged(true)
         syncInitialDesktopPreferences()
         syncCanvasSizeAfterAuth()
+        syncDeveloperTelemetryLoop()
     }
 
     private func handleAuthFailure(_ auth: AuthResultPayload) {
@@ -452,5 +453,6 @@ extension AppModel {
         lastRequestedConfig = nil
         activeTransfers.removeAll { deviceUploadChannels[$0.transferId]?.isCompanion != true }
         notifyMainSessionAuthChanged(false)
+        syncDeveloperTelemetryLoop()
     }
 }

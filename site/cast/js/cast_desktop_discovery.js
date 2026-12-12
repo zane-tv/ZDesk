@@ -3,8 +3,8 @@
  * for OpalDesk Windows/Desktop Client.
  */
 
-import { sanitizeCustomAdbPath } from './desktop_bridge.js';
-import { loadLocalCustomAdbPath, saveLocalCustomAdbPath } from './cast_storage.js';
+import { formatShortFingerprint, sanitizeCustomAdbPath } from './desktop_bridge.js';
+import { loadLocalCustomAdbPath, loadSavedDevices, saveLocalCustomAdbPath } from './cast_storage.js';
 import { t } from './i18n.js';
 import { attachDeviceWorkspace, workspaceRouteKey, captureDeviceFocus, restoreDeviceFocus } from './workspace_ui.js';
 
@@ -343,5 +343,95 @@ export async function refreshDesktopUsbPanel(app) {
     }
   } catch (err) {
     hintEl.textContent = String(err?.message || err || t('cast.adbScanFailed'));
+  }
+}
+
+export function renderRecentDevices(app) {
+  const wrap = $('recentDevicesWrap');
+  const container = $('recentDevicesList');
+  if (app.desktop.enabled) {
+    const list = app.desktop.trustedDevices;
+    if (!list.length) {
+      wrap.hidden = true;
+      return;
+    }
+    wrap.hidden = false;
+    container.innerHTML = '';
+    for (const dev of list) {
+      const group = document.createElement('div');
+      group.className = 'recent-chip-group';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'recent-chip';
+      const shortFp = formatShortFingerprint(dev.certFingerprint);
+      btn.title = shortFp ? t('cast.recentFpTitle', { fp: shortFp }) : '';
+      btn.textContent = `${dev.displayName || dev.host} (${dev.host}:${dev.port})`;
+      btn.addEventListener('click', () => {
+        app.explicitCertPin = '';
+        app.selectTransportMode('wifi');
+        $('castHostInput').value = dev.host;
+        $('castPortInput').value = String(dev.port || 19878);
+        app.startCastConnection();
+      });
+
+      const appBtn = document.createElement('button');
+      appBtn.type = 'button';
+      appBtn.className = 'recent-revoke-btn';
+      appBtn.title = t('cast.recentStandaloneTitle');
+      appBtn.textContent = t('cast.recentStandaloneBtn');
+      appBtn.addEventListener('click', () => {
+        app.standalone.openLobbyAppPicker({
+          transport: 'wifi',
+          host: dev.host,
+          port: dev.port || 19878,
+          deviceKey: `${dev.host}:${dev.port || 19878}`,
+          deviceName: dev.displayName || dev.host,
+          certFingerprint: dev.certFingerprint || '',
+        });
+      });
+
+      const revokeBtn = document.createElement('button');
+      revokeBtn.type = 'button';
+      revokeBtn.className = 'recent-revoke-btn';
+      revokeBtn.title = t('cast.recentRevokeTitle');
+      revokeBtn.textContent = '×';
+      revokeBtn.addEventListener('click', async () => {
+        await app.desktop.revokeTrustedDevice(dev.id);
+        renderRecentDevices(app);
+        app.showToast(t('cast.recentRemovedToast', { name: dev.displayName || dev.host }));
+      });
+
+      group.append(btn, appBtn, revokeBtn);
+      attachDeviceWorkspace(group, dev.displayName || dev.host, `${dev.host}:${dev.port}`, {cast: btn, apps: appBtn}, t('workspace.details'), workspaceRouteKey('wifi', dev.host, dev.port || 19878), container.id, dev.certFingerprint, true);
+      container.appendChild(group);
+    }
+    return;
+  }
+
+  const list = loadSavedDevices();
+  if (!list.length) {
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  container.innerHTML = '';
+  for (const dev of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'recent-chip';
+    btn.textContent = `${dev.deviceName || dev.host} (${dev.host}:${dev.port})`;
+    btn.addEventListener('click', () => {
+      app.explicitCertPin = '';
+      app.selectTransportMode('wifi');
+      $('castHostInput').value = dev.host;
+      $('castPortInput').value = String(dev.port || 19878);
+      app.startCastConnection();
+    });
+    const group = document.createElement('div');
+    group.className = 'recent-chip-group';
+    group.append(btn);
+    attachDeviceWorkspace(group, dev.deviceName || dev.host, `${dev.host}:${dev.port}`, {cast: btn}, t('workspace.details'), workspaceRouteKey('wifi', dev.host, dev.port || 19878), container.id);
+    container.appendChild(group);
   }
 }

@@ -16,6 +16,7 @@ export * from './desktop_bridge_policy.js';
 
 export class OpalDesktopBridge {
   constructor(win = globalThis.window) {
+    this.win = win;
     this.invokeFn = resolveTauriInvoke(win);
     this.enabled = this.invokeFn !== null;
     this.runtimeInfo = null;
@@ -530,8 +531,110 @@ export class OpalDesktopBridge {
     });
   }
 
+  // ---- Developer Mode Native ADB Commands ----
+
+  async devListAdbDevices({ revealIp = false } = {}) {
+    if (!this.enabled) return [];
+    const list = await this.invoke('dev_list_adb_devices', { revealIp: Boolean(revealIp) });
+    return Array.isArray(list) ? list : [];
+  }
+
+  async devLogcatStart({ serial, minLevel = 'V' } = {}) {
+    return this.invoke('dev_logcat_start', {
+      serial: String(serial || '').trim(),
+      minLevel: String(minLevel || 'V').trim().toUpperCase(),
+    });
+  }
+
+  async devLogcatStop() {
+    if (!this.enabled) return { running: false, generation: 0, serial: '', minLevel: 'V' };
+    try {
+      return await this.invoke('dev_logcat_stop');
+    } catch {
+      return { running: false, generation: 0, serial: '', minLevel: 'V' };
+    }
+  }
+
+  async devLogcatClear(serial) {
+    return this.invoke('dev_logcat_clear', { serial: String(serial || '').trim() });
+  }
+
+  async devRunAdbShell(serial, command) {
+    return this.invoke('dev_run_adb_shell', {
+      serial: String(serial || '').trim(),
+      command: String(command || '').trim(),
+    });
+  }
+
+  async devListPorts(serial) {
+    if (!this.enabled) return [];
+    const list = await this.invoke('dev_list_ports', { serial: String(serial || '').trim() });
+    return Array.isArray(list) ? list : [];
+  }
+
+  async devAddPort({ serial, direction = 'reverse', remoteOrLocal, target } = {}) {
+    return this.invoke('dev_add_port', {
+      serial: String(serial || '').trim(),
+      direction: String(direction || 'reverse').trim().toLowerCase(),
+      remoteOrLocal: String(remoteOrLocal || '').trim(),
+      target: String(target || '').trim(),
+    });
+  }
+
+  async devRemovePort({ serial, direction = 'reverse', spec } = {}) {
+    return this.invoke('dev_remove_port', {
+      serial: String(serial || '').trim(),
+      direction: String(direction || 'reverse').trim().toLowerCase(),
+      spec: String(spec || '').trim(),
+    });
+  }
+
+  async devOpenDeeplink(serial, uri) {
+    return this.invoke('dev_open_deeplink', {
+      serial: String(serial || '').trim(),
+      uri: String(uri || '').trim(),
+    });
+  }
+
+  async devForegroundActivity(serial) {
+    return this.invoke('dev_foreground_activity', { serial: String(serial || '').trim() });
+  }
+
+  async devListPackages(serial, { thirdPartyOnly = true } = {}) {
+    if (!this.enabled) return [];
+    const list = await this.invoke('dev_list_packages', {
+      serial: String(serial || '').trim(),
+      thirdPartyOnly: Boolean(thirdPartyOnly),
+    });
+    return Array.isArray(list) ? list : [];
+  }
+
+  async devPackageAction(serial, packageName, action) {
+    return this.invoke('dev_package_action', {
+      serial: String(serial || '').trim(),
+      packageName: String(packageName || '').trim(),
+      action: String(action || '').trim(),
+    });
+  }
+
+  async devReadUiDebug(serial) {
+    return this.invoke('dev_read_ui_debug', { serial: String(serial || '').trim() });
+  }
+
+  async devSetUiDebug(serial, setting, value) {
+    return this.invoke('dev_set_ui_debug', {
+      serial: String(serial || '').trim(),
+      setting: String(setting || '').trim(),
+      value: String(value ?? ''),
+    });
+  }
+
+  listenDevLogcat(handler) {
+    return this.listenEvent('zdesk://dev-logcat', handler);
+  }
+
   listenEvent(eventName, handler) {
-    const evApi = globalThis.window?.__TAURI__?.event;
+    const evApi = (this.win || globalThis.window)?.__TAURI__?.event;
     if (!evApi || typeof evApi.listen !== 'function') {
       return Promise.resolve(() => {});
     }

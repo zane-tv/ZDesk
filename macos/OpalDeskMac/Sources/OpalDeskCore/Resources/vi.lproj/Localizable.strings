@@ -131,7 +131,11 @@
 "hub.adb.ready_wireless" = "Sẵn sàng · ADB không dây";
 "hub.adb.ready_usb" = "Sẵn sàng · USB";
 "hub.adb.wireless_sub_fmt" = "ADB không dây: %@ · Tự chuyển Wi-Fi";
+"hub.adb.wireless_sub_masked" = "ADB không dây · Mạng nội bộ riêng tư · Tự chuyển Wi-Fi";
 "hub.adb.usb_sub_fmt" = "Số sê-ri: %@";
+"hub.adb.usb_sub_masked" = "Gỡ lỗi USB · Đã ẩn số sê-ri";
+"hub.adb.wireless_device_fallback" = "Thiết bị Android không dây";
+"hub.adb.usb_device_fallback" = "Thiết bị Android USB";
 "hub.row.enter_desktop" = "Vào Bàn làm việc";
 "hub.row.request_pairing" = "Ghép nối";
 "hub.row.standalone_window" = "Cửa sổ độc lập";
@@ -160,7 +164,7 @@
 "hub.ble.get_hotspot" = "Lấy điểm phát";
 "hub.ble.enable_hotspot" = "Bật điểm phát sóng";
 "hub.manual.title" = "Kết nối thủ công qua IP nội bộ";
-"hub.manual.host_placeholder" = "IP điện thoại (vd: 192.168.0.114)";
+"hub.manual.host_placeholder" = "IP mạng nội bộ hoặc tên máy";
 "hub.manual.port_placeholder" = "Cổng";
 "hub.manual.connect" = "Kết nối";
 
@@ -1290,3 +1294,186 @@
 "hub.specs.companion_link" = "Đồng hành · Online";
 "hub.specs.ram" = "RAM";
 "hub.specs.storage" = "Bộ nhớ";
+
+/* Device Hub Privacy Masking */
+"hub.privacy.private_lan" = "Mạng nội bộ";
+"hub.privacy.show_addresses" = "Hiện IP";
+"hub.privacy.hide_addresses" = "Ẩn IP";
+"hub.privacy.show_help" = "Hiện địa chỉ IP mạng nội bộ và số sê-ri thiết bị";
+"hub.privacy.hide_help" = "Ẩn địa chỉ IP mạng nội bộ và số sê-ri thiết bị";
+
+/* Chế độ Nhà phát triển */
+"hub.nav.developer" = "Nhà phát triển";
+"hub.nav.developer.title" = "Chế độ Nhà phát triển";
+"hub.nav.developer.sub" = "Logcat trực tiếp, ADB Shell, Chuyển tiếp cổng, Gỡ lỗi giao diện & Đo lường luồng";
+"dev.window.title" = "Công cụ Nhà phát triển";
+"menu.developer_mode" = "Chế độ Nhà phát triển";
+"menu.open_developer_tools" = "Mở Công cụ Nhà phát triển…";
+"settings.dev_mode.group" = "Chế độ Nhà phát triển";
+"settings.dev_mode.title" = "Bật Chế độ Nhà phát triển";
+"settings.dev_mode.sub" = "Hiện thẻ Nhà phát triển (Logcat, ADB Shell, Reverse/Forward cổng, Gỡ lỗi UI) và HUD Dev trên cửa sổ chiếu (⌘⇧D)";
+"settings.dev_mode.footer" = "Mặc định tắt. Khi tắt Chế độ Nhà phát triển, mọi tiến trình adb logcat đang chạy sẽ dừng ngay lập tức và ẩn toàn bộ công cụ nhà phát triển.";
+"dev.toast.enabled" = "Đã bật Chế độ Nhà phát triển";
+"dev.toast.disabled" = "Đã tắt Chế độ Nhà phát triển";
+"dev.toast.copied" = "Đã sao chép vào bộ nhớ tạm";
+"dev.toast.saved_fmt" = "Đã lưu %@";
+"dev.common.copy" = "Sao chép";
+
+"dev.tab.logcat" = "Logcat";
+"dev.tab.shell_ports" = "Shell & Cổng";
+"dev.tab.apps_links" = "Ứng dụng & Deep Link";
+"dev.tab.ui_debug" = "Gỡ lỗi UI";
+"dev.tab.telemetry" = "Đo lường";
+
+"dev.header.target_device" = "Thiết bị ADB mục tiêu";
+"dev.header.select_device" = "Chọn thiết bị";
+"dev.header.no_adb_device" = "Chưa có thiết bị ADB";
+"dev.header.connect_adb_hint" = "Kết nối thiết bị Android qua USB hoặc ADB không dây đã cấp quyền để dùng công cụ ADB";
+"dev.empty.no_device_title" = "Chưa có thiết bị ADB sẵn sàng";
+"dev.empty.no_device_sub" = "Hãy bật Gỡ lỗi USB hoặc ADB không dây trên Android rồi nhấn Làm mới. Thẻ Đo lường luồng vẫn hoạt động mà không cần ADB.";
+
+"dev.err.no_device" = "Chưa chọn thiết bị ADB hợp lệ.";
+"dev.err.empty_command" = "Vui lòng nhập lệnh shell trước.";
+"dev.err.invalid_package_fmt" = "Tên gói Android không hợp lệ: %@";
+"dev.err.invalid_uri" = "Vui lòng nhập URI hợp lệ (ví dụ: https://example.com hoặc myapp://screen).";
+"dev.err.invalid_override" = "Vui lòng nhập độ phân giải (240–7680) và/hoặc DPI (120–960) hợp lệ.";
+
+"dev.logcat.title" = "Logcat trực tiếp";
+"dev.logcat.start" = "Bắt đầu";
+"dev.logcat.stop" = "Dừng";
+"dev.logcat.pause" = "Tạm dừng";
+"dev.logcat.resume" = "Tiếp tục";
+"dev.logcat.clear" = "Xóa";
+"dev.logcat.save" = "Lưu…";
+"dev.logcat.autoscroll" = "Tự cuộn";
+"dev.logcat.package_placeholder" = "Lọc tag / gói ứng dụng…";
+"dev.logcat.keyword_placeholder" = "Lọc từ khóa / PID…";
+"dev.logcat.empty_idle" = "Nhấn Bắt đầu để xem luồng logcat trực tiếp từ thiết bị Android đang chọn (bộ đệm tối đa 2.000 dòng).";
+"dev.logcat.empty_running" = "Đang lắng nghe các dòng logcat phù hợp…";
+"dev.logcat.cleared_toast" = "Đã xóa bộ đệm Logcat";
+"dev.logcat.export_title" = "Lưu nhật ký Logcat";
+"dev.logcat.level.verbose" = "Chi tiết";
+"dev.logcat.level.debug" = "Gỡ lỗi";
+"dev.logcat.level.info" = "Thông tin";
+"dev.logcat.level.warn" = "Cảnh báo";
+"dev.logcat.level.error" = "Lỗi";
+"dev.logcat.level.fatal" = "Nghiêm trọng";
+
+"dev.ports.title" = "Reverse & Forward cổng";
+"dev.ports.presets_label" = "Mẫu Reverse nhanh 1 chạm (Điện thoại → localhost Mac)";
+"dev.ports.reverse" = "Reverse";
+"dev.ports.forward" = "Forward";
+"dev.ports.device_port" = "Cổng thiết bị";
+"dev.ports.mac_port" = "Cổng Mac";
+"dev.ports.add" = "Thêm quy tắc";
+"dev.ports.empty" = "Chưa có quy tắc ADB reverse hoặc forward nào cho thiết bị này.";
+"dev.ports.remove_help" = "Xóa quy tắc cổng";
+"dev.ports.added_toast_fmt" = "Đã thêm quy tắc cổng (%d → %d)";
+
+"dev.quick.title" = "Lệnh ADB nhanh";
+"dev.quick.restart_daemon" = "Khởi động lại ZDesk Daemon";
+"dev.quick.wifi_adb" = "Bật Wi-Fi ADB (5555)";
+"dev.quick.dump_activity" = "Lấy Activity hiện tại";
+"dev.quick.screenshot" = "Chụp màn hình ADB → Desktop";
+"dev.quick.reboot" = "Khởi động lại máy";
+"dev.quick.reboot_recovery" = "Khởi động vào Recovery";
+"dev.quick.daemon_restarted" = "Đã khởi động lại ZDesk daemon";
+"dev.quick.wifi_adb_enabled" = "Đã bật Wi-Fi ADB trên cổng 5555";
+"dev.quick.reboot_sent_toast" = "Đã gửi lệnh khởi động lại";
+
+"dev.shell.title" = "ADB Shell";
+"dev.shell.history" = "Lịch sử";
+"dev.shell.placeholder" = "ví dụ: getprop ro.build.version.release";
+"dev.shell.run" = "Chạy";
+"dev.shell.empty" = "Chạy bất kỳ lệnh adb shell nào trên thiết bị đang chọn. Kết quả sẽ hiển thị tại đây.";
+
+"dev.apps.foreground_title" = "Activity đang hiển thị";
+"dev.apps.foreground_empty" = "Nhấn Làm mới để kiểm tra Activity Android đang chạy trên cùng.";
+"dev.apps.foreground_unknown" = "Không thể xác định Activity đang hiển thị";
+"dev.apps.filter_logcat" = "Logcat";
+"dev.apps.force_stop" = "Buộc dừng";
+"dev.apps.clear_data" = "Xóa dữ liệu";
+"dev.apps.uninstall" = "Gỡ cài đặt";
+"dev.apps.packages_title" = "Gói ứng dụng đã cài";
+"dev.apps.third_party_only" = "Chỉ app bên thứ 3";
+"dev.apps.search_placeholder" = "Tìm tên gói ứng dụng…";
+"dev.apps.loading" = "Đang tải danh sách ứng dụng…";
+"dev.apps.empty" = "Không tìm thấy gói ứng dụng phù hợp.";
+"dev.apps.stopped_toast_fmt" = "Đã buộc dừng %@";
+"dev.apps.cleared_toast_fmt" = "Đã xóa dữ liệu ứng dụng %@";
+"dev.apps.uninstalled_toast_fmt" = "Đã gỡ cài đặt %@";
+
+"dev.deeplink.title" = "Mở Deep Link / Intent";
+"dev.deeplink.placeholder" = "https://example.com hoặc myapp://route?id=1";
+"dev.deeplink.open" = "Mở liên kết";
+"dev.deeplink.launched_toast" = "Đã gửi Deep Link tới thiết bị";
+
+"dev.ui.title" = "Gỡ lỗi UI & QA Android";
+"dev.ui.visual_group" = "Kiểm tra hiển thị & bố cục";
+"dev.ui.system_group" = "Môi trường kiểm thử QA";
+"dev.ui.layout_bounds" = "Hiện khung bố cục (Layout Bounds)";
+"dev.ui.layout_bounds_sub" = "Hiển thị viền khung, lề và vùng cắt của từng thành phần giao diện Android";
+"dev.ui.show_taps" = "Hiện điểm chạm";
+"dev.ui.show_taps_sub" = "Hiển thị vòng tròn phản hồi trực quan mỗi khi chạm màn hình";
+"dev.ui.pointer_location" = "Vị trí con trỏ";
+"dev.ui.pointer_location_sub" = "Hiển thị tọa độ chạm, tốc độ di chuyển và vết cử chỉ trên màn hình";
+"dev.ui.animation_scale" = "Tốc độ hoạt ảnh";
+"dev.ui.animation_scale_sub" = "Áp dụng cho tỷ lệ hoạt ảnh cửa sổ, chuyển cảnh và thời lượng animator";
+"dev.ui.anim_off" = "Tắt";
+"dev.ui.dark_mode" = "Chế độ tối";
+"dev.ui.dark_mode_sub" = "Bật hoặc tắt giao diện tối hệ thống Android ngay lập tức";
+"dev.ui.stay_awake" = "Luôn sáng màn hình (USB)";
+"dev.ui.stay_awake_sub" = "Giữ màn hình không tắt trong khi kết nối sạc/USB";
+"dev.ui.demo_status_bar" = "Thanh trạng thái Demo";
+"dev.ui.demo_status_bar_sub" = "Cố định 09:41, pin 100%, sóng Wi-Fi đầy để chụp ảnh màn hình đẹp";
+"dev.ui.display_override_title" = "Ghi đè độ phân giải & mật độ DPI";
+"dev.ui.physical_fmt" = "Màn hình gốc: %@ · %@ DPI";
+"dev.ui.override_active_fmt" = "Đang ghi đè: %@ · %@ DPI";
+"dev.ui.width_placeholder" = "Rộng";
+"dev.ui.height_placeholder" = "Cao";
+"dev.ui.apply_override" = "Áp dụng";
+"dev.ui.reset_override" = "Khôi phục mặc định";
+"dev.ui.override_applied_toast" = "Đã áp dụng ghi đè màn hình";
+"dev.ui.override_reset_toast" = "Đã khôi phục kích thước và DPI gốc";
+
+"dev.confirm.clear_data_title_fmt" = "Xóa toàn bộ dữ liệu của %@?";
+"dev.confirm.clear_data_msg" = "Thao tác này chạy `pm clear`, xóa toàn bộ dữ liệu ứng dụng, tài khoản đăng nhập và bộ nhớ đệm của gói này.";
+"dev.confirm.uninstall_title_fmt" = "Gỡ cài đặt %@?";
+"dev.confirm.uninstall_msg" = "Ứng dụng và toàn bộ dữ liệu của nó sẽ bị gỡ vĩnh viễn khỏi thiết bị Android.";
+"dev.confirm.reboot_title" = "Khởi động lại thiết bị Android?";
+"dev.confirm.reboot_msg" = "Thiết bị sẽ khởi động lại ngay và ngắt mọi phiên ZDesk đang kết nối.";
+"dev.confirm.reboot_recovery_title" = "Khởi động vào chế độ Recovery?";
+"dev.confirm.reboot_recovery_msg" = "Thiết bị sẽ khởi động lại vào Android Recovery và ngắt kết nối ZDesk.";
+"dev.confirm.reset_display_title" = "Khôi phục độ phân giải & DPI gốc?";
+"dev.confirm.reset_display_msg" = "Chạy `wm size reset` và `wm density reset` để trả về thông số màn hình vật lý của thiết bị.";
+
+"dev.telemetry.title" = "Đo lường luồng trực tiếp";
+"dev.telemetry.live" = "Trực tiếp";
+"dev.telemetry.idle" = "Chờ kết nối";
+"dev.telemetry.export_bundle" = "Xuất gói chẩn đoán";
+"dev.telemetry.export_title" = "Xuất gói chẩn đoán Nhà phát triển";
+"dev.telemetry.resolution" = "Độ phân giải";
+"dev.telemetry.codec" = "Bộ giải mã";
+"dev.telemetry.transport" = "Đường truyền";
+"dev.telemetry.samples" = "Số mẫu";
+"dev.telemetry.audio_underruns" = "Hụt đệm âm thanh";
+"dev.telemetry.fps" = "Tốc độ khung hình (FPS)";
+"dev.telemetry.avg_fps_fmt" = "TB %.1f fps";
+"dev.telemetry.bitrate" = "Tốc độ bit video";
+"dev.telemetry.avg_mbps_fmt" = "TB %.2f Mbps";
+"dev.telemetry.rtt" = "Độ trễ (RTT)";
+"dev.telemetry.peak_rtt_fmt" = "Đỉnh %.0f ms";
+"dev.telemetry.dropped" = "Khung hình bị rớt";
+"dev.telemetry.decoded_fmt" = "Đã giải mã %d khung";
+"dev.telemetry.audio_buffer" = "Bộ đệm Jitter âm thanh";
+"dev.telemetry.audio_detail_fmt" = "Hụt đệm %d · Rớt %d · Mục tiêu %d gói";
+"dev.telemetry.audio_idle" = "Chờ";
+"dev.telemetry.audio_muted" = "Tắt tiếng";
+"dev.telemetry.audio_priming" = "Đang nạp đệm";
+"dev.telemetry.audio_playing" = "Đang phát";
+
+"dev.hud.title" = "HUD Đo lường Dev";
+"dev.hud.toggle_help" = "Bật/tắt HUD Đo lường Nhà phát triển trực tiếp";
+"dev.hud.layout_bounds" = "Khung bố cục";
+"dev.hud.open_logcat" = "Mở Logcat";
+"dev.hud.open_logcat_help" = "Mở cửa sổ Công cụ Nhà phát triển ngay tại Logcat trực tiếp";
