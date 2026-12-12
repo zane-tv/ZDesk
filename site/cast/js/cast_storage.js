@@ -1,6 +1,6 @@
 /**
  * Local storage persistence, preference normalization, and browser capability helpers
- * for OpalDesk Web Cast Receiver.
+ * for ZDesk Web Cast Receiver.
  */
 
 import {
@@ -210,16 +210,16 @@ export function getSavedToken(host, port) {
 export function detectBrowserName() {
   if (isTauriDesktop()) {
     const ua = navigator.userAgent || '';
-    if (ua.includes('Windows')) return 'OpalCast Windows';
-    if (ua.includes('Macintosh')) return 'OpalCast Desktop (macOS)';
-    return 'OpalCast Desktop';
+    if (ua.includes('Windows')) return 'ZDesk Cast Windows';
+    if (ua.includes('Macintosh')) return 'ZDesk Cast Desktop (macOS)';
+    return 'ZDesk Cast Desktop';
   }
   const ua = navigator.userAgent || '';
-  if (ua.includes('Edg/')) return 'OpalCast Web (Edge)';
-  if (ua.includes('Chrome/')) return 'OpalCast Web (Chrome)';
-  if (ua.includes('Firefox/')) return 'OpalCast Web (Firefox)';
-  if (ua.includes('Safari/')) return 'OpalCast Web (Safari)';
-  return 'OpalCast Web';
+  if (ua.includes('Edg/')) return 'ZDesk Cast Web (Edge)';
+  if (ua.includes('Chrome/')) return 'ZDesk Cast Web (Chrome)';
+  if (ua.includes('Firefox/')) return 'ZDesk Cast Web (Firefox)';
+  if (ua.includes('Safari/')) return 'ZDesk Cast Web (Safari)';
+  return 'ZDesk Cast Web';
 }
 
 export function isSafariBrowser() {

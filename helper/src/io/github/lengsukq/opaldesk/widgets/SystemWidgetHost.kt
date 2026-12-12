@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.OpalText
 import io.github.lengsukq.opaldesk.ui.OpalPalette
 import kotlinx.coroutines.delay
@@ -199,8 +200,8 @@ internal fun SystemWidgetContent(instance: DesktopWidgetInstance, isEditMode: Bo
     val label = remember(info) { runCatching { info?.loadLabel(ctx.packageManager) }.getOrNull().orEmpty() }
     if (id == null || info == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            OpalText(if (info == null) (if (isZh) "组件不可用 · 可移除后重新添加" else "Widget unavailable · remove and add again")
-                else label.ifBlank { if (isZh) "系统小组件" else "System widget" },
+            OpalText(if (info == null) OpalLocalePolicy.pick(ctx, vi = "Tiện ích không khả dụng · hãy gỡ và thêm lại", en = "Widget unavailable · remove and add again")
+                else label.ifBlank { OpalLocalePolicy.pick(ctx, vi = "Tiện ích hệ thống", en = "System widget") },
                 color = OpalPalette.TextSecondary, fontSize = 12.sp)
         }
         return
@@ -222,7 +223,7 @@ internal fun SystemWidgetContent(instance: DesktopWidgetInstance, isEditMode: Bo
     }
     if (!ownsView) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            OpalText(if (isZh) "组件在其他桌面使用中" else "Widget is active on another desktop", fontSize = 12.sp, color = OpalPalette.TextSecondary)
+            OpalText(OpalLocalePolicy.pick(ctx, vi = "Tiện ích đang hoạt động trên màn hình khác", en = "Widget is active on another desktop"), fontSize = 12.sp, color = OpalPalette.TextSecondary)
         }
         return
     }
@@ -234,7 +235,7 @@ internal fun SystemWidgetContent(instance: DesktopWidgetInstance, isEditMode: Bo
     }
     if (view == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            OpalText(if (isZh) "组件暂不可用" else "Widget unavailable", fontSize = 12.sp)
+            OpalText(OpalLocalePolicy.pick(ctx, vi = "Tiện ích không khả dụng", en = "Widget unavailable"), fontSize = 12.sp)
         }
         return
     }
@@ -264,7 +265,7 @@ class SystemWidgetPickerActivity : Activity() {
     private var previewAcquired = false
     private val host get() = SystemWidgetHost.get(this)
     private val manager get() = AppWidgetManager.getInstance(this)
-    private val zh get() = resources.configuration.locales[0].language == "zh"
+    private fun pickText(vi: String, en: String) = OpalLocalePolicy.pick(this, vi = vi, en = en)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DesktopWidgetStore.hydrate(this)
@@ -287,7 +288,7 @@ class SystemWidgetPickerActivity : Activity() {
         }
         val providers = runCatching { manager.installedProviders.sortedBy { it.loadLabel(packageManager).lowercase() } }.getOrDefault(emptyList())
         if (providers.isEmpty()) {
-            Toast.makeText(this, if (zh) "没有可用的系统小组件" else "No system widgets available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, pickText("Không có tiện ích hệ thống nào khả dụng", "No system widgets available"), Toast.LENGTH_SHORT).show()
             finish(); return
         }
         val requested = intent.getStringExtra("provider")
@@ -297,7 +298,7 @@ class SystemWidgetPickerActivity : Activity() {
             return
         }
         val names = providers.map { it.loadLabel(packageManager) + " · " + it.provider.packageName }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(if (zh) "添加系统小组件" else "Add system widget")
+        AlertDialog.Builder(this).setTitle(pickText("Thêm tiện ích hệ thống", "Add system widget"))
             .setItems(names) { _, index -> select(providers[index]) }
             .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
             .setOnCancelListener { finish() }.show()
@@ -332,7 +333,7 @@ class SystemWidgetPickerActivity : Activity() {
         if (added == null) return fail()
         SystemWidgetHost.finishPending(this, pendingId)
         SystemWidgetHost.added.value = added.id
-        Toast.makeText(this, if (zh) "已添加 · 长按小组件可调整位置和大小" else "Added · hold widget to move or resize", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, pickText("Đã thêm · nhấn giữ tiện ích để di chuyển hoặc đổi kích thước", "Added · hold widget to move or resize"), Toast.LENGTH_SHORT).show()
         pendingId = -1
         finish()
     }
@@ -368,7 +369,7 @@ class SystemWidgetPickerActivity : Activity() {
             }
         } else {
             val message = android.widget.TextView(this).apply {
-                text = if (zh) "此组件暂未提供可用的实时预览" else "Live preview is not available for this widget"
+                text = pickText("Không có bản xem trước trực tiếp cho tiện ích này", "Live preview is not available for this widget")
                 gravity = android.view.Gravity.CENTER
             }
             frame.addView(message, android.widget.FrameLayout.LayoutParams(width, height, android.view.Gravity.CENTER))
@@ -376,7 +377,7 @@ class SystemWidgetPickerActivity : Activity() {
         previewDialog = AlertDialog.Builder(this)
             .setTitle(info.loadLabel(packageManager))
             .setView(frame)
-            .setPositiveButton(if (zh) "添加到桌面" else "Add to desktop") { _, _ ->
+            .setPositiveButton(pickText("Thêm vào Bàn làm việc", "Add to desktop")) { _, _ ->
                 previewing = false
                 releasePreview()
                 commit()
@@ -401,7 +402,7 @@ class SystemWidgetPickerActivity : Activity() {
             SystemWidgetHost.finishPending(this, pendingId)
         }
         pendingId = -1
-        Toast.makeText(this, if (zh) "未添加小组件" else "Widget not added", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, pickText("Chưa thêm tiện ích", "Widget not added"), Toast.LENGTH_SHORT).show()
         finish()
     }
     @Deprecated("Platform activity result")

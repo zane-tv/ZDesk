@@ -208,29 +208,29 @@ impl AdbManager {
 
     pub async fn list_devices(&self) -> Result<Vec<AdbDevice>, String> {
         let adb = self.locate_adb().ok_or_else(|| {
-            "未检测到 adb 工具：请安装 Android Platform-Tools 或在下方指定 adb.exe 路径".to_string()
+            "ADB not found: install Android Platform-Tools or set the adb.exe path below".to_string()
         })?;
         let out = run_adb_command(&adb, &["devices", "-l"], QUICK_TIMEOUT).await?;
         if out.exit_code != 0 {
-            return Err(format!("adb devices 执行失败: {}", out.combined_detail()));
+            return Err(format!("adb devices failed: {}", out.combined_detail()));
         }
         Ok(parse_devices_output(&out.stdout))
     }
 
     pub async fn pair_wireless(&self, host: &str, port: u16, code: &str) -> Result<String, String> {
-        let adb = self.locate_adb().ok_or_else(|| "未检测到 adb 工具".to_string())?;
+        let adb = self.locate_adb().ok_or_else(|| "ADB tool not found".to_string())?;
         let target = format!("{}:{}", host.trim(), port);
         let clean_code = code.trim();
         let out = run_adb_command(&adb, &["pair", &target, clean_code], Duration::from_secs(15)).await?;
         let detail = out.combined_detail();
         if out.exit_code != 0 || detail.to_ascii_lowercase().contains("failed") {
-            return Err(format!("无线调试配对失败: {detail}"));
+            return Err(format!("Wireless debugging pairing failed: {detail}"));
         }
         Ok(detail)
     }
 
     pub async fn connect_wireless(&self, host: &str, port: u16) -> Result<String, String> {
-        let adb = self.locate_adb().ok_or_else(|| "未检测到 adb 工具".to_string())?;
+        let adb = self.locate_adb().ok_or_else(|| "ADB tool not found".to_string())?;
         let target = format!("{}:{}", host.trim(), port);
         let out = run_adb_command(&adb, &["connect", &target], Duration::from_secs(12)).await?;
         let detail = out.combined_detail();
@@ -238,7 +238,7 @@ impl AdbManager {
             || detail.to_ascii_lowercase().contains("failed")
             || detail.to_ascii_lowercase().contains("cannot connect")
         {
-            return Err(format!("无线 ADB 连接失败: {detail}"));
+            return Err(format!("Wireless ADB connection failed: {detail}"));
         }
         Ok(detail)
     }
@@ -286,11 +286,11 @@ impl AdbManager {
         preferred_port: Option<u16>,
     ) -> Result<AdbForwardResult, String> {
         let adb = self.locate_adb().ok_or_else(|| {
-            "未检测到 adb 工具：请先安装 Android Platform-Tools 或配置 adb.exe 路径".to_string()
+            "ADB not found: install Android Platform-Tools or configure the adb.exe path first".to_string()
         })?;
         let clean_serial = serial.trim();
         if clean_serial.is_empty() {
-            return Err("未选择目标 Android 设备序列号".into());
+            return Err("No target Android device serial selected".into());
         }
 
         // Serialize per-manager forward lifecycle so concurrent desktop + popout launches
@@ -350,7 +350,7 @@ impl AdbManager {
         )
         .await?;
         if fwd.exit_code != 0 {
-            return Err(format!("建立 ADB 端口转发失败: {}", fwd.combined_detail()));
+            return Err(format!("Failed to set up ADB port forwarding: {}", fwd.combined_detail()));
         }
 
         let resolved_port = match preferred_port.filter(|&p| p > 0) {
@@ -361,7 +361,7 @@ impl AdbManager {
                 .parse::<u16>()
                 .ok()
                 .filter(|&p| p > 0)
-                .ok_or_else(|| format!("无法解析 adb forward 分配端口: {}", fwd.stdout.trim()))?,
+                .ok_or_else(|| format!("Failed to parse allocated adb forward port: {}", fwd.stdout.trim()))?,
         };
 
         if let Ok(mut s) = self.state.lock() {
@@ -486,8 +486,8 @@ async fn run_adb_command(adb: &Path, args: &[&str], timeout: Duration) -> Result
 
     let out = tokio::time::timeout(timeout, cmd.output())
         .await
-        .map_err(|_| format!("执行 adb {} 超时", args.first().copied().unwrap_or("")))?
-        .map_err(|e| format!("启动 adb 进程失败: {e}"))?;
+        .map_err(|_| format!("adb {} timed out", args.first().copied().unwrap_or("")))?
+        .map_err(|e| format!("Failed to start adb process: {e}"))?;
 
     Ok(CmdOutput {
         exit_code: out.status.code().unwrap_or(-1),
@@ -594,24 +594,24 @@ async fn ensure_daemon_running(adb: &Path, serial: &str) -> Result<(), String> {
 
     if boot.exit_code == EXIT_CODE_NO_JAR {
         return Err(format!(
-            "设备 {serial} 尚未安装 OpalDesk Android 客户端，请先在手机安装 APK"
+            "ZDesk Android app is not installed on device {serial}; install the APK on your phone first"
         ));
     }
     if boot.exit_code == EXIT_CODE_UNTRUSTED_APK {
         return Err(format!(
-            "设备 {serial} 上的 OpalDesk APK 签名校验未通过，已拒绝启动守护进程"
+            "ZDesk APK signature verification failed on device {serial}; daemon launch rejected"
         ));
     }
     if boot.exit_code != 0 {
         return Err(format!(
-            "拉起手机端 OpalDesk 守护进程失败: {}",
+            "Failed to start ZDesk daemon on phone: {}",
             boot.combined_detail()
         ));
     }
 
     tokio::time::sleep(Duration::from_millis(450)).await;
     if !is_daemon_running(adb, serial).await? {
-        return Err("启动命令已执行，但未检测到手机端 OpalDeskDaemon 进程存活".into());
+        return Err("Launch command ran, but the OpalDeskDaemon process was not detected on the phone".into());
     }
     Ok(())
 }

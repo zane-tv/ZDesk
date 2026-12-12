@@ -77,7 +77,7 @@ fun ConsoleLogsTab(
     val daemonLogText by OpalLogStore.daemonLogsFlow.collectAsState()
     val appVersion = remember(ctx) { AppUpdateManager.getCurrentVersionName(ctx) }
 
-    var sourceTab by remember { mutableIntStateOf(0) } // 0=全部, 1=客户端, 2=守护进程
+    var sourceTab by remember { mutableIntStateOf(0) } // 0=All, 1=Client, 2=Daemon
     var warningsOnly by remember { mutableStateOf(false) }
     var newestFirst by remember { mutableStateOf(true) }
     var searchQuery by remember { mutableStateOf("") }

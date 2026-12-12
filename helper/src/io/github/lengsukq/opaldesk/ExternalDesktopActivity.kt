@@ -177,7 +177,6 @@ class ExternalDesktopActivity : ComponentActivity() {
                         freshDisp.name ?: io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                             this@ExternalDesktopActivity,
                             vi = "Màn hình rời",
-                            zh = "外接屏",
                             en = "External Display",
                         )
                     }
@@ -558,7 +557,6 @@ class ExternalDesktopActivity : ComponentActivity() {
                 io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                     this,
                     vi = "Màn hình rời chưa hỗ trợ mở rộng độc lập (có thể đang ở chế độ phản chiếu); tạm hiển thị trên màn hình chính",
-                    zh = "外接屏暂不支持独立副屏投射（可能处于系统镜像模式），当前在主屏渲染",
                     en = "External display does not support independent projection (may be mirrored); rendering on main screen",
                 ),
                 Toast.LENGTH_LONG,

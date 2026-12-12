@@ -26,10 +26,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalText
 import io.github.lengsukq.opaldesk.widgets.DesktopWidgetCallbacks
@@ -60,22 +62,16 @@ fun QuickActionTilesWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     val canQuickSplit = apps.size >= 2
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
 
     val allTiles = listOf(
         QuickTileAction(
             id = "screen_blackout",
-            title = if (workstation.isPhoneScreenOff) {
-                if (isZh) "已息屏" else "Blackout"
-            } else {
-                if (isZh) "亮屏中" else "Screen On"
-            },
-            subtitle = if (workstation.isPhoneScreenOff) {
-                if (isZh) "点按唤醒" else "Tap wake"
-            } else {
-                if (isZh) "本机息屏" else "Dim phone"
-            },
+            title = if (workstation.isPhoneScreenOff) tr("Đã tắt màn", "Blackout") else tr("Màn hình bật", "Screen On"),
+            subtitle = if (workstation.isPhoneScreenOff) tr("Chạm để bật", "Tap wake") else tr("Tắt màn hình máy", "Dim phone"),
             accent = colors.accentBlue,
             active = workstation.isPhoneScreenOff,
             onClick = callbacks.onTogglePhoneScreenOff,
@@ -83,16 +79,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "split_layout",
-            title = if (canQuickSplit) {
-                if (isZh) "一键分屏" else "Split View"
-            } else {
-                if (isZh) "窗口布局" else "Layouts"
-            },
-            subtitle = if (canQuickSplit) {
-                if (isZh) "左右双开" else "Dual pane"
-            } else {
-                if (isZh) "控制中心" else "Arrange"
-            },
+            title = if (canQuickSplit) tr("Chia đôi", "Split View") else tr("Bố cục", "Layouts"),
+            subtitle = if (canQuickSplit) tr("Mở 2 cửa sổ", "Dual pane") else tr("Sắp xếp", "Arrange"),
             accent = colors.accentCyan,
             active = false,
             onClick = {
@@ -106,8 +94,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "trackpad",
-            title = if (isZh) "触控板" else "Trackpad",
-            subtitle = if (isZh) "虚拟指针" else "Pointer",
+            title = tr("Bàn di chuột", "Trackpad"),
+            subtitle = tr("Con trỏ ảo", "Pointer"),
             accent = Color(0xFF5E5CE6),
             active = false,
             onClick = callbacks.onOpenTrackpad,
@@ -115,16 +103,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "mute",
-            title = if (workstation.isMuted) {
-                if (isZh) "已静音" else "Muted"
-            } else {
-                if (isZh) "声音开" else "Sound"
-            },
-            subtitle = if (workstation.isMuted) {
-                if (isZh) "点按恢复" else "Tap unmute"
-            } else {
-                if (isZh) "一键静音" else "Tap mute"
-            },
+            title = if (workstation.isMuted) tr("Đã tắt tiếng", "Muted") else tr("Âm thanh", "Sound"),
+            subtitle = if (workstation.isMuted) tr("Chạm bật tiếng", "Tap unmute") else tr("Chạm tắt tiếng", "Tap mute"),
             accent = if (workstation.isMuted) colors.accentDanger else colors.accentAmber,
             active = workstation.isMuted,
             onClick = callbacks.onToggleMute,
@@ -138,8 +118,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "spotlight",
-            title = if (isZh) "全局搜索" else "Spotlight",
-            subtitle = if (isZh) "快捷启动" else "Search",
+            title = tr("Tìm kiếm", "Spotlight"),
+            subtitle = tr("Mở nhanh", "Search"),
             accent = colors.accentBlue,
             active = false,
             onClick = callbacks.onOpenSpotlight,
@@ -147,8 +127,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "control_center",
-            title = if (isZh) "控制中心" else "Control",
-            subtitle = if (isZh) "系统开关" else "Toggles",
+            title = tr("Điều khiển", "Control"),
+            subtitle = tr("Công tắc nhanh", "Toggles"),
             accent = colors.accentEmerald,
             active = false,
             onClick = callbacks.onOpenControlCenter,
@@ -156,8 +136,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "widget_store",
-            title = if (isZh) "组件商店" else "Store",
-            subtitle = if (isZh) "添加组件" else "Widgets",
+            title = tr("Kho tiện ích", "Store"),
+            subtitle = tr("Thêm tiện ích", "Widgets"),
             accent = Color(0xFFBF5AF2),
             active = false,
             onClick = callbacks.onOpenWidgetStore,
@@ -165,8 +145,8 @@ fun QuickActionTilesWidgetContent(
         ),
         QuickTileAction(
             id = "edit_layout",
-            title = if (isZh) "编辑布局" else "Edit Grid",
-            subtitle = if (isZh) "排版整理" else "Customize",
+            title = tr("Sửa bố cục", "Edit Grid"),
+            subtitle = tr("Tùy chỉnh", "Customize"),
             accent = Color(0xFFFF6B6B),
             active = false,
             onClick = callbacks.onToggleWidgetEditMode,

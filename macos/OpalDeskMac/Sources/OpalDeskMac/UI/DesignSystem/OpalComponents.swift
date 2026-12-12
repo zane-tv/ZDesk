@@ -23,6 +23,8 @@ struct StatusBadgeView: View {
             }
             Text(text)
                 .font(font)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, verticalPadding)
@@ -207,8 +209,11 @@ struct OpalSheetHeader<Trailing: View>: View {
                     Text(title)
                         .font(.title3.weight(.semibold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.86)
+                        .layoutPriority(1)
                     if let badgeText, !badgeText.isEmpty {
                         StatusBadgeView(text: badgeText, color: badgeColor)
+                            .fixedSize(horizontal: true, vertical: false)
                     }
                 }
                 if let subtitle, !subtitle.isEmpty {
@@ -342,15 +347,93 @@ struct OpalIconBadge: View {
     }
 }
 
+/// Thread-safe decoded `NSImage` cache for Base64/PNG Android app icons.
+/// Prevents repeated decoding (including negative-caching malformed payloads) while scrolling 100+ remote apps.
+final class OpalAppIconCache: @unchecked Sendable {
+    static let shared = OpalAppIconCache()
+
+    private final class CachedIconEntry: NSObject {
+        let image: NSImage?
+        init(image: NSImage?) { self.image = image }
+    }
+
+    private let cache: NSCache<NSString, CachedIconEntry> = {
+        let c = NSCache<NSString, CachedIconEntry>()
+        c.countLimit = 400
+        return c
+    }()
+
+    private init() {}
+
+    private static func decodeValidImage(from data: Data) -> NSImage? {
+        guard !data.isEmpty,
+              let image = NSImage(data: data),
+              !image.representations.isEmpty,
+              image.size.width > 0,
+              image.size.height > 0 else {
+            return nil
+        }
+        return image
+    }
+
+    func image(forBase64 rawBase64: String?, cacheKey: String) -> NSImage? {
+        guard let rawBase64, !rawBase64.isEmpty else { return nil }
+        let utf8 = rawBase64.utf8
+        let len = utf8.count
+        let midOffset = len / 2
+        let midStart = utf8.index(utf8.startIndex, offsetBy: midOffset)
+        let midEnd = utf8.index(midStart, offsetBy: min(16, len - midOffset))
+        let midTag = String(decoding: utf8[midStart..<midEnd], as: UTF8.self)
+        let fullKey = "b64:\(cacheKey)#\(len)#\(midTag)" as NSString
+        if let entry = cache.object(forKey: fullKey) {
+            return entry.image
+        }
+        let decoded: NSImage?
+        if let data = Data(base64Encoded: rawBase64, options: .ignoreUnknownCharacters) {
+            decoded = Self.decodeValidImage(from: data)
+        } else {
+            decoded = nil
+        }
+        cache.setObject(CachedIconEntry(image: decoded), forKey: fullKey)
+        return decoded
+    }
+
+    func image(forData data: Data?, cacheKey: String) -> NSImage? {
+        guard let data, !data.isEmpty else { return nil }
+        let midStart = data.index(data.startIndex, offsetBy: data.count / 2)
+        let remaining = data.distance(from: midStart, to: data.endIndex)
+        let midEnd = data.index(midStart, offsetBy: min(8, remaining))
+        var midTag: UInt64 = 0
+        for byte in data[midStart..<midEnd] {
+            midTag = (midTag << 8) | UInt64(byte)
+        }
+        let fullKey = "data:\(cacheKey)#\(data.count)#\(midTag)" as NSString
+        if let entry = cache.object(forKey: fullKey) {
+            return entry.image
+        }
+        let decoded = Self.decodeValidImage(from: data)
+        cache.setObject(CachedIconEntry(image: decoded), forKey: fullKey)
+        return decoded
+    }
+}
+
 /// Unified Android app icon / monogram thumbnail shared across Hub history, App Picker, APK Installer, and Shortcuts.
 struct OpalAppMonogram: View {
     let label: String
     let packageKey: String
     var iconData: Data? = nil
+    var iconBase64: String? = nil
     var fallbackSymbol: String? = nil
     var size: CGFloat = 36
     var cornerRadius: CGFloat = 10
     var showActiveIndicator: Bool = false
+
+    private var resolvedIconImage: NSImage? {
+        if let img = OpalAppIconCache.shared.image(forData: iconData, cacheKey: packageKey) {
+            return img
+        }
+        return OpalAppIconCache.shared.image(forBase64: iconBase64, cacheKey: packageKey)
+    }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -368,13 +451,14 @@ struct OpalAppMonogram: View {
     @ViewBuilder
     private var iconContent: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if let iconData, let image = NSImage(data: iconData) {
+        if let image = resolvedIconImage {
             Image(nsImage: image)
                 .resizable()
-                .aspectRatio(contentMode: .fit)
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fill)
                 .frame(width: size, height: size)
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.6))
+                .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.6))
         } else {
             let tint = OpalPalette.monogramColor(for: packageKey)
             let initial = String(label.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1))
@@ -454,6 +538,8 @@ struct OpalMenuActionRow: View {
     var tint: Color = .primary
     var isDestructive: Bool = false
     var isDisabled: Bool = false
+    var appIconBase64: String? = nil
+    var appIconPackageKey: String? = nil
     let action: () -> Void
 
     @State private var isHovered = false
@@ -461,16 +547,33 @@ struct OpalMenuActionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: OpalSpacing.sm) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(iconColor)
-                    .frame(width: 20, alignment: .center)
+                if let appIconBase64,
+                   let img = OpalAppIconCache.shared.image(
+                       forBase64: appIconBase64,
+                       cacheKey: appIconPackageKey ?? title
+                   )
+                {
+                    let iconShape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    Image(nsImage: img)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 20, height: 20)
+                        .clipShape(iconShape)
+                        .overlay(iconShape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+                } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(iconColor)
+                        .frame(width: 20, alignment: .center)
+                }
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(labelColor)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.88)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(.caption2)

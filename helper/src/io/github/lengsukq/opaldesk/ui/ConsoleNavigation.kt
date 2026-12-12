@@ -1,11 +1,6 @@
 package io.github.lengsukq.opaldesk.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
@@ -65,25 +60,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lengsukq.opaldesk.R
 
-internal const val OPALDESK_QQ_GROUP_NUMBER = "1042317917"
+internal const val ZDESK_COMMUNITY_HANDLE = "zane-tv/ZDesk"
+internal const val OPALDESK_QQ_GROUP_NUMBER = ZDESK_COMMUNITY_HANDLE
 
 internal fun joinOpalDeskQqGroup(ctx: Context) {
-    runCatching {
-        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        cm?.setPrimaryClip(ClipData.newPlainText("OpalDesk QQ Group", OPALDESK_QQ_GROUP_NUMBER))
-    }
-    val uri = Uri.parse(
-        "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=$OPALDESK_QQ_GROUP_NUMBER&card_type=group&source=qrcode",
-    )
-    val launched = runCatching {
-        ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }.isSuccess
-    val msg = if (launched) {
-        ctx.getString(R.string.nav_qq_copied_opening, OPALDESK_QQ_GROUP_NUMBER)
-    } else {
-        ctx.getString(R.string.nav_qq_copied_manual, OPALDESK_QQ_GROUP_NUMBER)
-    }
-    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+    openAllowedGuideUrl(ctx, io.github.lengsukq.opaldesk.guide.OpalGuidePolicy.GITHUB_ISSUES_URL)
 }
 
 private data class ConsoleNavItem(

@@ -1,4 +1,4 @@
-/* OpalCast Workspace — shared Web / Windows presentation layer.
+/* ZDesk Cast Workspace — shared Web / Windows presentation layer.
    Existing DOM IDs and controller-owned hidden states are intentionally preserved. */
 :root, [data-theme="pure-frost"] {
   --bg-page: #f2f4f7; --bg-page-bottom: #f2f4f7;

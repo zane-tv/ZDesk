@@ -60,7 +60,7 @@ public final class CameraStreamCapturer: NSObject, @unchecked Sendable, AVCaptur
             throw NSError(
                 domain: "OpalDesk.Camera",
                 code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "未检测到可用的 Mac 摄像头设备"]
+                userInfo: [NSLocalizedDescriptionKey: OpalL10n.text("media.cam.err.no_device")]
             )
         }
 
@@ -78,7 +78,7 @@ public final class CameraStreamCapturer: NSObject, @unchecked Sendable, AVCaptur
             throw NSError(
                 domain: "OpalDesk.Camera",
                 code: -2,
-                userInfo: [NSLocalizedDescriptionKey: "无法添加 Mac 摄像头输入"]
+                userInfo: [NSLocalizedDescriptionKey: OpalL10n.text("media.cam.err.add_input")]
             )
         }
         captureSession.addInput(input)
@@ -94,7 +94,7 @@ public final class CameraStreamCapturer: NSObject, @unchecked Sendable, AVCaptur
             throw NSError(
                 domain: "OpalDesk.Camera",
                 code: -3,
-                userInfo: [NSLocalizedDescriptionKey: "无法添加 Mac 摄像头输出"]
+                userInfo: [NSLocalizedDescriptionKey: OpalL10n.text("media.cam.err.add_output")]
             )
         }
         captureSession.addOutput(output)

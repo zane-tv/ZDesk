@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +58,9 @@ import io.github.lengsukq.opaldesk.guide.OpalGuideItem
 import io.github.lengsukq.opaldesk.guide.OpalGuidePolicy
 import io.github.lengsukq.opaldesk.guide.OpalGuideStore
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.widgets.desktopIconGlassShadow
+import java.util.Locale
 
 fun openAllowedGuideUrl(ctx: Context, url: String) {
     if (!OpalGuidePolicy.isAllowedExternalLinkUrl(url)) {
@@ -143,7 +146,7 @@ fun OpalGuideDesktopIconTile(
 }
 
 /**
- * Anchored right-click / long-press menu for the built-in desktop "使用指南" icon.
+ * Anchored right-click / long-press menu for the built-in desktop "Guide" icon.
  */
 @Composable
 fun GuideIconContextMenu(
@@ -230,12 +233,23 @@ fun DexFeatureGuideWindow(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalContext.current
+    val config = LocalConfiguration.current
+    val languagePref by AppPrefs.languagePrefFlow.collectAsState()
+    val activeLocale = remember(config, languagePref) {
+        val normalized = OpalLocalePolicy.normalizeLanguagePref(languagePref)
+        if (normalized != OpalLocalePolicy.LANG_SYSTEM) {
+            OpalLocalePolicy.toLocale(normalized)
+        } else {
+            config.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
+        }
+    }
     val guideState by OpalGuideStore.stateFlow.collectAsState()
     val showDesktopIcon by AppPrefs.showDesktopGuideIconFlow.collectAsState()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(activeLocale) {
         AppPrefs.hydrateFlows(ctx)
-        OpalGuideStore.refreshIfStale(ctx, force = false)
+        OpalGuideStore.syncLocale(ctx, activeLocale)
+        OpalGuideStore.refreshIfStale(ctx, force = false, locale = activeLocale)
     }
 
     val doc = guideState.document
@@ -261,101 +275,196 @@ fun DexFeatureGuideWindow(
             .pointerInput(Unit) { detectTapGestures {} }
             .padding(14.dp),
     ) {
-        // Window Title Bar
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
-                modifier = Modifier.weight(1f),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            Brush.linearGradient(listOf(Color(0xFF0A84FF), Color(0xFF38BDF8))),
-                        ),
-                    contentAlignment = Alignment.Center,
+        // Window Title Bar (responsive for both wide desktop and compact phone screens)
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val isCompactHeader = maxWidth < 460.dp
+            val sourceLabel = OpalGuidePolicy.formatSourceLabel(
+                fromRemote = guideState.fromRemote,
+                updatedAt = doc.updatedAt,
+                refreshing = guideState.refreshing,
+                locale = activeLocale,
+            )
+            val sourceColor = when {
+                guideState.refreshing -> OpalPalette.AccentCyan
+                guideState.fromRemote -> OpalPalette.AccentEmerald
+                else -> OpalPalette.AccentBlue
+            }
+            val selfIcon = remember(ctx.packageName) {
+                AppCatalogRepository.getAppIcon(ctx, ctx.packageName)
+            }
+            if (!isCompactHeader) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    val selfIcon = remember(ctx.packageName) {
-                        AppCatalogRepository.getAppIcon(ctx, ctx.packageName)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    Brush.linearGradient(listOf(Color(0xFF0A84FF), Color(0xFF38BDF8))),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (selfIcon != null) {
+                                Image(bitmap = selfIcon, contentDescription = null, modifier = Modifier.fillMaxSize())
+                            } else {
+                                OpalGuideVectorMark(size = 16.dp)
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                OpalText(
+                                    text = doc.headline,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                OpalStatusBadge(label = sourceLabel, color = sourceColor)
+                            }
+                            OpalText(
+                                text = doc.subtitle,
+                                fontSize = 11.sp,
+                                color = OpalPalette.TextSecondary,
+                                maxLines = 1,
+                            )
+                        }
                     }
-                    if (selfIcon != null) {
-                        Image(bitmap = selfIcon, contentDescription = null, modifier = Modifier.fillMaxSize())
-                    } else {
-                        OpalGuideVectorMark(size = 16.dp)
-                    }
-                }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Spacer(Modifier.width(8.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        OpalText(
-                            text = doc.headline,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                        )
-                        OpalStatusBadge(
-                            label = OpalGuidePolicy.formatSourceLabel(
-                                fromRemote = guideState.fromRemote,
-                                updatedAt = doc.updatedAt,
-                                refreshing = guideState.refreshing,
-                            ),
-                            color = when {
-                                guideState.refreshing -> OpalPalette.AccentCyan
-                                guideState.fromRemote -> OpalPalette.AccentEmerald
-                                else -> OpalPalette.AccentBlue
+                        OpalButton(
+                            label = stringResource(if (showInlineFaq) R.string.faq_back_to_guide else R.string.faq_short_btn),
+                            compact = true,
+                            filled = showInlineFaq,
+                            accent = OpalPalette.AccentEmerald,
+                            onClick = {
+                                if (onOpenFaq != null) {
+                                    onOpenFaq()
+                                } else {
+                                    showInlineFaq = !showInlineFaq
+                                }
                             },
                         )
-                    }
-                    OpalText(
-                        text = doc.subtitle,
-                        fontSize = 11.sp,
-                        color = OpalPalette.TextSecondary,
-                        maxLines = 1,
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                OpalButton(
-                    label = stringResource(if (showInlineFaq) R.string.faq_back_to_guide else R.string.faq_short_btn),
-                    compact = true,
-                    filled = showInlineFaq,
-                    accent = OpalPalette.AccentEmerald,
-                    onClick = {
-                        if (onOpenFaq != null) {
-                            onOpenFaq()
-                        } else {
-                            showInlineFaq = !showInlineFaq
+                        if (!showInlineFaq) {
+                            OpalButton(
+                                label = stringResource(if (guideState.refreshing) R.string.guide_syncing else R.string.common_refresh),
+                                compact = true,
+                                filled = false,
+                                enabled = !guideState.refreshing,
+                                accent = OpalPalette.AccentBlue,
+                                onClick = { OpalGuideStore.refreshIfStale(ctx, force = true, locale = activeLocale) },
+                            )
                         }
-                    },
-                )
-                if (!showInlineFaq) {
-                    OpalButton(
-                        label = stringResource(if (guideState.refreshing) R.string.guide_syncing else R.string.common_refresh),
-                        compact = true,
-                        filled = false,
-                        enabled = !guideState.refreshing,
-                        accent = OpalPalette.AccentBlue,
-                        onClick = { OpalGuideStore.refreshIfStale(ctx, force = true) },
-                    )
+                        OpalButton(
+                            label = stringResource(R.string.common_close),
+                            compact = true,
+                            filled = false,
+                            onClick = onDismiss,
+                        )
+                    }
                 }
-                OpalButton(
-                    label = stringResource(R.string.common_close),
-                    compact = true,
-                    filled = false,
-                    onClick = onDismiss,
-                )
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        Brush.linearGradient(listOf(Color(0xFF0A84FF), Color(0xFF38BDF8))),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selfIcon != null) {
+                                    Image(bitmap = selfIcon, contentDescription = null, modifier = Modifier.fillMaxSize())
+                                } else {
+                                    OpalGuideVectorMark(size = 15.dp)
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                OpalText(
+                                    text = doc.headline,
+                                    fontSize = 14.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                                OpalText(
+                                    text = doc.subtitle,
+                                    fontSize = 10.5.sp,
+                                    color = OpalPalette.TextSecondary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        OpalButton(
+                            label = stringResource(R.string.common_close),
+                            compact = true,
+                            filled = false,
+                            onClick = onDismiss,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        OpalStatusBadge(label = sourceLabel, color = sourceColor)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            OpalButton(
+                                label = stringResource(if (showInlineFaq) R.string.faq_back_to_guide else R.string.faq_short_btn),
+                                compact = true,
+                                filled = showInlineFaq,
+                                accent = OpalPalette.AccentEmerald,
+                                onClick = {
+                                    if (onOpenFaq != null) {
+                                        onOpenFaq()
+                                    } else {
+                                        showInlineFaq = !showInlineFaq
+                                    }
+                                },
+                            )
+                            if (!showInlineFaq) {
+                                OpalButton(
+                                    label = stringResource(if (guideState.refreshing) R.string.guide_syncing else R.string.common_refresh),
+                                    compact = true,
+                                    filled = false,
+                                    enabled = !guideState.refreshing,
+                                    accent = OpalPalette.AccentBlue,
+                                    onClick = { OpalGuideStore.refreshIfStale(ctx, force = true, locale = activeLocale) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -451,7 +560,7 @@ fun DexFeatureGuideWindow(
                             pair.forEach { item ->
                                 GuideFeatureCard(
                                     item = item,
-                                    onTriggerAction = { onAction(item.action, "") },
+                                    onTriggerAction = { onAction(item.action, item.url) },
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -464,7 +573,7 @@ fun DexFeatureGuideWindow(
                     items.forEach { item ->
                         GuideFeatureCard(
                             item = item,
-                            onTriggerAction = { onAction(item.action, "") },
+                            onTriggerAction = { onAction(item.action, item.url) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -482,6 +591,9 @@ fun DexFeatureGuideWindow(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .desktopHorizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -490,7 +602,9 @@ fun DexFeatureGuideWindow(
                         label = link.label,
                         compact = true,
                         filled = false,
-                        accent = if (link.action == OpalGuidePolicy.ACTION_JOIN_QQ) {
+                        accent = if (link.action == OpalGuidePolicy.ACTION_JOIN_QQ ||
+                            link.url == OpalGuidePolicy.GITHUB_ISSUES_URL
+                        ) {
                             OpalPalette.AccentEmerald
                         } else {
                             OpalPalette.AccentBlue
@@ -499,6 +613,7 @@ fun DexFeatureGuideWindow(
                     )
                 }
             }
+            Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
                     .clip(CircleShape)

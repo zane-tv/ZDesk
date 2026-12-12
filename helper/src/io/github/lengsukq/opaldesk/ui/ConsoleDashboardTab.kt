@@ -276,6 +276,13 @@ fun ConsoleDashboardTab(
             )
         }
 
+        ConsoleSectionTitle(stringResource(R.string.console_group_device_info))
+        // 5. Collapsible Device Specifications & Hardware Telemetry Card
+        ConsoleDeviceSpecsCard(
+            remote = remote,
+            navController = navController,
+        )
+
         ConsoleSectionTitle(stringResource(R.string.console_group_home_help))
         if (!status.restartRequired) {
             UpgradeReactivateTipCard(status.connected, onOpenActivation)

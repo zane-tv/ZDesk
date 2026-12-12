@@ -35,10 +35,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalText
 import io.github.lengsukq.opaldesk.widgets.DesktopWidgetCallbacks
@@ -56,6 +58,8 @@ internal fun HubNowPlayingPage(
     isCompact: Boolean,
     isZh: Boolean,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val needsAccess = !media.hasSession && media.needsNotificationAccess
     val accent = when {
@@ -64,24 +68,18 @@ internal fun HubNowPlayingPage(
         else -> colors.accentCyan
     }
     val title = media.title.ifBlank {
-        if (needsAccess) {
-            if (isZh) "需要通知使用权" else "Notification Access Needed"
-        } else {
-            if (isZh) "暂无媒体播放" else "Nothing Playing"
-        }
+        if (needsAccess) tr("Cần quyền đọc thông báo", "Notification Access Needed")
+        else tr("Chưa phát nội dung nào", "Nothing Playing")
     }
     val artist = when {
         media.artist.isNotBlank() -> media.artist
-        media.hasSession -> if (isZh) "未知艺术家" else "Unknown Artist"
-        needsAccess -> if (isZh) "授权后即可同步播放状态与封面" else "Grant access to sync tracks & artwork"
-        else -> if (isZh) "在手机播放音乐即可在此实时控制" else "Play audio on phone to sync controls"
+        media.hasSession -> tr("Nghệ sĩ không rõ", "Unknown Artist")
+        needsAccess -> tr("Cấp quyền để đồng bộ bài hát & ảnh bìa", "Grant access to sync tracks & artwork")
+        else -> tr("Phát nhạc trên điện thoại để điều khiển tại đây", "Play audio on phone to sync controls")
     }
     val sourceLabel = media.appName.ifBlank {
-        if (needsAccess) {
-            if (isZh) "未授权" else "Permission"
-        } else {
-            if (isZh) "正在播放" else "Now Playing"
-        }
+        if (needsAccess) tr("Chưa cấp quyền", "Permission")
+        else tr("Đang phát", "Now Playing")
     }
     val artSize = if (isCompact) 72.dp else 94.dp
 
@@ -161,7 +159,7 @@ internal fun HubNowPlayingPage(
                 if (needsAccess) {
                     WidgetGlassActionButton(
                         onClick = callbacks.onOpenNotificationAccess,
-                        label = if (isZh) "开启通知使用权" else "Grant Access",
+                        label = tr("Cấp quyền thông báo", "Grant Access"),
                         accent = accent,
                         filled = true,
                         circular = false,
@@ -176,7 +174,7 @@ internal fun HubNowPlayingPage(
                             onClick = callbacks.onMediaPrev,
                             size = 34.dp,
                             accent = accent,
-                            contentDescription = if (isZh) "上一首" else "Previous",
+                            contentDescription = tr("Bài trước", "Previous"),
                             icon = { tint -> WidgetGlyphIcon(WidgetGlyph.PREV, tint, 14.dp) },
                         )
                         WidgetGlassActionButton(
@@ -184,11 +182,7 @@ internal fun HubNowPlayingPage(
                             size = 40.dp,
                             accent = accent,
                             filled = true,
-                            contentDescription = if (media.isPlaying) {
-                                if (isZh) "暂停" else "Pause"
-                            } else {
-                                if (isZh) "播放" else "Play"
-                            },
+                            contentDescription = if (media.isPlaying) tr("Tạm dừng", "Pause") else tr("Phát", "Play"),
                             icon = { tint ->
                                 WidgetGlyphIcon(
                                     glyph = if (media.isPlaying) WidgetGlyph.PAUSE else WidgetGlyph.PLAY,
@@ -201,7 +195,7 @@ internal fun HubNowPlayingPage(
                             onClick = callbacks.onMediaNext,
                             size = 34.dp,
                             accent = accent,
-                            contentDescription = if (isZh) "下一首" else "Next",
+                            contentDescription = tr("Bài tiếp", "Next"),
                             icon = { tint -> WidgetGlyphIcon(WidgetGlyph.NEXT, tint, 14.dp) },
                         )
                     }
@@ -219,6 +213,8 @@ internal fun HubAlertsOtpPage(
     isCompact: Boolean,
     isZh: Boolean,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val sorted = remember(notifications) { notifications.sortedByDescending { it.timestampMs } }
     val otpMatch = remember(sorted) {
@@ -256,7 +252,7 @@ internal fun HubAlertsOtpPage(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     OpalText(
-                        text = if (isZh) "验证码速贴 · ${src.appName}" else "Quick OTP · ${src.appName}",
+                        text = tr("Mã OTP nhanh · ${src.appName}", "Quick OTP · ${src.appName}"),
                         color = colors.accentEmerald,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -276,7 +272,7 @@ internal fun HubAlertsOtpPage(
                         callbacks.onCopyText(code)
                         copiedCode = code
                     },
-                    label = if (copied) (if (isZh) "已复制" else "Copied") else (if (isZh) "一键复制" else "Copy"),
+                    label = if (copied) tr("Đã chép", "Copied") else tr("Sao chép", "Copy"),
                     accent = colors.accentEmerald,
                     filled = true,
                     circular = false,
@@ -290,7 +286,7 @@ internal fun HubAlertsOtpPage(
         if (sorted.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 OpalText(
-                    text = if (isZh) "暂无新通知 · 收到验证码将自动置顶" else "No new alerts · OTP codes auto-pin here",
+                    text = tr("Không có thông báo mới · Mã OTP sẽ tự ghim tại đây", "No new alerts · OTP codes auto-pin here"),
                     color = colors.textMuted,
                     fontSize = 12.sp,
                     maxLines = 1,
@@ -342,13 +338,13 @@ internal fun HubAlertsOtpPage(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             OpalText(
-                text = if (isZh) "共 ${sorted.size} 条通知" else "${sorted.size} alerts",
+                text = tr("${sorted.size} thông báo", "${sorted.size} alerts"),
                 color = colors.textMuted,
                 fontSize = 10.5.sp,
             )
             WidgetGlassActionButton(
                 onClick = callbacks.onOpenNotifications,
-                label = if (isZh) "打开通知中心" else "Open Alerts",
+                label = tr("Mở thông báo", "Open Alerts"),
                 accent = colors.accentBlue,
                 active = true,
                 circular = false,

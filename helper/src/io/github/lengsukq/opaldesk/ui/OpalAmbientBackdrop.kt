@@ -66,7 +66,7 @@ val LocalOpalGlassBackdrop = compositionLocalOf { OpalGlassBackdropState() }
 
 /**
  * Curated macOS-inspired atmospheric desktop wallpapers engineered to shine gently behind
- * translucent Liquid Frosted Glass (液态毛玻璃) in both Light (浅色) and Dark (深色) modes.
+ * translucent Liquid Frosted Glass in both Light and Dark modes.
  */
 @Composable
 fun OpalAmbientBackdrop(

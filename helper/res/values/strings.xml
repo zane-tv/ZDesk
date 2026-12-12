@@ -104,12 +104,12 @@
     <string name="nav_header_settings_subtitle">Preferences, updates &amp; engine</string>
     <string name="nav_header_logs_title">Diagnostics Log</string>
     <string name="nav_header_logs_subtitle">Runtime status &amp; feedback</string>
-    <string name="nav_qq_group_badge">QQ Group</string>
+    <string name="nav_qq_group_badge">GitHub</string>
     <string name="nav_install_tag">Install %1$s</string>
     <string name="nav_status_root">Engine · Root</string>
     <string name="nav_status_ready">Engine Ready</string>
-    <string name="nav_qq_copied_opening">Copied group %1$s, opening QQ…</string>
-    <string name="nav_qq_copied_manual">Copied QQ group %1$s. Search in QQ to join</string>
+    <string name="nav_qq_copied_opening">Opening GitHub %1$s…</string>
+    <string name="nav_qq_copied_manual">Open GitHub %1$s in your browser</string>
 
     <!-- MainActivity & Shared Console Toasts / Dialogs -->
     <string name="toast_wallpaper_updated">Desktop wallpaper updated</string>
@@ -669,9 +669,9 @@
     <string name="diag_btn_quota_reached">Daily Limit Reached</string>
     <string name="diag_btn_report_bug">Report Issue &amp; Logs</string>
     <string name="diag_btn_feature_req">Feature Request</string>
-    <string name="diag_qq_title">Community QQ Group · %1$s</string>
-    <string name="diag_qq_sub">Support, latest builds &amp; release updates</string>
-    <string name="diag_qq_join">Join QQ</string>
+    <string name="diag_qq_title">GitHub Community · %1$s</string>
+    <string name="diag_qq_sub">Bug reports, feature requests &amp; latest releases on GitHub</string>
+    <string name="diag_qq_join">Open GitHub</string>
     <string name="diag_refreshing">Refreshing…</string>
     <string name="diag_refresh_logs">Refresh Logs</string>
     <string name="diag_copy_report">Copy Report</string>
@@ -1289,4 +1289,25 @@
     <string name="engine_upgrade_message">The running engine differs from the version bundled with this app. Some new features may not work until you reactivate the engine. Reactivation will interrupt open windows and cast sessions. Save your work first.</string>
     <string name="engine_upgrade_reactivate">Reactivate engine</string>
     <string name="engine_upgrade_later">Later</string>
+
+    <!-- Device Specifications & Hardware Telemetry -->
+    <string name="console_group_device_info">Device Specs</string>
+    <string name="device_specs_title">Device Specifications</string>
+    <string name="device_specs_subtitle_fmt">%1$s · Android %2$s (API %3$d)</string>
+    <string name="device_specs_model_label">Model</string>
+    <string name="device_specs_processor_label">Processor</string>
+    <string name="device_specs_system_label">System</string>
+    <string name="device_specs_display_label">Display</string>
+    <string name="device_specs_battery_label">Battery</string>
+    <string name="device_specs_network_label">Network</string>
+    <string name="device_specs_ram_label">RAM</string>
+    <string name="device_specs_storage_label">Storage</string>
+    <string name="device_specs_cores_abi_fmt">%1$d cores · %2$s</string>
+    <string name="device_specs_api_fmt">API %1$d</string>
+    <string name="device_specs_charging">Charging</string>
+    <string name="device_specs_on_battery">On battery</string>
+    <string name="device_specs_network_lan">Wi-Fi / LAN</string>
+    <string name="device_specs_network_cast_ready">Cast ready</string>
+    <string name="device_specs_offline">Offline</string>
+    <string name="device_specs_unknown">Unknown</string>
 </resources>

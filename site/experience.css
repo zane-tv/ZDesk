@@ -1,6 +1,6 @@
 /* ==========================================================================
-   OpalDesk — 3D Wayland-Style Liquid Glass Stage Stylesheet
-   Light Frost (晴霜浅色) & Obsidian Dark (曜石暗色)
+   ZDesk — 3D Wayland-Style Liquid Glass Stage Stylesheet
+   Light Frost & Obsidian Dark
    WCAG AA/AAA Contrast Verified · Circular Iris View Transitions
    ========================================================================== */
 
@@ -377,6 +377,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); ou
 .glass-pill-btn:active { transform: scale(0.96); }
 .back-link { color: var(--fg-primary); background: var(--accent-soft); border-color: var(--accent-border); }
 .back-link:hover { border-color: var(--accent); color: var(--accent); }
+.lang-switcher { padding: 0 6px; gap: 3px; }
+.lang-switcher .lang-opt {
+  background: transparent;
+  border: 0;
+  padding: 2px 5px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.lang-switcher .lang-opt:hover { color: var(--fg-primary); }
+.lang-switcher .lang-opt.active { background: var(--accent-soft); color: var(--accent); }
+.lang-switcher .lang-sep { opacity: 0.4; font-size: 11px; user-select: none; }
 
 /* Theme Icon Toggle */
 .theme-icon-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; flex-shrink: 0; }

@@ -27,7 +27,14 @@ class AdbPairingReceiver : BroadcastReceiver() {
         val input = RemoteInput.getResultsFromIntent(intent) ?: return
         val text = input.getCharSequence(AdbBootstrap.KEY_PAIR_INPUT)?.toString()?.trim().orEmpty()
         if (text.isEmpty()) {
-            AdbBootstrap.showPairingNotification(context, "未输入配对码，请重新输入 6 位数字")
+            AdbBootstrap.showPairingNotification(
+                context,
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    context,
+                    vi = "Chưa nhập mã ghép nối, vui lòng nhập lại 6 chữ số",
+                    en = "No pairing code entered; please enter the 6-digit code",
+                ),
+            )
             return
         }
 
@@ -36,7 +43,14 @@ class AdbPairingReceiver : BroadcastReceiver() {
         OpalLogStore.i("ADB", "Notification pairing reply received (len=${text.length})")
         // Keep app process alive via ForegroundService instead of holding PendingResult >10s (ANR)
         BridgeService.ensureStarted(appCtx)
-        AdbBootstrap.showPairingNotification(appCtx, "正在验证配对码并启动 OpalDesk...")
+        AdbBootstrap.showPairingNotification(
+            appCtx,
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                appCtx,
+                vi = "Đang xác minh mã ghép nối và khởi động ZDesk…",
+                en = "Verifying pairing code and starting ZDesk…",
+            ),
+        )
         AdbBootstrap.pairFromNotificationAsync(appCtx, text, object : AdbBootstrap.ProgressListener {
             override fun onStep(message: String?) {
                 AdbBootstrap.showPairingNotification(appCtx, message)

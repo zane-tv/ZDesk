@@ -14,6 +14,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.provider.Settings
 import io.github.lengsukq.opalcast.BuildConfig
+import io.github.lengsukq.opalcast.R
 import java.lang.ref.WeakReference
 import java.io.File
 import java.net.HttpURLConnection
@@ -26,8 +27,8 @@ import java.io.ByteArrayOutputStream
 import org.json.JSONArray
 
 internal object CastUpdate {
-    private const val ROOT = "https://github.com/lengsukq/OpalDesk/releases/download/"
-    private const val API = "https://api.github.com/repos/lengsukq/OpalDesk/releases?per_page=100"
+    private const val ROOT = "https://github.com/zane-tv/ZDesk/releases/download/"
+    private const val API = "https://api.github.com/repos/zane-tv/ZDesk/releases?per_page=100"
     private const val MAX_APK = 256L * 1024 * 1024
     private val jobs = CastUpdateJobs<NetworkOperation>()
     private class NetworkOperation(activity: Activity) {
@@ -73,7 +74,7 @@ internal object CastUpdate {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 15000
             conn.readTimeout = 30000
-            conn.setRequestProperty("User-Agent", "OpalCast/${BuildConfig.VERSION_NAME}")
+            conn.setRequestProperty("User-Agent", "ZDeskCast/${BuildConfig.VERSION_NAME}")
             operation.attach(conn)
             val status = try { conn.responseCode } catch (e: Throwable) { operation.close(conn); throw e }
             if (status in 300..399) {
@@ -110,24 +111,24 @@ internal object CastUpdate {
             val tag = release.optString("tag_name")
             if (compare(tag, BuildConfig.VERSION_NAME) <= 0) continue
             val assets = release.optJSONArray("assets") ?: continue
-            val name = "OpalCast_${tag}.apk"
+            val allowedNames = setOf("ZDeskCast_${tag}.apk", "OpalCast_${tag}.apk")
             for (j in 0 until assets.length()) {
                 val asset = assets.getJSONObject(j)
+                val assetName = asset.optString("name")
+                if (assetName !in allowedNames) continue
                 val digest = asset.optString("digest").removePrefix("sha256:").lowercase(Locale.US)
                 val size = asset.optLong("size")
-                val url = ROOT + tag + "/" + name
-                if (asset.optString("name") != name || asset.optString("browser_download_url") != url ||
+                val url = ROOT + tag + "/" + assetName
+                if (asset.optString("browser_download_url") != url ||
                     !digest.matches(Regex("[0-9a-f]{64}")) || size !in 1..MAX_APK) continue
                 if (best == null || compare(tag, best.version) > 0) {
-                    best = Release(tag, name, url, size, digest, release.optString("body").take(2500))
+                    best = Release(tag, assetName, url, size, digest, release.optString("body").take(2500))
                 }
             }
         }
         return best
     }
 
-    private fun Activity.zh() = resources.configuration.locale.language == "zh"
-    private fun Activity.t(zh: String, en: String) = if (zh()) zh else en
     private fun Activity.alive() = !isFinishing && !isDestroyed
 
     private fun buildGlassDialog(activity: Activity, cancelable: Boolean): Pair<android.app.Dialog, android.widget.LinearLayout> {
@@ -198,13 +199,13 @@ internal object CastUpdate {
         val (progressDlg, card) = buildGlassDialog(activity, cancelable = true)
         progressDlg.setOnCancelListener { operation.cancel() }
         card.addView(android.widget.TextView(activity).apply {
-            text = activity.t("检查更新", "Check for updates")
+            text = activity.getString(R.string.update_check_btn)
             setTextColor(pal.inkPrimary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f)
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
         })
         card.addView(android.widget.TextView(activity).apply {
-            text = activity.t("正在连接发布服务器检查新版本…", "Checking for new releases…")
+            text = activity.getString(R.string.update_checking_body)
             setTextColor(pal.inkSecondary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13.5f)
         }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -221,14 +222,18 @@ internal object CastUpdate {
             result.fold({ release ->
                 if (release == null) {
                     activity.message(
-                        activity.t("已是最新版本", "Up to date"),
-                        activity.t("当前已是最新稳定版本（${BuildConfig.VERSION_NAME}）", "You are on the latest stable release (${BuildConfig.VERSION_NAME})"),
+                        activity.getString(R.string.update_up_to_date_title),
+                        activity.getString(R.string.update_up_to_date_body_fmt, BuildConfig.VERSION_NAME),
                     )
                 } else {
                     showReleaseDialog(activity, release)
                 }
             }, {
-                activity.message(activity.t("检查失败", "Check failed"), it.localizedMessage ?: "Network error", accentError = true)
+                activity.message(
+                    activity.getString(R.string.update_check_failed_title),
+                    it.localizedMessage ?: activity.getString(R.string.update_network_error),
+                    accentError = true,
+                )
             })
         }
     }
@@ -244,7 +249,7 @@ internal object CastUpdate {
         }
         val titleCol = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.VERTICAL }
         titleCol.addView(android.widget.TextView(activity).apply {
-            text = activity.t("发现新版本 ${release.version}", "Update ${release.version}")
+            text = activity.getString(R.string.update_available_title_fmt, release.version)
             setTextColor(pal.inkPrimary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18.5f)
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
@@ -291,7 +296,7 @@ internal object CastUpdate {
             android.widget.LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(10) },
         )
         btnRow.addView(
-            OpalCastTheme.buildPillButton(activity, activity.t("下载并安装", "Download & Install"), pal.accent, android.graphics.Color.WHITE) {
+            OpalCastTheme.buildPillButton(activity, activity.getString(R.string.update_download_install_btn), pal.accent, android.graphics.Color.WHITE) {
                 dlg.dismiss()
                 download(activity, release)
             },
@@ -308,7 +313,7 @@ internal object CastUpdate {
         val (progressDlg, card) = buildGlassDialog(activity, cancelable = false)
         progressDlg.setOnCancelListener { operation.cancel() }
         card.addView(android.widget.TextView(activity).apply {
-            text = activity.t("正在下载更新 ${release.version}", "Downloading ${release.version}")
+            text = activity.getString(R.string.update_downloading_title_fmt, release.version)
             setTextColor(pal.inkPrimary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f)
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
@@ -326,7 +331,7 @@ internal object CastUpdate {
         }
         card.addView(progressBar, android.widget.LinearLayout.LayoutParams(-1, dp(10)).apply { topMargin = dp(8) })
         card.addView(
-            OpalCastTheme.buildPillButton(activity, activity.t("取消下载", "Cancel download"), pal.dangerSoft, pal.danger, pal.danger, bold = true) {
+            OpalCastTheme.buildPillButton(activity, activity.getString(R.string.update_cancel_download_btn), pal.dangerSoft, pal.danger, pal.danger, bold = true) {
                 operation.cancel()
                 progressDlg.dismiss()
             },
@@ -382,7 +387,11 @@ internal object CastUpdate {
         }) { result ->
             progressDlg.dismiss()
             result.fold({ install(activity) }, {
-                activity.message(activity.t("下载或校验失败", "Download or verification failed"), it.localizedMessage ?: "Verification failed", accentError = true)
+                activity.message(
+                    activity.getString(R.string.update_download_failed_title),
+                    it.localizedMessage ?: activity.getString(R.string.update_verification_failed),
+                    accentError = true,
+                )
             })
         }
     }
@@ -403,13 +412,13 @@ internal object CastUpdate {
             val dp = { v: Int -> OpalCastTheme.dp(activity, v) }
             val (dlg, card) = buildGlassDialog(activity, cancelable = true)
             card.addView(android.widget.TextView(activity).apply {
-                text = activity.t("允许安装更新", "Allow update installation")
+                text = activity.getString(R.string.update_allow_install_title)
                 setTextColor(pal.inkPrimary)
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f)
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
             card.addView(android.widget.TextView(activity).apply {
-                text = activity.t("请在系统设置允许此应用安装未知来源应用，返回后点击继续安装。", "Allow installs from this app in system settings, then return and select Install downloaded update.")
+                text = activity.getString(R.string.update_allow_install_body)
                 setTextColor(pal.inkSecondary)
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13.5f)
                 setLineSpacing(dp(3).toFloat(), 1f)
@@ -422,7 +431,7 @@ internal object CastUpdate {
                 android.widget.LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(10) },
             )
             btnRow.addView(
-                OpalCastTheme.buildPillButton(activity, activity.t("打开设置", "Open settings"), pal.accent, android.graphics.Color.WHITE) {
+                OpalCastTheme.buildPillButton(activity, activity.getString(R.string.update_open_settings_btn), pal.accent, android.graphics.Color.WHITE) {
                     dlg.dismiss()
                     activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
                 },
@@ -436,13 +445,22 @@ internal object CastUpdate {
         runCatching {
             activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-        }.onFailure { activity.message(activity.t("无法启动安装器", "Cannot open installer"), it.localizedMessage ?: "", accentError = true) }
+        }.onFailure {
+            activity.message(
+                activity.getString(R.string.update_cannot_open_installer_title),
+                it.localizedMessage ?: "",
+                accentError = true,
+            )
+        }
     }
 
     fun installCached(activity: Activity) = start(activity) { operation ->
         worker(activity, operation, { verifyPackage(activity, File(activity.cacheDir, "updates/update.apk")) }) { result ->
             if (result.isSuccess) install(activity)
-            else activity.message(activity.t("软件更新", "Software update"), activity.t("没有可安装的已下载更新。", "No valid downloaded update."))
+            else activity.message(
+                activity.getString(R.string.update_software_title),
+                activity.getString(R.string.update_no_cached_body),
+            )
         }
     }
 }

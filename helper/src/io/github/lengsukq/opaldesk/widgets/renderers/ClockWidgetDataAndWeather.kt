@@ -24,24 +24,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalText
 import io.github.lengsukq.opaldesk.widgets.data.WeatherSnapshot
 import io.github.lengsukq.opaldesk.widgets.data.WidgetWeatherRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 // ---------------------------------------------------------------------------
-// Hitokoto (每日一言) Repository with 12 Curated Bilingual Fallbacks & Cache
+// Daily Quote Repository with Curated Bilingual Fallbacks & Cache
 // ---------------------------------------------------------------------------
 
 internal data class HitokotoQuote(
@@ -53,16 +52,17 @@ internal object HitokotoRepository {
     private const val PREF_NAME = "opaldesk_hitokoto_cache"
     private const val KEY_TEXT = "quote_text"
     private const val KEY_SOURCE = "quote_source"
-    private const val ENDPOINT = "https://v1.hitokoto.cn/?encode=json"
-    private const val TIMEOUT_MS = 5_000
+    private const val KEY_LOCALE = "quote_locale"
 
-    private val zhFallbacks = listOf(
-        HitokotoQuote("保持热爱，奔赴下一场山海。", "山海寄语"),
-        HitokotoQuote("凡是过往，皆为序章。", "莎士比亚"),
-        HitokotoQuote("慢下来，才能听见时间落下的声音。", "静思录"),
-        HitokotoQuote("心有微光，不惧长夜漫漫。", "星夜集"),
-        HitokotoQuote("专注当下这一刻，便是最高效的远行。", "效率手记"),
-        HitokotoQuote("愿你眼里有光，手里有风，脚下有路。", "清风集"),
+    private val viFallbacks = listOf(
+        HitokotoQuote("Sự đơn giản là đỉnh cao của sự tinh tế.", "Leonardo da Vinci"),
+        HitokotoQuote("Tập trung là biết chọn điều mình sẽ không làm.", "John Carmack"),
+        HitokotoQuote("Hãy luôn khát khao, hãy luôn dại khờ.", "Steve Jobs"),
+        HitokotoQuote("Tiến bộ nhỏ mỗi ngày sẽ tạo nên kết quả vượt bậc.", "Robin Sharma"),
+        HitokotoQuote("Sự rõ ràng luôn đi trước sự tinh thông.", "Robin Sharma"),
+        HitokotoQuote("Hãy biến mỗi ngày thành một kiệt tác của riêng bạn.", "John Wooden"),
+        HitokotoQuote("Chậm lại một nhịp để lắng nghe thời gian trôi.", "Tĩnh tâm"),
+        HitokotoQuote("Tập trung trọn vẹn vào hiện tại là con đường nhanh nhất.", "Sổ tay hiệu suất"),
     )
 
     private val enFallbacks = listOf(
@@ -72,68 +72,49 @@ internal object HitokotoRepository {
         HitokotoQuote("Small daily improvements over time lead to stunning results.", "Robin Sharma"),
         HitokotoQuote("Clarity precedes mastery.", "Robin Sharma"),
         HitokotoQuote("Make each day your masterpiece.", "John Wooden"),
+        HitokotoQuote("Slow down to hear the quiet rhythm of progress.", "Daily Note"),
+        HitokotoQuote("Presence in this moment is the fastest way forward.", "Focus Notes"),
     )
 
     private var fallbackCursor = 0
 
     fun loadInitial(context: Context, isZh: Boolean): HitokotoQuote {
+        val isVi = OpalLocalePolicy.isVietnamese(context)
+        val expectedLocale = if (isVi) "vi" else "en"
         val prefs = runCatching {
             context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         }.getOrNull()
+        val cachedLocale = prefs?.getString(KEY_LOCALE, null)
         val cachedText = prefs?.getString(KEY_TEXT, null)?.trim().orEmpty()
         val cachedSrc = prefs?.getString(KEY_SOURCE, null)?.trim().orEmpty()
-        if (cachedText.isNotBlank()) {
-            return HitokotoQuote(cachedText, cachedSrc.ifBlank { if (isZh) "一言" else "Hitokoto" })
+        if (cachedLocale == expectedLocale && cachedText.isNotBlank() && cachedText.none { it in '\u4e00'..'\u9fff' }) {
+            return HitokotoQuote(cachedText, cachedSrc.ifBlank { OpalLocalePolicy.pick(context, vi = "Trích dẫn", en = "Quote") })
         }
-        return nextFallback(isZh)
+        return nextFallback(isVi)
     }
 
     fun nextFallback(isZh: Boolean): HitokotoQuote {
-        val pool = if (isZh) zhFallbacks else enFallbacks
+        val isVi = OpalLocalePolicy.isVietnamese()
+        val pool = if (isVi) viFallbacks else enFallbacks
         val item = pool[fallbackCursor % pool.size]
         fallbackCursor = (fallbackCursor + 1) % pool.size
         return item
     }
 
     suspend fun fetchFresh(context: Context, isZh: Boolean): HitokotoQuote = withContext(Dispatchers.IO) {
-        val remote = runCatching {
-            val conn = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "OpalDesk/1.0")
-            }
-            try {
-                if (conn.responseCode in 200..299) {
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    val json = JSONObject(body)
-                    val text = json.optString("hitokoto").trim()
-                    val fromWho = json.optString("from_who").trim().takeIf { it.isNotEmpty() && it != "null" }
-                    val fromWork = json.optString("from").trim().takeIf { it.isNotEmpty() && it != "null" }
-                    val src = listOfNotNull(fromWho, fromWork).distinct().joinToString(" · ")
-                        .ifBlank { if (isZh) "一言" else "Hitokoto" }
-                    if (text.isNotBlank()) HitokotoQuote(text, src) else null
-                } else {
-                    null
-                }
-            } finally {
-                conn.disconnect()
-            }
-        }.getOrNull()
-
-        if (remote != null) {
-            runCatching {
-                context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-                    .edit()
-                    .putString(KEY_TEXT, remote.text)
-                    .putString(KEY_SOURCE, remote.source)
-                    .apply()
-            }
-            remote
-        } else {
-            nextFallback(isZh)
+        val isVi = OpalLocalePolicy.isVietnamese(context)
+        val pool = if (isVi) viFallbacks else enFallbacks
+        val item = pool[fallbackCursor % pool.size]
+        fallbackCursor = (fallbackCursor + 1) % pool.size
+        runCatching {
+            context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_LOCALE, if (isVi) "vi" else "en")
+                .putString(KEY_TEXT, item.text)
+                .putString(KEY_SOURCE, item.source)
+                .apply()
         }
+        item
     }
 }
 
@@ -229,6 +210,7 @@ internal fun HubWeatherMiniCard(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     val shape = RoundedCornerShape(16.dp)
     val accent = when (weather.weatherCode) {
@@ -248,8 +230,12 @@ internal fun HubWeatherMiniCard(
             accent.copy(alpha = 0.28f),
         ),
     )
-    val cityLabel = weather.cityName.ifBlank { if (isZh) "本地天气" else "Local" }
-    val condLabel = if (weather.isPlaceholder) (if (isZh) "天气未更新" else "Unavailable") else WidgetWeatherRepository.describeWeatherCode(weather.weatherCode, isZh)
+    val cityLabel = weather.cityName.ifBlank { OpalLocalePolicy.pick(ctx, vi = "Thời tiết địa phương", en = "Local") }
+    val condLabel = if (weather.isPlaceholder) {
+        OpalLocalePolicy.pick(ctx, vi = "Chưa cập nhật", en = "Unavailable")
+    } else {
+        WidgetWeatherRepository.describeWeatherCode(weather.weatherCode, isZh)
+    }
 
     Row(
         modifier = modifier

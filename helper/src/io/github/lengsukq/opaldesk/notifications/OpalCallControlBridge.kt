@@ -392,7 +392,15 @@ object OpalCallControlBridge {
                 cm?.setPrimaryClip(ClipData.newPlainText("OpalDesk Reject SMS", cleanText))
             }
             mainHandler.post {
-                Toast.makeText(appCtx, "已复制拒接短信内容", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    appCtx,
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Đã sao chép tin nhắn từ chối cuộc gọi",
+                        en = "Reject SMS text copied",
+                    ),
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
             return true
         }

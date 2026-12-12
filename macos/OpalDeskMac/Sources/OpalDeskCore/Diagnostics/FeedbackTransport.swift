@@ -177,7 +177,7 @@ public enum SentryEnvelopeTransport {
                 "feedback_kind": payload.kind.wireValue,
                 "client_platform": "macos",
                 "reporter_name": cleanReporter,
-                "user_description": cleanDesc.isEmpty ? "(未填写)" : cleanDesc,
+                "user_description": cleanDesc.isEmpty ? "(Not provided)" : cleanDesc,
                 "logs_attached": hasAttachment,
                 "client_log_count": hasAttachment ? payload.clientLogCount : 0,
                 "log_gzip_bytes": hasAttachment ? payload.compressedLogBytes.count : 0,
@@ -224,14 +224,14 @@ public enum SentryEnvelopeTransport {
         session: URLSession = .shared
     ) async -> ManualUploadResult {
         guard let parsed = parseDsn(rawDsn) else {
-            return .failure(reason: "当前构建未配置 Sentry DSN，暂无法上传（本次未消耗次数）")
+            return .failure(reason: OpalL10n.text("feedback.err.no_dsn"))
         }
         let cleanTunnel = tunnelUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         let targetStr = (cleanTunnel.hasPrefix("https://") || cleanTunnel.hasPrefix("http://"))
             ? cleanTunnel
             : parsed.envelopeEndpointUrl
         guard let targetURL = URL(string: targetStr) else {
-            return .failure(reason: "上报目标地址无效，本次未消耗上传次数")
+            return .failure(reason: OpalL10n.text("feedback.err.invalid_endpoint"))
         }
 
         let body = buildEnvelopeBytes(dsn: parsed.rawDsn, payload: payload)
@@ -248,7 +248,7 @@ public enum SentryEnvelopeTransport {
         do {
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                return .failure(reason: "上报响应异常，本次未消耗上传次数")
+                return .failure(reason: OpalL10n.text("feedback.err.invalid_response"))
             }
             let code = http.statusCode
             let respText = String(data: data, encoding: .utf8) ?? ""
@@ -262,11 +262,11 @@ public enum SentryEnvelopeTransport {
                 )
             }
             if code == 429 {
-                return .failure(reason: "服务端触发频率限制（HTTP 429），请稍后再试；本次未消耗上传次数", httpStatus: code)
+                return .failure(reason: OpalL10n.text("feedback.err.rate_limited"), httpStatus: code)
             }
-            return .failure(reason: "上报接口返回异常（HTTP \(code)），本次未消耗上传次数", httpStatus: code)
+            return .failure(reason: OpalL10n.format("feedback.err.http_fmt", code), httpStatus: code)
         } catch {
-            return .failure(reason: "网络连接失败或超时（\(error.localizedDescription)），本次未消耗上传次数")
+            return .failure(reason: OpalL10n.format("feedback.err.network_fmt", error.localizedDescription))
         }
     }
 
@@ -295,11 +295,11 @@ public enum FeedbackStatusClient {
             allowLocalhostForTests: allowLocalhostForTests
         )
         guard !cleanBase.isEmpty else {
-            return .failure(reason: "当前构建未配置合法的 HTTPS 状态同步地址")
+            return .failure(reason: OpalL10n.text("feedback.err.status_no_url"))
         }
         let cleanInstall = installationId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanInstall.isEmpty else {
-            return .failure(reason: "缺少设备安装标识，暂无法查询")
+            return .failure(reason: OpalL10n.text("feedback.err.status_no_install_id"))
         }
         var seen = Set<String>()
         let normalizedIds = eventIds
@@ -311,14 +311,14 @@ public enum FeedbackStatusClient {
         }
 
         guard var comps = URLComponents(string: "\(cleanBase)/v1/feedback/status") else {
-            return .failure(reason: "状态查询地址格式异常")
+            return .failure(reason: OpalL10n.text("feedback.err.status_bad_url"))
         }
         comps.queryItems = [
             URLQueryItem(name: "installation_id", value: cleanInstall),
             URLQueryItem(name: "event_ids", value: normalizedIds.joined(separator: ",")),
         ]
         guard let url = comps.url else {
-            return .failure(reason: "状态查询地址构造失败")
+            return .failure(reason: OpalL10n.text("feedback.err.status_build_url"))
         }
 
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 12)
@@ -329,21 +329,21 @@ public enum FeedbackStatusClient {
         do {
             let (data, response) = try await session.data(for: req)
             guard let http = response as? HTTPURLResponse else {
-                return .failure(reason: "状态服务返回无效响应")
+                return .failure(reason: OpalL10n.text("feedback.err.status_invalid_response"))
             }
             let code = http.statusCode
             if (200...299).contains(code) {
                 guard let parsed = FeedbackStatusParser.parseBatchStatusJson(data) else {
-                    return .failure(reason: "状态服务返回格式异常", httpStatus: code)
+                    return .failure(reason: OpalL10n.text("feedback.err.status_bad_format"), httpStatus: code)
                 }
                 return .success(items: parsed.items, generatedAt: parsed.generatedAt)
             }
             if code == 429 {
-                return .failure(reason: "状态查询过于频繁，请稍后再试", httpStatus: code)
+                return .failure(reason: OpalL10n.text("feedback.err.status_rate_limited"), httpStatus: code)
             }
-            return .failure(reason: "状态服务响应异常（HTTP \(code)）", httpStatus: code)
+            return .failure(reason: OpalL10n.format("feedback.err.status_http_fmt", code), httpStatus: code)
         } catch {
-            return .failure(reason: "网络请求失败（\(error.localizedDescription)）")
+            return .failure(reason: OpalL10n.format("feedback.err.network_simple_fmt", error.localizedDescription))
         }
     }
 
@@ -359,18 +359,18 @@ public enum FeedbackStatusClient {
             allowLocalhostForTests: allowLocalhostForTests
         )
         guard !cleanBase.isEmpty else {
-            return .failure(reason: "当前构建未配置合法的 HTTPS 状态查询地址")
+            return .failure(reason: OpalL10n.text("feedback.err.lookup_no_url"))
         }
         let code = FeedbackHistoryLogic.normalizeShortCode(rawCode)
         guard !code.isEmpty else {
-            return .failure(reason: "请输入 8 位反馈码（如 A1B2C3D4）")
+            return .failure(reason: OpalL10n.text("feedback.err.lookup_invalid_code"))
         }
         guard var comps = URLComponents(string: "\(cleanBase)/v1/feedback/lookup") else {
-            return .failure(reason: "查询地址格式异常")
+            return .failure(reason: OpalL10n.text("feedback.err.lookup_bad_url"))
         }
         comps.queryItems = [URLQueryItem(name: "code", value: code)]
         guard let url = comps.url else {
-            return .failure(reason: "查询地址构造失败")
+            return .failure(reason: OpalL10n.text("feedback.err.lookup_build_url"))
         }
 
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 12)
@@ -381,13 +381,13 @@ public enum FeedbackStatusClient {
         do {
             let (data, response) = try await session.data(for: req)
             guard let http = response as? HTTPURLResponse else {
-                return .failure(reason: "查询服务返回无效响应")
+                return .failure(reason: OpalL10n.text("feedback.err.lookup_invalid_response"))
             }
             let status = http.statusCode
             if status == 404 { return .notFound }
             if (200...299).contains(status) {
                 guard let parsed = FeedbackStatusParser.parseLookupJson(data) else {
-                    return .failure(reason: "查询接口返回格式异常", httpStatus: status)
+                    return .failure(reason: OpalL10n.text("feedback.err.lookup_bad_format"), httpStatus: status)
                 }
                 if parsed.found, let item = parsed.item {
                     return .found(item)
@@ -395,11 +395,11 @@ public enum FeedbackStatusClient {
                 return .notFound
             }
             if status == 429 {
-                return .failure(reason: "查询过于频繁，请稍后再试", httpStatus: status)
+                return .failure(reason: OpalL10n.text("feedback.err.lookup_rate_limited"), httpStatus: status)
             }
-            return .failure(reason: "查询服务响应异常（HTTP \(status)）", httpStatus: status)
+            return .failure(reason: OpalL10n.format("feedback.err.lookup_http_fmt", status), httpStatus: status)
         } catch {
-            return .failure(reason: "网络请求失败（\(error.localizedDescription)）")
+            return .failure(reason: OpalL10n.format("feedback.err.network_simple_fmt", error.localizedDescription))
         }
     }
 }

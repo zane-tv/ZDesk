@@ -106,7 +106,7 @@ public struct DiagnosticsLogView: View {
             HStack(spacing: OpalSpacing.md) {
                 OpalIconBadge(systemName: "bubble.left.and.bubble.right.fill", tint: .accentColor, size: 34, iconSize: 14, cornerRadius: 10)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(OpalL10n.format("diag.qq.title_fmt", FeedbackHistoryLogic.qqGroupNumber))
+                    Text(OpalL10n.format("diag.qq.title_fmt", FeedbackHistoryLogic.communityHandle))
                         .font(.subheadline.weight(.semibold))
                     Text(OpalL10n.text("diag.qq.subtitle"))
                         .font(.caption)

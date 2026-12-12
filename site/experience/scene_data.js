@@ -1,48 +1,47 @@
 /* ==========================================================================
-   OpalDesk 3D Stage Static Data, Bilingual Dictionary & Three.js Loader
+   ZDesk 3D Stage Static Data, EN/VI Bilingual Dictionary & Three.js Loader
    ========================================================================== */
 
 export const THEME_KEY = 'opaldesk-showcase-theme-v1';
 export const LANG_KEY = 'opaldesk-showcase-lang-v1';
 
 const ESM_CANDIDATES = [
-  'https://registry.npmmirror.com/three/0.170.0/files/build/three.module.js',
-  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+  'https://unpkg.com/three@0.170.0/build/three.module.js'
 ];
 const UMD_CANDIDATES = [
-  'https://registry.npmmirror.com/three/0.158.0/files/build/three.min.js',
-  'https://cdn.bootcdn.net/ajax/libs/three.js/0.158.0/three.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'
 ];
 
 /* Stage 02: Illustrative VirtualDisplayPool states using generated workspace interfaces. */
 export const POOL_SLOTS = [
-  { id: 'win-1', zh: '浅色桌面 · 示例', en: 'Light Desk · Example', titleZh: '晴空浅色工作站', titleEn: 'Light Workstation', sub: 'VirtualDisplay · Demo', live: true, accent: '#0071E3', shot: 'dexLight' },
-  { id: 'win-2', zh: '深色桌面 · 示例', en: 'Dark Desk · Example', titleZh: '曜石深色工作站', titleEn: 'Dark Workstation', sub: 'VirtualDisplay · Demo', live: true, accent: '#22B8CF', shot: 'dexDark' },
-  { id: 'win-3', zh: '控制中心 · 示例', en: 'Control · Example', titleZh: '桌面控制中心', titleEn: 'Control Center', sub: 'DPI 配置示例', live: true, accent: '#5E7CE2', shot: 'dexCtrlDark' },
-  { id: 'win-4', zh: '无线投屏 · 示例', en: 'Wireless Cast · Example', titleZh: '手机→平板无线桌面', titleEn: 'Wireless Desktop Cast', sub: '无线会话示例', live: true, accent: '#2997FF', shot: 'castDesktop' },
-  { id: 'win-5', zh: '主控台 · 快照', en: 'Console · Snap', titleZh: '工作站主控台', titleEn: 'Console', sub: 'TaskSnapshot · 状态示例', live: false, accent: '#30D158', shot: 'console' },
-  { id: 'win-6', zh: '设置中心 · 快照', en: 'Settings · Snap', titleZh: '输入与配额设置', titleEn: 'Settings', sub: 'TaskSnapshot · 状态示例', live: false, accent: '#34D399', shot: 'settings' }
+  { id: 'win-1', en: 'Light Desk · Example', vi: 'Bàn sáng · Minh họa', titleEn: 'Light Workstation', titleVi: 'Bàn làm việc sáng', subEn: 'VirtualDisplay · Demo', subVi: 'VirtualDisplay · Minh họa', live: true, accent: '#0071E3', shot: 'dexLight' },
+  { id: 'win-2', en: 'Dark Desk · Example', vi: 'Bàn tối · Minh họa', titleEn: 'Dark Workstation', titleVi: 'Bàn làm việc tối', subEn: 'VirtualDisplay · Demo', subVi: 'VirtualDisplay · Minh họa', live: true, accent: '#22B8CF', shot: 'dexDark' },
+  { id: 'win-3', en: 'Control · Example', vi: 'Điều khiển · Minh họa', titleEn: 'Control Center', titleVi: 'Trung tâm điều khiển', subEn: 'DPI Preset Demo', subVi: 'Cấu hình DPI mẫu', live: true, accent: '#5E7CE2', shot: 'dexCtrlDark' },
+  { id: 'win-4', en: 'Wireless Cast · Example', vi: 'Truyền không dây · Mẫu', titleEn: 'Wireless Desktop Cast', titleVi: 'Truyền bàn làm việc', subEn: 'Wireless Session Demo', subVi: 'Phiên không dây mẫu', live: true, accent: '#2997FF', shot: 'castDesktop' },
+  { id: 'win-5', en: 'Console · Snap', vi: 'Điều khiển · Ảnh chụp', titleEn: 'Console', titleVi: 'Bảng điều khiển', subEn: 'TaskSnapshot · Preview', subVi: 'TaskSnapshot · Ngủ đông', live: false, accent: '#30D158', shot: 'console' },
+  { id: 'win-6', en: 'Settings · Snap', vi: 'Cài đặt · Ảnh chụp', titleEn: 'Settings', titleVi: 'Cài đặt hệ thống', subEn: 'TaskSnapshot · Preview', subVi: 'TaskSnapshot · Ngủ đông', live: false, accent: '#34D399', shot: 'settings' }
 ];
 
 export const TOPO_PRESETS = {
   cast: {
-    zhQuote: '“手机与平板可通过局域网共享桌面；发送端也可提供触控板操作，能力取决于设备和连接。”',
     enQuote: '"A phone and tablet can share a desktop over LAN, with trackpad controls available on the sender. Support depends on the devices and connection."',
-    zhMeta: 'Wi-Fi TLS 1.3 · TOFU 指纹 · OpalPeerCastMutex 单向防环锁',
-    enMeta: 'Wi-Fi TLS 1.3 · TOFU Fingerprint · OpalPeerCastMutex Anti-Loop Lock'
+    viQuote: '"Điện thoại và máy tính bảng có thể chia sẻ bàn làm việc qua mạng nội bộ, kết hợp bàn di chuột chính xác ngay trên máy phát."',
+    enMeta: 'Wi-Fi TLS 1.3 · TOFU Fingerprint · Anti-Loop Cast Lock',
+    viMeta: 'Wi-Fi TLS 1.3 · Vân tay TOFU · Khóa chống lặp chiều truyền'
   },
   float: {
-    zhQuote: '“无需切换桌面，手机端应用直接以 macOS 液态毛玻璃小窗飞跃悬浮于平板之上，1:1 宿主 DPI 超采样清晰锐利。”',
     enQuote: '"Any phone app lifts into a macOS Liquid Glass floating window hovering directly over your tablet at razor-sharp 1:1 host DPI."',
-    zhMeta: 'PeerFloatingAppService · TYPE_IME_REQUEST 跨端输入法自动转发',
-    enMeta: 'PeerFloatingAppService · TYPE_IME_REQUEST Remote IME Forwarding'
+    viQuote: '"Mọi ứng dụng điện thoại có thể nổi trực tiếp trên máy tính bảng dưới dạng cửa sổ kính mờ độc lập, sắc nét theo tỷ lệ DPI gốc 1:1."',
+    enMeta: 'PeerFloatingAppService · TYPE_IME_REQUEST Remote IME Forwarding',
+    viMeta: 'PeerFloatingAppService · TYPE_IME_REQUEST Chuyển tiếp bộ gõ tự động'
   },
   mac: {
-    zhQuote: '“USB-C / HDMI 视频输出取决于设备、扩展坞与显示器；也可通过 Swift 6 Mac 伴侣端或 Web 浏览器接收桌面与声音。”',
     enQuote: '"USB-C / HDMI output depends on the device, dock, and monitor. The Swift 6 Mac companion or Web receiver can also receive desktop video and audio."',
-    zhMeta: 'ExternalMonitor · OpalCast macOS Swift 6 · GitHub Pages WebCodecs 接收端',
-    enMeta: 'ExternalMonitor · OpalCast macOS Swift 6 · GitHub Pages WebCodecs Receiver'
+    viQuote: '"Xuất màn hình ngoài USB-C / HDMI độ phân giải cao, hoặc kết nối ứng dụng macOS Swift 6 gốc và trình nhận Web để truyền cả hình ảnh lẫn âm thanh."',
+    enMeta: 'ExternalMonitor · ZDesk macOS Swift 6 · GitHub Pages WebCodecs Receiver',
+    viMeta: 'ExternalMonitor · ZDesk macOS Swift 6 · Trình nhận WebCodecs không cài đặt'
   }
 };
 
@@ -52,11 +51,13 @@ export const WAFER_SPECS = [
     y: 1.56,
     z: 0.30,
     accent: '#D99B43',
-    zh: 'LAYER 04 · OpalCast macOS (Swift 6) / Web 浏览器端 & 2K/4K 外接屏',
-    en: 'LAYER 04 · OpalCast macOS (Swift 6) / Web Receiver & 2K/4K Monitor',
+    en: 'LAYER 04 · ZDesk macOS (Swift 6) / Web Receiver & 2K/4K Monitor',
+    vi: 'TẦNG 04 · ZDesk macOS (Swift 6) / Trình nhận Web & Màn hình 2K/4K',
     tag: '04 · OUTPUT',
-    title: 'Mac · Web 接收端 · 2K/4K 外接屏',
-    sub: 'Swift 6 原生端 · GitHub Pages WebCodecs + WSS · 双向剪贴板',
+    titleEn: 'Mac · Web Receiver · 2K/4K Display',
+    titleVi: 'Mac · Trình nhận Web · Màn hình 2K/4K',
+    subEn: 'Native Swift 6 · WebCodecs + WSS · Two-Way Clipboard',
+    subVi: 'Swift 6 gốc · WebCodecs + WSS · Bảng nhớ tạm hai chiều',
     pill: 'HEVC · WSS'
   },
   {
@@ -64,11 +65,13 @@ export const WAFER_SPECS = [
     y: 0.52,
     z: 0.10,
     accent: '#2997FF',
-    zh: 'LAYER 03 · :helper 客户端 Compose GPU 合成工作区',
     en: 'LAYER 03 · :helper Compose GPU Workspace',
+    vi: 'TẦNG 03 · Không gian kết xuất GPU Compose (:helper)',
     tag: '03 · CLIENT',
-    title: 'OpalCompositorWorkspace',
-    sub: '窗口内容与客户端 chrome 同场景绘制 · 提交后调整尺寸',
+    titleEn: 'OpalCompositorWorkspace',
+    titleVi: 'OpalCompositorWorkspace',
+    subEn: 'Unified window content & chrome · Commit-on-release resize',
+    subVi: 'Kết xuất nội dung & khung đồng nhất · Đổi kích thước khi thả tay',
     pill: 'GPU Composition'
   },
   {
@@ -76,11 +79,13 @@ export const WAFER_SPECS = [
     y: -0.52,
     z: -0.10,
     accent: '#30D158',
-    zh: 'LAYER 02 · VirtualDisplayPool LRU 休眠池 + InputManager / uhid',
     en: 'LAYER 02 · VirtualDisplayPool LRU + InputManager & /dev/uhid',
+    vi: 'TẦNG 02 · Nhóm VirtualDisplayPool LRU + InputManager & /dev/uhid',
     tag: '02 · ENGINE',
-    title: 'VirtualDisplayPool & InputRouter',
-    sub: '标准 FULLSCREEN (1) · 快照休眠 · /dev/uhid 条件回退',
+    titleEn: 'VirtualDisplayPool & InputRouter',
+    titleVi: 'VirtualDisplayPool & InputRouter',
+    subEn: 'Standard FULLSCREEN (1) · Snapshot sleep · /dev/uhid fallback',
+    subVi: 'Chuẩn FULLSCREEN (1) · Ngủ đông ảnh chụp · Dự phòng /dev/uhid',
     pill: 'LRU · /dev/uhid'
   },
   {
@@ -88,24 +93,18 @@ export const WAFER_SPECS = [
     y: -1.56,
     z: -0.30,
     accent: '#5E7CE2',
-    zh: 'LAYER 01 · :bridge Shell 守护进程（强制降权 uid=2000 · SHA-256 鉴权）',
     en: 'LAYER 01 · :bridge Shell Daemon (uid=2000 · SHA-256 Verified)',
+    vi: 'TẦNG 01 · Dịch vụ nền Shell (:bridge · uid=2000 · Xác thực SHA-256)',
     tag: '01 · DAEMON',
-    title: 'OpalDeskDaemon · uid=2000',
-    sub: 'Java 11 · shell 降权 · APK 签名校验',
+    titleEn: 'OpalDeskDaemon · uid=2000',
+    titleVi: 'OpalDeskDaemon · uid=2000',
+    subEn: 'Java 11 · Fail-closed shell drop · APK signature verify',
+    subVi: 'Java 11 · Hạ quyền Shell an toàn · Kiểm tra chữ ký APK',
     pill: 'SHA-256 IPC'
   }
 ];
 
 export const STAGE_TAGS = {
-  zh: [
-    '00 · 交互式 3D 工作站',
-    '01 · 双工作模式与窗口引擎',
-    '02 · LRU 快照休眠窗口廊',
-    '03 · 手机↔平板↔Mac 空间互联',
-    '04 · 四层立式免 Root 架构',
-    '05 · 下载最新版与开源共建'
-  ],
   en: [
     '00 · INTERACTIVE 3D WORKSTATION',
     '01 · TWO WORK MODES',
@@ -113,82 +112,20 @@ export const STAGE_TAGS = {
     '03 · PHONE ↔ TABLET ↔ MAC CAST',
     '04 · 4-TIER ROOTLESS ARCHITECTURE',
     '05 · DOWNLOAD LATEST & OPEN SOURCE'
+  ],
+  vi: [
+    '00 · BÀN LÀM VIỆC 3D TƯƠNG TÁC',
+    '01 · HAI CHẾ ĐỘ & ĐỘNG CƠ CỬA SỔ',
+    '02 · VÒNG XOAY ẢNH CHỤP LRU',
+    '03 · TRUYỀN ĐA THIẾT BỊ KHÔNG GIAN',
+    '04 · KIẾN TRÚC 4 TẦNG KHÔNG ROOT',
+    '05 · TẢI BẢN MỚI NHẤT & MÃ NGUỒN MỞ'
   ]
 };
 
 export const I18N = {
-  zh: {
-    ch_0: '序章 · 交互式 3D 工作站',
-    ch_1: '自由桌面 · 台前调度 · 窗口引擎',
-    ch_2: 'VirtualDisplayPool LRU 快照窗口廊',
-    ch_3: '跨设备无线投屏 · 独立小窗与触控板',
-    ch_4: '四层立式架构 · 免 Root 降权守护',
-    ch_5: '获取最新 APK / Mac 伴侣端',
-    nav_overview: '2D 详解',
-    nav_web: 'Web 投屏端',
-    theme_light: '晴霜浅色',
-    theme_dark: '曜石暗色',
-    sound_on: '音效',
-    sound_off: '静音',
-    btn_play: '自动导览',
-    btn_pause: '暂停导览',
-    nav_get: '下载 APK',
-    rail_0: '00 · 交互式工作站',
-    rail_1: '01 · 双工作模式',
-    rail_2: '02 · 虚拟屏池窗口廊',
-    rail_3: '03 · 跨设备空间互投',
-    rail_4: '04 · 四层架构晶圆',
-    rail_5: '05 · 下载与开源',
-    s0_eyebrow: '双工作模式 · ANDROID 11–17 · 免 ROOT 优先 · MIT 开源',
-    s0_title: '<span class="title-clause">自由桌面，专注调度。</span><span class="title-clause">重塑安卓桌面工作站。</span>',
-    s0_desc: '<span class="prose-clause">以独立 VirtualDisplay 和客户端工作区管理 Android 窗口。</span><span class="prose-clause">可连接 Android、macOS、Windows 与 Web 接收端；具体显示与输入能力取决于设备。</span>',
-    s0_trigger: '切换 3D 分层爆炸视图',
-    s0_web_cta: '打开 Web 投屏端 / 局域网激活',
-    s0_overview_cta: '查看 2D 真机画廊与布局示意',
-    s0_scroll: '向下滚动或拖动背景旋转机身 · 支持 ↑ / ↓ 与 1–6 快捷键',
-    s1_eyebrow: '01 / 05 · WORKSPACE',
-    s1_title: '一种引擎，<br/>两种工作方式。',
-    s1_desc: '从自由桌面到专注的台前调度。任务组、窗口吸附与智能分屏共享一套独立虚拟屏引擎；自由调整窗口，独立设置应用界面大小，无需选择手机或平板显示模式。',
-    mode_desktop: '自由桌面', mode_stage: '台前调度', mode_split: '智能分屏', mode_engine: '窗口引擎',
-    mode_caption: '直接点击屏幕上的应用、任务组或 Dock，拖动分屏中线。网页模拟，不连接真实设备。',
-    s1_m1: '窗口移动主要更新客户端位置',
-    s1_m2: '自动布局 · 独立百分比缩放',
-    s1_m3: '支持浅色与深色主题',
-    s1_link: '查看 2D 页面交互式布局示意',
-    s2_eyebrow: '02 / 05 · VIRTUALDISPLAYPOOL LRU',
-    s2_title: '管理虚拟屏资源，<br/>为非活动窗口保存快照。',
-    s2_desc: '左侧 3D 弧形窗口廊示意 VirtualDisplayPool：卡片在活动与快照状态间切换。真实设备的可用槽位和恢复耗时取决于 Android 版本、ROM 与应用。',
-    s2_link: '浏览小米平板 8 Pro & 小米 14 Pro 全套真机实拍',
-    s3_eyebrow: '03 / 05 · OPALCAST · MAC · WEB',
-    s3_title: '手机、平板与多端接收器，<br/>通过网络连接与协同。',
-    s3_desc: '手机与平板可共享桌面或单个应用，并可连接 macOS、Windows 与 Web 接收端。实际显示、编解码和输入能力取决于设备与客户端：',
-    t_cast: '手机 → 平板无线桌面 + 手机精密触控板',
-    t_float: '跨设备单应用悬浮小窗从手机飞跃至平板',
-    t_mac: 'USB-C 2K/4K 外接满屏 + Mac 原生端 & Web 浏览器端',
-    s3_web_link: '立即打开 Web 被投屏端（免安装浏览器直连）',
-    s3_link: '查看真机投屏、独立小窗与触控板实拍画廊',
-    s4_eyebrow: '04 / 05 · FOUR-WAFER ROOTLESS STACK',
-    s4_title: '分层架构，<br/>免 Root 优先运行。',
-    s4_desc: '从 shell 守护进程、VirtualDisplayPool 与输入路由，到 Android 客户端工作区和 Android、macOS、Windows、Web 接收端，悬停左侧任意晶圆层可查看职责。',
-    s4_m1: '守护进程以 shell 身份运行',
-    s4_m2: '设备条件允许时使用 /dev/uhid 回退',
-    s4_m3: 'APK SHA-256 鉴权 + GitHub OTA',
-    s4_link: '查阅四端模块源码与架构检视台',
-    s5_eyebrow: 'OPALDESK · ANDROID 11–17 · MACOS · WINDOWS · WEB · MIT',
-    s5_title: '<span class="title-clause">Android 桌面工作站，</span><span class="title-clause">连接多种接收端。</span>',
-    s5_desc: 'MIT 永久开源免费，内置无线调试与 Web 局域网扫码免线激活，应用内直连 GitHub Releases 自动校验升级。',
-    s5_cta_apk: '查看所有客户端与下载',
-    s5_cta_web: '打开 Web 投屏端 & 局域网激活 →',
-    s5_cta_home: '进入 2D 实拍画廊与布局示意 →',
-    p_web: 'Web 被投屏端 & 局域网激活',
-    p_sim: '交互式布局示意',
-    p_gallery: '双机真机实拍画廊',
-    p_compare: '架构路线对比',
-    p_features: '核心特性总览',
-    p_arch: '四端架构蓝图',
-    p_dl: '多通道激活指南'
-  },
   en: {
+    page_title: 'ZDesk — Android Desktop Workstation & Cross-Device Receivers',
     ch_0: 'Prologue · Interactive 3D Workstation',
     ch_1: 'Desktop · Stage Manager · Window Engine',
     ch_2: 'VirtualDisplayPool LRU Snapshot Carousel',
@@ -230,7 +167,7 @@ export const I18N = {
     s2_title: 'Manage display resources.<br/>Keep snapshots for inactive windows.',
     s2_desc: 'The 3D window arc illustrates VirtualDisplayPool states. Available slots and restore time vary with Android version, ROM, and app behavior.',
     s2_link: 'Browse all 9 real Xiaomi Pad 8 Pro & Xiaomi 14 Pro captures',
-    s3_eyebrow: '03 / 05 · OPALCAST · MAC · WEB',
+    s3_eyebrow: '03 / 05 · ZDESK CAST · MAC · WEB',
     s3_title: 'Phone, tablet, and receiver clients.<br/>Connected across devices.',
     s3_desc: 'Share a desktop or single app between Android devices, or connect macOS, Windows, and Web receivers. Display, codec, and input support depend on the device and client:',
     t_cast: 'Phone → Tablet Wireless Desktop + Precision Trackpad',
@@ -245,7 +182,7 @@ export const I18N = {
     s4_m2: 'Conditional /dev/uhid fallback',
     s4_m3: 'SHA-256 Binder auth + GitHub OTA',
     s4_link: 'Open Multi-Tier Module Inspector on 2D Page',
-    s5_eyebrow: 'OPALDESK · ANDROID 11–17 · MACOS · WINDOWS · WEB · MIT',
+    s5_eyebrow: 'ZDESK · ANDROID 11–17 · MACOS · WINDOWS · WEB · MIT',
     s5_title: '<span class="title-clause">An Android desktop workstation.</span><span class="title-clause">Connect compatible receiver clients.</span>',
     s5_desc: 'Free MIT open source. Activate with built-in Wireless Debugging or QR-guided Web LAN Activation, with SHA-256 verified GitHub Releases OTA.',
     s5_cta_apk: 'View all clients & downloads',
@@ -258,6 +195,78 @@ export const I18N = {
     p_features: 'Core Capabilities',
     p_arch: 'System Blueprint',
     p_dl: 'Activation Guide'
+  },
+  vi: {
+    page_title: 'ZDesk — Bàn làm việc Android đa cửa sổ & Hệ sinh thái trình nhận đa thiết bị',
+    ch_0: 'Mở đầu · Bàn làm việc 3D tương tác',
+    ch_1: 'Bàn làm việc · Stage Manager · Động cơ cửa sổ',
+    ch_2: 'Vòng xoay ảnh chụp ngủ đông VirtualDisplayPool LRU',
+    ch_3: 'Truyền không dây Điện thoại ↔ Máy tính bảng ↔ Mac ↔ Web',
+    ch_4: 'Kiến trúc 4 tầng không Root (uid=2000)',
+    ch_5: 'Tải APK, Ứng dụng Mac & Mở Web Cast',
+    nav_overview: 'Xem bản 2D',
+    nav_web: 'Truyền Web',
+    theme_light: 'Sáng tinh khôi',
+    theme_dark: 'Tối Obsidian',
+    sound_on: 'Âm thanh',
+    sound_off: 'Tắt tiếng',
+    btn_play: 'Tự động dẫn',
+    btn_pause: 'Tạm dừng',
+    nav_get: 'Tải APK',
+    rail_0: '00 · Bàn làm việc 3D',
+    rail_1: '01 · Hai chế độ',
+    rail_2: '02 · Vòng xoay LRU',
+    rail_3: '03 · Truyền đa thiết bị',
+    rail_4: '04 · Kiến trúc 4 tầng',
+    rail_5: '05 · Tải về',
+    s0_eyebrow: 'HAI CHẾ ĐỘ LÀM VIỆC · ANDROID 11–17 · KHÔNG CẦN ROOT · MÃ NGUỒN MỞ MIT',
+    s0_title: '<span class="title-clause">Bàn làm việc tự do. Điều phối tập trung.</span><span class="title-clause">Tái định nghĩa máy tính Android.</span>',
+    s0_desc: '<span class="prose-clause">Mỗi cửa sổ Android chạy trên một VirtualDisplay độc lập trong không gian làm việc mượt mà.</span><span class="prose-clause">Kết nối trình nhận Android, macOS, Windows hoặc Web; khả năng hiển thị tùy thuộc thiết bị.</span>',
+    s0_trigger: 'Bật / Tắt chế độ tách lớp 3D',
+    s0_web_cta: 'Mở Truyền Web & Kích hoạt LAN',
+    s0_overview_cta: 'Xem thư viện ảnh 2D & Mô phỏng bố cục',
+    s0_scroll: 'Cuộn trang hoặc kéo nền để xoay thiết bị · Phím ↑ / ↓ và 1–6',
+    s1_eyebrow: '01 / 05 · KHÔNG GIAN LÀM VIỆC',
+    s1_title: 'Một động cơ.<br/>Hai cách làm việc.',
+    s1_desc: 'Chuyển mượt mà giữa Bàn làm việc tự do và Stage Manager tập trung. Nhóm tác vụ, hút cạnh và chia đôi thông minh dùng chung một động cơ màn hình ảo; tự do đổi kích thước và chỉnh tỷ lệ từng ứng dụng.',
+    mode_desktop: 'Bàn làm việc', mode_stage: 'Stage', mode_split: 'Chia đôi', mode_engine: 'Động cơ',
+    mode_caption: 'Nhấn trực tiếp vào ứng dụng, nhóm tác vụ hoặc thanh Dock trên màn hình, hay kéo thanh chia giữa. Mô phỏng trên trình duyệt, không kết nối máy thật.',
+    s1_m1: 'Kéo cửa sổ chỉ cập nhật tọa độ máy khách',
+    s1_m2: 'Bố cục tự động · Tỷ lệ riêng từng ứng dụng',
+    s1_m3: 'Hỗ trợ chủ đề sáng và tối',
+    s1_link: 'Xem bản mô phỏng bố cục tương tác 2D',
+    s2_eyebrow: '02 / 05 · VIRTUALDISPLAYPOOL LRU',
+    s2_title: 'Quản lý tài nguyên màn hình ảo.<br/>Lưu ảnh chụp cho cửa sổ nền.',
+    s2_desc: 'Vòng cung 3D minh họa vòng đời VirtualDisplayPool: thẻ chuyển đổi giữa trạng thái trực tiếp và ảnh chụp ngủ đông. Số khe khả dụng và tốc độ mở lại tùy thuộc Android, ROM và ứng dụng.',
+    s2_link: 'Xem đủ 9 ảnh chụp thực tế trên Xiaomi Pad 8 Pro & Xiaomi 14 Pro',
+    s3_eyebrow: '03 / 05 · ZDESK CAST · MAC · WEB',
+    s3_title: 'Điện thoại, máy tính bảng và đa nền tảng.<br/>Kết nối xuyên suốt.',
+    s3_desc: 'Chia sẻ toàn bộ bàn làm việc hoặc từng ứng dụng đơn lẻ giữa các máy Android, hoặc kết nối macOS, Windows và trình duyệt Web:',
+    t_cast: 'Truyền không dây Điện thoại → Máy tính bảng + Bàn di chuột chính xác',
+    t_float: 'Cửa sổ ứng dụng nổi độc lập bay từ điện thoại sang máy tính bảng',
+    t_mac: 'Màn hình ngoài USB-C 2K/4K + Ứng dụng Mac gốc & Trình nhận Web',
+    s3_web_link: 'Mở trình nhận Web Cast ngay (Không cần cài đặt)',
+    s3_link: 'Xem ảnh thực tế truyền màn hình, cửa sổ nổi và bàn di chuột',
+    s4_eyebrow: '04 / 05 · KIẾN TRÚC 4 TẦNG KHÔNG ROOT',
+    s4_title: 'Kiến trúc phân tầng.<br/>Ưu tiên vận hành không Root.',
+    s4_desc: 'Di chuột qua từng tầng để khám phá dịch vụ nền shell, nhóm VirtualDisplay, bộ định tuyến nhập liệu, không gian Android và các trình nhận macOS, Windows, Web.',
+    s4_m1: 'Dịch vụ nền chạy ở quyền Shell',
+    s4_m2: 'Tự động dự phòng /dev/uhid khi cần',
+    s4_m3: 'Xác thực Binder SHA-256 + GitHub OTA',
+    s4_link: 'Mở bảng kiểm tra kiến trúc chi tiết ở trang 2D',
+    s5_eyebrow: 'ZDESK · ANDROID 11–17 · MACOS · WINDOWS · WEB · MIT',
+    s5_title: '<span class="title-clause">Bàn làm việc Android đa cửa sổ.</span><span class="title-clause">Kết nối mọi thiết bị nhận tương thích.</span>',
+    s5_desc: 'Mã nguồn mở MIT miễn phí vĩnh viễn. Kích hoạt dễ dàng bằng Gỡ lỗi không dây ngay trên máy hoặc quét QR qua Web LAN, hỗ trợ cập nhật GitHub Releases có xác thực SHA-256.',
+    s5_cta_apk: 'Xem tất cả ứng dụng & tải về',
+    s5_cta_web: 'Mở Truyền Web & Kích hoạt LAN →',
+    s5_cta_home: 'Vào trang 2D xem ảnh thực tế & mô phỏng →',
+    p_web: 'Truyền Web & Kích hoạt LAN',
+    p_sim: 'Mô phỏng bố cục tương tác',
+    p_gallery: 'Thư viện ảnh thiết bị thật',
+    p_compare: 'So sánh kiến trúc',
+    p_features: 'Tính năng cốt lõi',
+    p_arch: 'Sơ đồ hệ thống',
+    p_dl: 'Hướng dẫn kích hoạt'
   }
 };
 

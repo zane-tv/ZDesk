@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.cast
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -98,18 +99,32 @@ object OpalPeerCastMutex {
         selfLanIp: String,
     ): ValidationResult {
         if (daemonSending) {
-            val peer = sendingPeerName.ifBlank { "另一台设备" }
+            val peer = sendingPeerName.ifBlank {
+                OpalLocalePolicy.pick(vi = "thiết bị khác", en = "another device")
+            }
             return ValidationResult(
                 allowed = false,
-                reason = "当前正在向 $peer 投屏，仅支持单向投屏；请先断开当前投屏后再接收",
+                reason = OpalLocalePolicy.pick(
+                    vi = "Đang phát tới $peer (chỉ hỗ trợ 1 chiều); hãy ngắt kết nối phát trước khi nhận",
+                    en = "Currently casting to $peer (one-way only); disconnect outbound cast before receiving",
+                ),
             )
         }
         val cleanHost = targetHost.trim()
         if (cleanHost.isEmpty()) {
-            return ValidationResult(false, "请输入对方设备的局域网 IP 地址")
+            return ValidationResult(
+                false,
+                OpalLocalePolicy.pick(vi = "Nhập địa chỉ IP mạng LAN của thiết bị kia", en = "Enter the peer device's LAN IP address"),
+            )
         }
         if (isSelfAddress(cleanHost, selfLanIp)) {
-            return ValidationResult(false, "不能向本机自身发起投屏，请选择局域网内另一台设备")
+            return ValidationResult(
+                false,
+                OpalLocalePolicy.pick(
+                    vi = "Không thể tự phát cho chính máy này; hãy chọn thiết bị khác trong mạng LAN",
+                    en = "Cannot cast to this device itself; choose another device on the LAN",
+                ),
+            )
         }
         return ValidationResult(true)
     }
@@ -117,10 +132,15 @@ object OpalPeerCastMutex {
     /** Pure JVM-testable guard deciding whether this device may enable outbound Wi-Fi sending (A -> B). */
     fun validateEnableSending(clientReceiving: Boolean, receivingPeerName: String): ValidationResult {
         if (clientReceiving) {
-            val peer = receivingPeerName.ifBlank { "另一台设备" }
+            val peer = receivingPeerName.ifBlank {
+                OpalLocalePolicy.pick(vi = "thiết bị khác", en = "another device")
+            }
             return ValidationResult(
                 allowed = false,
-                reason = "当前正在接收 $peer 的投屏，同一时间不可双向互投；请先断开接收",
+                reason = OpalLocalePolicy.pick(
+                    vi = "Đang nhận phát từ $peer (không hỗ trợ 2 chiều cùng lúc); hãy ngắt kết nối nhận trước",
+                    en = "Currently receiving cast from $peer (two-way casting is not allowed); disconnect receiving first",
+                ),
             )
         }
         return ValidationResult(true)

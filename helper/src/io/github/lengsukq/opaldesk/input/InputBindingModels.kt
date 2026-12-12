@@ -12,23 +12,20 @@ enum class InputBindingAction(
     val labelEn: String,
     val labelVi: String,
 ) {
-    BACK("back", "返回", "Back", "Quay lại"),
-    TOGGLE_MAXIMIZE("toggle_maximize", "最大化 / 还原窗口", "Toggle Maximize", "Phóng to / Khôi phục cửa sổ"),
-    TOGGLE_FULLSCREEN("toggle_fullscreen", "全屏 / 退出全屏", "Toggle Fullscreen", "Toàn màn hình / Thoát"),
-    SNAP_LEFT("snap_left", "左半屏贴靠", "Snap Left", "Gắn nửa trái"),
-    SNAP_RIGHT("snap_right", "右半屏贴靠", "Snap Right", "Gắn nửa phải"),
-    TILE_2_SPLIT("tile_2_split", "左右双分屏", "2-Column Split", "Chia đôi 2 cột"),
-    CLOSE_WINDOW("close_window", "关闭当前窗口", "Close Window", "Đóng cửa sổ hiện tại"),
-    MINIMIZE_WINDOW("minimize_window", "最小化窗口", "Minimize Window", "Thu nhỏ cửa sổ"),
-    SWITCH_WINDOW("switch_window", "切换聚焦窗口", "Switch Window", "Chuyển cửa sổ"),
-    SPOTLIGHT("spotlight", "全局搜索 Spotlight", "Spotlight Search", "Tìm kiếm nhanh"),
+    BACK("back", "Back", "Back", "Quay lại"),
+    TOGGLE_MAXIMIZE("toggle_maximize", "Toggle Maximize", "Toggle Maximize", "Phóng to / Khôi phục cửa sổ"),
+    TOGGLE_FULLSCREEN("toggle_fullscreen", "Toggle Fullscreen", "Toggle Fullscreen", "Toàn màn hình / Thoát"),
+    SNAP_LEFT("snap_left", "Snap Left", "Snap Left", "Gắn nửa trái"),
+    SNAP_RIGHT("snap_right", "Snap Right", "Snap Right", "Gắn nửa phải"),
+    TILE_2_SPLIT("tile_2_split", "2-Column Split", "2-Column Split", "Chia đôi 2 cột"),
+    CLOSE_WINDOW("close_window", "Close Window", "Close Window", "Đóng cửa sổ hiện tại"),
+    MINIMIZE_WINDOW("minimize_window", "Minimize Window", "Minimize Window", "Thu nhỏ cửa sổ"),
+    SWITCH_WINDOW("switch_window", "Switch Window", "Switch Window", "Chuyển cửa sổ"),
+    SPOTLIGHT("spotlight", "Spotlight Search", "Spotlight Search", "Tìm kiếm nhanh"),
     ;
 
-    fun displayName(isChinese: Boolean): String = when {
-        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese() -> labelVi
-        isChinese -> labelZh
-        else -> labelEn
-    }
+    fun displayName(isChinese: Boolean): String =
+        io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(vi = labelVi, en = labelEn)
 
     companion object {
         fun fromId(actionId: String?): InputBindingAction? {
@@ -363,11 +360,10 @@ fun getReservedShortcutWarning(
     }
     if (!isReserved) return null
     val badge = formatTriggerBadge(InputBindingRule.TRIGGER_KEY, code, normMeta)
-    return if (isChinese) {
-        "提示：$badge 容易被电脑系统或浏览器优先拦截，投屏时可能无法生效，建议改用其他按键或鼠标侧键。"
-    } else {
-        "Note: $badge is often intercepted by the host OS or browser during casting; consider another key or mouse side button."
-    }
+    return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+        vi = "Lưu ý: $badge thường bị hệ điều hành hoặc trình duyệt chặn trước khi truyền màn hình; hãy chọn phím khác hoặc nút hông chuột.",
+        en = "Note: $badge is often intercepted by the host OS or browser during casting; consider another key or mouse side button.",
+    )
 }
 
 fun isReservedSystemShortcut(triggerType: String, code: Int, metaMask: Int): Boolean =

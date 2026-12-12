@@ -541,13 +541,15 @@ private fun RemotePeripheralsAccordionCard(
                 .fillMaxWidth()
                 .clickable(onClick = onToggleExpanded),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OpalText(
                 text = stringResource(R.string.taskbar_cc_remote_opts),
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextPrimary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -564,12 +566,14 @@ private fun RemotePeripheralsAccordionCard(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         color = OpalPalette.AccentEmerald,
+                        maxLines = 1,
                     )
                 }
                 OpalText(
                     text = stringResource(if (expanded) R.string.common_collapse else R.string.common_expand),
                     fontSize = 10.5.sp,
                     color = OpalPalette.TextSecondary,
+                    maxLines = 1,
                 )
             }
         }

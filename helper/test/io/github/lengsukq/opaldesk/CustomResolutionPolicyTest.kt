@@ -57,7 +57,7 @@ class CustomResolutionPolicyTest {
         assertEquals("21:9", CustomResolutionPolicy.formatAspectRatioLabel(2560, 1080))
         assertEquals("4:3", CustomResolutionPolicy.formatAspectRatioLabel(1024, 768))
         assertEquals("3:2", CustomResolutionPolicy.formatAspectRatioLabel(3000, 2000))
-        assertEquals("9:16 竖屏", CustomResolutionPolicy.formatAspectRatioLabel(1080, 1920))
+        assertEquals("9:16 Portrait", CustomResolutionPolicy.formatAspectRatioLabel(1080, 1920))
     }
 
     @Test

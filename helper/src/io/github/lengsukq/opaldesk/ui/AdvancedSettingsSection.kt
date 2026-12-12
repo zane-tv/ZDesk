@@ -38,7 +38,7 @@ import io.github.lengsukq.opaldesk.protocol.CompositorScene
 import io.github.lengsukq.opaldesk.protocol.DaemonStatus
 
 /**
- * Flat inner content for [OpalCollapsibleSectionCard] in Tab 2 ("系统设置") combining 5-slot
+ * Flat inner content for [OpalCollapsibleSectionCard] in Tab 2 ("System Settings") combining 5-slot
  * selection, auto-match, slot renaming, and layout restore / window memory policies cleanly
  * without double-nested glass cards.
  */
@@ -198,7 +198,7 @@ fun ConsoleSlotsAndLayoutContent(
 }
 
 /**
- * Advanced Settings section in Console "设置" tab:
+ * Advanced Settings section in Console "Settings" tab:
  * - 5 persistent Android-side workspace configuration slots
  * - Layout restore & exit save defaults (visual DPI tuning lives exclusively inside DeX)
  */

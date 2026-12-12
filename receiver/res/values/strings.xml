@@ -3,7 +3,7 @@
     <string name="usb_adb_forward_title">USB ADB devices (Beta)</string>
     <string name="usb_adb_forward_hint">Connect an Android sender with USB debugging enabled using an OTG cable.</string>
     <string name="usb_adb_forward_empty">No USB ADB devices. Check cable, USB host role and USB debugging.</string>
-    <string name="app_name">OpalCast</string>
+    <string name="app_name">ZDesk Cast</string>
 
     <!-- Common -->
     <string name="common_close">Close</string>
@@ -16,16 +16,17 @@
     <string name="common_on">On</string>
     <string name="common_off">Off</string>
     <string name="common_copied_fmt">Copied: %1$s</string>
-    <string name="perm_overlay_required">Please grant overlay permission to OpalCast first</string>
+    <string name="perm_overlay_required">Please grant overlay permission to ZDesk Cast first</string>
 
     <!-- Language selector -->
     <string name="home_language_label">Language</string>
-    <string name="lang_follow_system">Follow System</string>
-    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_follow_system">System</string>
+    <string name="lang_vi">Tiếng Việt</string>
+    <string name="lang_zh_cn">Chinese</string>
     <string name="lang_en">English</string>
 
     <!-- Home hero & device badges -->
-    <string name="home_join_qq_badge">QQ Group</string>
+    <string name="home_join_qq_badge">GitHub</string>
     <string name="home_subtitle">Universal Android cast receiver · 32/64-bit &amp; legacy OS ready</string>
     <string name="home_abi_64_fmt">%1$s · 64-bit</string>
     <string name="home_abi_32_fmt">%1$s · 32-bit</string>
@@ -36,17 +37,17 @@
     <string name="home_codec_badge_sw">Software Decode</string>
 
     <!-- Home banners -->
-    <string name="home_local_net_banner">Android 17 requires Local Network permission to discover nearby OpalDesk hosts</string>
+    <string name="home_local_net_banner">Android 17 requires Local Network permission to discover nearby ZDesk hosts</string>
     <string name="home_local_net_grant">Grant</string>
     <string name="home_local_net_denied_toast">Local Network permission denied; you can still connect by IP</string>
     <string name="home_floating_active_fmt">Floating window active: %1$s</string>
     <string name="home_floating_close">Close Window</string>
 
     <!-- Home discovery & USB tether -->
-    <string name="home_discover_title">Nearby OpalDesk Hosts</string>
+    <string name="home_discover_title">Nearby ZDesk Hosts</string>
     <string name="home_discover_subtitle">LAN auto-discovery · Enable Wireless Cast on host</string>
     <string name="home_discover_rescan_toast">Scanning LAN devices…</string>
-    <string name="home_discover_empty">No nearby hosts found. Open OpalDesk → Wireless Cast on the host phone on the same Wi-Fi, or enter an IP below.</string>
+    <string name="home_discover_empty">No nearby hosts found. Open ZDesk → Wireless Cast on the host phone on the same Wi-Fi, or enter an IP below.</string>
     <string name="home_peer_fingerprint_fmt"> · FP %1$s</string>
     <string name="home_usb_title">USB Direct Host (Beta)</string>
     <string name="home_usb_disclaimer">Beta feature: Compatibility varies by USB network driver and OEM policy.</string>
@@ -119,34 +120,34 @@
     <string name="home_theme_dark">Dark</string>
     <string name="home_usb_toggle_title">USB Tethering Direct Link (Beta)</string>
     <string name="home_usb_toggle_subtitle">Auto-probe USB-C tether interface for high-bitrate streaming</string>
-    <string name="home_footer_cert_fmt">OpalCast v%1$s · Key %2$s</string>
+    <string name="home_footer_cert_fmt">ZDesk Cast v%1$s · Key %2$s</string>
     <string name="home_clear_trusted">Clear Trusted</string>
     <string name="home_clear_trusted_done_fmt">Cleared %1$d trusted host(s)</string>
     <string name="home_clear_trusted_empty">No saved host authorizations</string>
 
     <!-- Home about card -->
-    <string name="home_about_title">About OpalDesk Host &amp; Open Source</string>
-    <string name="home_about_subtitle">OpalCast is the universal Android receiver for OpalDesk · MIT License</string>
-    <string name="home_about_host_title">Host Sender · OpalDesk</string>
+    <string name="home_about_title">About ZDesk Host &amp; Open Source</string>
+    <string name="home_about_subtitle">ZDesk Cast is the universal Android receiver for ZDesk · MIT License</string>
+    <string name="home_about_host_title">Host Sender · ZDesk</string>
     <string name="home_about_host_badge">Android 11–17 · Rootless-First</string>
-    <string name="home_about_host_desc">OEM-agnostic Wayland-style 120fps Liquid Glass multi-window workstation (one VirtualDisplay per window, zero vendor Freeform hacks). Install OpalDesk on your host phone and enable Wireless Cast to stream a full multi-window desktop, screen mirror, or standalone app window with keyboard, mouse, multi-touch, IME bridge, and audio/mic support.</string>
+    <string name="home_about_host_desc">OEM-agnostic Wayland-style 120fps Liquid Glass multi-window workstation (one VirtualDisplay per window, zero vendor Freeform hacks). Install ZDesk on your host phone and enable Wireless Cast to stream a full multi-window desktop, screen mirror, or standalone app window with keyboard, mouse, multi-touch, IME bridge, and audio/mic support.</string>
     <string name="home_about_host_tip">Tip: The project showcase page below includes host &amp; companion downloads.</string>
     <string name="home_about_intro_title">Project Showcase (Host Info &amp; Downloads)</string>
     <string name="home_about_intro_open">Open Page</string>
-    <string name="home_about_github_title">GitHub Repository (lengsukq/OpalDesk · MIT)</string>
+    <string name="home_about_github_title">GitHub Repository (zane-tv/ZDesk · MIT)</string>
     <string name="home_about_github_open">Open GitHub</string>
     <string name="home_about_copy_url">Copy URL</string>
-    <string name="home_about_qq_title_fmt">Community QQ Group · %1$s</string>
-    <string name="home_about_qq_subtitle">Get latest APKs, report compatibility issues, and share tips</string>
-    <string name="home_about_qq_join">Join QQ Group</string>
-    <string name="home_about_qq_copy">Copy ID</string>
-    <string name="home_about_qq_opening_fmt">Copied group %1$s, opening QQ…</string>
-    <string name="home_about_qq_copied_fmt">Copied QQ group %1$s. Open QQ to search and join</string>
-    <string name="home_about_link_label">OpalDesk Link</string>
+    <string name="home_about_qq_title_fmt">GitHub Community · %1$s</string>
+    <string name="home_about_qq_subtitle">Get latest APKs, report compatibility issues, and share tips on GitHub</string>
+    <string name="home_about_qq_join">Open GitHub</string>
+    <string name="home_about_qq_copy">Copy Repo</string>
+    <string name="home_about_qq_opening_fmt">Copied %1$s, opening GitHub…</string>
+    <string name="home_about_qq_copied_fmt">Copied %1$s. Open GitHub in your browser</string>
+    <string name="home_about_link_label">ZDesk Link</string>
     <string name="home_about_no_browser_toast">No browser found; link copied to clipboard</string>
 
     <!-- Viewer activity -->
-    <string name="viewer_toolbar_handle">OpalCast · Toolbar</string>
+    <string name="viewer_toolbar_handle">ZDesk Cast · Toolbar</string>
     <string name="viewer_chip_to_mirror">Mirror</string>
     <string name="viewer_chip_to_desktop">Desktop</string>
     <string name="viewer_chip_float_window">Float</string>
@@ -194,7 +195,7 @@
     <string name="float_desc_hide_keyboard">Hide Keyboard</string>
     <string name="float_bubble_mirror_char">M</string>
     <string name="float_bubble_app_fallback_char">F</string>
-    <string name="float_notif_channel_name">OpalCast Floating Window</string>
+    <string name="float_notif_channel_name">ZDesk Cast Floating Window</string>
     <string name="float_notif_channel_desc">Floating window and screen mirror channel</string>
     <string name="float_notif_title_mirror_fmt">Floating Mirror · %1$s</string>
     <string name="float_notif_title_app_fmt">Floating App · %1$s</string>
@@ -235,7 +236,7 @@
     <string name="mic_err_start_fmt">Failed to start microphone: %1$s</string>
     <string name="mic_err_read_fmt">Microphone capture error (err=%1$d)</string>
     <string name="home_ipv6_scan_qr">Scan IPv6 pairing QR</string>
-    <string name="home_ipv6_scan_hint">Point the camera at the OpalDesk IPv6 pairing QR.</string>
+    <string name="home_ipv6_scan_hint">Point the camera at the ZDesk IPv6 pairing QR.</string>
     <string name="home_ipv6_camera_error">Camera unavailable. Allow camera access and try again.</string>
     <string name="workspace_device_search">Search devices</string>
     <string name="workspace_no_matches">No matching devices</string>
@@ -260,4 +261,30 @@
     <string name="workspace_connection_category">Connection</string>
     <string name="workspace_security_category">Security</string>
     <string name="workspace_no_settings">No matching settings</string>
+
+    <!-- Navigation, Settings Sections & In-App Updates -->
+    <string name="nav_discover">Discover</string>
+    <string name="nav_settings">Settings</string>
+    <string name="settings_section_video">Video &amp; Decoding</string>
+    <string name="settings_video_bitrate_fmt">Video bitrate (Current: %1$s)</string>
+    <string name="settings_section_appearance">Appearance &amp; Language</string>
+    <string name="update_check_btn">Check for updates</string>
+    <string name="update_install_cached_btn">Install cached</string>
+    <string name="update_checking_body">Checking for new releases…</string>
+    <string name="update_up_to_date_title">Up to date</string>
+    <string name="update_up_to_date_body_fmt">You are on the latest stable release (%1$s)</string>
+    <string name="update_check_failed_title">Check failed</string>
+    <string name="update_network_error">Network error</string>
+    <string name="update_available_title_fmt">Update %1$s</string>
+    <string name="update_download_install_btn">Download &amp; Install</string>
+    <string name="update_downloading_title_fmt">Downloading %1$s</string>
+    <string name="update_cancel_download_btn">Cancel download</string>
+    <string name="update_download_failed_title">Download or verification failed</string>
+    <string name="update_verification_failed">Verification failed</string>
+    <string name="update_allow_install_title">Allow update installation</string>
+    <string name="update_allow_install_body">Allow installs from this app in system settings, then return and select Install cached.</string>
+    <string name="update_open_settings_btn">Open settings</string>
+    <string name="update_cannot_open_installer_title">Cannot open installer</string>
+    <string name="update_software_title">Software update</string>
+    <string name="update_no_cached_body">No valid downloaded update.</string>
 </resources>

@@ -44,7 +44,7 @@ public struct SettingsView: View {
             OpalSettingsContentView(model: model, isEmbeddedInHub: false)
                 .padding(OpalSpacing.xl)
         }
-        .frame(width: 680, height: 600)
+        .frame(width: 720, height: 620)
         .background(OpalAmbientBackdrop(intensity: 0.72, accent: OpalFluidPalette.brandIndigo))
         .environment(\.opalAccent, OpalFluidPalette.brandIndigo)
     }
@@ -235,7 +235,7 @@ struct OpalSettingsContentView: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .frame(width: 132)
+                .frame(width: 176)
             }
 
             OpalSettingsRow(

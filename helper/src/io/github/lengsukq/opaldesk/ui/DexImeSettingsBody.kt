@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lengsukq.opaldesk.BridgeClient
 import io.github.lengsukq.opaldesk.ime.ImeEditorSnapshot
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.DexImeRuntimeState
 
@@ -83,7 +84,10 @@ internal fun DexImeSettingsBody(
                         muteHostOnCast,
                         hardKbdMode,
                         autoBridgeOnCast,
-                        "已切换输入法显示位置：${DexImeCatalog.displayModeTitle(nextMode)}",
+                        OpalLocalePolicy.pick(
+                            vi = "Đã đổi vị trí bộ gõ: ${DexImeCatalog.displayModeTitle(nextMode)}",
+                            en = "Keyboard display location: ${DexImeCatalog.displayModeTitle(nextMode)}",
+                        ),
                     )
                 },
             )
@@ -135,7 +139,7 @@ private fun LiveDaemonImeStatusCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             OpalText(
-                text = "当前输入法：$activeLabel",
+                text = OpalLocalePolicy.pick(vi = "Bộ gõ hiện tại: $activeLabel", en = "Active IME: $activeLabel"),
                 fontSize = if (compact) 11.5.sp else 12.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextPrimary,
@@ -154,23 +158,55 @@ private fun LiveDaemonImeStatusCard(
         }
         val lockSummary = when {
             imeState.yieldedToDisplay0 ->
-                "当前在手机主屏输入，已临时让回原手机输入法（点回 DeX 窗口自动接管）"
-            imeState.bridgeImeActive && bridgeEditor.inputActive && bridgeEditor.acceptingText ->
-                "内置投屏直输通道运行中 · 已绑定输入框 (${bridgeEditor.packageName.ifEmpty { "窗口" }})"
+                OpalLocalePolicy.pick(
+                    vi = "Đang gõ trên màn hình máy, đã tạm trả lại bộ gõ gốc (chạm lại cửa sổ ZDesk để tự tiếp quản)",
+                    en = "Typing on phone screen; temporarily yielded to phone IME (tap a ZDesk window to resume)",
+                )
+            imeState.bridgeImeActive && bridgeEditor.inputActive && bridgeEditor.acceptingText -> {
+                val targetPkg = bridgeEditor.packageName.ifEmpty {
+                    OpalLocalePolicy.pick(vi = "Cửa sổ", en = "Window")
+                }
+                OpalLocalePolicy.pick(
+                    vi = "Kênh nhập trực tiếp đang hoạt động · Đã gắn ô nhập ($targetPkg)",
+                    en = "Direct input bridge active · Attached to editor ($targetPkg)",
+                )
+            }
             imeState.bridgeImeActive ->
-                "内置投屏直输通道已生效 · 本机零弹窗，直输不污染剪贴板（退出自动恢复）"
+                OpalLocalePolicy.pick(
+                    vi = "Kênh nhập trực tiếp đã bật · Không hiện bàn phím ảo cục bộ, không ghi đè khay nhớ tạm",
+                    en = "Direct input bridge active · Zero local popup, clipboard untouched (auto-restores on exit)",
+                )
             imeState.imeLockApplied &&
                 imeState.effectiveWindowImePolicy == BridgeProtocol.DisplayImePolicy.LOCAL ->
-                "已锁定 $activeLabel · 将在当前桌面 / 投屏画面内弹出（退出自动恢复）"
+                OpalLocalePolicy.pick(
+                    vi = "Đã khóa $activeLabel · Hiện ngay trong cửa sổ / màn hình phát (tự khôi phục khi thoát)",
+                    en = "Locked to $activeLabel · Opens in desktop / cast window (auto-restores on exit)",
+                )
             imeState.imeLockApplied ->
-                "已锁定 $activeLabel · 当前回退至手机主屏显示（退出自动恢复原输入法）"
+                OpalLocalePolicy.pick(
+                    vi = "Đã khóa $activeLabel · Đang hiện trên màn hình máy (tự khôi phục khi thoát)",
+                    en = "Locked to $activeLabel · Routed to phone screen (auto-restores on exit)",
+                )
             lockedImeId.isNotBlank() && !imeState.dexSessionActive ->
-                "已预约锁定 · 进入 DeX 或投屏后自动切换"
+                OpalLocalePolicy.pick(
+                    vi = "Đã đặt lịch khóa · Tự chuyển khi vào Bàn làm việc hoặc phát màn hình",
+                    en = "Lock scheduled · Switches automatically when entering ZDesk or casting",
+                )
             lockedImeId.isNotBlank() && imeState.dexSessionActive ->
-                "锁定未生效（请确认所选输入法已在系统启用）"
-            else -> "当前保持用户系统默认输入法（底层跨屏焦点防抢占已生效）"
+                OpalLocalePolicy.pick(
+                    vi = "Khóa chưa có hiệu lực (hãy kiểm tra bộ gõ đã bật trong hệ thống chưa)",
+                    en = "Lock inactive (verify the selected IME is enabled in system settings)",
+                )
+            else -> OpalLocalePolicy.pick(
+                vi = "Đang dùng bộ gõ mặc định hệ thống (đã bật chống cướp tiêu điểm liên màn hình)",
+                en = "Using system default IME (cross-display focus guard active)",
+            )
         }
-        val kbdNote = if (imeState.physicalKeyboardDetected) " · 已检测到实体/磁吸键盘" else ""
+        val kbdNote = if (imeState.physicalKeyboardDetected) {
+            OpalLocalePolicy.pick(vi = " · Đã phát hiện bàn phím cứng", en = " · Hardware keyboard detected")
+        } else {
+            ""
+        }
         OpalText(
             text = "$lockSummary$kbdNote",
             fontSize = if (compact) 10.sp else 11.sp,
@@ -196,7 +232,7 @@ private fun ImeDisplayLocationCard(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         OpalText(
-            text = "输入法显示位置",
+            text = OpalLocalePolicy.pick(vi = "Vị trí hiện bộ gõ", en = "Keyboard Display Location"),
             fontSize = if (compact) 11.5.sp else 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             color = OpalPalette.TextPrimary,
@@ -247,20 +283,23 @@ private fun LockedImeSelectorCard(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 OpalText(
-                    text = "输入法模式（自动 / 锁定）",
+                    text = OpalLocalePolicy.pick(vi = "Chế độ bộ gõ (Tự động / Khóa)", en = "IME Mode (Auto / Locked)"),
                     fontSize = if (compact) 11.5.sp else 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextPrimary,
                 )
                 OpalText(
-                    text = "自动：投屏用对端输入法，本机 DeX 与外接屏直调本机输入法（优先推荐微信输入法）",
+                    text = OpalLocalePolicy.pick(
+                        vi = "Tự động: dùng bộ gõ máy nhận khi phát, dùng bộ gõ cục bộ trên Bàn làm việc & màn hình rời",
+                        en = "Auto: receiver IME while casting, local IME on ZDesk & external displays",
+                    ),
                     fontSize = if (compact) 9.8.sp else 10.8.sp,
                     color = OpalPalette.TextMuted,
                 )
             }
             Spacer(Modifier.width(6.dp))
             OpalButton(
-                label = "系统键盘",
+                label = OpalLocalePolicy.pick(vi = "Bàn phím hệ thống", en = "System Keyboards"),
                 compact = true,
                 filled = false,
                 accent = OpalPalette.AccentBlue,
@@ -269,20 +308,31 @@ private fun LockedImeSelectorCard(
         }
 
         ImeRadioOptionRow(
-            title = "自动（推荐）",
-            subtitle = "投屏用对端输入法 · 本机 DeX 与外屏直调本机能力",
+            title = OpalLocalePolicy.pick(vi = "Tự động (Khuyên dùng)", en = "Auto (Recommended)"),
+            subtitle = OpalLocalePolicy.pick(
+                vi = "Dùng bộ gõ máy nhận khi phát · Dùng bộ gõ cục bộ trên Bàn làm việc & màn hình rời",
+                en = "Receiver IME on cast · Local IME on ZDesk & external display",
+            ),
             selected = lockedImeId.isBlank(),
             isSystemCurrent = false,
             isBuiltInBridge = false,
             isRecommended = true,
             disabledWarning = false,
             compact = compact,
-            onClick = { onSelectLockedIme("", "已切换为自动输入法模式") },
+            onClick = {
+                onSelectLockedIme(
+                    "",
+                    OpalLocalePolicy.pick(vi = "Đã chuyển sang chế độ bộ gõ tự động", en = "Switched to Auto IME mode"),
+                )
+            },
         )
 
         if (options.isEmpty()) {
             OpalText(
-                text = "暂未读取到已启用的系统输入法，可点击右上角「系统键盘」检查或刷新",
+                text = OpalLocalePolicy.pick(
+                    vi = "Chưa thấy bộ gõ hệ thống nào được bật; chạm \"Bàn phím hệ thống\" ở góc trên phải để kiểm tra",
+                    en = "No enabled system IMEs found; tap \"System Keyboards\" above to check or refresh",
+                ),
                 fontSize = 10.5.sp,
                 color = OpalPalette.TextMuted,
                 modifier = Modifier.padding(vertical = 4.dp),
@@ -300,7 +350,13 @@ private fun LockedImeSelectorCard(
                     disabledWarning = !opt.enabledInSystem,
                     compact = compact,
                     onClick = {
-                        onSelectLockedIme(opt.id, "已锁定输入法：${opt.label}（退出自动恢复）")
+                        onSelectLockedIme(
+                            opt.id,
+                            OpalLocalePolicy.pick(
+                                vi = "Đã khóa bộ gõ: ${opt.label} (tự khôi phục khi thoát)",
+                                en = "Locked IME: ${opt.label} (auto-restores on exit)",
+                            ),
+                        )
                     },
                 )
             }
@@ -350,16 +406,16 @@ private fun ImeRadioOptionRow(
                     maxLines = 1,
                 )
                 if (isRecommended) {
-                    ImeTagChip("推荐", OpalPalette.AccentEmerald)
+                    ImeTagChip(OpalLocalePolicy.pick(vi = "Gợi ý", en = "Rec"), OpalPalette.AccentEmerald)
                 }
                 if (isBuiltInBridge) {
-                    ImeTagChip("投屏通道", OpalPalette.AccentCyan)
+                    ImeTagChip(OpalLocalePolicy.pick(vi = "Kênh phát", en = "Bridge"), OpalPalette.AccentCyan)
                 }
                 if (isSystemCurrent) {
-                    ImeTagChip("当前", OpalPalette.AccentEmerald, bgAlpha = 0.14f)
+                    ImeTagChip(OpalLocalePolicy.pick(vi = "Hiện tại", en = "Active"), OpalPalette.AccentEmerald, bgAlpha = 0.14f)
                 }
                 if (disabledWarning) {
-                    ImeTagChip("未启用", OpalPalette.AccentAmber)
+                    ImeTagChip(OpalLocalePolicy.pick(vi = "Chưa bật", en = "Disabled"), OpalPalette.AccentAmber)
                 }
             }
             OpalText(
@@ -428,9 +484,9 @@ internal fun applyDexImeConfig(
         autoBridgeImeOnCast = autoBridgeOnCast,
     ) { ok, _ ->
         val msg = when {
-            !connected -> "已保存配置，激活守护服务后自动生效"
+            !connected -> OpalLocalePolicy.pick(ctx, vi = "Đã lưu cấu hình, sẽ tự áp dụng khi kích hoạt dịch vụ nền", en = "Saved; applies automatically once the daemon is active")
             ok -> successMessage
-            else -> "配置已保存，但同步守护服务失败，请稍后重试"
+            else -> OpalLocalePolicy.pick(ctx, vi = "Đã lưu nhưng đồng bộ dịch vụ nền thất bại, vui lòng thử lại", en = "Saved, but failed to sync with daemon; please retry")
         }
         Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
     }
@@ -442,6 +498,6 @@ internal fun openSystemImeSettingsFallback(ctx: Context) {
             Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     } catch (_: Throwable) {
-        Toast.makeText(ctx, "无法打开系统输入法设置", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, OpalLocalePolicy.pick(ctx, vi = "Không thể mở cài đặt bộ gõ hệ thống", en = "Unable to open system keyboard settings"), Toast.LENGTH_SHORT).show()
     }
 }

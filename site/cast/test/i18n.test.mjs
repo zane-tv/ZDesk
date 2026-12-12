@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import enDict from '../js/locales/en.js';
-import zhCnDict from '../js/locales/zh-CN.js';
+import viDict from '../js/locales/vi.js';
 import {
   LANG_EN,
   LANG_SYSTEM,
-  LANG_ZH_CN,
+  LANG_VI,
   normalizeLanguagePref,
   resolveLocale,
   formatMessage,
@@ -23,33 +23,30 @@ test('normalizeLanguagePref sanitizes explicit and invalid inputs deterministica
   assert.equal(normalizeLanguagePref(null), LANG_SYSTEM);
   assert.equal(normalizeLanguagePref('system'), LANG_SYSTEM);
   assert.equal(normalizeLanguagePref('fr-FR'), LANG_SYSTEM);
+  assert.equal(normalizeLanguagePref('zh-CN'), LANG_SYSTEM);
 
-  assert.equal(normalizeLanguagePref('zh'), LANG_ZH_CN);
-  assert.equal(normalizeLanguagePref('zh-CN'), LANG_ZH_CN);
-  assert.equal(normalizeLanguagePref('zh_cn'), LANG_ZH_CN);
-  assert.equal(normalizeLanguagePref('zh-Hans'), LANG_ZH_CN);
-  assert.equal(normalizeLanguagePref('zh-Hans-CN'), LANG_ZH_CN);
+  assert.equal(normalizeLanguagePref('vi'), LANG_VI);
+  assert.equal(normalizeLanguagePref('vi-VN'), LANG_VI);
+  assert.equal(normalizeLanguagePref('vi_vn'), LANG_VI);
+  assert.equal(normalizeLanguagePref('VI-vn'), LANG_VI);
 
   assert.equal(normalizeLanguagePref('en'), LANG_EN);
   assert.equal(normalizeLanguagePref('EN-US'), LANG_EN);
   assert.equal(normalizeLanguagePref('en_GB'), LANG_EN);
 });
 
-test('resolveLocale follows I18N_SPEC.md policy for system and manual overrides', () => {
+test('resolveLocale resolves system and manual overrides for English and Vietnamese', () => {
   // Explicit overrides ignore system languages
-  assert.equal(resolveLocale('zh-CN', ['en-US']), LANG_ZH_CN);
-  assert.equal(resolveLocale('en', ['zh-CN']), LANG_EN);
+  assert.equal(resolveLocale('vi', ['en-US']), LANG_VI);
+  assert.equal(resolveLocale('en', ['vi-VN']), LANG_EN);
 
-  // System mode: any zh* tag resolves to zh-CN
-  assert.equal(resolveLocale('system', ['zh-CN']), LANG_ZH_CN);
-  assert.equal(resolveLocale('system', ['zh-Hans']), LANG_ZH_CN);
-  assert.equal(resolveLocale('system', ['zh-SG']), LANG_ZH_CN);
-  assert.equal(resolveLocale('system', ['zh-TW']), LANG_ZH_CN);
-  assert.equal(resolveLocale('system', ['zh-HK']), LANG_ZH_CN);
-  assert.equal(resolveLocale('system', ['zh_CN']), LANG_ZH_CN);
-  assert.equal(resolveLocale('system', ['en-US', 'zh-CN']), LANG_ZH_CN);
+  // System mode: any vi* tag resolves to vi
+  assert.equal(resolveLocale('system', ['vi']), LANG_VI);
+  assert.equal(resolveLocale('system', ['vi-VN']), LANG_VI);
+  assert.equal(resolveLocale('system', ['vi_VN']), LANG_VI);
+  assert.equal(resolveLocale('system', ['en-US', 'vi-VN']), LANG_VI);
 
-  // System mode: non-Chinese or empty resolves to en
+  // System mode: non-Vietnamese or empty resolves to en
   assert.equal(resolveLocale('system', ['en-US']), LANG_EN);
   assert.equal(resolveLocale('system', ['ja-JP']), LANG_EN);
   assert.equal(resolveLocale('system', ['de-DE', 'fr-FR']), LANG_EN);
@@ -62,7 +59,7 @@ test('formatMessage interpolates named placeholders and preserves missing keys',
   assert.equal(formatMessage('Plain text', null), 'Plain text');
 });
 
-test('t translates keys, falls back to key if unknown, and notifies listeners on locale change', () => {
+test('t translates keys in English and Vietnamese, falls back to key if unknown, and notifies listeners', () => {
   const events = [];
   const unsub = onLocaleChange((locale, pref) => events.push({ locale, pref }));
 
@@ -72,45 +69,55 @@ test('t translates keys, falls back to key if unknown, and notifies listeners on
   assert.equal(t('tabs.cast'), 'Wireless / USB Cast');
   assert.equal(t('nonexistent.key.xyz'), 'nonexistent.key.xyz');
 
-  setLanguagePref('zh-CN', { persist: false });
-  assert.equal(getLanguagePref(), LANG_ZH_CN);
-  assert.equal(getActiveLocale(), LANG_ZH_CN);
-  assert.equal(t('tabs.cast'), '无线 / USB 投屏');
-  assert.equal(t('cast.connectedToast', { name: 'Xiaomi 15' }), '已连接到 Xiaomi 15');
+  setLanguagePref('vi', { persist: false });
+  assert.equal(getLanguagePref(), LANG_VI);
+  assert.equal(getActiveLocale(), LANG_VI);
+  assert.equal(t('tabs.cast'), 'Truyền không dây / USB');
+  assert.equal(t('cast.connectedToast', { name: 'OPPO Find X5 Pro' }), 'Đã kết nối tới OPPO Find X5 Pro');
 
   assert.equal(events.length >= 1, true);
-  assert.deepEqual(events[events.length - 1], { locale: LANG_ZH_CN, pref: LANG_ZH_CN });
+  assert.deepEqual(events[events.length - 1], { locale: LANG_VI, pref: LANG_VI });
   unsub();
 
-  // Reset to system default
+  // Reset to English default for downstream tests
   setLanguagePref('system', { persist: false, systemLanguages: ['en-US'] });
   assert.equal(getActiveLocale(), LANG_EN);
 });
 
-test('getSmsRejectTemplates returns localized non-empty templates', () => {
+test('getSmsRejectTemplates returns localized non-empty templates for en and vi', () => {
   const enTemplates = getSmsRejectTemplates('en');
-  const zhTemplates = getSmsRejectTemplates('zh-CN');
+  const viTemplates = getSmsRejectTemplates('vi');
   assert.equal(enTemplates.length, 3);
-  assert.equal(zhTemplates.length, 3);
-  assert.notEqual(enTemplates[0], zhTemplates[0]);
+  assert.equal(viTemplates.length, 3);
+  assert.notEqual(enTemplates[0], viTemplates[0]);
 });
 
-test('en.js and zh-CN.js have 100% key parity and non-empty string values', () => {
+test('en.js and vi.js have 100% key parity, placeholder parity, non-empty values, and zero CJK', () => {
   const enKeys = Object.keys(enDict).sort();
-  const zhKeys = Object.keys(zhCnDict).sort();
+  const viKeys = Object.keys(viDict).sort();
 
-  const missingInZh = enKeys.filter((k) => !Object.prototype.hasOwnProperty.call(zhCnDict, k));
-  const missingInEn = zhKeys.filter((k) => !Object.prototype.hasOwnProperty.call(enDict, k));
+  const missingInVi = enKeys.filter((k) => !Object.prototype.hasOwnProperty.call(viDict, k));
+  const missingInEn = viKeys.filter((k) => !Object.prototype.hasOwnProperty.call(enDict, k));
 
-  assert.deepEqual(missingInZh, [], `Keys missing in zh-CN.js: ${missingInZh.join(', ')}`);
+  assert.deepEqual(missingInVi, [], `Keys missing in vi.js: ${missingInVi.join(', ')}`);
   assert.deepEqual(missingInEn, [], `Keys missing in en.js: ${missingInEn.join(', ')}`);
-  assert.equal(enKeys.length, zhKeys.length);
+  assert.equal(enKeys.length, viKeys.length);
   assert.ok(enKeys.length > 200, 'Expected comprehensive locale dictionary');
+
+  const cjkRe = /[\u4e00-\u9fff]/;
+  const placeholderSet = (str) => [...new Set((str.match(/\{[a-zA-Z0-9_]+\}/g) || []))].sort();
 
   for (const key of enKeys) {
     assert.equal(typeof enDict[key], 'string', `en.js[${key}] must be string`);
-    assert.equal(typeof zhCnDict[key], 'string', `zh-CN.js[${key}] must be string`);
+    assert.equal(typeof viDict[key], 'string', `vi.js[${key}] must be string`);
     assert.ok(enDict[key].trim().length > 0, `en.js[${key}] must be non-empty`);
-    assert.ok(zhCnDict[key].trim().length > 0, `zh-CN.js[${key}] must be non-empty`);
+    assert.ok(viDict[key].trim().length > 0, `vi.js[${key}] must be non-empty`);
+    assert.equal(cjkRe.test(enDict[key]), false, `Unexpected CJK in en.js[${key}]`);
+    assert.equal(cjkRe.test(viDict[key]), false, `Unexpected CJK in vi.js[${key}]`);
+    assert.deepEqual(
+      placeholderSet(viDict[key]),
+      placeholderSet(enDict[key]),
+      `Placeholder mismatch for key ${key}`
+    );
   }
 });

@@ -8,7 +8,7 @@ import android.os.Looper
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 
 /**
- * Handles one-tap host consent actions ("永久允许" / "仅本次允许" / "拒绝") dispatched from
+ * Handles one-tap host consent actions (Always allow / Allow once / Reject) dispatched from
  * the high-priority wireless pairing heads-up notification.
  */
 class PairingActionReceiver : BroadcastReceiver() {

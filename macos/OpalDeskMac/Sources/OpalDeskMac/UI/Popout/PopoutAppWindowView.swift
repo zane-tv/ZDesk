@@ -397,7 +397,7 @@ public struct PopoutAppWindowView: View {
                     .foregroundStyle(.secondary)
             }
             Slider(value: $controller.windowOpacity, in: DisplayPresets.popoutOpacityRange, step: Self.opacityStep)
-                .frame(width: 176)
+                .frame(width: 210)
                 .onChange(of: controller.windowOpacity) { _, newValue in
                     controller.setWindowOpacity(newValue)
                 }

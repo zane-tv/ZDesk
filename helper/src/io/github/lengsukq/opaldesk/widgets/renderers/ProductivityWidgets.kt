@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalGlyphIcon
@@ -78,15 +80,15 @@ import kotlin.math.abs
 
 private data class NoteTintOption(
     val accent: Color,
-    val labelZh: String,
+    val labelVi: String,
     val labelEn: String,
 )
 
 private val NOTE_TINT_OPTIONS = listOf(
-    NoteTintOption(Color(0xFFF59E0B), "暖琥珀", "Amber"),
-    NoteTintOption(Color(0xFF06B6D4), "冰青", "Cyan"),
-    NoteTintOption(Color(0xFFEC4899), "樱粉", "Sakura"),
-    NoteTintOption(Color(0xFF10B981), "薄荷", "Mint"),
+    NoteTintOption(Color(0xFFF59E0B), "Hổ phách", "Amber"),
+    NoteTintOption(Color(0xFF06B6D4), "Xanh ngọc", "Cyan"),
+    NoteTintOption(Color(0xFFEC4899), "Hồng phấn", "Sakura"),
+    NoteTintOption(Color(0xFF10B981), "Bạc hà", "Mint"),
 )
 
 @Composable
@@ -97,6 +99,8 @@ fun QuickNotesWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val hostView = LocalView.current
     val decoded = remember(instance.id, instance.configJson) {
@@ -170,7 +174,7 @@ fun QuickNotesWidgetContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 WidgetGlassBadge(
-                    text = instance.options().optString("customTitle").ifBlank { if (isZh) "速记便签" else "Quick Note" },
+                    text = instance.options().optString("customTitle").ifBlank { tr("Ghi chú nhanh", "Quick Note") },
                     accent = accent,
                     dotColor = accent,
                 )
@@ -223,7 +227,7 @@ fun QuickNotesWidgetContent(
             ) {
                 if (noteText.isEmpty()) {
                     OpalText(
-                        text = if (isZh) "记录灵感、临时片段或剪贴内容…" else "Jot down a quick note or snippet…",
+                        text = tr("Ghi lại ý tưởng, ghi chú hoặc nội dung bộ nhớ tạm…", "Jot down a quick note or snippet…"),
                         color = colors.textMuted,
                         fontSize = 12.5.sp,
                         maxLines = 2,
@@ -268,7 +272,7 @@ fun QuickNotesWidgetContent(
                         }
                     },
                     label = if (showLabels) {
-                        if (copiedFeedback) (if (isZh) "已复制" else "Copied") else (if (isZh) "复制" else "Copy")
+                        if (copiedFeedback) tr("Đã chép", "Copied") else tr("Sao chép", "Copy")
                     } else {
                         null
                     },
@@ -277,7 +281,7 @@ fun QuickNotesWidgetContent(
                     circular = !showLabels,
                     size = 28.dp,
                     enabled = noteText.isNotEmpty(),
-                    contentDescription = if (isZh) "复制" else "Copy",
+                    contentDescription = tr("Sao chép", "Copy"),
                     icon = { tint ->
                         WidgetGlyphIcon(
                             glyph = if (copiedFeedback) WidgetGlyph.CHECK else WidgetGlyph.COPY,
@@ -295,11 +299,11 @@ fun QuickNotesWidgetContent(
                             persistNow(updated, tintIndex)
                         }
                     },
-                    label = if (showLabels) (if (isZh) "粘贴" else "Paste") else null,
+                    label = if (showLabels) tr("Dán", "Paste") else null,
                     accent = accent,
                     circular = !showLabels,
                     size = 28.dp,
-                    contentDescription = if (isZh) "粘贴剪贴板" else "Paste Clipboard",
+                    contentDescription = tr("Dán từ bộ nhớ tạm", "Paste Clipboard"),
                     icon = { tint -> WidgetGlyphIcon(WidgetGlyph.PASTE, tint, 12.5.dp) },
                 )
                 Spacer(Modifier.weight(1f))
@@ -308,12 +312,12 @@ fun QuickNotesWidgetContent(
                         noteText = ""
                         persistNow("", tintIndex)
                     },
-                    label = if (showLabels) (if (isZh) "清空" else "Clear") else null,
+                    label = if (showLabels) tr("Xóa", "Clear") else null,
                     accent = colors.accentDanger,
                     circular = !showLabels,
                     size = 28.dp,
                     enabled = noteText.isNotEmpty(),
-                    contentDescription = if (isZh) "清空" else "Clear",
+                    contentDescription = tr("Xóa", "Clear"),
                     icon = { tint -> WidgetGlyphIcon(WidgetGlyph.TRASH, tint, 12.5.dp) },
                 )
             }
@@ -343,6 +347,8 @@ fun AppGroupLauncherWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val columns = when (sizeClass) {
         WidgetSizeClass.COMPACT -> 3
@@ -369,8 +375,8 @@ fun AppGroupLauncherWidgetContent(
         )
         if (visibleApps.isEmpty()) {
             WidgetEmptyState(
-                title = if (isZh) "暂无常用应用" else "No Pinned Apps",
-                subtitle = if (isZh) "添加常用应用即可一键启动或分屏" else "Pin favorite apps for quick launch",
+                title = tr("Chưa có ứng dụng ghim", "No Pinned Apps"),
+                subtitle = tr("Thêm ứng dụng hay dùng để mở nhanh hoặc chia đôi màn hình", "Pin favorite apps for quick launch"),
                 accent = colors.accentBlue,
                 icon = { tint -> OpalGlyphIcon(ChromeGlyph.APPS_GRID, tint = tint, size = 16.dp) },
             )
@@ -386,7 +392,7 @@ fun AppGroupLauncherWidgetContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         WidgetGlassBadge(
-                            text = config.optString("groupName").ifBlank { if (isZh) "常用应用" else "Quick Launch" },
+                            text = config.optString("groupName").ifBlank { tr("Mở nhanh", "Quick Launch") },
                             accent = colors.accentBlue,
                             leadingIcon = { tint -> OpalGlyphIcon(ChromeGlyph.APPS_GRID, tint = tint, size = 11.dp) },
                         )
@@ -395,7 +401,7 @@ fun AppGroupLauncherWidgetContent(
                                 onClick = {
                                     callbacks.onSplitLaunchApps(configuredApps[0].packageName, configuredApps[1].packageName)
                                 },
-                                label = if (isZh) "一键左右分屏" else "Split Screen",
+                                label = tr("Chia đôi màn hình", "Split Screen"),
                                 accent = colors.accentCyan,
                                 active = true,
                                 circular = false,
@@ -539,6 +545,8 @@ fun TodoChecklistWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val hostView = LocalView.current
     val decoded = remember(instance.id, instance.configJson) {
@@ -621,14 +629,14 @@ fun TodoChecklistWidgetContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 WidgetGlassBadge(
-                    text = todoConfig.optString("customTitle").ifBlank { if (isZh) "待办" else "Tasks" } + " $doneCount/$totalCount",
+                    text = todoConfig.optString("customTitle").ifBlank { tr("Việc cần làm", "Tasks") } + " $doneCount/$totalCount",
                     accent = progressAccent,
                     dotColor = progressAccent,
                 )
                 if (doneCount > 0) {
                     WidgetGlassActionButton(
                         onClick = { updateItems(items.filterNot { it.done }) },
-                        label = if (isZh) "清理已完成" else "Clear Done",
+                        label = tr("Xóa mục đã xong", "Clear Done"),
                         accent = colors.accentEmerald,
                         circular = false,
                         size = 26.dp,
@@ -640,8 +648,8 @@ fun TodoChecklistWidgetContent(
             if (visibleItems.isEmpty()) {
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     WidgetEmptyState(
-                        title = if (isZh) "暂无待办事项" else "No Tasks Yet",
-                        subtitle = if (isZh) "在下方输入并点击 + 快速添加" else "Add a task below to get started",
+                        title = tr("Chưa có việc cần làm", "No Tasks Yet"),
+                        subtitle = tr("Nhập bên dưới và chạm + để thêm nhanh", "Add a task below to get started"),
                         accent = colors.accentBlue,
                         icon = { tint -> WidgetGlyphIcon(WidgetGlyph.CHECK, tint, 16.dp) },
                     )
@@ -668,7 +676,7 @@ fun TodoChecklistWidgetContent(
             if (draftDue > 0L) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     OpalText(formatWidgetDeadline(draftDue, isZh), color = if (draftDue <= nowMs) colors.accentAmber else colors.accentBlue, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f).clickable { showDraftPicker = true })
-                    OpalText(if (isZh) "移除时间" else "Remove", color = colors.textSecondary, fontSize = 10.sp, modifier = Modifier.clickable { draftDue = 0L })
+                    OpalText(tr("Xóa giờ", "Remove"), color = colors.textSecondary, fontSize = 10.sp, modifier = Modifier.clickable { draftDue = 0L })
                 }
             }
             // Bottom quick-add input bar
@@ -689,7 +697,7 @@ fun TodoChecklistWidgetContent(
                 ) {
                     if (draftText.isEmpty()) {
                         OpalText(
-                            text = if (isZh) "添加待办事项…" else "Add a task…",
+                            text = tr("Thêm việc cần làm…", "Add a task…"),
                             color = colors.textMuted,
                             fontSize = 12.sp,
                             maxLines = 1,
@@ -729,7 +737,7 @@ fun TodoChecklistWidgetContent(
                     active = draftDue > 0L,
                     circular = false,
                     size = 32.dp,
-                    contentDescription = if (isZh) "选择截止日期和时间" else "Choose deadline",
+                    contentDescription = tr("Chọn hạn hoàn thành", "Choose deadline"),
                     icon = { tint -> WidgetGlyphIcon(WidgetGlyph.CLOCK, tint, 15.dp) },
                 )
                 WidgetGlassActionButton(
@@ -739,7 +747,7 @@ fun TodoChecklistWidgetContent(
                     circular = false,
                     size = 32.dp,
                     enabled = draftText.isNotBlank(),
-                    contentDescription = if (isZh) "添加待办" else "Add Task",
+                    contentDescription = tr("Thêm việc", "Add Task"),
                     modifier = Modifier.width(34.dp),
                     icon = { tint -> WidgetGlyphIcon(WidgetGlyph.PLUS, tint, 14.dp) },
                 )
@@ -757,6 +765,8 @@ fun TodoChecklistWidgetContent(
 
 @Composable
 private fun TodoTaskEditor(widgetId: String, item: TodoItemConfig, isZh: Boolean, onSave: (TodoItemConfig) -> Unit, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     var text by remember(item.id) { mutableStateOf(item.text) }
     var due by remember(item.id) { mutableStateOf(item.dueAtMs) }
     var picking by remember(item.id) { mutableStateOf(false) }
@@ -766,14 +776,14 @@ private fun TodoTaskEditor(widgetId: String, item: TodoItemConfig, isZh: Boolean
             OpalGlassCard(modifier = Modifier.padding(12.dp).widthIn(max = 400.dp).fillMaxWidth().heightIn(max = (maxHeight - 24.dp).coerceAtLeast(1.dp))
                 .pointerInput(Unit) { detectTapGestures {} }, cornerRadius = 18.dp, fillColor = OpalPalette.GlassPopover.copy(alpha = 1f), contentPadding = PaddingValues(14.dp)) {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OpalText(if (isZh) "编辑待办" else "Edit task", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    OpalTextInput(text, { text = it.take(500) }, if (isZh) "待办内容" else "Task title", Modifier.fillMaxWidth())
-                    OpalButton(label = if (due > 0L) formatWidgetDeadline(due, isZh) else if (isZh) "选择截止时间" else "Choose deadline",
+                    OpalText(tr("Chỉnh sửa việc", "Edit task"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    OpalTextInput(text, { text = it.take(500) }, tr("Nội dung công việc", "Task title"), Modifier.fillMaxWidth())
+                    OpalButton(label = if (due > 0L) formatWidgetDeadline(due, isZh) else tr("Chọn hạn hoàn thành", "Choose deadline"),
                         filled = false, onClick = { picking = true }, modifier = Modifier.fillMaxWidth())
-                    if (due > 0L) OpalButton(label = if (isZh) "清除截止时间" else "Remove deadline", compact = true, filled = false, onClick = { due = 0L })
+                    if (due > 0L) OpalButton(label = tr("Xóa hạn hoàn thành", "Remove deadline"), compact = true, filled = false, onClick = { due = 0L })
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OpalButton(label = if (isZh) "取消" else "Cancel", filled = false, onClick = onDismiss, modifier = Modifier.weight(1f))
-                        OpalButton(label = if (isZh) "保存" else "Save", enabled = text.isNotBlank(), onClick = {
+                        OpalButton(label = tr("Hủy", "Cancel"), filled = false, onClick = onDismiss, modifier = Modifier.weight(1f))
+                        OpalButton(label = tr("Lưu", "Save"), enabled = text.isNotBlank(), onClick = {
                             if (due != item.dueAtMs && due != 0L && due <= System.currentTimeMillis()) picking = true
                             else onSave(item.copy(text = text.trim(), dueAtMs = due))
                         }, modifier = Modifier.weight(1f))
@@ -795,6 +805,7 @@ private fun TodoRowItem(
     onToggle: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     val shape = RoundedCornerShape(12.dp)
     Row(
@@ -832,8 +843,8 @@ private fun TodoRowItem(
         )
         if (item.dueAtMs > 0L) {
             val overdue = !item.done && item.dueAtMs <= nowMs
-            OpalText((if (overdue) if (isZh) "已逾期 · " else "Overdue · " else "") + formatWidgetDeadline(item.dueAtMs, isZh), fontSize = 10.sp, maxLines = 1, color = if (overdue) colors.accentAmber else colors.textMuted)
-        } else if (!compact && !item.done) OpalText(if (isZh) "点击编辑时间" else "Tap to edit", fontSize = 10.sp, color = colors.textMuted)
+            OpalText((if (overdue) OpalLocalePolicy.pick(ctx, vi = "Quá hạn · ", en = "Overdue · ") else "") + formatWidgetDeadline(item.dueAtMs, isZh), fontSize = 10.sp, maxLines = 1, color = if (overdue) colors.accentAmber else colors.textMuted)
+        } else if (!compact && !item.done) OpalText(OpalLocalePolicy.pick(ctx, vi = "Chạm để sửa", en = "Tap to edit"), fontSize = 10.sp, color = colors.textMuted)
         }
         Box(
             modifier = Modifier.size(26.dp).clip(CircleShape).clickable(onClick = onDelete),

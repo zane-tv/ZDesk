@@ -82,7 +82,7 @@ final class WebDavConnectionStream: @unchecked Sendable {
 
     func readBodyToFile(headers: [String: String], destinationURL: URL, maxBytes: Int64) async throws {
         guard FileManager.default.createFile(atPath: destinationURL.path, contents: nil) else {
-            throw RemoteFileSystemError.ioError("无法创建 WebDAV 上传临时文件")
+            throw RemoteFileSystemError.ioError("Failed to create WebDAV upload temp file")
         }
         let handle = try FileHandle(forWritingTo: destinationURL)
         defer { try? handle.close() }
@@ -278,14 +278,14 @@ enum WebDavWireCodec {
             case .remoteError(_, let msg):
                 let lower = msg.lowercased()
                 if lower.contains("not found") || lower.contains("no such file") || lower.contains("does not exist")
-                    || lower.contains("enoent") || lower.contains("不存在")
+                    || lower.contains("enoent")
                 {
                     return (404, "Not Found")
                 }
-                if lower.contains("exists") || lower.contains("已存在") {
+                if lower.contains("exists") {
                     return (405, "Method Not Allowed")
                 }
-                if lower.contains("permission") || lower.contains("denied") || lower.contains("权限") {
+                if lower.contains("permission") || lower.contains("denied") {
                     return (403, "Forbidden")
                 }
                 return (502, "Bad Gateway")

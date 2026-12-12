@@ -16,7 +16,7 @@ public struct FeedbackQuotaSnapshot: Sendable, Equatable {
 
     public var remaining: Int { max(0, maxDaily - usedToday) }
     public var isExhausted: Bool { remaining <= 0 }
-    public var remainingLabel: String { "今日剩余 \(remaining)/\(maxDaily) 次" }
+    public var remainingLabel: String { OpalL10n.format("feedback.quota.remaining_fmt", remaining, maxDaily) }
 }
 
 public protocol FeedbackQuotaStorage: AnyObject, Sendable {
@@ -80,7 +80,9 @@ public final class UserDefaultsFeedbackQuotaStorage: FeedbackQuotaStorage, @unch
 
 public final class FeedbackRateLimiter: Sendable {
     public static let maxDailyReports: Int = 5
-    public static let limitReachedMessage = "今日反馈与日志上传次数已达上限（5/5），请明天再试"
+    public static var limitReachedMessage: String {
+        OpalL10n.format("feedback.quota.limit_reached_fmt", maxDailyReports, maxDailyReports)
+    }
 
     private let storage: FeedbackQuotaStorage
     private let maxDaily: Int
@@ -122,9 +124,7 @@ public final class FeedbackRateLimiter: Sendable {
     }
 
     public var limitReachedMessage: String {
-        maxDaily == Self.maxDailyReports
-            ? Self.limitReachedMessage
-            : "今日反馈与日志上传次数已达上限（\(maxDaily)/\(maxDaily)），请明天再试"
+        OpalL10n.format("feedback.quota.limit_reached_fmt", maxDaily, maxDaily)
     }
 
     public static func localDateString(_ date: Date = Date()) -> String {

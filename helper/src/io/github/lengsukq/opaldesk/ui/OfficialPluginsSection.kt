@@ -24,6 +24,7 @@ import io.github.lengsukq.opaldesk.plugins.OfficialPluginCatalog
 import io.github.lengsukq.opaldesk.plugins.OfficialPluginDownloads
 import io.github.lengsukq.opaldesk.plugins.OfficialPluginUpdateChecker
 import io.github.lengsukq.opaldesk.plugins.OfficialPluginVersion
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -97,21 +98,23 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                     }
                 }
                 message = when (result) {
-                    "" -> if (isZh) "操作完成" else "Completed"
-                    "restart_required" -> if (isZh) "请先重启引擎" else "Restart the engine first"
-                    "disable_required" -> if (isZh) "请先关闭公网远程控制" else "Disable public remote access first"
-                    "release_changed" -> if (isZh) "发布版本已变化，请重新检查更新" else "Release changed; check for updates again"
-                    else -> if (isZh) "插件验证或安装失败" else "Plugin verification or installation failed"
+                    "" -> OpalLocalePolicy.pick(ctx, vi = "Hoàn tất", en = "Completed")
+                    "restart_required" -> OpalLocalePolicy.pick(ctx, vi = "Hãy khởi động lại động cơ trước", en = "Restart the engine first")
+                    "disable_required" -> OpalLocalePolicy.pick(ctx, vi = "Hãy tắt truy cập từ xa công khai trước", en = "Disable public remote access first")
+                    "release_changed" -> OpalLocalePolicy.pick(ctx, vi = "Bản phát hành đã thay đổi; hãy kiểm tra cập nhật lại", en = "Release changed; check for updates again")
+                    else -> OpalLocalePolicy.pick(ctx, vi = "Xác minh hoặc cài đặt tiện ích thất bại", en = "Plugin verification or installation failed")
                 }
                 if (result == "release_changed") checkRequest++
             } catch (e: CancellationException) {
-                message = if (isZh) "下载已取消" else "Download cancelled"
+                message = OpalLocalePolicy.pick(ctx, vi = "Đã hủy tải xuống", en = "Download cancelled")
                 throw e
             }
             catch (e: Exception) {
                 message = if (e.message == "not_published") {
-                    if (isZh) "官方插件尚未发布" else "Official plugin has not been published"
-                } else if (isZh) "下载失败，请检查网络" else "Download failed; check the network"
+                    OpalLocalePolicy.pick(ctx, vi = "Tiện ích chính thức chưa được phát hành", en = "Official plugin has not been published")
+                } else {
+                    OpalLocalePolicy.pick(ctx, vi = "Tải xuống thất bại; hãy kiểm tra mạng", en = "Download failed; check the network")
+                }
             } finally {
                 OfficialPluginUpdateChecker.endOperation()
                 progress = null
@@ -151,26 +154,29 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
                         OpalText(
-                            text = if (isZh) "官方插件中心" else "Official plugins",
+                            text = OpalLocalePolicy.pick(ctx, vi = "Tiện ích chính thức", en = "Official plugins"),
                             fontSize = 16.sp,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                         )
                         if (updateCount > 0) {
                             PluginStatusPill(
-                                text = if (isZh) "$updateCount 项可更新" else "$updateCount updates",
+                                text = OpalLocalePolicy.pick(ctx, vi = "$updateCount bản cập nhật", en = "$updateCount updates"),
                                 tone = OpalPalette.AccentBlue,
                             )
                         }
                     }
                     OpalText(
-                        text = if (isZh) "按需扩展公网穿透、串流增强与诊断能力" else "Extend streaming, public access & diagnostics on demand",
+                        text = OpalLocalePolicy.pick(ctx, vi = "Mở rộng truyền phát, truy cập từ xa và chẩn đoán theo nhu cầu", en = "Extend streaming, public access & diagnostics on demand"),
                         fontSize = 12.sp,
                         color = OpalPalette.TextSecondary,
                     )
                 }
                 OpalButton(
-                    label = if (checking) { if (isZh) "检查中…" else "Checking…" }
-                    else if (isZh) "检查更新" else "Check updates",
+                    label = if (checking) {
+                        OpalLocalePolicy.pick(ctx, vi = "Đang kiểm tra…", en = "Checking…")
+                    } else {
+                        OpalLocalePolicy.pick(ctx, vi = "Kiểm tra", en = "Check updates")
+                    },
                     compact = true,
                     filled = updateCount > 0,
                     enabled = connected && plugins.any { it.supported(state) } && !checking && busy == null,
@@ -188,14 +194,14 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (!connected) {
                         OpalText(
-                            text = if (isZh) "连接主机引擎后即可管理插件。" else "Connect the host engine to manage plugins.",
+                            text = OpalLocalePolicy.pick(ctx, vi = "Kết nối động cơ máy chủ để quản lý tiện ích.", en = "Connect the host engine to manage plugins."),
                             fontSize = 12.5.sp,
                             color = OpalPalette.TextPrimary,
                         )
                     }
                     if (!onPhone) {
                         OpalText(
-                            text = if (isZh) "请在手机主屏安装、更新或卸载插件。" else "Install, update or uninstall plugins on the phone.",
+                            text = OpalLocalePolicy.pick(ctx, vi = "Hãy cài đặt, cập nhật hoặc gỡ tiện ích trên màn hình điện thoại.", en = "Install, update or uninstall plugins on the phone."),
                             fontSize = 12.5.sp,
                             color = OpalPalette.TextSecondary,
                         )
@@ -213,11 +219,11 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                 val hasUpdate = OfficialPluginVersion.hasUpdate(version, latest)
                 val note = when {
                     plugin.id == "moonlight" && state.restartRequired ->
-                        if (isZh) "原生库已加载，更新或卸载前请重启引擎。" else "Restart the engine before updating or removing the loaded library."
+                        OpalLocalePolicy.pick(ctx, vi = "Thư viện gốc đã tải; hãy khởi động lại động cơ trước khi cập nhật hoặc gỡ.", en = "Restart the engine before updating or removing the loaded library.")
                     plugin.id == "ipv6" && remote.isPublicIpv6Enabled ->
-                        if (isZh) "更新前请关闭公网访问；卸载只断开公网连接。" else "Disable public access before updating; uninstall disconnects public peers only."
+                        OpalLocalePolicy.pick(ctx, vi = "Tắt truy cập công khai trước khi cập nhật; gỡ bỏ chỉ ngắt kết nối công khai.", en = "Disable public access before updating; uninstall disconnects public peers only.")
                     !supported && !bundled && connected ->
-                        if (isZh) "当前构建或设备暂不支持此插件。" else "This build or device does not support this plugin."
+                        OpalLocalePolicy.pick(ctx, vi = "Bản dựng hoặc thiết bị này chưa hỗ trợ tiện ích này.", en = "This build or device does not support this plugin.")
                     else -> ""
                 }
                 MacGlassSectionCard(
@@ -231,7 +237,7 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         OfficialPluginRow(
-                            plugin.title(isZh), version, latest, plugin.description(isZh), note, isZh,
+                            plugin.title(ctx), version, latest, plugin.description(ctx), note, isZh,
                             connected && onPhone && busy == null && supported && !plugin.updateBlocked(state, remote),
                             connected && onPhone && busy == null && supported && !plugin.removalBlocked(state),
                             { operation(plugin.id, false) }, { confirmRemove = plugin.id },
@@ -240,8 +246,10 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                         if (connected && (version > 0 || bundled)) {
                             OpalButton(
                                 label = if (expanded == plugin.id) {
-                                    if (isZh) "收起配置" else "Hide settings"
-                                } else if (isZh) "插件设置" else "Plugin settings",
+                                    OpalLocalePolicy.pick(ctx, vi = "Ẩn cài đặt", en = "Hide settings")
+                                } else {
+                                    OpalLocalePolicy.pick(ctx, vi = "Cài đặt tiện ích", en = "Plugin settings")
+                                },
                                 compact = true,
                                 filled = false,
                                 modifier = Modifier.fillMaxWidth(),
@@ -262,20 +270,22 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                             ) {
                                 OpalText(
                                     text = if (plugin.id == "ipv6" && remote.isPublicIpv6Enabled) {
-                                        if (isZh) "卸载将断开公网连接，局域网投屏不受影响。" else "Uninstall disconnects public peers; LAN sharing stays available."
-                                    } else if (isZh) "确定卸载此插件？" else "Uninstall this plugin?",
+                                        OpalLocalePolicy.pick(ctx, vi = "Gỡ cài đặt sẽ ngắt kết nối công khai; phát mạng LAN không bị ảnh hưởng.", en = "Uninstall disconnects public peers; LAN sharing stays available.")
+                                    } else {
+                                        OpalLocalePolicy.pick(ctx, vi = "Gỡ cài đặt tiện ích này?", en = "Uninstall this plugin?")
+                                    },
                                     fontSize = 12.5.sp,
                                     color = OpalPalette.TextPrimary,
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OpalButton(
-                                        label = if (isZh) "取消" else "Cancel",
+                                        label = OpalLocalePolicy.pick(ctx, vi = "Hủy", en = "Cancel"),
                                         compact = true,
                                         filled = false,
                                         onClick = { confirmRemove = null },
                                     )
                                     OpalButton(
-                                        label = if (isZh) "确认卸载" else "Confirm uninstall",
+                                        label = OpalLocalePolicy.pick(ctx, vi = "Xác nhận gỡ", en = "Confirm uninstall"),
                                         compact = true,
                                         enabled = busy == null && onPhone && !plugin.removalBlocked(state),
                                         onClick = { confirmRemove = null; expanded = null; operation(plugin.id, true) },
@@ -299,14 +309,14 @@ internal fun OfficialPluginsSection(connected: Boolean, isZh: Boolean, navContro
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
                     OpalText(
-                        text = progress?.let { if (isZh) "正在下载… $it%" else "Downloading… $it%" }
-                            ?: if (isZh) "正在处理…" else "Working…",
+                        text = progress?.let { OpalLocalePolicy.pick(ctx, vi = "Đang tải… $it%", en = "Downloading… $it%") }
+                            ?: OpalLocalePolicy.pick(ctx, vi = "Đang xử lý…", en = "Working…"),
                         fontSize = 12.5.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                     )
                     if (!installing && operationJob?.isActive == true) {
                         OpalButton(
-                            label = if (isZh) "取消下载" else "Cancel download",
+                            label = OpalLocalePolicy.pick(ctx, vi = "Hủy tải", en = "Cancel download"),
                             compact = true,
                             filled = false,
                             onClick = { operationJob?.cancel() },
@@ -349,13 +359,14 @@ private fun PluginStatusPill(text: String, tone: androidx.compose.ui.graphics.Co
 private fun OfficialPluginRow(title: String, version: Long, latest: Long, description: String, note: String,
     isZh: Boolean, canInstall: Boolean, canRemove: Boolean, install: () -> Unit, remove: () -> Unit,
     bundled: Boolean, supported: Boolean) {
+    val ctx = LocalContext.current
     val update = OfficialPluginVersion.hasUpdate(version, latest)
     val statusBadge: Pair<String, androidx.compose.ui.graphics.Color> = when {
-        bundled -> (if (isZh) "内置预览" else "Bundled") to OpalPalette.AccentCyan
-        version == -2L -> (if (isZh) "需修复" else "Repair") to OpalPalette.AccentDanger
-        version == -3L -> (if (isZh) "存储不可用" else "Unavailable") to OpalPalette.AccentAmber
-        version > 0 -> (if (isZh) "已安装 ${OfficialPluginVersion.name(version)}" else "v${OfficialPluginVersion.name(version)}") to OpalPalette.AccentEmerald
-        else -> (if (isZh) "未安装" else "Not installed") to OpalPalette.TextMuted
+        bundled -> OpalLocalePolicy.pick(ctx, vi = "Tích hợp", en = "Bundled") to OpalPalette.AccentCyan
+        version == -2L -> OpalLocalePolicy.pick(ctx, vi = "Cần sửa", en = "Repair") to OpalPalette.AccentDanger
+        version == -3L -> OpalLocalePolicy.pick(ctx, vi = "Không khả dụng", en = "Unavailable") to OpalPalette.AccentAmber
+        version > 0 -> "v${OfficialPluginVersion.name(version)}" to OpalPalette.AccentEmerald
+        else -> OpalLocalePolicy.pick(ctx, vi = "Chưa cài", en = "Not installed") to OpalPalette.TextMuted
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -373,7 +384,7 @@ private fun OfficialPluginRow(title: String, version: Long, latest: Long, descri
                 PluginStatusPill(text = statusBadge.first, tone = statusBadge.second)
                 if (update && supported && !bundled) {
                     PluginStatusPill(
-                        text = if (isZh) "有新版" else "Update",
+                        text = OpalLocalePolicy.pick(ctx, vi = "Cập nhật", en = "Update"),
                         tone = OpalPalette.AccentBlue,
                     )
                 }
@@ -381,23 +392,29 @@ private fun OfficialPluginRow(title: String, version: Long, latest: Long, descri
         }
         OpalText(text = description, fontSize = 12.5.sp, color = OpalPalette.TextSecondary)
         val latestLabel = when {
-            update -> if (isZh) "可更新至 ${OfficialPluginVersion.name(latest)}" else "Update available · ${OfficialPluginVersion.name(latest)}"
-            latest > 0 && version == latest -> if (isZh) "已是最新版本" else "Up to date"
-            latest > 0 && latest < version -> if (isZh) "当前版本高于发布版本" else "Installed version is newer"
-            latest > 0 -> if (isZh) "最新版本 · ${OfficialPluginVersion.name(latest)}" else "Latest · ${OfficialPluginVersion.name(latest)}"
-            latest == OfficialPluginVersion.NOT_PUBLISHED -> if (isZh) "尚未发布" else "Not published"
-            else -> if (isZh) "暂未确认最新版本" else "Latest version not verified"
+            update -> OpalLocalePolicy.pick(ctx, vi = "Có bản mới · ${OfficialPluginVersion.name(latest)}", en = "Update available · ${OfficialPluginVersion.name(latest)}")
+            latest > 0 && version == latest -> OpalLocalePolicy.pick(ctx, vi = "Đã là bản mới nhất", en = "Up to date")
+            latest > 0 && latest < version -> OpalLocalePolicy.pick(ctx, vi = "Bản đã cài mới hơn bản phát hành", en = "Installed version is newer")
+            latest > 0 -> OpalLocalePolicy.pick(ctx, vi = "Mới nhất · ${OfficialPluginVersion.name(latest)}", en = "Latest · ${OfficialPluginVersion.name(latest)}")
+            latest == OfficialPluginVersion.NOT_PUBLISHED -> OpalLocalePolicy.pick(ctx, vi = "Chưa phát hành", en = "Not published")
+            else -> OpalLocalePolicy.pick(ctx, vi = "Chưa xác minh bản mới nhất", en = "Latest version not verified")
         }
         if (supported && !bundled) OpalText(text = latestLabel, fontSize = 11.5.sp, color = OpalPalette.TextMuted)
         if (note.isNotEmpty()) OpalText(text = note, fontSize = 11.5.sp, color = OpalPalette.AccentAmber)
         if (supported && !bundled) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OpalButton(label = if (version > 0) {
-                if (update) { if (isZh) "更新至 ${OfficialPluginVersion.name(latest)}" else "Update to ${OfficialPluginVersion.name(latest)}" }
-                else if (isZh) "已安装" else "Installed"
-            } else if (version == -2L) { if (isZh) "修复插件" else "Repair" }
-            else if (isZh) "下载并安装" else "Download & install",
+                if (update) {
+                    OpalLocalePolicy.pick(ctx, vi = "Cập nhật ${OfficialPluginVersion.name(latest)}", en = "Update to ${OfficialPluginVersion.name(latest)}")
+                } else {
+                    OpalLocalePolicy.pick(ctx, vi = "Đã cài", en = "Installed")
+                }
+            } else if (version == -2L) {
+                OpalLocalePolicy.pick(ctx, vi = "Sửa lỗi", en = "Repair")
+            } else {
+                OpalLocalePolicy.pick(ctx, vi = "Tải & cài", en = "Download & install")
+            },
                 compact = true, enabled = canInstall && latest > 0 && (version == 0L || version == -2L || update), onClick = install)
-            if (version > 0 || version == -2L) OpalButton(label = if (isZh) "卸载" else "Uninstall",
+            if (version > 0 || version == -2L) OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "Gỡ bỏ", en = "Uninstall"),
                 compact = true, filled = false, enabled = canRemove, onClick = remove)
         }
     }

@@ -263,7 +263,7 @@ fun CompositorWindowFrameNode(
             },
     ) {
         // Keep a SINGLE stable Column + WindowSurfaceHost composition slot across FLOATING / MAXIMIZED / FULLSCREEN
-        // so entering or exiting fullscreen in streaming apps (Moonlight, UU远程) NEVER unmounts/recreates TextureView,
+        // so entering or exiting fullscreen in streaming apps (Moonlight, UU Remote) NEVER unmounts/recreates TextureView,
         // while skipping offscreen shadow/clip/border RenderNode layers in fullscreen to save GPU VRAM.
         val columnModifier = when {
             isFullscreen -> Modifier
@@ -289,7 +289,7 @@ fun CompositorWindowFrameNode(
             modifier = columnModifier,
         ) {
             if (!isFullscreen) {
-            // macOS 36dp Title Bar Chrome — unified root-space drag + tap/double-tap gesture
+            // macOS 22dp ultra-compact Title Bar Chrome — unified root-space drag + tap/double-tap gesture
             var titleCoords by remember(window.windowId) { mutableStateOf<LayoutCoordinates?>(null) }
             val probeRefreshRate by rememberUpdatedState(androidx.compose.ui.platform.LocalView.current.display?.refreshRate ?: 60f)
             Row(
@@ -549,7 +549,12 @@ fun CompositorWindowFrameNode(
                         }
                 }
                 Box(Modifier.weight(1f)) {
-                    BarLayoutRenderer(headerPlan.layout, scrollable = false, limitSideWidth = false) { id ->
+                    BarLayoutRenderer(
+                        layout = headerPlan.layout,
+                        scrollable = false,
+                        limitSideWidth = false,
+                        itemSpacing = WindowHeaderPolicy.ITEM_SPACING_DP.dp,
+                    ) { id ->
                         when (id) {
                             BarComponentId.CLOSE -> MacTrafficLightButton(TrafficLightType.CLOSE, window.focused, onClick = closeAction)
                             BarComponentId.MINIMIZE -> MacTrafficLightButton(TrafficLightType.MINIMIZE, window.focused, onClick = minimizeAction)
@@ -557,15 +562,16 @@ fun CompositorWindowFrameNode(
                             BarComponentId.BACK -> HeaderSubtleIconButton(ChromeGlyph.BACK, window.focused, backAction)
                             BarComponentId.ICON -> if (appIcon != null) io.github.lengsukq.opaldesk.ui.DesktopStyledAppIcon(
                                 bitmap = appIcon, preserveProfileBadge = window.isSecondaryProfile, contentDescription = window.title,
-                                modifier = Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)),
+                                modifier = Modifier.size(13.dp).clip(RoundedCornerShape(3.5.dp)),
                             )
                             BarComponentId.TITLE -> Row(Modifier.widthIn(max = headerPlan.titleWidthDp.dp), verticalAlignment = Alignment.CenterVertically) {
                     OpalText(
                         text = window.title,
-                        fontSize = 12.5.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = if (window.focused) OpalPalette.TextPrimary else OpalPalette.TextSecondary,
                         maxLines = 1,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (window.isSecondaryProfile) {
                         val badgeText = AppCatalogRepository.formatProfileBadge(ctx, window.profileType, window.userId)
@@ -574,17 +580,17 @@ fun CompositorWindowFrameNode(
                             io.github.lengsukq.opaldesk.protocol.AppProfileKey.PROFILE_WORK -> OpalPalette.AccentBlue
                             else -> Color(0xFF8B5CF6)
                         }
-                        Spacer(Modifier.width(5.dp))
+                        Spacer(Modifier.width(4.dp))
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(5.dp))
+                                .clip(RoundedCornerShape(4.dp))
                                 .background(badgeColor.copy(alpha = 0.18f))
-                                .border(0.6.dp, badgeColor.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
-                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                                .border(0.5.dp, badgeColor.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 4.dp, vertical = 0.5.dp),
                         ) {
                             OpalText(
                                 text = badgeText,
-                                fontSize = 9.5.sp,
+                                fontSize = 8.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = badgeColor,
                                 maxLines = 1,
@@ -604,7 +610,7 @@ fun CompositorWindowFrameNode(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(0.75.dp)
+                    .height(0.5.dp)
                     .background(OpalPalette.DividerColor),
             )
             }
@@ -651,11 +657,11 @@ fun CompositorWindowFrameNode(
             ResizeHandleZone(ResizeEdge.E, Alignment.CenterEnd, Modifier.width(14.dp).height((frameHeightDp - 52.dp).coerceAtLeast(36.dp)), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
             ResizeHandleZone(ResizeEdge.W, Alignment.CenterStart, Modifier.width(14.dp).height((frameHeightDp - 52.dp).coerceAtLeast(36.dp)), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
             ResizeHandleZone(ResizeEdge.S, Alignment.BottomCenter, Modifier.height(14.dp).width((frameWidthDp - 52.dp).coerceAtLeast(36.dp)), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
-            ResizeHandleZone(ResizeEdge.N, Alignment.TopCenter, Modifier.height(5.dp).width((frameWidthDp - 180.dp).coerceAtLeast(36.dp)), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
+            ResizeHandleZone(ResizeEdge.N, Alignment.TopCenter, Modifier.height(4.dp).width((frameWidthDp - 180.dp).coerceAtLeast(36.dp)), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
             ResizeHandleZone(ResizeEdge.SE, Alignment.BottomEnd, Modifier.size(26.dp), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, showGrip = true, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
             ResizeHandleZone(ResizeEdge.SW, Alignment.BottomStart, Modifier.size(26.dp), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
-            ResizeHandleZone(ResizeEdge.NE, Alignment.TopEnd, Modifier.size(16.dp), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
-            ResizeHandleZone(ResizeEdge.NW, Alignment.TopStart, Modifier.size(16.dp), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
+            ResizeHandleZone(ResizeEdge.NE, Alignment.TopEnd, Modifier.size(6.dp), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
+            ResizeHandleZone(ResizeEdge.NW, Alignment.TopStart, Modifier.size(6.dp), currentWin, headerHeightPx, getFrameCoords, canvasW, canvasH, densityVal, onStart, { liveFrame = it }, onCommit, onCancel, topBarDp = currentTopBarDp, stageArea = stageWorkArea)
         }
     }
 }

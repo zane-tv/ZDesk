@@ -22,11 +22,11 @@ class ReceiverMultiUserProfileTest {
 
     @Test
     fun remoteAppEntry_exposesSecondaryProfileMetadataAndSearchKeywords() {
-        val primary = OpalCastClient.RemoteAppEntry(pkg = "com.tencent.mm", cls = ".ui.LauncherUI", label = "微信")
+        val primary = OpalCastClient.RemoteAppEntry(pkg = "com.tencent.mm", cls = ".ui.LauncherUI", label = "WeChat")
         val clone = OpalCastClient.RemoteAppEntry(
             pkg = "com.tencent.mm",
             cls = ".ui.LauncherUI",
-            label = "微信",
+            label = "WeChat",
             userId = 999,
             profileType = ReceiverPolicy.PROFILE_CLONE,
         )
@@ -36,7 +36,8 @@ class ReceiverMultiUserProfileTest {
         assertEquals("com.tencent.mm#u999", clone.appKey)
 
         val cloneKeywords = ReceiverPolicy.profileSearchKeywords(999, ReceiverPolicy.PROFILE_CLONE)
-        assertTrue(cloneKeywords.contains("分身"))
+        assertTrue(cloneKeywords.contains("nhân bản"))
+        assertTrue(cloneKeywords.contains("dual"))
         assertTrue(cloneKeywords.contains("clone"))
         assertTrue(cloneKeywords.contains("u999"))
         assertTrue(ReceiverPolicy.profileSearchKeywords(0, "").isEmpty())

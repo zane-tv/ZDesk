@@ -189,7 +189,7 @@ fun querySystemTrayStatus(ctx: Context, clockText: String, dateText: String): Sy
 }
 
 /**
- * Refined 28dp macOS-inspired translucent Workstation Menu Bar at the top edge of the workspace.
+ * Ultra-compact 22dp macOS-inspired translucent Workstation Menu Bar at the top edge of the workspace.
  *
  * Uses a leading + elastic center gap + trailing layout so centered camera cutouts and remote-cast
  * receiver grab handles never overlap interactive controls.
@@ -270,21 +270,21 @@ fun MacDesktopMenuBar(
                     when (id) {
                         "brand" -> Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(5.dp))
                                 .background(if (showWorkstationMenu) OpalPalette.ChipActiveFill else Color.Transparent)
                                 .clickable(onClick = onToggleWorkstationMenu)
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
                             OpalBrandIcon(
-                                modifier = Modifier.size(17.dp),
+                                modifier = Modifier.size(14.dp),
                                 tint = if (showWorkstationMenu) OpalPalette.AccentBlue else OpalPalette.TextPrimary,
                             )
                             if (appearance.title.isNotBlank()) {
                                 OpalText(
                                     text = appearance.title,
-                                    fontSize = 12.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (showWorkstationMenu) OpalPalette.AccentBlue else OpalPalette.TextPrimary,
                                     maxLines = 1,
@@ -292,7 +292,7 @@ fun MacDesktopMenuBar(
                             }
                             OpalText(
                                 text = "▾",
-                                fontSize = 9.5.sp,
+                                fontSize = 8.5.sp,
                                 color = if (showWorkstationMenu) OpalPalette.AccentBlue else OpalPalette.TextSecondary,
                                 maxLines = 1,
                             )
@@ -301,18 +301,18 @@ fun MacDesktopMenuBar(
                         "expose" -> if (!showDockFallbackActions) MenuBarIconButton(ChromeGlyph.EXPOSE, showExpose, OpalPalette.AccentBlue, onToggleExpose)
                         "title" -> OpalText(
                             focusedWindow?.let { focusedWindowTitle.ifBlank { it.title } } ?: stringResource(if (isExternalMonitor) R.string.taskbar_ext_workstation else R.string.taskbar_workstation),
-                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         )
                         "slot" -> if (activeSlotLabel.isNotBlank()) {
-                            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(OpalPalette.ChipFill).clickable(onClick = onOpenSlotsTab).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                                OpalText(activeSlotLabel, fontSize = 10.5.sp, color = OpalPalette.AccentCyan, maxLines = 1)
+                            Box(Modifier.clip(RoundedCornerShape(5.dp)).background(OpalPalette.ChipFill).clickable(onClick = onOpenSlotsTab).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                                OpalText(activeSlotLabel, fontSize = 9.5.sp, color = OpalPalette.AccentCyan, maxLines = 1)
                             }
                         }
                         "tile" -> if (focusedWindow != null) MenuBarChip(ChromeGlyph.TILE_LEFT, "", showTilingPopover, OpalPalette.AccentBlue, onToggleTilingPopover)
                         "fullscreen" -> if (focusedWindow != null) MenuBarChip(ChromeGlyph.MAXIMIZE, "", false, OpalPalette.AccentBlue, onToggleFullscreen)
                         "dpi" -> if (focusedWindow != null) {
-                            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(OpalPalette.ChipFill).clickable(onClick = onToggleDpiPopover).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                                OpalText("${focusedWindow.contentDpi}dpi", fontSize = 10.5.sp, color = OpalPalette.TextSecondary, maxLines = 1)
+                            Box(Modifier.clip(RoundedCornerShape(5.dp)).background(OpalPalette.ChipFill).clickable(onClick = onToggleDpiPopover).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                                OpalText("${focusedWindow.contentDpi}dpi", fontSize = 9.5.sp, color = OpalPalette.TextSecondary, maxLines = 1)
                             }
                         }
                         "search" -> if (onToggleSpotlight != null) MenuBarIconButton(ChromeGlyph.SEARCH, showSpotlight, OpalPalette.AccentBlue, onToggleSpotlight)
@@ -322,12 +322,12 @@ fun MacDesktopMenuBar(
                             // Notification Bell + Badge / DND indicator
             Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(5.dp))
                 .background(if (showNotificationCenter) OpalPalette.ChipActiveFill else Color.Transparent)
                 .clickable(onClick = onToggleNotificationCenter)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .padding(horizontal = 5.dp, vertical = 1.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
             DesktopBellIcon(
                 tint = when {
@@ -335,19 +335,19 @@ fun MacDesktopMenuBar(
                     showNotificationCenter || notificationCount > 0 -> OpalPalette.AccentBlue
                     else -> OpalPalette.TextPrimary
                 },
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(11.5.dp),
             )
             if (notificationCount > 0 && !doNotDisturb) {
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(OpalPalette.AccentBlue)
-                        .padding(horizontal = 4.5.dp, vertical = 0.5.dp),
+                        .padding(horizontal = 4.dp, vertical = 0.5.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     OpalText(
                         text = if (notificationCount > 99) "99+" else "$notificationCount",
-                        fontSize = 9.sp,
+                        fontSize = 8.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
@@ -356,7 +356,7 @@ fun MacDesktopMenuBar(
             } else if (doNotDisturb) {
                 OpalText(
                     text = stringResource(R.string.taskbar_dnd_short),
-                    fontSize = 9.5.sp,
+                    fontSize = 8.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.AccentAmber,
                     maxLines = 1,
@@ -367,7 +367,7 @@ fun MacDesktopMenuBar(
                         "wifi" -> TrayNetworkGlyph(tray)
                         "battery" -> TopBarBattery(tray.batteryPct, tray.charging, appearance.battery)
                         "control" -> if (!showDockFallbackActions && !recovery) MenuBarIconButton(ChromeGlyph.CONTROL_CENTER, showControlCenter, OpalPalette.AccentBlue, onToggleControlCenter)
-                        "clock" -> OpalText(listOf(tray.dateText, tray.clockText).filter { it.isNotBlank() }.joinToString("  "), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        "clock" -> OpalText(listOf(tray.dateText, tray.clockText).filter { it.isNotBlank() }.joinToString("  "), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
@@ -420,22 +420,22 @@ private fun MenuBarChip(
 ) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(5.dp))
             .background(if (active) accent.copy(alpha = 0.20f) else OpalPalette.ChipFill)
             .clickable(onClick = onClick)
-            .padding(horizontal = if (label.isEmpty()) 5.dp else 7.dp, vertical = 2.dp),
+            .padding(horizontal = if (label.isEmpty()) 4.dp else 6.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         OpalGlyphIcon(
             glyph = glyph,
             tint = if (active) accent else accent.copy(alpha = 0.88f),
-            size = 10.5.dp,
+            size = 9.5.dp,
         )
         if (label.isNotEmpty()) {
             OpalText(
                 text = label,
-                fontSize = 10.5.sp,
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = if (active) accent else OpalPalette.TextPrimary,
                 maxLines = 1,
@@ -453,16 +453,16 @@ private fun MenuBarIconButton(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(7.dp))
+            .clip(RoundedCornerShape(5.dp))
             .background(if (active) activeTint.copy(alpha = 0.18f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 5.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center,
     ) {
         OpalGlyphIcon(
             glyph = glyph,
             tint = if (active) activeTint else OpalPalette.TextPrimary,
-            size = 13.dp,
+            size = 11.5.dp,
         )
     }
 }

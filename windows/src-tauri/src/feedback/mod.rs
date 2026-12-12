@@ -162,7 +162,7 @@ impl FeedbackManager {
                 success: false,
                 event_id: String::new(),
                 short_code: String::new(),
-                error_message: "当前构建未配置 Sentry DSN，暂无法上传（本次未消耗次数）".to_string(),
+                error_message: "Sentry DSN is not configured in this build; upload unavailable (quota not consumed)".to_string(),
                 quota: before_quota,
             };
         };
@@ -264,7 +264,7 @@ impl FeedbackManager {
                         quota: after_quota,
                     }
                 } else if code == 429 {
-                    let msg = "服务端触发频率限制（HTTP 429），请稍后再试；本次未消耗上传次数".to_string();
+                    let msg = "Server rate limit reached (HTTP 429). Please try again later; quota not consumed.".to_string();
                     log_store.warn("Feedback", &msg);
                     ManualReportOutcome {
                         success: false,
@@ -274,7 +274,7 @@ impl FeedbackManager {
                         quota: self.current_quota(),
                     }
                 } else {
-                    let msg = format!("上报接口返回异常（HTTP {code}），本次未消耗上传次数");
+                    let msg = format!("Report endpoint returned an error (HTTP {code}); quota not consumed.");
                     log_store.warn("Feedback", &msg);
                     ManualReportOutcome {
                         success: false,
@@ -286,7 +286,7 @@ impl FeedbackManager {
                 }
             }
             Err(err) => {
-                let msg = format!("网络连接失败或超时（{err}），本次未消耗上传次数");
+                let msg = format!("Network connection failed or timed out ({err}); quota not consumed.");
                 log_store.warn("Feedback", &msg);
                 ManualReportOutcome {
                     success: false,
@@ -310,7 +310,7 @@ impl FeedbackManager {
                 success: false,
                 updated_count: 0,
                 skipped_by_throttle: false,
-                message: "当前构建未配置状态查询服务".to_string(),
+                message: "Status lookup service is not configured in this build".to_string(),
                 records,
                 last_sync_at_ms: prev_sync,
             };
@@ -328,7 +328,7 @@ impl FeedbackManager {
             };
         }
 
-        let is_lookup = |r: &FeedbackRecord| r.from_code_lookup || r.summary.starts_with("通过反馈码 #");
+        let is_lookup = |r: &FeedbackRecord| r.from_code_lookup || r.summary.starts_with("Retrieved via code #");
         let event_ids = select_event_ids_for_batch_query(&records, is_lookup);
         let lookup_records: Vec<FeedbackRecord> = records
             .iter()
@@ -428,7 +428,7 @@ impl FeedbackManager {
                 success: false,
                 found: false,
                 item: None,
-                message: "当前构建未配置状态查询服务".to_string(),
+                message: "Status lookup service is not configured in this build".to_string(),
                 records,
                 last_sync_at_ms: prev_sync,
             };
@@ -440,7 +440,7 @@ impl FeedbackManager {
                 success: false,
                 found: false,
                 item: None,
-                message: "请输入 8 位反馈码（如 A1B2C3D4）".to_string(),
+                message: "Please enter an 8-character feedback code (e.g. A1B2C3D4)".to_string(),
                 records,
                 last_sync_at_ms: prev_sync,
             };
@@ -464,7 +464,7 @@ impl FeedbackManager {
                 success: true,
                 found: false,
                 item: None,
-                message: "未查到该反馈码记录，请检查输入是否正确".to_string(),
+                message: "No feedback record found for that code. Please verify and try again.".to_string(),
                 records,
                 last_sync_at_ms: prev_sync,
             },
@@ -536,7 +536,7 @@ mod tests {
                 event_id: ev_id,
                 installation_id: "win-1234567890abcdef",
                 reporter_name: "Leo",
-                problem_description: "希望支持小窗置顶",
+                problem_description: "Support always-on-top for floating windows",
                 app_version: "1.0.18",
                 environment: "production",
                 device_summary: "Windows (x86_64)",
@@ -578,7 +578,7 @@ mod tests {
         let q = mgr.record_confirmed_upload_and_history(
             "abcdef0123456789abcdef0123456789",
             "ABCDEF01",
-            "新增历史小窗栏",
+            "Add recent standalone windows bar",
             "feature",
         );
         assert_eq!(q.used_today, 1);

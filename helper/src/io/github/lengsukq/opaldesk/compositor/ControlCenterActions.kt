@@ -108,7 +108,6 @@ object ControlCenterActions {
                 io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                     ctx,
                     vi = "Hiện không có cửa sổ tiêu điểm nào để chụp",
-                    zh = "当前没有可截取的焦点窗口",
                     en = "No focused window to capture",
                 ),
                 Toast.LENGTH_SHORT,
@@ -122,7 +121,6 @@ object ControlCenterActions {
                 io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                     ctx,
                     vi = "Không thể chụp khung hình cửa sổ hiện tại",
-                    zh = "无法获取当前窗口画面",
                     en = "Unable to capture current window frame",
                 ),
                 Toast.LENGTH_SHORT,

@@ -93,9 +93,9 @@ struct FileBrowserPresentationTests {
             freeBytes: 25_000,
             usedBytes: 75_000,
             categories: [
-                RemoteStorageCategory(name: "图片", bytes: 40_000, fileCount: 120),
-                RemoteStorageCategory(name: "视频", bytes: 20_000, fileCount: 8),
-                RemoteStorageCategory(name: "其他", bytes: 5_000, fileCount: 14)
+                RemoteStorageCategory(name: "Photos", bytes: 40_000, fileCount: 120),
+                RemoteStorageCategory(name: "Videos", bytes: 20_000, fileCount: 8),
+                RemoteStorageCategory(name: "Other", bytes: 5_000, fileCount: 14)
             ]
         )
 
@@ -110,7 +110,7 @@ struct FileBrowserPresentationTests {
         #expect(slices[2].percentageText == "5.0%")
 
         let emptyReport = RemoteStorageReport(totalBytes: 0, freeBytes: 0, usedBytes: 0, categories: [
-            RemoteStorageCategory(name: "文档", bytes: 0, fileCount: 0)
+            RemoteStorageCategory(name: "Documents", bytes: 0, fileCount: 0)
         ])
         let emptySlices = FileBrowserPresentation.categoryBreakdownPercentages(for: emptyReport)
         #expect(emptySlices[0].fractionOfTotal == 0)

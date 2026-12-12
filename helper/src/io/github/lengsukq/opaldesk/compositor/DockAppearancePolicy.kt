@@ -3,6 +3,7 @@ package io.github.lengsukq.opaldesk.compositor
 import io.github.lengsukq.opaldesk.prefs.DockGlassStyle
 import io.github.lengsukq.opaldesk.prefs.DockPosition
 import io.github.lengsukq.opaldesk.prefs.DockSizePreset
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.CompositorGeometry
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -279,7 +280,7 @@ object DockAppearancePolicy {
     fun formatOpacityLabel(opacity: Float): String {
         val op = clampOpacity(opacity)
         val pct = (op * 100f).roundToInt().coerceIn(0, 100)
-        return if (pct == 0) "全透明" else "$pct%"
+        return if (pct == 0) OpalLocalePolicy.pick(vi = "Trong suốt", en = "Clear") else "$pct%"
     }
 
     fun formatScaleLabel(scale: Float): String {

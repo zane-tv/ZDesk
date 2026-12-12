@@ -10,23 +10,29 @@ import org.junit.Test
 class OpalSpotlightEngineTest {
 
     @Test
-    fun `matches colloquial Chinese synonyms across Host Console catalog`() {
+    fun `matches English and Vietnamese synonyms across Host Console catalog`() {
         val items = ConsoleSearchCatalog.buildItems(ConsoleSpotlightState(connected = true))
 
-        val dpiResults = OpalSpotlightEngine.search(items, "字体大")
-        assertTrue("Expected PER_APP_DPI or FPS_DPI for 字体大", dpiResults.any {
+        val dpiResults = OpalSpotlightEngine.search(items, "large font")
+        assertTrue("Expected PER_APP_DPI or FPS_DPI for 'large font'", dpiResults.any {
+            it.item.sectionKey == ConsoleSectionKeys.PER_APP_DPI || it.item.sectionKey == ConsoleSectionKeys.FPS_DPI
+        })
+        val viDpiResults = OpalSpotlightEngine.search(items, "cỡ chữ")
+        assertTrue("Expected PER_APP_DPI or FPS_DPI for 'cỡ chữ'", viDpiResults.any {
             it.item.sectionKey == ConsoleSectionKeys.PER_APP_DPI || it.item.sectionKey == ConsoleSectionKeys.FPS_DPI
         })
 
-        val miuiResults = OpalSpotlightEngine.search(items, "澎湃")
-        assertTrue("Expected ENGINE_LOWLEVEL for 澎湃", miuiResults.any {
+        val hyperOsResults = OpalSpotlightEngine.search(items, "hyperos")
+        assertTrue("Expected ENGINE_LOWLEVEL for 'hyperos'", hyperOsResults.any {
             it.item.sectionKey == ConsoleSectionKeys.ENGINE_LOWLEVEL
         })
 
-        val touchResults = OpalSpotlightEngine.search(items, "点不动")
+        val touchResults = OpalSpotlightEngine.search(items, "unresponsive")
         assertEquals(ConsoleSectionKeys.ENGINE_LOWLEVEL, touchResults.first().item.sectionKey)
+        val viTouchResults = OpalSpotlightEngine.search(items, "khong bam duoc")
+        assertEquals(ConsoleSectionKeys.ENGINE_LOWLEVEL, viTouchResults.first().item.sectionKey)
 
-        val imeResults = OpalSpotlightEngine.search(items, "候选框")
+        val imeResults = OpalSpotlightEngine.search(items, "candidate")
         assertEquals(ConsoleSectionKeys.DEX_IME, imeResults.first().item.sectionKey)
 
         val resResults = OpalSpotlightEngine.search(items, "4k")
@@ -35,17 +41,19 @@ class OpalSpotlightEngineTest {
         val tvResults = OpalSpotlightEngine.search(items, "hdmi")
         assertEquals(ConsoleSectionKeys.EXTERNAL_DISPLAY, tvResults.first().item.sectionKey)
 
-        val otpResults = OpalSpotlightEngine.search(items, "验证码")
+        val otpResults = OpalSpotlightEngine.search(items, "otp")
         assertEquals(ConsoleSectionKeys.NOTIFICATIONS_COMPANION, otpResults.first().item.sectionKey)
 
-        val callResults = OpalSpotlightEngine.search(items, "来电")
+        val callResults = OpalSpotlightEngine.search(items, "call")
         assertEquals(ConsoleSectionKeys.NOTIFICATIONS_COMPANION, callResults.first().item.sectionKey)
+        val viCallResults = OpalSpotlightEngine.search(items, "cuộc gọi")
+        assertEquals(ConsoleSectionKeys.NOTIFICATIONS_COMPANION, viCallResults.first().item.sectionKey)
 
-        val slotResults = OpalSpotlightEngine.search(items, "槽位")
+        val slotResults = OpalSpotlightEngine.search(items, "slot")
         assertTrue(slotResults.any { it.item.sectionKey == ConsoleSectionKeys.SLOTS_AUTO_LAYOUT })
         assertTrue(slotResults.any { it.item.sectionKey == ConsoleSectionKeys.SLOTS_QUICK })
 
-        val logResults = OpalSpotlightEngine.search(items, "上报")
+        val logResults = OpalSpotlightEngine.search(items, "diagnostic")
         assertTrue(logResults.any { it.item.sectionKey == ConsoleSectionKeys.DIAGNOSTICS_LOGS })
     }
 
@@ -54,8 +62,10 @@ class OpalSpotlightEngineTest {
         val sections = ConsoleSearchCatalog.buildSectionItems()
         for ((query, key) in mapOf(
             "uninstall" to ConsoleSectionKeys.MAINTENANCE,
-            "停止引擎" to ConsoleSectionKeys.MAINTENANCE,
+            "stop engine" to ConsoleSectionKeys.MAINTENANCE,
+            "dừng nhân" to ConsoleSectionKeys.MAINTENANCE,
             "English" to ConsoleSectionKeys.LANGUAGE,
+            "Tiếng Việt" to ConsoleSectionKeys.LANGUAGE,
             "MCP" to ConsoleSectionKeys.AUTOMATION,
             "UHID" to ConsoleSectionKeys.ENGINE_LOWLEVEL,
         )) {
@@ -74,52 +84,57 @@ class OpalSpotlightEngineTest {
     }
 
     @Test
-    fun `matches pinyin initials both from catalog metadata and built-in Chinese lookup`() {
+    fun `matches initials and diacritic-insensitive Vietnamese queries across catalog and apps`() {
         val consoleItems = ConsoleSearchCatalog.buildItems()
-        val fblResults = OpalSpotlightEngine.search(consoleItems, "fbl")
-        assertTrue("Expected CUSTOM_RESOLUTION for pinyin 'fbl'", fblResults.any {
+        val dpgResults = OpalSpotlightEngine.search(consoleItems, "dpg")
+        assertTrue("Expected CUSTOM_RESOLUTION for initials 'dpg'", dpgResults.any {
             it.item.sectionKey == ConsoleSectionKeys.CUSTOM_RESOLUTION
         })
 
-        val srfResults = OpalSpotlightEngine.search(consoleItems, "srf")
-        assertTrue("Expected DEX_IME for pinyin 'srf'", srfResults.any {
+        val imeResults = OpalSpotlightEngine.search(consoleItems, "ime")
+        assertTrue("Expected DEX_IME for 'ime'", imeResults.any {
             it.item.sectionKey == ConsoleSectionKeys.DEX_IME
         })
 
-        // Built-in Chinese-to-pinyin-initial extraction without explicit pinyinInitials metadata
-        assertEquals("wx", OpalSpotlightEngine.extractPinyinInitials("微信"))
+        // Built-in Latin & Vietnamese diacritic-folded initial extraction
+        assertEquals("dpg", OpalSpotlightEngine.extractPinyinInitials("Độ phân giải"))
+        assertEquals("zds", OpalSpotlightEngine.extractPinyinInitials("ZDesk Settings"))
         val appItems = listOf(
-            SpotlightItem(
-                id = "app:com.tencent.mm",
-                category = SpotlightCategory.APP,
-                title = "微信",
-                subtitle = "com.tencent.mm",
-            ),
             SpotlightItem(
                 id = "app:com.android.settings",
                 category = SpotlightCategory.APP,
-                title = "系统设置",
+                title = "Cài đặt hệ thống",
                 subtitle = "com.android.settings",
             ),
+            SpotlightItem(
+                id = "app:com.android.chrome",
+                category = SpotlightCategory.APP,
+                title = "Trình duyệt Chrome",
+                subtitle = "com.android.chrome",
+            ),
         )
-        val wxResults = OpalSpotlightEngine.search(appItems, "wx")
-        assertEquals(1, wxResults.size)
-        assertEquals("app:com.tencent.mm", wxResults.first().item.id)
+        val unaccentedResults = OpalSpotlightEngine.search(appItems, "cai dat")
+        assertEquals(1, unaccentedResults.size)
+        assertEquals("app:com.android.settings", unaccentedResults.first().item.id)
+
+        val initialResults = OpalSpotlightEngine.search(appItems, "cdht")
+        assertEquals(1, initialResults.size)
+        assertEquals("app:com.android.settings", initialResults.first().item.id)
     }
 
     @Test
     fun `enforces multi-token AND semantics`() {
         val items = ConsoleSearchCatalog.buildItems()
 
-        val matched = OpalSpotlightEngine.search(items, "小米 点不动")
+        val matched = OpalSpotlightEngine.search(items, "xiaomi unresponsive")
         assertTrue(matched.isNotEmpty())
         assertEquals(ConsoleSectionKeys.ENGINE_LOWLEVEL, matched.first().item.sectionKey)
 
-        val matchedRes = OpalSpotlightEngine.search(items, "4k 刷新率")
+        val matchedRes = OpalSpotlightEngine.search(items, "4k refresh")
         assertTrue(matchedRes.isNotEmpty())
         assertEquals(ConsoleSectionKeys.CUSTOM_RESOLUTION, matchedRes.first().item.sectionKey)
 
-        val unmatched = OpalSpotlightEngine.search(items, "小米 不存在的词xyz")
+        val unmatched = OpalSpotlightEngine.search(items, "xiaomi nonexistentxyz")
         assertTrue("Multi-token AND must exclude partial token matches", unmatched.isEmpty())
     }
 
@@ -136,7 +151,7 @@ class OpalSpotlightEngineTest {
                 id = "win:42",
                 category = SpotlightCategory.RUNNING_WINDOW,
                 title = "Chrome",
-                subtitle = "当前活动 · 1920x1080",
+                subtitle = "Active · 1920x1080",
             ),
         )
         val results = OpalSpotlightEngine.search(items, "chrome")

@@ -148,7 +148,11 @@ struct AndroidPackageInspectorTests {
         #expect(info.signature.hasV1JarSignature == true)
         #expect(info.signature.hasApkSigningBlock == true)
         #expect(info.signature.isSigned == true)
-        #expect(info.signature.summaryText == "v1 + v2/v3 签名")
+        #expect([
+            OpalL10n.text("apk.sig.v1_v2v3", language: .en),
+            OpalL10n.text("apk.sig.v1_v2v3", language: .vi),
+            OpalL10n.text("apk.sig.v1_v2v3", language: .zhHans)
+        ].contains(info.signature.summaryText))
         #expect(info.iconPath == "res/mipmap-xxxhdpi/ic_launcher.png")
         #expect(info.iconData == fakePng)
         #expect(info.sensitivePermissionCount == 5)

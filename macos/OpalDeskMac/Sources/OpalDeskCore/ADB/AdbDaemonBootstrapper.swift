@@ -48,7 +48,7 @@ enum AdbDaemonBootstrapper {
         let aliveAfterBoot = try await isDaemonRunning(adbPath: adbPath, serial: serial)
         if !aliveAfterBoot {
             OpalDeskLog.adb.error("Daemon process not detected after bootstrap on \(serial, privacy: .public)")
-            throw AdbError.daemonStartFailed(detail: "启动命令已执行但未检测到 OpalDesk 进程存活")
+            throw AdbError.daemonStartFailed(detail: OpalL10n.text("adb.err.daemon_not_alive"))
         }
     }
 

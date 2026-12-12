@@ -157,10 +157,10 @@ export function normalizeProfileType(raw, userId = 0) {
 export function getProfileSearchKeywords(userId = 0, profileType = '') {
   const uid = Math.max(0, Math.round(Number(userId) || 0));
   if (uid <= 0) return [];
-  const words = [`u${uid}`, `user ${uid}`, '分身', '多开', '双开', 'clone', 'dual'];
+  const words = [`u${uid}`, `user ${uid}`, 'clone', 'dual', 'nhân bản', 'ứng dụng kép'];
   const norm = normalizeProfileType(profileType, uid);
-  if (norm === 'work') words.push('工作', 'work', '企业');
-  else if (norm === 'private') words.push('隐私', '私密', 'private');
+  if (norm === 'work') words.push('work', 'enterprise', 'công việc', 'doanh nghiệp');
+  else if (norm === 'private') words.push('private', 'riêng tư', 'bảo mật');
   return words;
 }
 
@@ -254,7 +254,7 @@ export function resolveAutoCodecPreference({ hevcSupported = false, savedCodec =
 }
 
 export function encodeHello({
-  clientName = 'OpalCast Web',
+  clientName = 'ZDesk Cast Web',
   clientId = '',
   preferredCodec = 'h264',
   width = 1920,

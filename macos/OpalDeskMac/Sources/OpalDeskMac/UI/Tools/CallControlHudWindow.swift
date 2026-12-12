@@ -689,7 +689,7 @@ private struct CallControlHudView: View {
             }
         }
         .padding(OpalSpacing.md)
-        .frame(width: 268)
+        .frame(width: 304)
     }
 
     private func submitCustomSms() {

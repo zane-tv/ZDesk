@@ -102,6 +102,8 @@ private struct OpalLiquidButtonSurface<Label: View>: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         label
             .font(.system(size: fontSize, weight: (variant == .prominent || variant == .emerald) ? .semibold : .medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.88)
             .padding(.horizontal, horizontalPadding)
             .frame(minHeight: minHeight)
             .foregroundStyle(foreground)
@@ -284,6 +286,7 @@ struct OpalSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [OpalSegmentOption<Value>]
     var compact: Bool = false
+    var fillsWidth: Bool = false
 
     @Namespace private var thumbNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -306,12 +309,14 @@ struct OpalSegmentedControl<Value: Hashable>: View {
                         if hasLabel {
                             Text(option.label)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.86)
+                                .truncationMode(.tail)
                         }
                     }
                     .font(.system(size: compact ? 11.5 : 12.5, weight: isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? Color.primary : OpalFluidPalette.secondaryText)
                     .padding(.horizontal, hasLabel ? (compact ? 10 : 13) : (compact ? 8.5 : 10))
-                    .frame(minHeight: compact ? 26 : 30)
+                    .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: compact ? 26 : 30)
                     .background {
                         if isSelected {
                             RoundedRectangle(cornerRadius: compact ? 7.5 : 9, style: .continuous)
@@ -338,13 +343,14 @@ struct OpalSegmentedControl<Value: Hashable>: View {
             }
         }
         .padding(3)
+        .frame(maxWidth: fillsWidth ? .infinity : nil)
         .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous)
                 .strokeBorder(OpalFluidPalette.rim.opacity(0.45), lineWidth: 0.8)
                 .allowsHitTesting(false)
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: !fillsWidth, vertical: false)
     }
 }
 
@@ -482,6 +488,7 @@ struct OpalSettingsRow<RightContent: View>: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.system(size: 13, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(.system(size: 11.5))

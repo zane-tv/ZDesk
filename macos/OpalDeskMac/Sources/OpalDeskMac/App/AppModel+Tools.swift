@@ -273,13 +273,21 @@ extension AppModel {
         directory: URL = AppShortcutBuilder.defaultShortcutsDirectory
     ) {
         ensureFileDeviceSelection()
+        let iconPNGData: Data? = {
+            if let b64 = app.iconBase64, !b64.isEmpty,
+               let decoded = Data(base64Encoded: b64, options: .ignoreUnknownCharacters), !decoded.isEmpty
+            {
+                return decoded
+            }
+            return cachedAppIconPNGData(forAppKey: app.appKey, packageName: app.pkg)
+        }()
         let spec = AppShortcutSpec(
             packageName: app.pkg,
             activityClass: app.cls.isEmpty ? nil : app.cls,
             appLabel: app.displayLabel,
             deviceKey: deviceKey,
             deviceName: deviceName,
-            iconPNGData: nil,
+            iconPNGData: iconPNGData,
             userId: app.userId,
             profileType: app.profileType
         )

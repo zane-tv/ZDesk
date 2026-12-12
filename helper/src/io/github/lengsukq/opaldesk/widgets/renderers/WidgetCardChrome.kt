@@ -523,28 +523,28 @@ fun WidgetGlyphIcon(
 }
 
 // ---------------------------------------------------------------------------
-// Smart OTP Verification Code Extraction (Chinese & English SMS / Notifications)
+// Smart OTP Verification Code Extraction (Multi-language SMS / Notifications)
 // ---------------------------------------------------------------------------
 
 private val OTP_KEYWORD_BEFORE_REGEX = Regex(
-    """(?:验证码|校验码|动态码|安全码|登录码|认证码|确认码|随机码|激活码|动态口令|口令|verification\s*code|security\s*code|one[- ]time(?:\s+pass)?code|passcode|auth(?:entication)?\s*code|login\s*code|pin\s*code|otp|code)[^0-9]{0,18}(?<!\d)(\d{4,8})(?![\d\-:/元块%]|\.\d)(?!\s*年)""",
+    """(?:验证码|校验码|动态码|安全码|登录码|认证码|确认码|随机码|激活码|动态口令|口令|mã\s*xác\s*nhận|mã\s*xác\s*thực|mã\s*otp|mã\s*bảo\s*mật|mã\s*đăng\s*nhập|ma\s*xac\s*nhan|ma\s*xac\s*thuc|ma\s*otp|verification\s*code|security\s*code|one[- ]time(?:\s+pass)?code|passcode|auth(?:entication)?\s*code|login\s*code|pin\s*code|otp|code)[^0-9]{0,18}(?<!\d)(\d{4,8})(?![\d\-:/元块%]|\.\d)(?!\s*年)""",
     setOf(RegexOption.IGNORE_CASE),
 )
 
 private val OTP_KEYWORD_AFTER_REGEX = Regex(
-    """(?<!\d)(\d{4,8})(?!\d)[^0-9]{0,16}(?:为|是)?(?:您的|你的|本次)?(?:验证码|校验码|动态码|安全码|登录码|认证码|is\s+your\s+(?:verification|security|login|one[- ]time)?\s*code|verification\s*code|otp)""",
+    """(?<!\d)(\d{4,8})(?!\d)[^0-9]{0,16}(?:为|是)?(?:您的|你的|本次)?(?:验证码|校验码|动态码|安全码|登录码|认证码|là\s+mã\s*(?:xác\s*nhận|xác\s*thực|otp|bảo\s*mật)|la\s+ma\s*(?:xac\s*nhan|xac\s*thuc|otp)|mã\s*xác\s*nhận|mã\s*xác\s*thực|mã\s*otp|ma\s*xac\s*nhan|ma\s*xac\s*thuc|is\s+your\s+(?:verification|security|login|one[- ]time)?\s*code|verification\s*code|otp)""",
     setOf(RegexOption.IGNORE_CASE),
 )
 
 private val OTP_CONTEXT_HINT_REGEX = Regex(
-    """验证码|校验码|动态码|安全码|登录码|认证码|确认码|口令|verify|verification|security\s*code|login\s*code|otp|passcode|one[- ]time|2fa|sign[- ]in\s*code|auth\s*code""",
+    """验证码|校验码|动态码|安全码|登录码|认证码|确认码|口令|mã\s*xác\s*nhận|mã\s*xác\s*thực|mã\s*otp|mã\s*bảo\s*mật|mã\s*đăng\s*nhập|ma\s*xac\s*nhan|ma\s*xac\s*thuc|ma\s*otp|verify|verification|security\s*code|login\s*code|otp|passcode|one[- ]time|2fa|sign[- ]in\s*code|auth\s*code""",
     setOf(RegexOption.IGNORE_CASE),
 )
 
 private val OTP_STANDALONE_DIGITS_REGEX = Regex("""(?<![\d¥$€£￥.\-:/])(\d{4,8})(?![\d.\-:/元块%])""")
 
 /**
- * Extracts a 4–8 digit verification code from Chinese or English notification/SMS text.
+ * Extracts a 4–8 digit verification code from Vietnamese, English, or Chinese notification/SMS text.
  * Returns null when the message does not appear to contain an OTP code.
  */
 fun extractOtpCode(text: String): String? {

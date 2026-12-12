@@ -118,7 +118,7 @@ class ExternalMonitorPresentation(
         get() {
             val label = displayLabelOverride?.takeIf { it.isNotBlank() }
                 ?: activeDisplay.name?.takeIf { it.isNotBlank() }
-                ?: "外接屏"
+                ?: io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(context, vi = "Màn hình rời", en = "External Display")
             return "$label · ${displayWidthPx}×${displayHeightPx} @ ${refreshRateHz}Hz"
         }
 

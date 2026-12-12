@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -44,6 +45,7 @@ data class DockTelemetrySnapshot(
     val txBytesPerSec: Long = -1L,
     val refreshRateHz: Int = 0,
     val networkOnline: Boolean = false,
+    val dateShortVi: String = dateShortEn,
 ) {
     val secondaryLoadLabel: String get() = if (gpuPercent != null) "GPU" else "RAM"
     val secondaryLoadPercent: Int get() = (gpuPercent ?: ramPercent).coerceIn(-1, 100)
@@ -55,8 +57,9 @@ data class DockTelemetrySnapshot(
         /** Sample snapshot used for live visual previews in the Widget Store. */
         fun previewSample(): DockTelemetrySnapshot = DockTelemetrySnapshot(
             timeText = "09:41",
-            dateShortZh = "11/29 周日",
+            dateShortZh = "Nov 29",
             dateShortEn = "Nov 29",
+            dateShortVi = "29/11 CN",
             batteryPercent = 86,
             isCharging = true,
             powerWatts = 24.6f,
@@ -166,7 +169,7 @@ fun rememberDockTelemetrySnapshot(enabled: Boolean): DockTelemetrySnapshot {
         var prevTx = TrafficStats.getTotalTxBytes()
         var prevTimeMs = SystemClock.elapsedRealtime()
         val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
-        val zhDateFmt = SimpleDateFormat("M/d EEE", Locale.SIMPLIFIED_CHINESE)
+        val viDateFmt = SimpleDateFormat("dd/MM EEE", Locale.forLanguageTag("vi"))
         val enDateFmt = SimpleDateFormat("MMM d", Locale.ENGLISH)
 
         while (true) {
@@ -210,10 +213,12 @@ fun rememberDockTelemetrySnapshot(enabled: Boolean): DockTelemetrySnapshot {
                 }.getOrNull() ?: 0
                 val online = isNetworkOnline(ctx)
 
+                val enDate = enDateFmt.format(now)
                 DockTelemetrySnapshot(
                     timeText = timeFmt.format(now),
-                    dateShortZh = zhDateFmt.format(now),
-                    dateShortEn = enDateFmt.format(now),
+                    dateShortZh = enDate,
+                    dateShortEn = enDate,
+                    dateShortVi = viDateFmt.format(now),
                     batteryPercent = pct,
                     isCharging = charging,
                     powerWatts = watts,

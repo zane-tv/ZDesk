@@ -41,7 +41,7 @@ export function renderBleNearbyCard({
     );
     const item = createEl('div', 'device-card-row');
     const info = createEl('div', 'device-card-info');
-    const title = createEl('div', 'device-card-title', trustedMatch?.displayName || dev.name || 'OpalDesk Android');
+    const title = createEl('div', 'device-card-title', trustedMatch?.displayName || dev.name || 'ZDesk Android');
     const batt = dev.batteryPct >= 0 ? t('companion.bleBattery', { pct: dev.batteryPct }) : '';
     const hotspotTag = dev.hotspotActive ? t('companion.bleHotspotActive') : '';
     const sub = createEl('div', 'device-card-sub mono', `RSSI ${dev.rssi} dBm${batt}${hotspotTag}`);

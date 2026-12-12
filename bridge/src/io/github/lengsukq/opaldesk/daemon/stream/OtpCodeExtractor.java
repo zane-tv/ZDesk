@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pure-Java SMS/notification verification code (OTP) extractor supporting Chinese and English
+ * Pure-Java SMS/notification verification code (OTP) extractor supporting English, Vietnamese, and Chinese
  * 4-8 digit codes while aggressively suppressing false positives from monetary amounts,
  * phone/hotline numbers, years/dates, durations, and card/order suffixes.
  */
@@ -16,6 +16,8 @@ public final class OtpCodeExtractor {
 
     private static final Pattern OTP_KEYWORD_PATTERN = Pattern.compile(
             "验证码|校验码|动态码|安全码|确认码|认证码|短信码|随机码|登录码|交易码|动态密码|一次性密码|授权码|短信验证"
+                    + "|mã\\s*(?:xác\\s*(?:nhận|thực)|bảo\\s*mật|đăng\\s*nhập|otp|pin|giao\\s*dịch)"
+                    + "|ma\\s*(?:xac\\s*(?:nhan|thuc)|bao\\s*mat|dang\\s*nhap|otp|pin|giao\\s*dich)"
                     + "|verification\\s*code|verify\\s*code|security\\s*code|auth(?:entication)?\\s*code"
                     + "|login\\s*code|sign[\\s-]?in\\s*code|pass\\s*code|one[\\s-]?time\\s*(?:password|passcode|code)"
                     + "|confirmation\\s*code|access\\s*code|pin\\s*code|\\botp\\b|\\b2fa\\b"
@@ -29,12 +31,12 @@ public final class OtpCodeExtractor {
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern MONEY_SUFFIX_PATTERN = Pattern.compile(
-            "^(?:\\.[0-9]+|\\s*(?:元|块|角|分|万元|万|千|百|美元|港币|日元|欧元|%|RMB|CNY|USD|HKD))",
-            Pattern.CASE_INSENSITIVE);
+            "^(?:\\.[0-9]+|\\s*(?:元|块|角|分|万元|万|千|百|美元|港币|日元|欧元|%|RMB|CNY|USD|HKD|VND|VNĐ|đồng|₫))",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern DURATION_SUFFIX_PATTERN = Pattern.compile(
-            "^\\s*(?:分钟|分内|小时|秒钟|秒内|秒|天内|天|日|月|mins?\\b|minutes?\\b|secs?\\b|seconds?\\b|hours?\\b|hrs?\\b|days?\\b)",
-            Pattern.CASE_INSENSITIVE);
+            "^\\s*(?:分钟|分内|小时|秒钟|秒内|秒|天内|天|日|月|phút|giây|giờ|ngày|mins?\\b|minutes?\\b|secs?\\b|seconds?\\b|hours?\\b|hrs?\\b|days?\\b)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern NON_OTP_LABEL_PREFIX_PATTERN = Pattern.compile(
             "(?:尾号[为是：:\\s]*|尾数[为是：:\\s]*|卡号[为是：:\\s]*|账号[为是：:\\s]*|账户[为是：:\\s]*|订单号[为是：:\\s]*|单号[为是：:\\s]*"
@@ -45,11 +47,12 @@ public final class OtpCodeExtractor {
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern DIRECT_AFTER_OTP_CONNECTOR = Pattern.compile(
-            "^[\\s为是:：=#\\-\\[【(（'\"`]*$");
+            "^[\\s为是:：=#\\-\\[【(（'\"`]*(?:(?:của\\s+bạn\\s+)?là\\s*)?[\\s:：=#\\-\\[【(（'\"`]*$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern DIRECT_BEFORE_OTP_CONNECTOR = Pattern.compile(
-            "^[\\s（(\\[【,，为是]*(?:您的|你的|is\\s+your|as\\s+your)?[\\s]*$",
-            Pattern.CASE_INSENSITIVE);
+            "^[\\s（(\\[【,，为是]*(?:您的|你的|is\\s+your|as\\s+your|là)?[\\s]*$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern HOTLINE_DIGITS_PATTERN = Pattern.compile(
             "^(?:95\\d{3}|96\\d{3}|10086|10010|10000|12306|12315|12345|400\\d{1,5}|800\\d{1,5})$");

@@ -25,7 +25,7 @@
     <string name="shortcut_landscape_long">Ép mở Bàn làm việc ngang</string>
     <string name="shortcut_activate_short">Kích hoạt nhân</string>
     <string name="shortcut_activate_long">Mở kích hoạt nhân xử lý đa cửa sổ</string>
-    <string name="shortcut_console_short">Bảng điều khiển</string>
+    <string name="shortcut_console_short">Điều khiển</string>
     <string name="shortcut_console_long">Mở Bảng điều khiển ZDesk</string>
     <string name="tile_enter_dex_label">Bàn làm việc ZDesk</string>
     <string name="tile_host_screen_label">Tắt màn hình máy</string>
@@ -67,7 +67,7 @@
     <string name="common_running">Đang chạy</string>
     <string name="common_not_activated">Chưa kích hoạt</string>
     <string name="common_recommended">Đề xuất</string>
-    <string name="common_restore_defaults">Khôi phục mặc định</string>
+    <string name="common_restore_defaults">Đặt mặc định</string>
     <string name="common_rename">Đổi tên</string>
     <string name="common_collapse_short">Ẩn</string>
     <string name="common_save">Lưu</string>
@@ -94,7 +94,7 @@
     <string name="nav_tab_display">Hiển thị</string>
     <string name="nav_tab_settings">Cài đặt</string>
     <string name="nav_tab_logs">Nhật ký</string>
-    <string name="nav_tab_plugins">Tiện ích mở rộng</string>
+    <string name="nav_tab_plugins">Tiện ích</string>
     <string name="ddns_error_plugin_unavailable">Tiện ích IPv6 không khả dụng. Hãy cài lại hoặc sửa chữa tiện ích.</string>
     <string name="nav_header_plugins_title">Tiện ích mở rộng</string>
     <string name="nav_header_plugins_subtitle">Quản lý các thành phần mở rộng tùy chọn và cấu hình</string>
@@ -105,12 +105,12 @@
     <string name="nav_header_settings_subtitle">Tùy chọn cá nhân, cập nhật và nhân xử lý</string>
     <string name="nav_header_logs_title">Nhật ký chẩn đoán</string>
     <string name="nav_header_logs_subtitle">Trạng thái vận hành và phản hồi</string>
-    <string name="nav_qq_group_badge">Nhóm cộng đồng</string>
+    <string name="nav_qq_group_badge">GitHub · Góp ý</string>
     <string name="nav_install_tag">Cài %1$s</string>
     <string name="nav_status_root">Nhân xử lý · Root</string>
     <string name="nav_status_ready">Nhân sẵn sàng</string>
-    <string name="nav_qq_copied_opening">Đã sao chép mã nhóm %1$s, đang mở QQ…</string>
-    <string name="nav_qq_copied_manual">Đã sao chép mã nhóm %1$s. Tìm kiếm trong QQ để tham gia</string>
+    <string name="nav_qq_copied_opening">Đang mở GitHub %1$s…</string>
+    <string name="nav_qq_copied_manual">Hãy mở GitHub %1$s trên trình duyệt</string>
 
     <!-- MainActivity & Shared Console Toasts / Dialogs -->
     <string name="toast_wallpaper_updated">Đã cập nhật hình nền Bàn làm việc</string>
@@ -154,8 +154,8 @@
     <string name="dash_hero_floating_cast_title">Đang truyền cửa sổ độc lập</string>
     <string name="dash_hero_trusted_badge">Tin cậy</string>
     <string name="dash_hero_open_trackpad">Mở Bàn di chuột điện thoại</string>
-    <string name="dash_hero_screen_on">Bật lại màn hình điện thoại</string>
-    <string name="dash_hero_screen_off">Tắt màn hình điện thoại</string>
+    <string name="dash_hero_screen_on">Bật lại màn hình</string>
+    <string name="dash_hero_screen_off">Tắt màn hình máy</string>
     <string name="dash_hero_disconnect_cast">Ngắt truyền màn hình</string>
     <string name="dash_hero_cast_lock_hint">Bàn làm việc trên điện thoại tạm khóa khi đang truyền để tránh xung đột hiển thị</string>
     <string name="dash_hero_wireless_tv_running">Bàn làm việc TV không dây đang chạy</string>
@@ -169,12 +169,12 @@
     <string name="dash_hero_running_hint">Bàn làm việc đang chạy · Chạm để quay lại ngay</string>
     <string name="dash_hero_ready_hint">Nhân xử lý đã sẵn sàng · Chạm để mở Bàn làm việc</string>
     <string name="dash_hero_host_screen_off_banner">Màn hình vật lý điện thoại đang tắt</string>
-    <string name="dash_hero_wake_screen">Bật lại màn hình</string>
+    <string name="dash_hero_wake_screen">Bật màn hình</string>
     <string name="dash_hero_enter_dex">Vào Bàn làm việc</string>
     <string name="dash_hero_project_tv">Truyền ra TV</string>
     <string name="dash_hero_project_ext">Toàn màn hình rời</string>
-    <string name="dash_hero_show_desktop">Màn hình chính</string>
-    <string name="dash_hero_close_all_windows">Đóng tất cả cửa sổ</string>
+    <string name="dash_hero_show_desktop">Về màn chính</string>
+    <string name="dash_hero_close_all_windows">Đóng tất cả</string>
     <string name="dash_tile_wireless_tv">TV không dây</string>
     <string name="dash_tile_ext_monitor">Màn hình rời</string>
     <string name="dash_tile_ext_or_tv">Màn hình rời / TV</string>
@@ -203,8 +203,8 @@
 
     <!-- Interconnect Card -->
     <string name="interconnect_title">Kết nối đa thiết bị</string>
-    <string name="interconnect_badge_usb_beta">Chia sẻ USB · Thử nghiệm</string>
-    <string name="interconnect_badge_lan_on">Đang phát không dây</string>
+    <string name="interconnect_badge_usb_beta">USB · Thử nghiệm</string>
+    <string name="interconnect_badge_lan_on">Đang phát LAN</string>
     <string name="interconnect_badge_found">Tìm thấy %1$d</string>
     <string name="interconnect_tab_connect">Kết nối</string>
     <string name="interconnect_tab_share">Phát máy này</string>
@@ -245,7 +245,7 @@
     <string name="interconnect_web_qr_hint">Quét bằng Chrome hoặc Edge trên máy tính/máy tính bảng để nhận ngay không cần cài đặt</string>
     <string name="interconnect_usb_channel_title">Kênh chia sẻ mạng USB</string>
     <string name="interconnect_usb_status_only">Chỉ USB đang bật</string>
-    <string name="interconnect_usb_status_reuse">Dùng chung mạng nội bộ</string>
+    <string name="interconnect_usb_status_reuse">Dùng chung LAN</string>
     <string name="interconnect_usb_status_ready">Cổng USB sẵn sàng</string>
     <string name="interconnect_usb_status_none">Chưa có cổng USB</string>
     <string name="interconnect_usb_open_settings">Mở Chia sẻ mạng USB</string>
@@ -273,15 +273,15 @@
     <string name="display_smart_adapt_title">Tối ưu hiển thị tự động</string>
     <string name="display_smart_adapt_sub">Khôi phục độ phân giải, FPS và DPI tối ưu nhất</string>
     <string name="display_smart_adapt_toast">Đã khôi phục độ phân giải, FPS và DPI tối ưu</string>
-    <string name="display_screen_off_title">Tắt màn hình điện thoại</string>
+    <string name="display_screen_off_title">Tắt màn hình máy</string>
     <string name="display_screen_off_sub_on">Đang tiết kiệm pin · Chạm để bật lại</string>
     <string name="display_screen_off_sub_off">Tắt màn hình điện thoại khi xuất màn rời</string>
     <string name="display_screen_off_badge_on">Đang tắt</string>
     <string name="display_screen_off_badge_off">Đang bật</string>
     <string name="display_appearance_title">Giao diện Liquid Glass</string>
-    <string name="display_theme_dark_glass">Kính tối Obsidian</string>
-    <string name="display_theme_light_glass">Kính sáng ngọc trai</string>
-    <string name="display_fps_scale_title">Tần số quét, Tỉ lệ &amp; Độ nét</string>
+    <string name="display_theme_dark_glass">Kính tối</string>
+    <string name="display_theme_light_glass">Kính sáng</string>
+    <string name="display_fps_scale_title">Tần số quét &amp; Độ nét</string>
     <string name="display_fps_auto">Tự động</string>
     <string name="display_target_fps">Tốc độ khung hình mục tiêu</string>
     <string name="display_ui_scale_title">Tỉ lệ giao diện Bàn làm việc</string>
@@ -295,7 +295,7 @@
     <string name="display_auto_blackout_title">Tự tắt màn hình điện thoại khi truyền</string>
     <string name="display_auto_blackout_sub">Tự tắt màn hình điện thoại sau 3 giây khi vào màn hình rời hoặc truyền màn hình</string>
     <string name="display_detail_section">Chi tiết Hiển thị &amp; Ngoại vi</string>
-    <string name="display_ext_auto_full">Tự toàn màn hình rời</string>
+    <string name="display_ext_auto_full">Tự toàn màn rời</string>
     <string name="display_ext_auto_full_overscan">Toàn màn hình rời · Lề %1$s%%</string>
     <string name="display_ext_manual">Truyền thủ công</string>
     <string name="display_ext_section_title">Màn hình rời &amp; TV không dây</string>
@@ -306,8 +306,8 @@
     <string name="display_auto_trackpad_sub">Tự động mở Bàn di chuột trên điện thoại khi Bàn làm việc màn rời khởi chạy</string>
     <string name="display_proj_mode_title">Chế độ hiển thị màn hình phụ</string>
     <string name="display_proj_mode_hint">Tự động dùng xuất trực tiếp cho màn có dây và Presentation cho TV không dây</string>
-    <string name="display_proj_mode_auto">Tự động (Khuyên dùng)</string>
-    <string name="display_proj_mode_pres">Ép chế độ Presentation</string>
+    <string name="display_proj_mode_auto">Tự động (Gợi ý)</string>
+    <string name="display_proj_mode_pres">Trình chiếu rời</string>
     <string name="display_overscan_title">Lề an toàn TV (Overscan)</string>
     <string name="display_overscan_hint">Thêm viền đen nếu TV bị cắt sát mép màn hình hoặc Thanh ứng dụng</string>
     <string name="display_overscan_off">0% Tắt</string>
@@ -495,15 +495,15 @@
     <string name="settings_slots_title">Hồ sơ cấu hình &amp; Tự khôi phục bố cục</string>
     <string name="settings_slots_sub">5 hồ sơ độc lập lưu DPI, vị trí cửa sổ và tự khôi phục bố cục</string>
     <string name="settings_audio_sum_split_media">Tách âm · Media từ xa</string>
-    <string name="settings_audio_sum_split">Tách theo ứng dụng</string>
+    <string name="settings_audio_sum_split">Tách luồng âm</string>
     <string name="settings_audio_sum_all_media">Tất cả · Media từ xa</string>
-    <string name="settings_audio_sum_all">Tất cả sang máy nhận</string>
+    <string name="settings_audio_sum_all">Sang máy nhận</string>
     <string name="settings_audio_title">Định tuyến âm thanh &amp; Mic / Camera từ xa</string>
     <string name="settings_audio_sub">Tách âm thanh điện thoại/Bàn làm việc, truyền mic ngược và ánh xạ camera Root</string>
     <string name="settings_audio_mode_label">Chế độ định tuyến âm thanh khi truyền</string>
     <string name="settings_audio_split_hint">Tách theo ứng dụng: ứng dụng trên điện thoại phát ở điện thoại, cửa sổ Bàn làm việc phát ở máy nhận (Android 11+ không cần Root)</string>
     <string name="settings_audio_all_hint">Mọi âm thanh chuyển sang máy nhận; chuyển lại \"Tách theo ứng dụng\" để phát độc lập</string>
-    <string name="settings_audio_opt_all">Tất cả sang máy nhận</string>
+    <string name="settings_audio_opt_all">Sang máy nhận</string>
     <string name="settings_audio_opt_split">Tách theo ứng dụng</string>
     <string name="settings_audio_toast_split">Đã bật tách âm thanh theo ứng dụng</string>
     <string name="settings_audio_toast_all">Đã chuyển toàn bộ âm thanh sang máy nhận</string>
@@ -519,7 +519,7 @@
     <string name="settings_cam_toast_off">Đã tắt ánh xạ camera Root</string>
     <string name="settings_usb_beta_title">Truyền màn hình qua chia sẻ mạng USB (Thử nghiệm)</string>
     <string name="settings_usb_beta_sub">Kênh truyền qua cáp không cần ADB (tắt mặc định)</string>
-    <string name="settings_usb_beta_on">Thử nghiệm · Bật</string>
+    <string name="settings_usb_beta_on">Beta · Bật</string>
     <string name="settings_usb_beta_switch_title">Bật tự nhận diện Chia sẻ mạng USB &amp; cổng riêng</string>
     <string name="settings_usb_beta_switch_sub">Hiện kênh truyền trực tiếp qua USB trong mục Kết nối mà không cần Gỡ lỗi USB hay ADB</string>
     <string name="settings_backend_system">Hệ thống</string>
@@ -531,7 +531,7 @@
     <string name="settings_input_opt_system">IInputManager</string>
     <string name="settings_input_opt_uhid">Linux /dev/uhid</string>
     <string name="settings_quota_label">Giới hạn màn hình ảo đang chạy (cửa sổ cũ tự ngủ đông thành ảnh chụp)</string>
-    <string name="settings_quota_unit">%1$d màn ảo</string>
+    <string name="settings_quota_unit">%1$d VD</string>
     <string name="settings_stop_engine">Dừng nhân xử lý</string>
     <string name="settings_clean_uninstall">Gỡ cài đặt sạch</string>
     <string name="settings_clean_uninstall_desc">Dừng nhân xử lý, khôi phục cài đặt hệ thống và xóa tệp chạy tạm trước khi mở hộp thoại gỡ cài đặt Android. Dữ liệu riêng của ứng dụng sẽ do Android xóa. Hành động dọn dẹp không thể hoàn tác kể cả khi bạn hủy gỡ cài đặt.</string>
@@ -598,7 +598,7 @@
     <string name="activation_connect_port_hint">Cổng kết nối (Gỡ lỗi không dây)</string>
     <string name="activation_direct_connect">Đã ghép nối · Kết nối</string>
     <string name="activation_working">Đang kích hoạt qua ADB không dây…</string>
-    <string name="activation_step2_btn">② Ghép nối &amp; Khởi chạy nhân xử lý</string>
+    <string name="activation_step2_btn">② Ghép nối &amp; Bật nhân</string>
     <string name="activation_wireless_tip">Mẹo: Giữ Gỡ lỗi không dây luôn bật sau khi kích hoạt (tắt đi có thể khiến một số máy dừng dịch vụ nền).</string>
     <string name="activation_shizuku_go">Kích hoạt 1 chạm qua Shizuku</string>
     <string name="activation_shizuku_auth">Cấp quyền &amp; Kích hoạt Shizuku</string>
@@ -627,7 +627,7 @@
     <string name="activation_web_open_dev">Mở Tùy chọn nhà phát triển → Gỡ lỗi không dây</string>
 
     <!-- Pairing Consent Modal -->
-    <string name="pairing_badge">Yêu cầu truyền màn hình không dây</string>
+    <string name="pairing_badge">Yêu cầu truyền không dây</string>
     <string name="pairing_countdown">Còn %1$d giây</string>
     <string name="pairing_question">Cho phép \"%1$s\" kết nối?</string>
     <string name="pairing_device_label">Thiết bị: %1$s</string>
@@ -670,9 +670,9 @@
     <string name="diag_btn_quota_reached">Đã đạt giới hạn hôm nay</string>
     <string name="diag_btn_report_bug">Báo lỗi &amp; Gửi nhật ký</string>
     <string name="diag_btn_feature_req">Đề xuất tính năng</string>
-    <string name="diag_qq_title">Nhóm cộng đồng QQ · %1$s</string>
-    <string name="diag_qq_sub">Hỗ trợ, bản dựng mới và thông báo phát hành</string>
-    <string name="diag_qq_join">Tham gia QQ</string>
+    <string name="diag_qq_title">Cộng đồng &amp; Báo lỗi · %1$s</string>
+    <string name="diag_qq_sub">Báo lỗi, góp ý tính năng và tải bản phát hành mới nhất trên GitHub</string>
+    <string name="diag_qq_join">Mở GitHub</string>
     <string name="diag_refreshing">Đang làm mới…</string>
     <string name="diag_refresh_logs">Làm mới nhật ký</string>
     <string name="diag_copy_report">Sao chép báo cáo</string>
@@ -828,10 +828,10 @@
     <string name="taskbar_cc_orient_land">Ngang</string>
     <string name="taskbar_cc_orient_port">Dọc</string>
     <string name="taskbar_cc_orient_auto">Tự xoay</string>
-    <string name="taskbar_cc_host_off">Tắt màn hình điện thoại</string>
+    <string name="taskbar_cc_host_off">Tắt màn hình máy</string>
     <string name="taskbar_cc_host_off_sub_on">Tiết kiệm pin · Chạm để bật</string>
     <string name="taskbar_cc_host_off_sub_off">Chạm để tắt màn hình</string>
-    <string name="taskbar_cc_trackpad">Bàn di chuột điện thoại</string>
+    <string name="taskbar_cc_trackpad">Bàn di chuột</string>
     <string name="taskbar_cc_trackpad_on">Đang mở · Chạm để đóng</string>
     <string name="taskbar_cc_trackpad_off">Chạm để mở</string>
     <string name="taskbar_cc_ext_ime">Bộ gõ màn rời</string>
@@ -848,12 +848,12 @@
     <string name="screenshot_saved">Đã lưu ảnh chụp vào Pictures/OpalDesk trên điện thoại.</string>
     <string name="screenshot_saved_copied">Đã lưu ảnh chụp vào Pictures/OpalDesk và sao chép.</string>
     <string name="screenshot_save_failed">Không thể lưu ảnh chụp vào thư viện ảnh điện thoại.</string>
-    <string name="taskbar_cc_remote_opts">Âm thanh &amp; Bàn di chuột đa thiết bị</string>
+    <string name="taskbar_cc_remote_opts">Âm thanh &amp; Bàn di chuột</string>
     <string name="taskbar_cc_auto_trackpad_sub">Chỉ bật thủ công khi tắt mục này</string>
     <string name="taskbar_cc_tiling_label">Chia bố cục cửa sổ</string>
     <string name="taskbar_cc_shortcuts">Phím tắt</string>
     <string name="taskbar_cc_more_tiling">Thêm (6) ▾</string>
-    <string name="taskbar_cc_minimize_all">Thu nhỏ tất cả</string>
+    <string name="taskbar_cc_minimize_all">Thu nhỏ hết</string>
     <string name="taskbar_cc_window_dpi">DPI cửa sổ</string>
     <string name="taskbar_cc_ime">Bộ gõ</string>
     <string name="taskbar_cc_res_fps">Độ phân giải &amp; FPS</string>
@@ -874,7 +874,7 @@
     <string name="taskbar_cc_wallpaper">Hình nền</string>
     <string name="taskbar_cc_pick_gallery">Từ thư viện…</string>
     <string name="taskbar_cc_guide">Hướng dẫn</string>
-    <string name="taskbar_cc_console">Bảng điều khiển</string>
+    <string name="taskbar_cc_console">Điều khiển</string>
     <string name="taskbar_cc_exit_dex">Thoát</string>
     <string name="taskbar_ctx_focus">Tiêu điểm / Khôi phục cửa sổ</string>
     <string name="taskbar_ctx_launch">Mở ứng dụng</string>
@@ -911,9 +911,9 @@
     <string name="taskbar_fs_desktop">Bàn làm việc</string>
     <string name="taskbar_fs_ime">Bàn phím</string>
     <string name="taskbar_fs_collapse">Thu gọn</string>
-    <string name="notif_center_title">Trung tâm thông báo</string>
-    <string name="notif_dnd_on">Không làm phiền · Bật</string>
-    <string name="notif_clear_all">Xóa tất cả</string>
+    <string name="notif_center_title">Thông báo</string>
+    <string name="notif_dnd_on">Im lặng · Bật</string>
+    <string name="notif_clear_all">Xóa hết</string>
     <string name="notif_enable_title">Bật đồng bộ thông báo điện thoại</string>
     <string name="notif_enable_desc">Cấp quyền đọc thông báo cho ZDesk để hiển thị tin nhắn điện thoại trên Bàn làm việc và mở nhanh ứng dụng.</string>
     <string name="notif_enable_btn">Cấp quyền đọc thông báo</string>
@@ -993,7 +993,7 @@
     <!-- DeX Trackpad Screen -->
     <string name="trackpad_key_backspace">Xóa lùi</string>
     <string name="trackpad_key_space">Dấu cách</string>
-    <string name="trackpad_badge_default">Toàn màn hình rời</string>
+    <string name="trackpad_badge_default">Toàn màn hình</string>
     <string name="trackpad_exit_default">Thoát truyền</string>
     <string name="trackpad_wake_toolbar">Hiện thanh điều khiển</string>
     <string name="trackpad_hide_ime">Ẩn bàn phím</string>
@@ -1013,9 +1013,9 @@
     <string name="trackpad_send_to_window">Gửi</string>
     <string name="trackpad_surface_title">Bàn di chuột ZDesk · Sẵn sàng cho chuột rời Bluetooth/USB</string>
     <string name="trackpad_surface_gestures">1 ngón di chuyển · Chạm nhấp trái · Chạm đúp kéo thả\n2 ngón cuộn trang · Chạm 2 ngón quay lại</string>
-    <string name="trackpad_left_dragging">Đang giữ trái · Kéo thả</string>
-    <string name="trackpad_left_drag_hint">Chuột trái · Giữ để kéo</string>
-    <string name="trackpad_right_back">Chuột phải · Quay lại</string>
+    <string name="trackpad_left_dragging">Đang kéo (Trái)</string>
+    <string name="trackpad_left_drag_hint">Trái · Giữ để kéo</string>
+    <string name="trackpad_right_back">Phải · Quay lại</string>
     <string name="trackpad_drag_locked">Đã khóa kéo</string>
     <string name="trackpad_drag_lock">Khóa kéo</string>
     <string name="trackpad_left_held">Đang giữ trái</string>
@@ -1023,7 +1023,7 @@
     <string name="trackpad_screen_off_btn">Tắt màn hình</string>
     <string name="trackpad_badge_wireless_tv">TV không dây</string>
     <string name="trackpad_badge_external_ext">Màn hình rời</string>
-    <string name="trackpad_badge_fullbleed">Toàn màn hình rời</string>
+    <string name="trackpad_badge_fullbleed">Toàn màn hình</string>
     <string name="trackpad_exit_external">Thoát màn rời</string>
     <string name="trackpad_exit_cast">Ngắt truyền hình</string>
     <string name="trackpad_peer_fallback">Thiết bị nhận</string>
@@ -1102,7 +1102,7 @@
     <string name="profile_badge_clone">Nhân bản</string>
     <string name="profile_badge_work">Công việc</string>
     <string name="profile_badge_private">Riêng tư</string>
-    <string name="profile_badge_secondary">Người dùng %1$d</string>
+    <string name="profile_badge_secondary">Hồ sơ %1$d</string>
 
     <!-- Frequently Asked Questions (FAQ) -->
     <string name="faq_title">Câu hỏi thường gặp</string>
@@ -1157,13 +1157,13 @@
     <string name="taskbar_cc_clarity">Độ nét cửa sổ</string>
     <string name="taskbar_cc_clarity_compat">Tương thích</string>
     <string name="taskbar_cc_clarity_balanced">Cân bằng</string>
-    <string name="taskbar_cc_clarity_native">Gốc 1× </string>
-    <string name="taskbar_cc_bars_title">Thanh trên &amp; Thanh ứng dụng</string>
+    <string name="taskbar_cc_clarity_native">Gốc 1×</string>
+    <string name="taskbar_cc_bars_title">Thanh trên &amp; Ứng dụng</string>
     <string name="topbar_switch_title">Hiện Thanh trạng thái trên</string>
     <string name="topbar_switch_sub">Áp dụng chung cho cả 5 hồ sơ · Tắt theo mặc định</string>
-    <string name="dock_edge_label">Vị trí Thanh ứng dụng</string>
-    <string name="dock_edge_orb_locked">Đang dùng nút tròn</string>
-    <string name="topbar_blocks_top_dock_badge">Cạnh trên bị khóa bởi Thanh trạng thái</string>
+    <string name="dock_edge_label">Cạnh neo</string>
+    <string name="dock_edge_orb_locked">Chế độ nút nổi</string>
+    <string name="topbar_blocks_top_dock_badge">Thanh trên đang bật</string>
     <string name="topbar_blocks_top_dock_toast">Thanh trạng thái trên đang bật — hãy tắt trước khi đặt Thanh ứng dụng ở trên</string>
     <string name="dock_edge_bottom">Dưới</string>
     <string name="dock_edge_top">Trên</string>
@@ -1181,8 +1181,8 @@
     <string name="desktop_editing_badge">Đang sửa</string>
     <string name="taskbar_cc_stage_manager">Điều phối tác vụ</string>
     <string name="stage_true_fullscreen">Vào toàn màn hình</string>
-    <string name="workspace_switch_to_desktop">Chuyển sang Bàn làm việc</string>
-    <string name="workspace_switch_to_stage">Chuyển Điều phối tác vụ</string>
+    <string name="workspace_switch_to_desktop">Sang Bàn làm việc</string>
+    <string name="workspace_switch_to_stage">Sang Điều phối</string>
     <string name="workspace_quick_overview">Tất cả cửa sổ</string>
     <string name="stage_add_app_title">Thêm và mở ứng dụng</string>
     <string name="stage_new_group_title">Nhóm tác vụ mới</string>
@@ -1190,7 +1190,7 @@
     <string name="stage_add_app_hint">Chọn ứng dụng để mở nhóm tác vụ tương ứng.</string>
     <string name="stage_add_app_failed">Không mở được ứng dụng. Vui lòng thử lại.</string>
     <string name="stage_minimize_group">Thu nhỏ nhóm</string>
-    <string name="stage_close_group">Đóng cửa sổ nhóm</string>
+    <string name="stage_close_group">Đóng nhóm</string>
     <string name="stage_tiling_count">%1$d cửa sổ trong nhóm hiện tại</string>
     <string name="mouse_physical_title">Chuột vật lý</string>
     <string name="mouse_mode_native">Gốc hệ thống</string>
@@ -1290,4 +1290,25 @@
     <string name="engine_upgrade_message">Nhân xử lý đang chạy khác phiên bản đi kèm ứng dụng. Một số tính năng mới chỉ hoạt động sau khi kích hoạt lại nhân xử lý. Thao tác này sẽ tạm ngắt cửa sổ đang mở và phiên truyền màn hình. Hãy lưu công việc trước.</string>
     <string name="engine_upgrade_reactivate">Kích hoạt lại nhân xử lý</string>
     <string name="engine_upgrade_later">Để sau</string>
+
+    <!-- Device Specifications & Hardware Telemetry -->
+    <string name="console_group_device_info">Thông số máy</string>
+    <string name="device_specs_title">Thông số &amp; Cấu hình máy</string>
+    <string name="device_specs_subtitle_fmt">%1$s · Android %2$s (API %3$d)</string>
+    <string name="device_specs_model_label">Thiết bị</string>
+    <string name="device_specs_processor_label">Vi xử lý</string>
+    <string name="device_specs_system_label">Hệ điều hành</string>
+    <string name="device_specs_display_label">Màn hình</string>
+    <string name="device_specs_battery_label">Pin &amp; Nhiệt</string>
+    <string name="device_specs_network_label">Mạng LAN</string>
+    <string name="device_specs_ram_label">RAM</string>
+    <string name="device_specs_storage_label">Bộ nhớ trong</string>
+    <string name="device_specs_cores_abi_fmt">%1$d nhân · %2$s</string>
+    <string name="device_specs_api_fmt">API %1$d</string>
+    <string name="device_specs_charging">Đang sạc</string>
+    <string name="device_specs_on_battery">Dùng pin</string>
+    <string name="device_specs_network_lan">Wi-Fi / LAN</string>
+    <string name="device_specs_network_cast_ready">Sẵn sàng truyền</string>
+    <string name="device_specs_offline">Ngoại tuyến</string>
+    <string name="device_specs_unknown">Không rõ</string>
 </resources>

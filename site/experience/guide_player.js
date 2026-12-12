@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpalDesk 3D Stage Guide Player, DOM Controls & 2D Canvas Fallback
+   ZDesk 3D Stage Guide Player, DOM Controls & 2D Canvas Fallback
    ========================================================================== */
 
 import {
@@ -18,6 +18,13 @@ function safeGet(k, fb = null) {
 }
 function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
 
+function detectInitialLang() {
+  const saved = safeGet(LANG_KEY);
+  if (saved === 'en' || saved === 'vi') return saved;
+  const navLang = (navigator.language || '').toLowerCase();
+  return navLang.startsWith('vi') ? 'vi' : 'en';
+}
+
 export function createGuidePlayer() {
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const savedTheme = safeGet(THEME_KEY);
@@ -27,7 +34,7 @@ export function createGuidePlayer() {
 
   const state = {
     theme: initialTheme,
-    lang: safeGet(LANG_KEY) === 'en' ? 'en' : 'zh',
+    lang: detectInitialLang(),
     topo: 'cast',
     workspaceMode: 'stage',
     demoActive: 0,
@@ -62,7 +69,7 @@ export function createGuidePlayer() {
   const soundToggleLabel = document.getElementById('soundToggleLabel');
   const filmPlayBtn = document.getElementById('filmPlayBtn');
   const filmPlayLabel = document.getElementById('filmPlayLabel');
-  const langToggleBtn = document.getElementById('langToggleBtn');
+  const langOpts = Array.from(document.querySelectorAll('[data-set-lang]'));
   const timecodeIndex = document.getElementById('timecodeIndex');
   const timecodeFill = document.getElementById('timecodeFill');
   const railDroplet = document.getElementById('railDroplet');
@@ -76,7 +83,7 @@ export function createGuidePlayer() {
   const tcDots = Array.from(document.querySelectorAll('.tc-dot'));
   const menuItems = Array.from(document.querySelectorAll('.chapter-menu-item'));
 
-  const callbacks = { onThemeChange: null, onLayoutChange: null };
+  const callbacks = { onThemeChange: null, onLayoutChange: null, onLangChange: null };
   function selectWorkspace(mode) {
     state.workspaceMode = mode;
     state.demoPicker = false;
@@ -108,7 +115,7 @@ export function createGuidePlayer() {
   window.addEventListener('resize', () => { measureChapters(); updateScrollState(); });
 
   function updateThemeLabel() {
-    const dict = I18N[state.lang];
+    const dict = I18N[state.lang] || I18N.en;
     themeToggleLabel.textContent = state.theme === 'pure-frost' ? dict.theme_light : dict.theme_dark;
   }
 
@@ -134,7 +141,7 @@ export function createGuidePlayer() {
   }
 
   function updateStageLabels(idx) {
-    const tags = STAGE_TAGS[state.lang] || STAGE_TAGS.zh;
+    const tags = STAGE_TAGS[state.lang] || STAGE_TAGS.en;
     stageMorphTag.textContent = tags[idx] || tags[0];
     timecodeIndex.textContent = `0${idx}`;
     tcDots.forEach((d, i) => {
@@ -163,21 +170,21 @@ export function createGuidePlayer() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `pool-chip ${slot.live ? 'live' : 'hibernated'}`;
-      btn.innerHTML = `<span class="chip-dot"></span><span>${state.lang === 'en' ? slot.en : slot.zh}</span>`;
+      btn.innerHTML = `<span class="chip-dot"></span><span>${state.lang === 'vi' ? slot.vi : slot.en}</span>`;
       btn.setAttribute('aria-pressed', String(slot.live));
       btn.addEventListener('click', () => state.togglePool(idx));
       poolSlotList.appendChild(btn);
     });
     const hibernated = POOL_SLOTS.length - liveCount;
-    poolSummaryLine.textContent = state.lang === 'en'
-      ? 'Illustrative stage state · Active cards: ' + liveCount + ' · Snapshot cards: ' + hibernated
-      : '舞台状态示意 · 活动卡片：' + liveCount + ' · 快照卡片：' + hibernated;
+    poolSummaryLine.textContent = state.lang === 'vi'
+      ? `Trạng thái minh họa · Thẻ hoạt động: ${liveCount} · Thẻ ảnh chụp: ${hibernated}`
+      : `Illustrative stage state · Active cards: ${liveCount} · Snapshot cards: ${hibernated}`;
   }
 
   function renderTopoDetails() {
     const preset = TOPO_PRESETS[state.topo] || TOPO_PRESETS.cast;
-    topoDetailQuote.textContent = state.lang === 'en' ? preset.enQuote : preset.zhQuote;
-    topoDetailMeta.textContent = state.lang === 'en' ? preset.enMeta : preset.zhMeta;
+    topoDetailQuote.textContent = state.lang === 'vi' ? preset.viQuote : preset.enQuote;
+    topoDetailMeta.textContent = state.lang === 'vi' ? preset.viMeta : preset.enMeta;
     document.querySelectorAll('.topo-option').forEach((btn) => {
       const active = btn.getAttribute('data-topo') === state.topo;
       btn.classList.toggle('active', active);
@@ -188,17 +195,24 @@ export function createGuidePlayer() {
   function updateSoundUI() {
     if (!window.OpalSound || !soundToggleBtn) return;
     const s = window.OpalSound.getStatus();
+    const dict = I18N[state.lang] || I18N.en;
     soundToggleBtn.setAttribute('aria-pressed', s.enabled ? 'true' : 'false');
     soundToggleBtn.classList.toggle('sound-live', s.enabled);
-    soundToggleLabel.textContent = s.enabled ? I18N[state.lang].sound_on : I18N[state.lang].sound_off;
+    soundToggleLabel.textContent = s.enabled ? dict.sound_on : dict.sound_off;
   }
 
   function applyLang(nextLang) {
-    state.lang = nextLang;
-    safeSet(LANG_KEY, nextLang);
-    document.documentElement.lang = nextLang === 'en' ? 'en' : 'zh-CN';
-    langToggleBtn.textContent = nextLang === 'en' ? '中文' : 'EN';
-    const dict = I18N[nextLang];
+    const normalized = nextLang === 'vi' ? 'vi' : 'en';
+    state.lang = normalized;
+    safeSet(LANG_KEY, normalized);
+    document.documentElement.lang = normalized;
+    const dict = I18N[normalized] || I18N.en;
+    if (dict.page_title) document.title = dict.page_title;
+    langOpts.forEach((btn) => {
+      const active = btn.getAttribute('data-set-lang') === normalized;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (dict[key] !== undefined) el.innerHTML = dict[key];
@@ -209,6 +223,7 @@ export function createGuidePlayer() {
     renderTopoDetails();
     updateSoundUI();
     filmPlayLabel.textContent = state.autoPlaying ? dict.btn_pause : dict.btn_play;
+    if (callbacks.onLangChange) callbacks.onLangChange(normalized);
     measureChapters();
     updateScrollState();
     if (callbacks.onLayoutChange) requestAnimationFrame(callbacks.onLayoutChange);
@@ -234,7 +249,7 @@ export function createGuidePlayer() {
   function stopAutoPlay() {
     state.autoPlaying = false;
     filmPlayBtn.classList.remove('playing');
-    filmPlayLabel.textContent = I18N[state.lang].btn_play;
+    filmPlayLabel.textContent = (I18N[state.lang] || I18N.en).btn_play;
     if (autoRaf) cancelAnimationFrame(autoRaf);
   }
 
@@ -279,9 +294,13 @@ export function createGuidePlayer() {
     if (window.OpalSound) window.OpalSound.playClick('pill');
     applyTheme(state.theme === 'pure-frost' ? 'prism-pulse' : 'pure-frost', e);
   });
-  langToggleBtn.addEventListener('click', () => {
-    if (window.OpalSound) window.OpalSound.playClick('pill');
-    applyLang(state.lang === 'zh' ? 'en' : 'zh');
+  langOpts.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-set-lang');
+      if (!next || next === state.lang) return;
+      if (window.OpalSound) window.OpalSound.playClick('pill');
+      applyLang(next);
+    });
   });
   stageMorphBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -297,7 +316,7 @@ export function createGuidePlayer() {
     if (state.autoPlaying) { stopAutoPlay(); return; }
     state.autoPlaying = true;
     filmPlayBtn.classList.add('playing');
-    filmPlayLabel.textContent = I18N[state.lang].btn_pause;
+    filmPlayLabel.textContent = (I18N[state.lang] || I18N.en).btn_pause;
     const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     if (window.scrollY >= maxS - 24) window.scrollTo({ top: 0, behavior: 'auto' });
     let last = performance.now();
@@ -427,7 +446,6 @@ export function mountCanvasFallback(container, state) {
 
   function draw(now) {
     requestAnimationFrame(draw);
-    const t = now * 0.001;
     const w = window.innerWidth;
     const h = window.innerHeight;
     const light = state.theme === 'pure-frost';

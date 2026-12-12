@@ -180,7 +180,7 @@ public final class RootCameraBridge {
                     height,
                     fps,
                     "",
-                    "摄像头映射需要 Root 权限（请使用 Root 方式启动 OpalDesk 引擎）");
+                    "Camera bridge requires Root privileges (start the ZDesk engine with Root)");
         }
 
         synchronized (lock) {
@@ -192,10 +192,10 @@ public final class RootCameraBridge {
                 }
                 boolean hasAosp = hasAospVirtualCamera();
                 String msg = facingChanged
-                        ? ("back".equals(normFacing) ? "已切换为后置镜头" : "已切换为前置镜头")
+                        ? ("back".equals(normFacing) ? "Switched to rear camera" : "Switched to front camera")
                         : (hasAosp
-                                ? "系统虚拟摄像头已启用（前后双摄自动跟随切换，桌面应用可直接调用）"
-                                : "Root 摄像头推流已就绪 (@" + FEED_SOCKET_NAME + "，需外部虚拟摄像头模块接入应用)");
+                                ? "System virtual camera active (front/rear auto-switch ready for desktop apps)"
+                                : "Root camera stream ready (@" + FEED_SOCKET_NAME + "; requires external virtual camera module)");
                 return new StartResult(
                         true, true, false, width, height, fps,
                         hasAosp ? BACKEND_AOSP_VIRTUAL_CAMERA : BACKEND_ROOT_MJPEG_FEED,
@@ -207,7 +207,7 @@ public final class RootCameraBridge {
                 if (!feedDir.exists() && !feedDir.mkdirs()) {
                     return new StartResult(
                             false, false, false, width, height, fps, "",
-                            "无法创建摄像头桥接目录：" + feedDir.getAbsolutePath());
+                            "Unable to create camera bridge directory: " + feedDir.getAbsolutePath());
                 }
 
                 boolean aospStarted = false;
@@ -244,13 +244,13 @@ public final class RootCameraBridge {
                 return new StartResult(
                         true, true, false, width, height, fps, activeBackend,
                         aospStarted
-                                ? "系统虚拟摄像头已启用（前后双摄自动跟随切换，桌面应用可直接调用）"
-                                : "Root 摄像头推流已就绪 (@" + FEED_SOCKET_NAME + "，需外部虚拟摄像头模块接入应用)");
+                                ? "System virtual camera active (front/rear auto-switch ready for desktop apps)"
+                                : "Root camera stream ready (@" + FEED_SOCKET_NAME + "; requires external virtual camera module)");
             } catch (Throwable t) {
                 stopLocked(false);
                 String msg = (t.getMessage() != null) ? t.getMessage() : t.getClass().getSimpleName();
                 System.err.println("OPALDESK_ROOT_CAM_START_FAILED: " + msg);
-                return new StartResult(false, false, false, width, height, fps, "", "摄像头映射启动失败：" + msg);
+                return new StartResult(false, false, false, width, height, fps, "", "Failed to start camera bridge: " + msg);
             }
         }
     }

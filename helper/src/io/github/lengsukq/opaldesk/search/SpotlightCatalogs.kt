@@ -1,6 +1,9 @@
 package io.github.lengsukq.opaldesk.search
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ConsoleSectionKeys
+
+private fun t(vi: String, en: String): String = OpalLocalePolicy.pick(vi = vi, en = en)
 
 /**
  * Pure JVM live state snapshot used by [ConsoleSearchCatalog] to display dynamic status badges
@@ -14,21 +17,21 @@ data class ConsoleSpotlightState(
     val lanShareActive: Boolean = false,
     val lanEndpoint: String = "",
     val extDisplaySummary: String = "",
-    val themeModeLabel: String = "浅色",
-    val targetFpsLabel: String = "自动",
+    val themeModeLabel: String = t("Sáng", "Light"),
+    val targetFpsLabel: String = t("Tự động", "Auto"),
     val uiScaleLabel: String = "125%",
-    val resolutionSummary: String = "自适应 EDID",
-    val perAppDpiSummary: String = "自动适配",
+    val resolutionSummary: String = t("Tự thích ứng EDID", "Adaptive EDID"),
+    val perAppDpiSummary: String = t("Tự động", "Auto"),
     val peripheralsSummary: String = "1.45×",
-    val imeSummary: String = "智能自动",
-    val shortcutsSummary: String = "已启 12 项",
+    val imeSummary: String = t("Tự động thông minh", "Smart Auto"),
+    val shortcutsSummary: String = t("Đã bật 12 phím", "12 enabled"),
     val notifAccessGranted: Boolean = false,
     val callControlEnabled: Boolean = false,
     val bleNearbyEnabled: Boolean = false,
-    val slotSummary: String = "槽位 1",
-    val audioSummary: String = "独立分流",
+    val slotSummary: String = t("Hồ sơ 1", "Slot 1"),
+    val audioSummary: String = t("Tách luồng", "Split Audio"),
     val usbTetherEnabled: Boolean = false,
-    val inputBackendSummary: String = "自动 · 配额 6",
+    val inputBackendSummary: String = t("Tự động · Hạn mức 6", "Auto · Quota 6"),
     val currentVersion: String = "1.0.22",
     val availableReleaseTag: String? = null,
     val hostScreenOff: Boolean = false,
@@ -97,20 +100,21 @@ object DexCommandIds {
 
 /**
  * Single Source of Truth catalog of all Host Console instant actions (10) and settings/section
- * deep-links (23 across Tabs 0..3) with colloquial Chinese synonyms and pinyin initials.
+ * deep-links (27 across Tabs 0..4) with bilingual English/Vietnamese copy and search keywords.
  */
 object ConsoleSearchCatalog {
 
-    val QUICK_CHIPS: List<Pair<String, String>> = listOf(
-        "分辨率" to "分辨率",
-        "DPI / 字体" to "dpi",
-        "输入法" to "输入法",
-        "投屏" to "投屏",
-        "UHID 触控" to "uhid",
-        "快捷键" to "快捷键",
-        "通知" to "通知",
-        "日志反馈" to "日志",
-    )
+    val QUICK_CHIPS: List<Pair<String, String>>
+        get() = listOf(
+            t("Độ phân giải", "Resolution") to t("độ phân giải", "resolution"),
+            t("DPI / Cỡ chữ", "DPI / Font") to "dpi",
+            t("Bộ gõ / IME", "IME / Input") to "ime",
+            t("Truyền hình", "Cast") to "cast",
+            t("Cảm ứng UHID", "UHID Touch") to "uhid",
+            t("Phím tắt", "Shortcuts") to "shortcut",
+            t("Thông báo", "Alerts") to "notification",
+            t("Nhật ký", "Logs") to "log",
+        )
 
     fun buildItems(liveState: ConsoleSpotlightState = ConsoleSpotlightState()): List<SpotlightItem> =
         buildActionItems(liveState) + buildSectionItems(liveState)
@@ -119,142 +123,246 @@ object ConsoleSearchCatalog {
         SpotlightItem(
             id = ConsoleSpotlightActionIds.ENTER_DEX,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "进入本机 DeX 桌面",
+            title = t("Mở Bàn làm việc trên máy", "Enter Local Desktop"),
             subtitle = if (liveState.windowCount > 0) {
-                "工作站运行中（${liveState.windowCount} 窗口）· 立即回到多窗桌面"
+                t(
+                    "Đang chạy (${liveState.windowCount} cửa sổ) · Quay lại Bàn làm việc ngay",
+                    "Workstation active (${liveState.windowCount} windows) · Return to desktop now",
+                )
             } else {
-                "立即进入本机全屏多窗合成工作站"
+                t(
+                    "Mở ngay không gian đa cửa sổ toàn màn hình trên điện thoại",
+                    "Launch the full-screen multi-window desktop workstation on this device",
+                )
             },
-            badge = if (liveState.connected) "工作站" else "需激活",
-            keywords = listOf("dex", "desktop", "桌面", "多窗", "进入桌面", "工作站", "开桌面"),
-            pinyinInitials = "jrbjdexzm,dex,zm,gzz",
+            badge = if (liveState.connected) t("Bàn làm việc", "Workstation") else t("Cần kích hoạt", "Activate"),
+            keywords = listOf(
+                "dex", "desktop", "workstation", "multiwindow", "enter desktop", "launch",
+                "bàn làm việc", "ban lam viec", "đa cửa sổ", "da cua so", "vào bàn làm việc", "vao ban lam viec",
+            ),
+            pinyinInitials = "blv,dex,wk,ed",
             pinned = true,
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.OPEN_TRACKPAD,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "打开本机触控板",
-            subtitle = "将手机屏幕变为外接显示器或投屏端的精密多指触控板",
-            badge = "外接 / 投屏",
-            keywords = listOf("trackpad", "touchpad", "触控板", "触摸板", "鼠标垫", "遥控"),
-            pinyinInitials = "dkbjckb,ckb,cmb",
+            title = t("Mở Bàn di chuột điện thoại", "Open Phone Trackpad"),
+            subtitle = t(
+                "Biến màn hình điện thoại thành bàn di chuột đa điểm cho màn rời hoặc thiết bị nhận",
+                "Use the phone screen as a precision multi-touch trackpad for external or cast displays",
+            ),
+            badge = t("Màn rời / Truyền", "External / Cast"),
+            keywords = listOf(
+                "trackpad", "touchpad", "mousepad", "remote", "cursor",
+                "bàn di chuột", "ban di chuot", "di chuột", "di chuot", "điều khiển", "dieu khien",
+            ),
+            pinyinInitials = "bdc,tp,mbdc",
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.OPEN_ACTIVATION,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = if (liveState.connected) "重新激活多窗引擎" else "激活多窗引擎",
-            subtitle = "无线调试、Shizuku、PC ADB 或可选 Root 启动后台守护进程",
-            badge = when {
-                liveState.connected && liveState.rootEnhanced -> "Root 已就绪"
-                liveState.connected -> "引擎就绪"
-                else -> "未激活"
+            title = if (liveState.connected) {
+                t("Kích hoạt lại nhân đa cửa sổ", "Reactivate Window Engine")
+            } else {
+                t("Kích hoạt nhân đa cửa sổ", "Activate Window Engine")
             },
-            keywords = listOf("adb", "shizuku", "root", "daemon", "激活", "无线调试", "引擎", "授权", "重连"),
-            pinyinInitials = "jhdcyn,cxjh,wxs,jh,yq",
+            subtitle = t(
+                "Khởi chạy tiến trình nền bằng Gỡ lỗi không dây, Shizuku, PC ADB hoặc Root tùy chọn",
+                "Start the background daemon via Wireless Debugging, Shizuku, PC ADB, or optional Root",
+            ),
+            badge = when {
+                liveState.connected && liveState.rootEnhanced -> t("Root sẵn sàng", "Root Ready")
+                liveState.connected -> t("Nhân sẵn sàng", "Engine Ready")
+                else -> t("Chưa kích hoạt", "Inactive")
+            },
+            keywords = listOf(
+                "adb", "shizuku", "root", "daemon", "activate", "engine", "wireless debugging", "reconnect",
+                "kích hoạt", "kich hoat", "gỡ lỗi không dây", "go loi khong day", "nhân", "nhan", "cấp quyền", "cap quyen",
+            ),
+            pinyinInitials = "kh,khn,adb,szk",
             pinned = !liveState.connected,
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.TOGGLE_WIFI_SHARE,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = if (liveState.lanShareActive) "关闭无线共享投屏" else "开启无线共享投屏",
-            subtitle = if (liveState.lanShareActive && liveState.lanEndpoint.isNotEmpty()) {
-                "运行中 · ${liveState.lanEndpoint}（点击停止局域网共享）"
+            title = if (liveState.lanShareActive) {
+                t("Tắt truyền không dây qua mạng cục bộ", "Stop Wireless LAN Share")
             } else {
-                "一键开关局域网 TLS 无线共享，免 PIN 投给电脑、平板或浏览器"
+                t("Bật truyền không dây qua mạng cục bộ", "Start Wireless LAN Share")
             },
-            badge = if (liveState.lanShareActive) "已开启" else "未开启",
-            keywords = listOf("wifi", "lan", "cast", "share", "无线", "共享", "投屏", "局域网", "电脑", "mac", "web"),
-            pinyinInitials = "kqwxggtp,gbwxggtp,wxgx,tp,jyw",
+            subtitle = if (liveState.lanShareActive && liveState.lanEndpoint.isNotEmpty()) {
+                t(
+                    "Đang phát · ${liveState.lanEndpoint} (chạm để dừng chia sẻ mạng nội bộ)",
+                    "Active · ${liveState.lanEndpoint} (tap to stop LAN sharing)",
+                )
+            } else {
+                t(
+                    "Bật/tắt chia sẻ TLS không dây nội bộ, truyền tới PC, máy tính bảng hoặc trình duyệt không cần PIN",
+                    "Toggle TLS LAN sharing to cast to Mac, Windows, tablet, or browser with no PIN",
+                )
+            },
+            badge = if (liveState.lanShareActive) t("Đang bật", "On") else t("Đang tắt", "Off"),
+            keywords = listOf(
+                "wifi", "lan", "cast", "share", "wireless", "mac", "web", "pc", "stream",
+                "truyền không dây", "truyen khong day", "chia sẻ", "chia se", "mạng nội bộ", "mang noi bo", "truyền màn hình", "truyen man hinh",
+            ),
+            pinyinInitials = "tkd,wls,lan,cast",
             pinned = true,
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.CHECK_UPDATE,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "检查应用更新",
-            subtitle = "当前 v${liveState.currentVersion} · 从 GitHub Releases 检查正式版更新",
+            title = t("Kiểm tra cập nhật ứng dụng", "Check for App Updates"),
+            subtitle = t(
+                "Bản hiện tại v${liveState.currentVersion} · Kiểm tra bản phát hành mới trên GitHub Releases",
+                "Current v${liveState.currentVersion} · Check GitHub Releases for new versions",
+            ),
             badge = liveState.availableReleaseTag ?: "v${liveState.currentVersion}",
-            keywords = listOf("update", "release", "github", "upgrade", "更新", "升级", "新版本", "版本"),
-            pinyinInitials = "jcyygx,gx,sj,bb",
+            keywords = listOf(
+                "update", "release", "github", "upgrade", "version", "new version",
+                "cập nhật", "cap nhat", "nâng cấp", "nang cap", "phiên bản", "phien ban",
+            ),
+            pinyinInitials = "cn,ktcn,upd",
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.OPEN_GUIDE,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "打开使用指南与技巧",
-            subtitle = "查看特性速览、快捷键说明、排障手册与云端公告",
-            badge = "指南",
-            keywords = listOf("guide", "help", "docs", "tutorial", "指南", "教程", "帮助", "手册", "说明", "文档"),
-            pinyinInitials = "dksyzn,syzn,jc,bz,sm",
+            title = t("Mở Hướng dẫn & Mẹo sử dụng", "Open User Guide & Tips"),
+            subtitle = t(
+                "Xem tổng quan tính năng, phím tắt, sổ tay khắc phục sự cố và thông báo mới",
+                "Browse feature highlights, keyboard shortcuts, troubleshooting docs, and announcements",
+            ),
+            badge = t("Hướng dẫn", "Guide"),
+            keywords = listOf(
+                "guide", "help", "docs", "tutorial", "manual", "faq",
+                "hướng dẫn", "huong dan", "trợ giúp", "tro giup", "mẹo", "meo", "tài liệu", "tai lieu",
+            ),
+            pinyinInitials = "hd,hdsd,gd",
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.PICK_WALLPAPER,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "从相册更换桌面壁纸",
-            subtitle = "挑选本地图片作为 DeX 桌面与控制台氛围背景",
-            badge = "壁纸",
-            keywords = listOf("wallpaper", "photo", "background", "壁纸", "相册", "背景", "换壁纸", "图片"),
-            pinyinInitials = "cxcghzmbz,bz,hbz,xc",
+            title = t("Đổi hình nền Bàn làm việc từ thư viện", "Change Desktop Wallpaper from Gallery"),
+            subtitle = t(
+                "Chọn ảnh trên máy làm hình nền cho Bàn làm việc và nền hiệu ứng Bảng điều khiển",
+                "Pick a local photo for the desktop background and console ambient backdrop",
+            ),
+            badge = t("Hình nền", "Wallpaper"),
+            keywords = listOf(
+                "wallpaper", "photo", "background", "gallery", "image",
+                "hình nền", "hinh nen", "ảnh nền", "anh nen", "thư viện ảnh", "thu vien anh", "đổi hình nền", "doi hinh nen",
+            ),
+            pinyinInitials = "hn,dhn,wp",
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.REPORT_ISSUE,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "上报问题与诊断日志",
-            subtitle = "前往诊断日志页提交 Bug 反馈、功能需求或导出完整报告",
-            badge = "日志",
-            keywords = listOf("bug", "issue", "report", "feedback", "log", "上报", "反馈", "日志", "报错", "提需求", "qq群"),
-            pinyinInitials = "sbwtyzdrz,sb,fk,rz,wt",
+            title = t("Báo lỗi & Xuất nhật ký chẩn đoán", "Report Issue & Diagnostic Logs"),
+            subtitle = t(
+                "Mở trang Nhật ký để gửi báo lỗi, đề xuất tính năng hoặc xuất báo cáo đầy đủ",
+                "Open Diagnostics & Logs to file bug reports, request features, or export logs",
+            ),
+            badge = t("Nhật ký", "Logs"),
+            keywords = listOf(
+                "bug", "issue", "report", "feedback", "log", "github", "diagnostic", "crash",
+                "báo lỗi", "bao loi", "phản hồi", "phan hoi", "nhật ký", "nhat ky", "chẩn đoán", "chan doan",
+            ),
+            pinyinInitials = "bl,nk,cd,rpt",
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.TOGGLE_SCREEN_OFF,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = if (liveState.hostScreenOff) "点亮本机物理屏幕" else "本机物理息屏省电",
-            subtitle = "投屏或外接显示器时熄灭手机 OLED 屏幕降温省电（双击或电源键随时亮屏）",
-            badge = if (liveState.hostScreenOff) "已息屏" else "亮屏",
-            keywords = listOf("blackout", "screen off", "oled", "power", "息屏", "熄屏", "黑屏", "省电", "亮屏", "防烧屏"),
-            pinyinInitials = "bjwlxpsd,dlbjpm,xp,sd,lp",
+            title = if (liveState.hostScreenOff) {
+                t("Bật lại màn hình điện thoại", "Wake Phone Screen")
+            } else {
+                t("Tắt màn hình điện thoại tiết kiệm pin", "Turn Off Phone Screen (Power Save)")
+            },
+            subtitle = t(
+                "Tắt tấm nền OLED trên điện thoại khi xuất màn rời hoặc truyền hình (chạm đúp hoặc bấm nút nguồn để bật lại)",
+                "Power off the phone OLED panel while casting or using an external display (double-tap or press Power to wake)",
+            ),
+            badge = if (liveState.hostScreenOff) t("Đang tắt", "Screen Off") else t("Đang sáng", "Screen On"),
+            keywords = listOf(
+                "blackout", "screen off", "oled", "power", "battery", "wake", "dim",
+                "tắt màn hình", "tat man hinh", "tiết kiệm pin", "tiet kiem pin", "chống lưu ảnh", "chong luu anh", "bật màn hình", "bat man hinh",
+            ),
+            pinyinInitials = "tmh,so,blk",
         ),
         SpotlightItem(
             id = ConsoleSpotlightActionIds.COMPLETE_EXIT,
             category = SpotlightCategory.CONSOLE_ACTION,
-            title = "完全退出 OpalDesk",
-            subtitle = "保存当前槽位并停止多窗守护进程与后台服务后彻底退出",
-            badge = "退出",
-            keywords = listOf("exit", "quit", "stop", "kill", "退出", "关闭", "彻底退出"),
-            pinyinInitials = "wqtc,tc,tz,gb",
+            title = t("Thoát hoàn toàn ZDesk", "Quit ZDesk Completely"),
+            subtitle = t(
+                "Lưu hồ sơ hiện tại, dừng tiến trình nền đa cửa sổ và dịch vụ rồi thoát hẳn",
+                "Save the current profile, stop the multi-window daemon and services, and exit cleanly",
+            ),
+            badge = t("Thoát", "Quit"),
+            keywords = listOf(
+                "exit", "quit", "stop", "kill", "shutdown", "zdesk",
+                "thoát", "thoat", "đóng hẳn", "dong han", "dừng dịch vụ", "dung dich vu",
+            ),
+            pinyinInitials = "tht,qt,ex",
         ),
     )
 
     fun buildSectionItems(liveState: ConsoleSpotlightState = ConsoleSpotlightState()): List<SpotlightItem> = listOf(
-        // === Tab 0: 工作站 ===
+        // === Tab 0: Workstation ===
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.HERO}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "工作站主控台与会话状态",
-            subtitle = "查看引擎连接状态、活跃窗口数、进入桌面或断开当前投屏",
-            badge = "工作站",
-            keywords = listOf("home", "dashboard", "hero", "主页", "工作站", "首页", "状态", "窗口"),
-            pinyinInitials = "gzzzktyhhzt,zy,gzz",
+            title = t("Trạng thái Bàn làm việc & Phiên chạy", "Workstation Dashboard & Session Status"),
+            subtitle = t(
+                "Xem trạng thái kết nối nhân, số cửa sổ đang mở, vào Bàn làm việc hoặc ngắt phiên truyền",
+                "View engine status, active window count, enter desktop, or disconnect active casts",
+            ),
+            badge = t("Bàn làm việc", "Workstation"),
+            keywords = listOf(
+                "home", "dashboard", "hero", "status", "session", "windows", "workstation",
+                "trang chủ", "trang chu", "bàn làm việc", "ban lam viec", "trạng thái", "trang thai", "cửa sổ", "cua so",
+            ),
+            pinyinInitials = "ttblv,dash,home",
             tabIndex = 0,
             sectionKey = ConsoleSectionKeys.HERO,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.QUICK_TILES}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "外接投屏与无线共享快捷卡片",
-            subtitle = "快速进入 USB-C / 电视投屏或一键开关局域网无线共享",
-            badge = "工作站",
-            keywords = listOf("tile", "bento", "quick", "快捷", "卡片", "外接", "共享", "开关"),
-            pinyinInitials = "wjtpywxgxkjp,kj,kp",
+            title = t("Ô thao tác nhanh Màn rời & Truyền không dây", "External Cast & Wireless Share Quick Tiles"),
+            subtitle = t(
+                "Vào nhanh xuất màn hình USB-C / TV hoặc bật tắt truyền không dây nội bộ",
+                "Quick entry for USB-C / TV casting and one-tap wireless LAN sharing",
+            ),
+            badge = t("Bàn làm việc", "Workstation"),
+            keywords = listOf(
+                "tile", "bento", "quick", "cards", "external", "share", "toggle",
+                "thao tác nhanh", "thao tac nhanh", "màn rời", "man roi", "truyền nhanh", "truyen nhanh",
+            ),
+            pinyinInitials = "ttn,qt,bento",
             tabIndex = 0,
             sectionKey = ConsoleSectionKeys.QUICK_TILES,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.INTERCONNECT}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "跨设备互联（连接设备 / 共享本机 / 投电视）",
-            subtitle = if (liveState.lanShareActive) "无线共享已开启 · 局域网发现、应用小窗与电视 Miracast" else "连接电脑/平板/手机、开启共享本机或扫码 Web 投屏",
-            badge = if (liveState.lanShareActive) "共享中" else "工作站",
-            keywords = listOf("interconnect", "cast", "peer", "mirror", "miracast", "web", "qr", "互联", "投屏", "连接设备", "共享本机", "扫码", "二维码", "应用小窗", "电视"),
-            pinyinInitials = "ksbhl,hl,tp,ljsb,gxbj,tds",
+            title = t("Kết nối liên thiết bị (Kết nối / Phát máy này / Truyền TV)", "Cross-Device Interconnect (Connect / Share / TV)"),
+            subtitle = if (liveState.lanShareActive) {
+                t(
+                    "Đang bật truyền không dây · Tìm thiết bị cùng mạng, cửa sổ độc lập và TV Miracast",
+                    "Wireless share active · LAN discovery, floating app windows, and TV Miracast",
+                )
+            } else {
+                t(
+                    "Kết nối PC/máy tính bảng/điện thoại, bật phát màn hình hoặc quét mã truyền trình duyệt",
+                    "Connect to Mac/PC/tablet/phone, enable sharing, or scan QR for Web Cast",
+                )
+            },
+            badge = if (liveState.lanShareActive) t("Đang phát", "Sharing") else t("Bàn làm việc", "Workstation"),
+            keywords = listOf(
+                "interconnect", "cast", "peer", "mirror", "miracast", "web", "qr", "tv", "streaming", "floating app",
+                "kết nối", "ket noi", "liên thiết bị", "lien thiet bi", "truyền màn hình", "truyen man hinh",
+                "phát máy này", "phat may nay", "quét mã", "quet ma", "truyền tv", "truyen tv",
+            ),
+            pinyinInitials = "knltb,ic,cast,qr",
             tabIndex = 0,
             sectionKey = ConsoleSectionKeys.INTERCONNECT,
             pinned = true,
@@ -262,57 +370,109 @@ object ConsoleSearchCatalog {
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.MANUAL_CONNECT}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "手动输入 IP 地址连接投屏",
-            subtitle = "跨网段或未自动发现设备时，手动填入 IP:端口 直连投屏或应用小窗",
-            badge = "工作站",
-            keywords = listOf("ip", "port", "manual", "host", "19878", "手动", "地址", "端口", "直连", "局域网"),
-            pinyinInitials = "sdsripdzljtp,sdip,ip,dz",
+            title = t("Kết nối thủ công qua địa chỉ IP", "Manual IP Address Cast Connection"),
+            subtitle = t(
+                "Nhập trực tiếp IP:Cổng để truyền màn hình hoặc ứng dụng khi khác lớp mạng hoặc chưa tự tìm thấy",
+                "Enter IP:Port directly when across subnets or when automatic discovery is unavailable",
+            ),
+            badge = t("Bàn làm việc", "Workstation"),
+            keywords = listOf(
+                "ip", "port", "manual", "host", "19878", "direct", "subnet",
+                "thủ công", "thu cong", "địa chỉ ip", "dia chi ip", "cổng", "cong", "kết nối trực tiếp", "ket noi truc tiep",
+            ),
+            pinyinInitials = "kntc,ip,mip",
             tabIndex = 0,
             sectionKey = ConsoleSectionKeys.MANUAL_CONNECT,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.TRUSTED_PEERS}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "永久信任设备管理",
-            subtitle = "查看或一键撤销免弹窗直连的已授权电脑与平板设备",
-            badge = if (liveState.trustedPeerCount > 0) "${liveState.trustedPeerCount} 台" else "工作站",
-            keywords = listOf("trust", "trusted", "pair", "revoke", "auth", "信任", "授权", "配对", "撤销", "免pin", "设备管理"),
-            pinyinInitials = "yjxrsbgl,xr,sq,cx,pd",
+            title = t("Quản lý thiết bị tin cậy vĩnh viễn", "Trusted Peer Devices"),
+            subtitle = t(
+                "Xem hoặc thu hồi quyền kết nối trực tiếp không cần xác nhận của máy tính và máy tính bảng",
+                "View or revoke permanently authorized computers and tablets for instant PIN-free casting",
+            ),
+            badge = if (liveState.trustedPeerCount > 0) {
+                t("${liveState.trustedPeerCount} thiết bị", "${liveState.trustedPeerCount} paired")
+            } else {
+                t("Bàn làm việc", "Workstation")
+            },
+            keywords = listOf(
+                "trust", "trusted", "pair", "revoke", "auth", "peer", "devices",
+                "tin cậy", "tin cay", "thiết bị đã ghép", "thiet bi da ghep", "thu hồi", "thu hoi", "ủy quyền", "uy quyen",
+            ),
+            pinyinInitials = "tbtc,tp,tr",
             tabIndex = 0,
             sectionKey = ConsoleSectionKeys.TRUSTED_PEERS,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.SLOTS_QUICK}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "配置槽位快捷切换",
-            subtitle = "在 1–5 号工作站方案间一键切换本机、外接屏或投屏端配置",
+            title = t("Chuyển nhanh Hồ sơ cấu hình", "Quick Workspace Slot Switcher"),
+            subtitle = t(
+                "Chuyển nhanh giữa 5 hồ sơ cấu hình cho máy, màn hình rời hoặc thiết bị nhận truyền hình",
+                "Switch between profiles 1–5 for local, external monitor, or cast workstation setups",
+            ),
             badge = liveState.slotSummary,
-            keywords = listOf("slot", "profile", "preset", "槽位", "方案", "场景", "快捷切换", "布局"),
-            pinyinInitials = "pzcwkjqh,cw,fa,cj",
+            keywords = listOf(
+                "slot", "slots", "profile", "preset", "workspace", "switch", "layout",
+                "hồ sơ", "ho so", "cấu hình", "cau hinh", "chuyển nhanh", "chuyen nhanh", "khe cấu hình", "khe cau hinh",
+            ),
+            pinyinInitials = "hs,cnhs,slot",
             tabIndex = 0,
             sectionKey = ConsoleSectionKeys.SLOTS_QUICK,
         ),
+        SpotlightItem(
+            id = "section_${ConsoleSectionKeys.DEVICE_SPECS}",
+            category = SpotlightCategory.CONSOLE_SECTION,
+            title = t("Thông số & Cấu hình máy", "Device Specifications"),
+            subtitle = t(
+                "Xem kiểu máy, chip xử lý, RAM, bộ nhớ trong, pin, nhiệt độ và IP cục bộ theo thời gian thực",
+                "View device model, processor, live RAM, storage usage, battery temperature, and local IP",
+            ),
+            badge = t("Phần cứng", "Hardware"),
+            keywords = listOf(
+                "specs", "spec", "hardware", "device info", "ram", "memory", "storage", "cpu", "soc", "chip", "battery", "temp", "temperature", "android version", "abi",
+                "thông số", "thong so", "cấu hình máy", "cau hinh may", "phần cứng", "phan cung", "bộ nhớ", "bo nho", "vi xử lý", "vi xu ly", "nhiệt độ", "nhiet do",
+            ),
+            pinyinInitials = "tsm,chm,ram,cpu",
+            tabIndex = 0,
+            sectionKey = ConsoleSectionKeys.DEVICE_SPECS,
+        ),
 
-        // === Tab 1: 显示与外设 ===
+        // === Tab 1: Display & Peripherals ===
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.APPEARANCE}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "液态毛玻璃外观（浅色 / 跟随系统 / 深色）",
-            subtitle = "切换控制台与 DeX 桌面的浅色通透玻璃或深色暗夜风格",
+            title = t("Giao diện Kính lỏng (Sáng / Hệ thống / Tối)", "Liquid Glass Appearance (Light / System / Dark)"),
+            subtitle = t(
+                "Chuyển phong cách Kính sáng trong trẻo hoặc Kính tối cho Bảng điều khiển và Bàn làm việc",
+                "Switch between Light Glass, System, and Dark Glass styling across Console and Desktop",
+            ),
             badge = liveState.themeModeLabel,
-            keywords = listOf("theme", "dark", "light", "appearance", "glass", "外观", "主题", "深色", "暗黑", "浅色", "夜间", "毛玻璃"),
-            pinyinInitials = "ytmblwg,wg,zt,ss,qs,ah",
+            keywords = listOf(
+                "theme", "dark", "light", "appearance", "glass", "night", "mode",
+                "giao diện", "giao dien", "chủ đề", "chu de", "kính sáng", "kinh sang", "kính tối", "kinh toi", "nền tối", "nen toi",
+            ),
+            pinyinInitials = "gd,kl,th",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.APPEARANCE,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.FPS_DPI}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "帧率、界面缩放与渲染超采样",
-            subtitle = "设置 60/90/120Hz 目标帧率、100%–200% TV 界面缩放、省电超采与自动息屏",
+            title = t("Tần số quét, Tỉ lệ giao diện & Siêu lấy mẫu", "Refresh Rate, UI Scale & Supersampling"),
+            subtitle = t(
+                "Đặt mục tiêu 60/90/120Hz, tỉ lệ giao diện TV 100%–200%, siêu lấy mẫu tiết kiệm pin và tự tắt màn hình",
+                "Configure 60/90/120Hz target FPS, 100%–200% TV UI scale, power-saving supersampling, and auto screen-off",
+            ),
             badge = "${liveState.targetFpsLabel} · ${liveState.uiScaleLabel}",
-            keywords = listOf("fps", "hz", "120", "90", "60", "scale", "dpi", "supersample", "帧率", "高刷", "刷新率", "缩放", "字体大", "字体小", "清晰度", "超采", "发热", "息屏", "省电"),
-            pinyinInitials = "zljmsfyxrcy,zl,sf,zt,gs,cc",
+            keywords = listOf(
+                "fps", "hz", "120", "90", "60", "scale", "dpi", "supersample", "refresh rate", "font size", "large font", "small font", "power",
+                "tần số quét", "tan so quet", "khung hình", "khung hinh", "tỉ lệ", "ti le", "phóng to", "phong to", "cỡ chữ", "co chu",
+                "chữ to", "chu to", "chữ nhỏ", "chu nho", "siêu lấy mẫu", "sieu lay mau", "tắt màn hình", "tat man hinh",
+            ),
+            pinyinInitials = "tsq,fps,hz,tl",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.FPS_DPI,
             pinned = true,
@@ -320,22 +480,37 @@ object ConsoleSearchCatalog {
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.EXTERNAL_DISPLAY}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "外接屏与无线投电视",
-            subtitle = liveState.extDisplaySummary.ifBlank { "自动满屏、手机触控板、Presentation 模式与电视防裁边安全边距" },
-            badge = if (liveState.extDisplaySummary.isNotBlank()) "已连接" else "显示",
-            keywords = listOf("hdmi", "typec", "usb-c", "dp", "tv", "miracast", "overscan", "presentation", "ar", "glasses", "外接屏", "显示器", "电视", "无线投屏", "眼镜", "便携屏", "裁边", "黑边", "安全边距", "触控板"),
-            pinyinInitials = "wjpywxtds,wjp,ds,xsq,hdmi",
+            title = t("Màn hình rời & Truyền TV không dây", "External Monitor & Wireless TV Cast"),
+            subtitle = liveState.extDisplaySummary.ifBlank {
+                t(
+                    "Tự tràn viền, Bàn di chuột điện thoại, chế độ Presentation và vùng an toàn chống cắt viền TV",
+                    "Auto full-screen, Phone Trackpad, Presentation mode, and TV overscan safe margins",
+                )
+            },
+            badge = if (liveState.extDisplaySummary.isNotBlank()) t("Đã kết nối", "Connected") else t("Hiển thị", "Display"),
+            keywords = listOf(
+                "hdmi", "typec", "usb-c", "dp", "tv", "miracast", "overscan", "presentation", "ar", "glasses", "monitor", "external display",
+                "màn hình rời", "man hinh roi", "màn hình ngoài", "man hinh ngoai", "tivi", "truyền tv", "truyen tv",
+                "cắt viền", "cat vien", "viền đen", "vien den", "vùng an toàn", "vung an toan", "bàn di chuột", "ban di chuot",
+            ),
+            pinyinInitials = "mhr,hdmi,tv,ed",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.EXTERNAL_DISPLAY,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.CUSTOM_RESOLUTION}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "自定义分辨率与刷新率",
-            subtitle = "切换 EDID 原生模式、2K/4K/1080p/21:9 预设或手动宽×高×Hz",
+            title = t("Độ phân giải & Tần số quét tùy chỉnh", "Custom Resolution & Refresh Rate"),
+            subtitle = t(
+                "Chuyển chế độ gốc EDID, mẫu 2K/4K/1080p/21:9 hoặc tự nhập Rộng × Cao × Hz",
+                "Switch between native EDID, 2K/4K/1080p/21:9 presets, or custom Width × Height × Hz",
+            ),
             badge = liveState.resolutionSummary,
-            keywords = listOf("resolution", "4k", "2k", "1080p", "720p", "21:9", "edid", "hz", "120", "60", "分辨率", "刷新率", "帧率", "带鱼屏", "宽高", "比例", "自定义"),
-            pinyinInitials = "zdyfblysxl,fbl,sxl,4k,2k",
+            keywords = listOf(
+                "resolution", "4k", "2k", "1080p", "720p", "21:9", "edid", "hz", "120", "60", "ultrawide", "aspect ratio", "refresh rate",
+                "độ phân giải", "do phan giai", "tần số quét", "tan so quet", "tỉ lệ màn hình", "ti le man hinh", "tùy chỉnh", "tuy chinh",
+            ),
+            pinyinInitials = "dpg,res,4k,2k,fbl",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.CUSTOM_RESOLUTION,
             pinned = true,
@@ -343,202 +518,304 @@ object ConsoleSearchCatalog {
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.PER_APP_DPI}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "单 App 独立 DPI 与全局 DPI",
-            subtitle = "按应用独立调整字体与界面密度，解决微信/浏览器文字过大或过小",
+            title = t("DPI riêng theo ứng dụng & DPI toàn cục", "Per-App DPI & Global DPI"),
+            subtitle = t(
+                "Chỉnh riêng cỡ chữ và mật độ hiển thị cho từng ứng dụng khi chữ quá to hoặc quá nhỏ",
+                "Customize font and interface density per app to fix oversized or tiny UI",
+            ),
             badge = liveState.perAppDpiSummary,
-            keywords = listOf("dpi", "density", "font", "size", "per-app", "字体大", "字体小", "缩放", "密度", "单应用", "独立", "微信字体", "界面大小"),
-            pinyinInitials = "dappdldpi,dpi,ztd,ztx,sf,md",
+            keywords = listOf(
+                "dpi", "density", "font", "size", "per-app", "large font", "small font", "zoom", "scaling",
+                "mật độ", "mat do", "cỡ chữ", "co chu", "chữ to", "chu to", "chữ nhỏ", "chu nho", "từng ứng dụng", "tung ung dung",
+            ),
+            pinyinInitials = "dpi,pad,cc",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.PER_APP_DPI,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.PERIPHERALS_WALLPAPER}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "外接键鼠、指针速度与桌面壁纸",
-            subtitle = "蓝牙/USB 键鼠路由目标、指针灵敏度调节与预设/相册壁纸",
+            title = t("Chuột phím ngoài, Tốc độ con trỏ & Hình nền", "External Mouse/Keyboard, Pointer Speed & Wallpaper"),
+            subtitle = t(
+                "Chọn đích định tuyến chuột phím Bluetooth/USB, chỉnh độ nhạy con trỏ và hình nền Bàn làm việc",
+                "Configure Bluetooth/USB mouse & keyboard routing, pointer sensitivity, and desktop wallpaper",
+            ),
             badge = liveState.peripheralsSummary,
-            keywords = listOf("mouse", "keyboard", "bluetooth", "pointer", "cursor", "sensitivity", "wallpaper", "键鼠", "鼠标", "键盘", "蓝牙", "指针", "灵敏度", "光标", "壁纸", "速度"),
-            pinyinInitials = "wjjszzsdyzmbz,js,sb,zz,bz,ly",
+            keywords = listOf(
+                "mouse", "keyboard", "bluetooth", "pointer", "cursor", "sensitivity", "wallpaper", "speed", "peripherals",
+                "chuột", "chuot", "bàn phím", "ban phim", "con trỏ", "con tro", "độ nhạy", "do nhay", "hình nền", "hinh nen", "ngoại vi", "ngoai vi",
+            ),
+            pinyinInitials = "cpn,ct,hn,ms",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.PERIPHERALS_WALLPAPER,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.KEYBOARD_SHORTCUTS}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "外接键盘快捷键",
-            subtitle = "管理 Alt+Space/Ctrl+K 搜索、Alt+Tab 切窗、分屏排版与透传开关",
+            title = t("Phím tắt bàn phím rời", "External Keyboard Shortcuts"),
+            subtitle = t(
+                "Quản lý Alt+Space/Ctrl+K tìm nhanh, Alt+Tab chuyển cửa sổ, chia màn hình và công tắc chuyển tiếp",
+                "Manage Alt+Space/Ctrl+K search, Alt+Tab switching, window tiling, and key passthrough",
+            ),
             badge = liveState.shortcutsSummary,
-            keywords = listOf("shortcut", "hotkey", "keymap", "alt+tab", "ctrl+w", "ctrl+k", "alt+space", "快捷键", "热键", "组合键", "键盘", "分屏快捷键"),
-            pinyinInitials = "wjjpkjj,kjj,rj,zhj",
+            keywords = listOf(
+                "shortcut", "shortcuts", "hotkey", "keymap", "alt+tab", "ctrl+w", "ctrl+k", "alt+space", "keyboard",
+                "phím tắt", "phim tat", "tổ hợp phím", "to hop phim", "bàn phím rời", "ban phim roi",
+            ),
+            pinyinInitials = "pt,kb,hk",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.KEYBOARD_SHORTCUTS,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.DEX_IME}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "DeX 输入法与键盘锁定",
-            subtitle = "设置 DeX 输入法锁定、投屏静默直通与实体键盘软键盘策略",
+            title = t("Bộ gõ Bàn làm việc & Khóa bàn phím", "Desktop IME & Keyboard Lock"),
+            subtitle = t(
+                "Cài khóa bộ gõ trong Bàn làm việc, nhập liệu trực tiếp khi truyền và quy tắc bàn phím ảo",
+                "Configure Desktop IME lock, silent cast text channel, and on-screen keyboard policy",
+            ),
             badge = liveState.imeSummary,
-            keywords = listOf("ime", "input", "keyboard", "sogou", "gboard", "baidu", "输入法", "打字", "候选框", "搜狗", "百度", "软键盘", "拼音", "双拼", "中文"),
-            pinyinInitials = "dexsrfyjpsd,srf,dz,hxk,ime",
+            keywords = listOf(
+                "ime", "input", "keyboard", "gboard", "typing", "candidate", "soft keyboard", "vietnamese", "telex", "vni",
+                "bộ gõ", "bo go", "nhập liệu", "nhap lieu", "gõ chữ", "go chu", "bàn phím ảo", "ban phim ao", "khóa bộ gõ", "khoa bo go",
+            ),
+            pinyinInitials = "bg,ime,srf,nl",
             tabIndex = 1,
             sectionKey = ConsoleSectionKeys.DEX_IME,
             pinned = true,
         ),
 
-        // === Tab 2: 系统设置 ===
+        // === Tab 2: System Settings ===
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.NOTIFICATIONS_COMPANION}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "跨端通知、来电控制与蓝牙热点",
-            subtitle = "通知${if (liveState.notifAccessGranted) "已授权" else "待授权"} · 来电控制${if (liveState.callControlEnabled) "已开启" else "未开启"} · 蓝牙近场${if (liveState.bleNearbyEnabled) "已开启" else "未开启"}",
+            title = t("Thông báo đồng bộ, Cuộc gọi & Điểm phát Bluetooth", "Synced Alerts, Call Control & BLE Hotspot"),
+            subtitle = t(
+                "Thông báo ${if (liveState.notifAccessGranted) "đã cấp quyền" else "chưa cấp quyền"} · Cuộc gọi ${if (liveState.callControlEnabled) "đang bật" else "đang tắt"} · Bluetooth gần ${if (liveState.bleNearbyEnabled) "đang bật" else "đang tắt"}",
+                "Alerts ${if (liveState.notifAccessGranted) "granted" else "pending"} · Call control ${if (liveState.callControlEnabled) "on" else "off"} · BLE nearby ${if (liveState.bleNearbyEnabled) "on" else "off"}",
+            ),
             badge = when {
-                liveState.callControlEnabled && liveState.bleNearbyEnabled -> "已开启 · 来电/蓝牙"
-                liveState.callControlEnabled -> "已开启 · 来电"
-                liveState.bleNearbyEnabled -> "已开启 · 蓝牙"
-                liveState.notifAccessGranted -> "已开启"
-                else -> "未开启"
+                liveState.callControlEnabled && liveState.bleNearbyEnabled -> t("Đang bật · Gọi/BLE", "On · Call/BLE")
+                liveState.callControlEnabled -> t("Đang bật · Cuộc gọi", "On · Call")
+                liveState.bleNearbyEnabled -> t("Đang bật · Bluetooth", "On · BLE")
+                liveState.notifAccessGranted -> t("Đang bật", "On")
+                else -> t("Đang tắt", "Off")
             },
-            keywords = listOf("notification", "sms", "otp", "code", "call", "phone", "dial", "ble", "bluetooth", "nearby", "hotspot", "通知", "消息", "验证码", "来电", "电话", "接听", "挂断", "拨号", "蓝牙", "热点", "近场", "伴侣", "同步"),
-            pinyinInitials = "dexykdtztb,tz,yzm,ld,dh,bh,ly,rd,jc",
+            keywords = listOf(
+                "notification", "notifications", "sms", "otp", "code", "call", "phone", "dial", "ble", "bluetooth", "nearby", "hotspot", "companion", "sync",
+                "thông báo", "thong bao", "tin nhắn", "tin nhan", "mã xác nhận", "ma xac nhan", "mã otp", "ma otp",
+                "cuộc gọi", "cuoc goi", "điện thoại", "dien thoai", "nghe gọi", "nghe goi", "điểm phát", "diem phat", "đồng bộ", "dong bo",
+            ),
+            pinyinInitials = "tb,cg,ble,otp",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.NOTIFICATIONS_COMPANION,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.STARTUP_APPS}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "启动行为与应用列表",
-            subtitle = "打开 App 自动进 DeX、应用按打开次数排序与桌面指南图标",
-            badge = "设置",
-            keywords = listOf("startup", "launch", "auto", "sort", "drawer", "启动", "自动进入", "应用列表", "排序", "常用", "桌面图标"),
-            pinyinInitials = "qdxwyyylb,qd,px,yylb",
+            title = t("Hành vi khởi động & Danh sách ứng dụng", "Startup Behavior & App List"),
+            subtitle = t(
+                "Tự vào Bàn làm việc khi mở ứng dụng, sắp xếp theo tần suất mở và biểu tượng Hướng dẫn",
+                "Auto-enter Desktop on app launch, sort apps by frequency, and toggle desktop Guide icon",
+            ),
+            badge = t("Cài đặt", "Settings"),
+            keywords = listOf(
+                "startup", "launch", "auto", "sort", "drawer", "app list", "guide icon",
+                "khởi động", "khoi dong", "tự động vào", "tu dong vao", "danh sách ứng dụng", "danh sach ung dung", "sắp xếp", "sap xep",
+            ),
+            pinyinInitials = "kd,dsud,st",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.STARTUP_APPS,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.APP_UPDATE_GUIDE}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "应用更新与使用指南",
-            subtitle = "自动检测 GitHub 新版本、手动更新与内置使用指南入口",
+            title = t("Cập nhật ứng dụng & Hướng dẫn sử dụng", "App Updates & User Guide"),
+            subtitle = t(
+                "Tự động kiểm tra bản mới trên GitHub, cập nhật thủ công và mở hướng dẫn tích hợp",
+                "Auto-check GitHub releases, manually update, and open the built-in user guide",
+            ),
             badge = liveState.availableReleaseTag ?: "v${liveState.currentVersion}",
-            keywords = listOf("update", "version", "guide", "release", "更新", "升级", "版本", "指南", "教程", "新版本"),
-            pinyinInitials = "yygxysyzn,gx,bb,zn",
+            keywords = listOf(
+                "update", "version", "guide", "release", "github", "upgrade",
+                "cập nhật", "cap nhat", "phiên bản", "phien ban", "hướng dẫn", "huong dan",
+            ),
+            pinyinInitials = "cn,hd,upd",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.APP_UPDATE_GUIDE,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.SLOTS_AUTO_LAYOUT}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "配置槽位与自动布局恢复",
-            subtitle = "管理 5 组场景槽位、重命名、按设备自动匹配与进入桌面恢复布局",
+            title = t("Hồ sơ cấu hình & Tự khôi phục bố cục", "Workspace Slots & Auto Layout Restore"),
+            subtitle = t(
+                "Quản lý 5 hồ sơ bối cảnh, đổi tên, tự khớp theo thiết bị và khôi phục vị trí cửa sổ khi vào Bàn làm việc",
+                "Manage 5 workspace profiles, rename slots, auto-match displays, and restore window layouts on enter",
+            ),
             badge = liveState.slotSummary,
-            keywords = listOf("slot", "layout", "restore", "profile", "memory", "槽位", "布局", "自动布局", "恢复", "记忆", "窗口位置", "场景", "重命名"),
-            pinyinInitials = "pzcwyzdbjhf,cw,bj,hf,jy",
+            keywords = listOf(
+                "slot", "slots", "layout", "restore", "profile", "memory", "auto layout", "rename",
+                "hồ sơ", "ho so", "bố cục", "bo cuc", "tự khôi phục", "tu khoi phuc", "ghi nhớ cửa sổ", "ghi nho cua so", "đổi tên", "doi ten",
+            ),
+            pinyinInitials = "hsbc,kp,slot",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.SLOTS_AUTO_LAYOUT,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.AUDIO_MEDIA}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "音频分流与远端麦摄",
-            subtitle = "手机与 DeX 按应用独立发声、远端麦克风回传与 Root 虚拟摄像头",
+            title = t("Tách âm thanh & Micro / Camera từ xa", "Split Audio & Remote Mic / Camera"),
+            subtitle = t(
+                "Phát âm thanh riêng giữa điện thoại và Bàn làm việc theo từng ứng dụng, truyền micro và camera ảo Root",
+                "Route app audio separately between phone and desktop, stream remote mic, and enable Root virtual camera",
+            ),
             badge = liveState.audioSummary,
-            keywords = listOf("audio", "sound", "mic", "microphone", "camera", "media", "split", "音频", "声音", "分流", "独立发声", "麦克风", "麦", "摄像头", "视频通话", "远端"),
-            pinyinInitials = "ypflyydms,yp,sy,fl,mkf,sxt",
+            keywords = listOf(
+                "audio", "sound", "mic", "microphone", "camera", "media", "split", "speaker", "video call",
+                "âm thanh", "am thanh", "tách âm", "tach am", "loa", "micro", "máy ảnh", "may anh", "gọi video", "goi video",
+            ),
+            pinyinInitials = "at,tat,mic,cam",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.AUDIO_MEDIA,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.USB_TETHER_BETA}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "实验性 USB 网络共享 (Beta)",
-            subtitle = "免 ADB 数据线 USB 共享直连与隔离监听实验通道",
-            badge = if (liveState.usbTetherEnabled) "Beta · 已开启" else "Beta",
-            keywords = listOf("usb", "tether", "rndis", "beta", "hotspot", "wired", "网络共享", "热点", "数据线", "有线", "免调试", "实验"),
-            pinyinInitials = "syxusbwlgx,usb,wlgx,rd,yx",
+            title = t("Truyền qua USB Tethering thử nghiệm (Beta)", "Experimental USB Tethering Cast (Beta)"),
+            subtitle = t(
+                "Kết nối trực tiếp qua cáp USB không cần ADB với kênh lắng nghe cách ly thử nghiệm",
+                "ADB-free wired USB tethering cast with an isolated experimental listener channel",
+            ),
+            badge = if (liveState.usbTetherEnabled) t("Beta · Đang bật", "Beta · On") else "Beta",
+            keywords = listOf(
+                "usb", "tether", "tethering", "rndis", "beta", "hotspot", "wired", "cable",
+                "chia sẻ mạng usb", "chia se mang usb", "cáp usb", "cap usb", "có dây", "co day", "thử nghiệm", "thu nghiem",
+            ),
+            pinyinInitials = "usb,utb,rndis",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.USB_TETHER_BETA,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.ENGINE_LOWLEVEL}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "引擎底层：输入路由与虚拟屏配额",
-            subtitle = "切换 IInputManager / Linux /dev/uhid 解决触摸拦截、调节虚拟屏并发数",
+            title = t("Nhân hệ thống: Định tuyến cảm ứng & Hạn mức màn ảo", "Engine Low-Level: Input Routing & Virtual Display Quota"),
+            subtitle = t(
+                "Chuyển IInputManager / Linux /dev/uhid khắc phục lỗi không bấm được và chỉnh số màn ảo chạy đồng thời",
+                "Switch IInputManager / Linux /dev/uhid to fix blocked touches and tune concurrent virtual display quota",
+            ),
             badge = liveState.inputBackendSummary,
-            keywords = listOf("uhid", "input", "touch", "miui", "hyperos", "xiaomi", "vd", "quota", "pool", "小米", "澎湃", "点不动", "无法点击", "触摸", "输入路由", "虚拟屏", "配额", "休眠", "底层"),
-            pinyinInitials = "yqdcsrlyyxnppe,uhid,xm,pp,dbd,cm,xnp,pe",
+            keywords = listOf(
+                "uhid", "input", "touch", "cant click", "unresponsive", "miui", "hyperos", "xiaomi", "vd", "quota", "pool", "hibernate", "lowlevel",
+                "cảm ứng", "cam ung", "không bấm được", "khong bam duoc", "liệt cảm ứng", "liet cam ung",
+                "màn ảo", "man ao", "hạn mức", "han muc", "ngủ đông", "ngu dong", "nhân hệ thống", "nhan he thong",
+            ),
+            pinyinInitials = "uhid,nht,ma,hm",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.ENGINE_LOWLEVEL,
         ),
-
-
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.LANGUAGE}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "应用语言",
-            subtitle = "跟随系统，或单独为 OpalDesk 选择简体中文或英语",
-            badge = "系统设置",
-            keywords = listOf("language", "locale", "English", "中文", "英语", "语言", "跟随系统"),
-            pinyinInitials = "yy,sjyy",
+            title = t("Ngôn ngữ ứng dụng", "App Language"),
+            subtitle = t(
+                "Theo hệ thống hoặc chọn riêng Tiếng Việt / Tiếng Anh cho ZDesk",
+                "Follow system or pick English / Vietnamese specifically for ZDesk",
+            ),
+            badge = t("Hệ thống", "System"),
+            keywords = listOf(
+                "language", "locale", "english", "vietnamese", "system", "tiếng việt", "tieng viet",
+                "ngôn ngữ", "ngon ngu", "tiếng anh", "tieng anh", "hệ thống", "he thong",
+            ),
+            pinyinInitials = "nn,lang,en,vi",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.LANGUAGE,
         ),
-
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.AUTOMATION}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "MCP 自动化",
-            subtitle = "管理本机自动化服务、权限和连接信息",
-            badge = "系统设置",
-            keywords = listOf("mcp", "automation", "自动化", "开发", "调试"),
-            pinyinInitials = "zdh,mcp",
+            title = t("Tự động hóa MCP", "MCP Automation"),
+            subtitle = t(
+                "Quản lý dịch vụ tự động hóa cục bộ, quyền truy cập và thông tin kết nối",
+                "Manage local automation server, permissions, and connection details",
+            ),
+            badge = t("Hệ thống", "System"),
+            keywords = listOf(
+                "mcp", "automation", "developer", "debug", "api", "agent",
+                "tự động hóa", "tu dong hoa", "lập trình", "lap trinh", "gỡ lỗi", "go loi",
+            ),
+            pinyinInitials = "mcp,tdh,auto",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.AUTOMATION,
         ),
-
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.MAINTENANCE}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "会话维护与卸载",
-            subtitle = "关闭所有窗口、停止引擎或准备卸载 OpalDesk",
-            badge = "系统设置",
-            keywords = listOf("maintenance", "uninstall", "stop engine", "close all windows", "维护", "停止引擎", "关闭所有窗口", "卸载", "清理"),
-            pinyinInitials = "wh,xz,tzyq",
+            title = t("Bảo trì phiên & Gỡ cài đặt", "Session Maintenance & Uninstall"),
+            subtitle = t(
+                "Đóng toàn bộ cửa sổ, dừng nhân đa cửa sổ hoặc chuẩn bị gỡ cài đặt ZDesk",
+                "Close all windows, stop the engine, or prepare to uninstall ZDesk",
+            ),
+            badge = t("Hệ thống", "System"),
+            keywords = listOf(
+                "maintenance", "uninstall", "stop engine", "close all windows", "cleanup", "reset",
+                "bảo trì", "bao tri", "gỡ cài đặt", "go cai dat", "dừng nhân", "dung nhan", "đóng hết cửa sổ", "dong het cua so", "dọn dẹp", "don dep",
+            ),
+            pinyinInitials = "bt,gcd,dn,mnt",
             tabIndex = 2,
             sectionKey = ConsoleSectionKeys.MAINTENANCE,
         ),
 
-        // === Tab 3: 诊断日志 ===
+        // === Tab 3: Diagnostics & Logs ===
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.DIAGNOSTICS_LOGS}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "诊断日志、问题上报与 QQ 交流群",
-            subtitle = "查看客户端与守护进程实时日志、复制导出报告、上报 Bug 或加 QQ 群",
-            badge = "日志",
-            keywords = listOf("log", "logs", "debug", "diagnostic", "report", "bug", "qq", "export", "日志", "诊断", "上报", "反馈", "排查", "崩溃", "导出", "qq群"),
-            pinyinInitials = "zdrzwtsbyqqjlq,rz,zd,sb,fk,qq",
+            title = t("Nhật ký chẩn đoán, Báo lỗi & Cộng đồng GitHub", "Diagnostic Logs, Issue Reports & GitHub Community"),
+            subtitle = t(
+                "Xem nhật ký trực tiếp của ứng dụng & tiến trình nền, sao chép báo cáo, báo lỗi hoặc mở GitHub",
+                "Inspect live client & daemon logs, export reports, file bug reports, or visit GitHub Issues",
+            ),
+            badge = t("Nhật ký", "Logs"),
+            keywords = listOf(
+                "log", "logs", "debug", "diagnostic", "report", "bug", "github", "issues", "export", "crash",
+                "nhật ký", "nhat ky", "chẩn đoán", "chan doan", "báo lỗi", "bao loi", "phản hồi", "phan hoi", "xuất báo cáo", "xuat bao cao",
+            ),
+            pinyinInitials = "nkcd,log,bug,gh",
             tabIndex = 3,
             sectionKey = ConsoleSectionKeys.DIAGNOSTICS_LOGS,
         ),
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.FEEDBACK_TRACKING}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "我的反馈追踪与修复进度",
-            subtitle = "按 8 位反馈码查询开发者回复、修复状态与对应更新版本",
-            badge = "反馈",
-            keywords = listOf("feedback", "track", "status", "code", "reply", "fix", "反馈", "追踪", "进度", "反馈码", "修复", "回复", "查询"),
-            pinyinInitials = "wdfkzzyxfjd,fk,zz,jd,fkm,cx",
+            title = t("Theo dõi phản hồi & Tiến độ sửa lỗi", "Feedback Tracking & Fix Status"),
+            subtitle = t(
+                "Tra cứu trả lời từ nhà phát triển, trạng thái sửa lỗi và phiên bản cập nhật theo mã phản hồi 8 ký tự",
+                "Look up developer replies, fix progress, and target releases with your 8-character ticket code",
+            ),
+            badge = t("Phản hồi", "Feedback"),
+            keywords = listOf(
+                "feedback", "track", "status", "code", "reply", "fix", "ticket",
+                "theo dõi", "theo doi", "phản hồi", "phan hoi", "tiến độ", "tien do", "mã phản hồi", "ma phan hoi", "sửa lỗi", "sua loi",
+            ),
+            pinyinInitials = "tdph,fb,trk",
             tabIndex = 3,
             sectionKey = ConsoleSectionKeys.FEEDBACK_TRACKING,
         ),
+
+        // === Tab 4: Plugins ===
         SpotlightItem(
             id = "section_${ConsoleSectionKeys.PLUGINS}",
             category = SpotlightCategory.CONSOLE_SECTION,
-            title = "插件中心",
-            subtitle = "安装、更新、卸载插件及 Moonlight、IPv6、DDNS 设置",
-            badge = "插件",
-            keywords = listOf("plugin", "plugins", "moonlight", "ipv6", "ddns", "插件", "远程控制", "扩展", "串流"),
-            pinyinInitials = "cjzx,cj,kz",
+            title = t("Trung tâm tiện ích mở rộng", "Plugin Center"),
+            subtitle = t(
+                "Cài đặt, cập nhật, gỡ tiện ích và cấu hình Moonlight, IPv6, DDNS",
+                "Install, update, and remove plugins plus configure Moonlight, IPv6, and DDNS",
+            ),
+            badge = t("Tiện ích", "Plugins"),
+            keywords = listOf(
+                "plugin", "plugins", "moonlight", "ipv6", "ddns", "extensions", "stream", "remote",
+                "tiện ích", "tien ich", "mở rộng", "mo rong", "điều khiển từ xa", "dieu khien tu xa",
+            ),
+            pinyinInitials = "ti,ttti,plg",
             tabIndex = 4,
             sectionKey = ConsoleSectionKeys.PLUGINS,
         ),
@@ -551,273 +828,466 @@ object ConsoleSearchCatalog {
  */
 object DexCommandCatalog {
 
-    val QUICK_CHIPS: List<Pair<String, String>> = listOf(
-        "分屏" to "分屏",
-        "截屏" to "截屏",
-        "DPI" to "dpi",
-        "调度中心" to "调度",
-        "息屏" to "息屏",
-        "输入法" to "输入法",
-        "深浅主题" to "外观",
-        "控制台" to "控制台",
-    )
+    val QUICK_CHIPS: List<Pair<String, String>>
+        get() = listOf(
+            t("Chia màn", "Split") to "split",
+            t("Chụp ảnh", "Capture") to "screenshot",
+            "DPI" to "dpi",
+            t("Tổng quan", "Exposé") to "expose",
+            t("Tắt màn", "Screen Off") to "screen off",
+            t("Bộ gõ", "IME") to "ime",
+            t("Giao diện", "Theme") to "theme",
+            t("Điều khiển", "Console") to "console",
+        )
 
     fun buildItems(liveState: DexSpotlightState = DexSpotlightState()): List<SpotlightItem> = listOf(
         SpotlightItem(
             id = DexCommandIds.SPLIT_2,
             category = SpotlightCategory.DEX_ACTION,
-            title = "左右双分屏 (2 列)",
-            subtitle = "将当前可见窗口按两列等宽自动排布",
+            title = t("Chia đôi Trái / Phải (2 cột)", "Split Left / Right (2 Columns)"),
+            subtitle = t(
+                "Tự động xếp các cửa sổ đang hiện thành 2 cột bằng nhau",
+                "Tile visible windows evenly into two side-by-side columns",
+            ),
             badge = "Alt+2",
-            keywords = listOf("split", "tile", "2", "双分屏", "分屏", "两列", "左右", "排版"),
-            pinyinInitials = "zysfp,sfp,fp,ll",
+            keywords = listOf(
+                "split", "tile", "2", "columns", "side by side", "layout",
+                "chia đôi", "chia doi", "chia màn hình", "chia man hinh", "2 cột", "2 cot", "xếp cửa sổ", "xep cua so",
+            ),
+            pinyinInitials = "cd,sp2,cmh",
             pinned = true,
         ),
         SpotlightItem(
             id = DexCommandIds.SPLIT_2_MAIN_SIDE,
             category = SpotlightCategory.DEX_ACTION,
-            title = "主副双分屏 (64/36)",
-            subtitle = "左侧大主窗配合右侧边栏辅窗排布",
-            badge = "排版",
-            keywords = listOf("split", "main", "side", "主副", "分屏", "侧栏", "排版"),
-            pinyinInitials = "zfsfp,zffp,fp",
+            title = t("Chia Chính / Phụ (64 / 36)", "Main & Side Split (64 / 36)"),
+            subtitle = t(
+                "Cửa sổ chính lớn bên trái kết hợp cửa sổ phụ gọn bên phải",
+                "Large primary window on the left paired with a sidebar window on the right",
+            ),
+            badge = t("Bố cục", "Layout"),
+            keywords = listOf(
+                "split", "main", "side", "sidebar", "64/36", "tile",
+                "chính phụ", "chinh phu", "chia màn hình", "chia man hinh", "cột phụ", "cot phu",
+            ),
+            pinyinInitials = "cp,ms,sp",
         ),
         SpotlightItem(
             id = DexCommandIds.SPLIT_3,
             category = SpotlightCategory.DEX_ACTION,
-            title = "三列并排分屏 (3 列)",
-            subtitle = "将当前可见窗口按三列等宽并排",
+            title = t("Chia 3 cột song song", "3-Column Split"),
+            subtitle = t(
+                "Xếp các cửa sổ đang hiện thành 3 cột bằng nhau theo chiều ngang",
+                "Arrange visible windows into three equal vertical columns",
+            ),
             badge = "Alt+3",
-            keywords = listOf("split", "3", "三分屏", "三列", "分屏", "并排", "排版"),
-            pinyinInitials = "slbpfp,sl,sfp,fp",
+            keywords = listOf(
+                "split", "3", "three", "columns", "tile",
+                "3 cột", "3 cot", "chia ba", "chia 3", "chia màn hình", "chia man hinh",
+            ),
+            pinyinInitials = "c3c,sp3",
         ),
         SpotlightItem(
             id = DexCommandIds.SPLIT_4_COLS,
             category = SpotlightCategory.DEX_ACTION,
-            title = "四列并排分屏 (4 列)",
-            subtitle = "适合带鱼屏或 4K 大屏四窗横向并列",
+            title = t("Chia 4 cột song song", "4-Column Split"),
+            subtitle = t(
+                "Phù hợp màn hình siêu rộng 21:9 hoặc 4K xếp 4 cửa sổ cạnh nhau",
+                "Ideal for ultrawide or 4K monitors with four windows side by side",
+            ),
             badge = "Alt+4",
-            keywords = listOf("split", "4", "四列", "四分屏", "分屏", "带鱼屏", "排版"),
-            pinyinInitials = "slbpfp4,sll,fp",
+            keywords = listOf(
+                "split", "4", "four", "columns", "ultrawide", "tile",
+                "4 cột", "4 cot", "chia bốn", "chia bon", "màn hình siêu rộng", "man hinh sieu rong",
+            ),
+            pinyinInitials = "c4c,sp4",
         ),
         SpotlightItem(
             id = DexCommandIds.SPLIT_4_GRID,
             category = SpotlightCategory.DEX_ACTION,
-            title = "2×2 四宫格分屏",
-            subtitle = "四窗口田字网格高效同屏处理",
+            title = t("Chia lưới 2×2 (4 ô)", "2×2 Grid Split (4 Windows)"),
+            subtitle = t(
+                "Xếp 4 cửa sổ thành lưới 2×2 để làm việc đa nhiệm hiệu quả",
+                "Tile four windows in a crisp 2×2 grid for multitasking",
+            ),
             badge = "Alt+G",
-            keywords = listOf("split", "grid", "4", "四宫格", "四分屏", "田字", "网格", "分屏"),
-            pinyinInitials = "sggfp,sgg,fp,wg",
+            keywords = listOf(
+                "split", "grid", "4", "2x2", "quad", "tile",
+                "lưới 2x2", "luoi 2x2", "4 ô", "4 o", "chia lưới", "chia luoi",
+            ),
+            pinyinInitials = "cl4,g22,sp4g",
             pinned = true,
         ),
         SpotlightItem(
             id = DexCommandIds.SPLIT_6_GRID,
             category = SpotlightCategory.DEX_ACTION,
-            title = "3×2 六宫格分屏",
-            subtitle = "六窗口 3×2 网格平铺（适合大屏多任务）",
+            title = t("Chia lưới 3×2 (6 ô)", "3×2 Grid Split (6 Windows)"),
+            subtitle = t(
+                "Xếp 6 cửa sổ theo lưới 3×2 dành cho màn hình lớn nhiều tác vụ",
+                "Tile six windows in a 3×2 grid for large-screen multitasking",
+            ),
             badge = "Alt+6",
-            keywords = listOf("split", "grid", "6", "六宫格", "六分屏", "网格", "分屏"),
-            pinyinInitials = "lggfp,lgg,fp",
+            keywords = listOf(
+                "split", "grid", "6", "3x2", "six", "tile",
+                "lưới 3x2", "luoi 3x2", "6 ô", "6 o", "chia lưới", "chia luoi",
+            ),
+            pinyinInitials = "cl6,g32,sp6",
         ),
         SpotlightItem(
             id = DexCommandIds.CASCADE,
             category = SpotlightCategory.DEX_ACTION,
-            title = "窗口层叠排列",
-            subtitle = "将当前窗口按经典阶梯层叠错落展开",
-            badge = "排版",
-            keywords = listOf("cascade", "stack", "层叠", "阶梯", "排列", "整理窗口"),
-            pinyinInitials = "ckcdpl,cd,pl",
+            title = t("Xếp chồng bậc thang cửa sổ", "Cascade Windows"),
+            subtitle = t(
+                "Xếp gọn các cửa sổ hiện có theo kiểu bậc thang cổ điển",
+                "Arrange open windows in a classic staggered cascade",
+            ),
+            badge = t("Bố cục", "Layout"),
+            keywords = listOf(
+                "cascade", "stack", "stagger", "arrange", "organize",
+                "xếp chồng", "xep chong", "bậc thang", "bac thang", "sắp xếp cửa sổ", "sap xep cua so",
+            ),
+            pinyinInitials = "xc,bt,csc",
         ),
         SpotlightItem(
             id = DexCommandIds.EXPOSE,
             category = SpotlightCategory.DEX_ACTION,
-            title = "调度中心 / 多窗总览 (Exposé)",
-            subtitle = "平铺预览全部 ${liveState.openWindowCount} 个窗口缩略图并快速切换",
-            badge = "${liveState.openWindowCount} 窗",
-            keywords = listOf("expose", "mission control", "overview", "multitask", "调度中心", "总览", "多任务", "预览", "切换窗口"),
-            pinyinInitials = "ddzxdczl,ddzx,zl,drw",
+            title = t("Tổng quan đa cửa sổ (Exposé)", "Window Overview (Exposé)"),
+            subtitle = t(
+                "Xem thu nhỏ toàn bộ ${liveState.openWindowCount} cửa sổ đang mở để chuyển nhanh",
+                "Preview thumbnails of all ${liveState.openWindowCount} open windows and switch instantly",
+            ),
+            badge = t("${liveState.openWindowCount} cửa sổ", "${liveState.openWindowCount} win"),
+            keywords = listOf(
+                "expose", "mission control", "overview", "multitask", "switcher", "windows",
+                "tổng quan", "tong quan", "đa nhiệm", "da nhiem", "chuyển cửa sổ", "chuyen cua so",
+            ),
+            pinyinInitials = "tq,exp,mc",
             pinned = true,
         ),
         SpotlightItem(
             id = DexCommandIds.MINIMIZE_ALL,
             category = SpotlightCategory.DEX_ACTION,
-            title = "全部最小化 / 显示桌面",
-            subtitle = "一键收起所有可见应用窗口，回到清爽桌面",
-            badge = "桌面",
-            keywords = listOf("minimize", "desktop", "hide", "show desktop", "最小化", "显示桌面", "收起全部", "清屏"),
-            pinyinInitials = "qbzxhxszm,zxh,xszm,sq",
+            title = t("Thu nhỏ tất cả / Hiện màn hình chính", "Minimize All / Show Desktop"),
+            subtitle = t(
+                "Thu gọn ngay mọi cửa sổ đang mở để lộ màn hình chính thoáng sạch",
+                "Minimize every visible app window in one step to reveal the clean desktop",
+            ),
+            badge = t("Màn chính", "Desktop"),
+            keywords = listOf(
+                "minimize", "desktop", "hide", "show desktop", "clear screen",
+                "thu nhỏ tất cả", "thu nho tat ca", "hiện màn hình chính", "hien man hinh chinh", "ẩn cửa sổ", "an cua so",
+            ),
+            pinyinInitials = "tntc,hmhc,min",
         ),
         SpotlightItem(
             id = DexCommandIds.CLOSE_ALL,
             category = SpotlightCategory.DEX_ACTION,
-            title = "关闭全部应用窗口",
-            subtitle = "关闭当前桌面所有已打开的应用窗口并释放虚拟屏",
-            badge = "清理",
-            keywords = listOf("close all", "clear", "kill", "关闭全部", "全关", "清空窗口", "释放"),
-            pinyinInitials = "gbqbyyck,gbqb,qg",
+            title = t("Đóng tất cả cửa sổ ứng dụng", "Close All App Windows"),
+            subtitle = t(
+                "Đóng toàn bộ ứng dụng đang mở trên Bàn làm việc và giải phóng màn ảo",
+                "Close every open app window on the desktop and free virtual displays",
+            ),
+            badge = t("Dọn sạch", "Clear"),
+            keywords = listOf(
+                "close all", "clear", "kill", "free", "windows",
+                "đóng tất cả", "dong tat ca", "đóng hết", "dong het", "dọn cửa sổ", "don cua so", "giải phóng", "giai phong",
+            ),
+            pinyinInitials = "dtc,cls",
         ),
         SpotlightItem(
             id = DexCommandIds.SCREENSHOT_WINDOW,
             category = SpotlightCategory.DEX_ACTION,
-            title = "截取当前焦点窗口",
-            subtitle = "高清截取当前聚焦应用窗口，保存相册并复制剪贴板",
-            badge = if (liveState.hasFocusedWindow) "焦点窗" else "无焦点",
-            keywords = listOf("screenshot", "capture", "snap", "window", "截图", "截屏", "窗口截图", "抓图"),
-            pinyinInitials = "jqdqjdck,jt,jp,ckjt",
+            title = t("Chụp cửa sổ đang chọn", "Capture Focused Window"),
+            subtitle = t(
+                "Chụp sắc nét cửa sổ đang tiêu điểm, lưu thư viện và sao chép vào bộ nhớ tạm",
+                "Capture the focused window in full resolution, save to Gallery, and copy to clipboard",
+            ),
+            badge = if (liveState.hasFocusedWindow) t("Cửa sổ chọn", "Focused") else t("Chưa chọn", "None"),
+            keywords = listOf(
+                "screenshot", "capture", "snap", "window", "clipboard",
+                "chụp màn hình", "chup man hinh", "chụp cửa sổ", "chup cua so", "chụp ảnh", "chup anh",
+            ),
+            pinyinInitials = "ccs,ssw,cap",
             pinned = true,
         ),
         SpotlightItem(
             id = DexCommandIds.SCREENSHOT_DESKTOP,
             category = SpotlightCategory.DEX_ACTION,
-            title = "截取整个 DeX 桌面",
-            subtitle = "截取完整工作站全屏画面并保存到 Pictures/OpalDesk",
-            badge = "全屏截图",
-            keywords = listOf("screenshot", "full", "desktop", "capture", "全屏截图", "截屏", "桌面截图", "截图"),
-            pinyinInitials = "jqzgdexzm,qpjt,zmjt,jp",
+            title = t("Chụp toàn bộ Bàn làm việc", "Capture Full Desktop"),
+            subtitle = t(
+                "Chụp toàn màn hình Bàn làm việc hiện tại và lưu vào thư mục Ảnh",
+                "Capture the entire desktop screen and save it to your Gallery",
+            ),
+            badge = t("Toàn màn", "Full Screen"),
+            keywords = listOf(
+                "screenshot", "full", "desktop", "capture", "screen",
+                "chụp toàn màn hình", "chup toan man hinh", "chụp bàn làm việc", "chup ban lam viec", "chụp ảnh", "chup anh",
+            ),
+            pinyinInitials = "ctm,ssd,fcap",
         ),
         SpotlightItem(
             id = DexCommandIds.TOGGLE_BLACKOUT,
             category = SpotlightCategory.DEX_ACTION,
-            title = if (liveState.hostScreenOff) "点亮本机手机屏幕" else "本机物理息屏省电",
-            subtitle = "外接或投屏时熄灭原手机屏幕省电降温，随时双击点亮",
-            badge = if (liveState.hostScreenOff) "已息屏" else "亮屏",
-            keywords = listOf("blackout", "screen off", "sleep", "oled", "息屏", "熄屏", "黑屏", "省电", "亮屏"),
-            pinyinInitials = "bjwlxpsd,dlbjsjpm,xp,sd,lp",
+            title = if (liveState.hostScreenOff) {
+                t("Bật lại màn hình điện thoại", "Wake Phone Screen")
+            } else {
+                t("Tắt màn hình điện thoại tiết kiệm pin", "Turn Off Phone Screen (Power Save)")
+            },
+            subtitle = t(
+                "Tắt màn hình điện thoại khi xuất màn rời hoặc truyền hình để giảm nóng, chạm đúp để bật lại",
+                "Turn off the phone panel while casting or using an external display; double-tap anytime to wake",
+            ),
+            badge = if (liveState.hostScreenOff) t("Đang tắt", "Screen Off") else t("Đang sáng", "Screen On"),
+            keywords = listOf(
+                "blackout", "screen off", "sleep", "oled", "power", "wake",
+                "tắt màn hình", "tat man hinh", "tiết kiệm pin", "tiet kiem pin", "bật màn hình", "bat man hinh",
+            ),
+            pinyinInitials = "tmh,so,blk",
         ),
         SpotlightItem(
             id = DexCommandIds.TOGGLE_TRACKPAD,
             category = SpotlightCategory.DEX_ACTION,
-            title = if (liveState.phoneTrackpadVisible) "关闭手机触控板" else "打开手机触控板",
-            subtitle = if (liveState.canControlPhoneTrackpad) {
-                "在外接显示器模式下将手机屏幕切换为精密多指触控板"
+            title = if (liveState.phoneTrackpadVisible) {
+                t("Đóng Bàn di chuột điện thoại", "Close Phone Trackpad")
             } else {
-                "连接外接显示器或桌面投屏时可用手机屏幕作触控板"
+                t("Mở Bàn di chuột điện thoại", "Open Phone Trackpad")
             },
-            badge = if (liveState.phoneTrackpadVisible) "已开启" else "触控板",
-            keywords = listOf("trackpad", "touchpad", "phone", "触控板", "触摸板", "手机触控板", "遥控"),
-            pinyinInitials = "dksjckb,gbsjckb,ckb,cmb",
+            subtitle = if (liveState.canControlPhoneTrackpad) {
+                t(
+                    "Biến màn hình điện thoại thành bàn di chuột đa điểm khi xuất màn hình rời",
+                    "Turn the phone screen into a multi-touch trackpad in external display mode",
+                )
+            } else {
+                t(
+                    "Khả dụng khi kết nối màn hình rời hoặc đang truyền Bàn làm việc",
+                    "Available while connected to an external monitor or casting the desktop",
+                )
+            },
+            badge = if (liveState.phoneTrackpadVisible) t("Đang mở", "Open") else t("Bàn di chuột", "Trackpad"),
+            keywords = listOf(
+                "trackpad", "touchpad", "phone", "mouse", "remote",
+                "bàn di chuột", "ban di chuot", "di chuột", "di chuot",
+            ),
+            pinyinInitials = "bdc,tp",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_DPI,
             category = SpotlightCategory.DEX_ACTION,
-            title = "实时 DPI 调节面板",
-            subtitle = "边看窗口边拖动调整全局 DPI 与各应用独立字体缩放",
-            badge = "实时预览",
-            keywords = listOf("dpi", "scale", "font", "zoom", "字体", "字体大", "缩放", "密度", "清晰度"),
-            pinyinInitials = "ssdpitjmb,dpi,zt,sf",
+            title = t("Bảng chỉnh DPI trực tiếp", "Live DPI Adjuster"),
+            subtitle = t(
+                "Kéo chỉnh DPI toàn cục và tỉ lệ chữ riêng từng ứng dụng với xem trước trực tiếp",
+                "Drag to adjust global DPI and per-app font scaling with live window preview",
+            ),
+            badge = t("Xem trước", "Live Preview"),
+            keywords = listOf(
+                "dpi", "scale", "font", "zoom", "density", "size",
+                "cỡ chữ", "co chu", "tỉ lệ", "ti le", "mật độ", "mat do", "phóng to", "phong to",
+            ),
+            pinyinInitials = "dpi,cdpi,cc",
             pinned = true,
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_RESOLUTION,
             category = SpotlightCategory.DEX_ACTION,
-            title = "自定义分辨率与刷新率",
+            title = t("Độ phân giải & Tần số quét tùy chỉnh", "Custom Resolution & Refresh Rate"),
             subtitle = if (liveState.resolutionEditable) {
-                "打开分辨率弹窗切换 EDID、2K/4K 或自定义宽高与刷新率"
+                t(
+                    "Mở bảng đổi EDID, 2K/4K hoặc tự nhập kích thước và tần số quét",
+                    "Open the resolution sheet to switch EDID, 2K/4K, or custom dimensions & Hz",
+                )
             } else {
-                "外接显示器或投屏会话中可实时切换输出分辨率与帧率"
+                t(
+                    "Hỗ trợ đổi độ phân giải và tần số quét khi đang dùng màn rời hoặc truyền màn hình",
+                    "Switch output resolution and refresh rate live during external display or cast sessions",
+                )
             },
-            badge = "分辨率",
-            keywords = listOf("resolution", "4k", "2k", "1080p", "120", "hz", "edid", "分辨率", "刷新率", "帧率"),
-            pinyinInitials = "zdyfblysxl,fbl,sxl,4k,2k",
+            badge = t("Độ phân giải", "Resolution"),
+            keywords = listOf(
+                "resolution", "4k", "2k", "1080p", "120", "hz", "edid", "refresh rate",
+                "độ phân giải", "do phan giai", "tần số quét", "tan so quet",
+            ),
+            pinyinInitials = "dpg,res,4k,2k",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_IME,
             category = SpotlightCategory.DEX_ACTION,
-            title = "DeX 输入法与键盘设置",
-            subtitle = "调整投屏静默输入、实体键盘策略与锁定输入法",
-            badge = "输入法",
-            keywords = listOf("ime", "input", "sogou", "keyboard", "输入法", "打字", "候选框", "键盘"),
-            pinyinInitials = "dexsrfyjpsz,srf,dz,ime",
+            title = t("Cài đặt Bộ gõ & Bàn phím", "Desktop IME & Keyboard Settings"),
+            subtitle = t(
+                "Chỉnh nhập liệu trực tiếp khi truyền, quy tắc bàn phím rời và khóa bộ gõ",
+                "Configure silent cast input, hardware keyboard policy, and IME locking",
+            ),
+            badge = t("Bộ gõ", "IME"),
+            keywords = listOf(
+                "ime", "input", "keyboard", "gboard", "typing", "soft keyboard",
+                "bộ gõ", "bo go", "nhập liệu", "nhap lieu", "bàn phím", "ban phim",
+            ),
+            pinyinInitials = "bg,ime,bp",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_SHORTCUTS,
             category = SpotlightCategory.DEX_ACTION,
-            title = "键盘快捷键速查与开关",
-            subtitle = "查看全部外接键盘快捷键并按需单独禁用冲突按键",
-            badge = "快捷键",
-            keywords = listOf("shortcuts", "hotkey", "keymap", "keyboard", "快捷键", "热键", "组合键", "速查"),
-            pinyinInitials = "jpkjjscyk,kjj,rj",
+            title = t("Tra cứu & Bật/tắt Phím tắt bàn phím", "Keyboard Shortcuts Cheat Sheet & Toggles"),
+            subtitle = t(
+                "Xem toàn bộ phím tắt bàn phím rời và tắt riêng từng phím dễ xung đột",
+                "Browse all hardware keyboard shortcuts and disable conflicting bindings individually",
+            ),
+            badge = t("Phím tắt", "Shortcuts"),
+            keywords = listOf(
+                "shortcuts", "hotkey", "keymap", "keyboard", "cheatsheet",
+                "phím tắt", "phim tat", "tra cứu phím tắt", "tra cuu phim tat", "tổ hợp phím", "to hop phim",
+            ),
+            pinyinInitials = "pt,hk,ks",
         ),
         SpotlightItem(
             id = DexCommandIds.PICK_WALLPAPER,
             category = SpotlightCategory.DEX_ACTION,
-            title = "更换桌面壁纸",
-            subtitle = "从系统相册选择图片立即设为当前 DeX 桌面壁纸",
-            badge = "壁纸",
-            keywords = listOf("wallpaper", "background", "photo", "壁纸", "换壁纸", "背景", "相册"),
-            pinyinInitials = "ghzmbz,bz,hbz",
+            title = t("Đổi hình nền Bàn làm việc", "Change Desktop Wallpaper"),
+            subtitle = t(
+                "Chọn ảnh từ thư viện hệ thống để đặt làm hình nền Bàn làm việc ngay",
+                "Pick an image from your gallery to apply immediately as the desktop wallpaper",
+            ),
+            badge = t("Hình nền", "Wallpaper"),
+            keywords = listOf(
+                "wallpaper", "background", "photo", "gallery",
+                "hình nền", "hinh nen", "đổi hình nền", "doi hinh nen", "ảnh nền", "anh nen",
+            ),
+            pinyinInitials = "hn,dhn,wp",
         ),
         SpotlightItem(
             id = DexCommandIds.TOGGLE_THEME,
             category = SpotlightCategory.DEX_ACTION,
-            title = if (liveState.isDarkTheme) "切换为浅色液态玻璃" else "切换为深色液态玻璃",
-            subtitle = "立即在浅色通透玻璃与深色暗夜玻璃主题之间切换",
-            badge = if (liveState.isDarkTheme) "当前深色" else "当前浅色",
-            keywords = listOf("theme", "dark", "light", "appearance", "外观", "主题", "深色", "浅色", "暗黑", "夜间"),
-            pinyinInitials = "qhwqsytbl,qhwssytbl,zt,wg,ss,qs",
+            title = if (liveState.isDarkTheme) {
+                t("Chuyển sang Kính sáng", "Switch to Light Glass")
+            } else {
+                t("Chuyển sang Kính tối", "Switch to Dark Glass")
+            },
+            subtitle = t(
+                "Đổi nhanh giữa giao diện Kính sáng và Kính tối trên Bàn làm việc",
+                "Toggle immediately between Light Glass and Dark Glass desktop themes",
+            ),
+            badge = if (liveState.isDarkTheme) t("Đang tối", "Dark") else t("Đang sáng", "Light"),
+            keywords = listOf(
+                "theme", "dark", "light", "appearance", "glass", "night",
+                "giao diện", "giao dien", "chủ đề", "chu de", "kính sáng", "kinh sang", "kính tối", "kinh toi", "tối", "toi", "sáng", "sang",
+            ),
+            pinyinInitials = "gd,ks,kt,th",
         ),
         SpotlightItem(
             id = DexCommandIds.TOGGLE_DOCK,
             category = SpotlightCategory.DEX_ACTION,
-            title = if (liveState.dockVisible) "隐藏底部程序坞 (Dock)" else "显示底部程序坞 (Dock)",
-            subtitle = "切换底部 Dock 栏可见性以获取最大纵向工作区",
-            badge = if (liveState.dockVisible) "显示中" else "已隐藏",
-            keywords = listOf("dock", "taskbar", "bar", "程序坞", "任务栏", "底栏", "隐藏", "显示"),
-            pinyinInitials = "ycdbcxw,xsdbcxw,dock,cxw,rwl",
+            title = if (liveState.dockVisible) {
+                t("Ẩn Thanh ứng dụng (Dock)", "Hide Dock")
+            } else {
+                t("Hiện Thanh ứng dụng (Dock)", "Show Dock")
+            },
+            subtitle = t(
+                "Bật hoặc ẩn thanh Dock để mở rộng tối đa không gian làm việc",
+                "Toggle Dock visibility to maximize vertical workspace area",
+            ),
+            badge = if (liveState.dockVisible) t("Đang hiện", "Shown") else t("Đang ẩn", "Hidden"),
+            keywords = listOf(
+                "dock", "taskbar", "bar", "hide dock", "show dock",
+                "thanh ứng dụng", "thanh ung dung", "ẩn dock", "an dock", "hiện dock", "hien dock", "thanh tác vụ", "thanh tac vu",
+            ),
+            pinyinInitials = "dock,tud",
         ),
         SpotlightItem(
             id = DexCommandIds.TOGGLE_TOP_BAR,
             category = SpotlightCategory.DEX_ACTION,
-            title = if (liveState.topBarVisible) "隐藏顶部菜单栏" else "开启顶部菜单栏",
-            subtitle = "全局应用于全部 5 个插槽 · 含品牌菜单、分屏快捷入口与右上角状态栏",
-            badge = if (liveState.topBarVisible) "显示中" else "已关闭",
-            keywords = listOf("topbar", "top bar", "menubar", "menu bar", "status bar", "顶栏", "顶部栏", "菜单栏", "状态栏"),
-            pinyinInitials = "ycdbcdl,kqdbcdl,dl,dbl,cdl,ztl",
+            title = if (liveState.topBarVisible) {
+                t("Ẩn Thanh menu trên", "Hide Top Menu Bar")
+            } else {
+                t("Hiện Thanh menu trên", "Show Top Menu Bar")
+            },
+            subtitle = t(
+                "Áp dụng cho cả 5 hồ sơ · Gồm trình đơn ZDesk, chia cửa sổ nhanh và khay trạng thái",
+                "Applies across all 5 slots · Includes ZDesk menu, quick tiling, and status tray",
+            ),
+            badge = if (liveState.topBarVisible) t("Đang hiện", "Shown") else t("Đã tắt", "Off"),
+            keywords = listOf(
+                "topbar", "top bar", "menubar", "menu bar", "status bar",
+                "thanh menu trên", "thanh menu tren", "thanh trên", "thanh tren", "thanh trạng thái", "thanh trang thai",
+            ),
+            pinyinInitials = "tmt,tt,tb,mb",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_GUIDE,
             category = SpotlightCategory.DEX_ACTION,
-            title = "打开 OpalDesk 使用指南",
-            subtitle = "查看多窗技巧、键鼠操作说明与云端最新公告",
-            badge = "指南",
-            keywords = listOf("guide", "help", "manual", "指南", "帮助", "教程", "说明"),
-            pinyinInitials = "dksyzn,zn,bz,jc",
+            title = t("Mở Hướng dẫn sử dụng ZDesk", "Open ZDesk User Guide"),
+            subtitle = t(
+                "Xem mẹo đa cửa sổ, hướng dẫn chuột phím và thông báo mới nhất",
+                "View multi-window tips, mouse & keyboard controls, and latest announcements",
+            ),
+            badge = t("Hướng dẫn", "Guide"),
+            keywords = listOf(
+                "guide", "help", "manual", "tips", "zdesk",
+                "hướng dẫn", "huong dan", "trợ giúp", "tro giup", "mẹo", "meo",
+            ),
+            pinyinInitials = "hd,hdsd,gd",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_NOTIFICATIONS,
             category = SpotlightCategory.DEX_ACTION,
-            title = "打开桌面通知中心",
-            subtitle = "查看手机同步消息、复制验证码或一键跳转对应应用",
-            badge = if (liveState.unreadNotificationCount > 0) "${liveState.unreadNotificationCount} 条" else "通知",
-            keywords = listOf("notification", "message", "sms", "otp", "通知", "消息", "验证码", "通知中心"),
-            pinyinInitials = "dkzmtzzx,tz,xx,yzm",
+            title = t("Mở Trung tâm thông báo", "Open Notification Center"),
+            subtitle = t(
+                "Xem thông báo đồng bộ từ điện thoại, sao chép mã OTP hoặc mở nhanh ứng dụng",
+                "Check synced phone alerts, copy OTP codes, or jump straight to the source app",
+            ),
+            badge = if (liveState.unreadNotificationCount > 0) {
+                t("${liveState.unreadNotificationCount} mới", "${liveState.unreadNotificationCount} new")
+            } else {
+                t("Thông báo", "Alerts")
+            },
+            keywords = listOf(
+                "notification", "notifications", "message", "sms", "otp", "alerts",
+                "thông báo", "thong bao", "trung tâm thông báo", "trung tam thong bao", "tin nhắn", "tin nhan", "mã otp", "ma otp",
+            ),
+            pinyinInitials = "tttb,tb,ntf",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_CONTROL_CENTER,
             category = SpotlightCategory.DEX_ACTION,
-            title = "打开桌面控制中心",
-            subtitle = "亮度、音量、帧率、分屏排版、程序坞外观与快捷开关",
-            badge = "控制中心",
-            keywords = listOf("control center", "settings", "brightness", "volume", "控制中心", "亮度", "音量", "快捷设置"),
-            pinyinInitials = "dkzmkzzx,kzzx,ld,yl",
+            title = t("Mở Trung tâm điều khiển", "Open Control Center"),
+            subtitle = t(
+                "Độ sáng, âm lượng, tần số quét, chia cửa sổ, giao diện Dock và công tắc nhanh",
+                "Brightness, volume, refresh rate, tiling, Dock appearance, and quick toggles",
+            ),
+            badge = t("Điều khiển", "Control"),
+            keywords = listOf(
+                "control center", "settings", "brightness", "volume", "quick settings",
+                "trung tâm điều khiển", "trung tam dieu khien", "độ sáng", "do sang", "âm lượng", "am luong",
+            ),
+            pinyinInitials = "ttdk,cc",
         ),
         SpotlightItem(
             id = DexCommandIds.OPEN_CONSOLE,
             category = SpotlightCategory.DEX_ACTION,
-            title = "返回主机控制台",
-            subtitle = "回到手机控制台管理投屏互联、显示配置与诊断日志",
-            badge = "控制台",
-            keywords = listOf("console", "host", "main", "home", "控制台", "主机", "设置", "返回"),
-            pinyinInitials = "fhzjkzt,kzt,zj,fh",
+            title = t("Quay lại Bảng điều khiển", "Return to Host Console"),
+            subtitle = t(
+                "Mở lại Bảng điều khiển trên điện thoại để quản lý truyền màn hình, hiển thị và nhật ký",
+                "Return to the phone Host Console to manage casting, display profiles, and logs",
+            ),
+            badge = t("Điều khiển", "Console"),
+            keywords = listOf(
+                "console", "host", "main", "home", "settings",
+                "bảng điều khiển", "bang dieu khien", "máy chủ", "may chu", "quay lại", "quay lai",
+            ),
+            pinyinInitials = "bdk,csl",
         ),
         SpotlightItem(
             id = DexCommandIds.EXIT_DEX,
             category = SpotlightCategory.DEX_ACTION,
-            title = "退出 DeX 桌面",
-            subtitle = "打开槽位保存弹窗并安全退出当前 DeX 桌面会话",
-            badge = "退出",
-            keywords = listOf("exit", "quit", "leave", "退出", "离开", "保存退出", "结束桌面"),
-            pinyinInitials = "tcdexzm,tc,lk",
+            title = t("Thoát Bàn làm việc", "Exit Desktop"),
+            subtitle = t(
+                "Mở hộp thoại lưu hồ sơ và thoát an toàn phiên Bàn làm việc hiện tại",
+                "Open the slot save dialog and safely exit the current desktop session",
+            ),
+            badge = t("Thoát", "Exit"),
+            keywords = listOf(
+                "exit", "quit", "leave", "close desktop",
+                "thoát", "thoat", "rời bàn làm việc", "roi ban lam viec", "kết thúc", "ket thuc",
+            ),
+            pinyinInitials = "tblv,ex,qt",
         ),
     )
 }

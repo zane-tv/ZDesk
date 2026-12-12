@@ -13,11 +13,11 @@ public enum LocalWebDavServerError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .listenerFailed(let detail):
-            return "本地 WebDAV 服务启动失败：\(detail)"
+            return OpalL10n.format("files.webdav.err.listener_failed_fmt", detail)
         case .listenerCancelled:
-            return "本地 WebDAV 服务已取消"
+            return OpalL10n.text("files.webdav.err.listener_cancelled")
         case .failedToBindPort:
-            return "本地 WebDAV 服务未能分配回环端口"
+            return OpalL10n.text("files.webdav.err.bind_port_failed")
         }
     }
 }

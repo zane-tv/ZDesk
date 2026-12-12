@@ -23,14 +23,14 @@ if (invoke && panel) {
   download.hidden = cancel.hidden = reveal.hidden = true;
   section.append(heading, version, status, notes, check, download, cancel, reveal);
   panel.append(section);
-  const tr = (zh, en) => getActiveLocale() === 'zh-CN' ? zh : en;
+  const tr = (vi, en) => String(getActiveLocale() || '').toLowerCase().startsWith('vi') ? vi : en;
   let release = null, path = null, busy = false;
   const labels = () => {
-    heading.textContent = tr('软件更新', 'Software Update');
-    check.textContent = tr('检查更新', 'Check for updates');
-    download.textContent = tr('下载更新', 'Download update');
-    cancel.textContent = tr('取消', 'Cancel');
-    reveal.textContent = tr('打开下载位置', 'Show in Explorer');
+    heading.textContent = tr('Cập nhật phần mềm', 'Software Update');
+    check.textContent = tr('Kiểm tra cập nhật', 'Check for updates');
+    download.textContent = tr('Tải bản cập nhật', 'Download update');
+    cancel.textContent = tr('Hủy', 'Cancel');
+    reveal.textContent = tr('Mở trong Explorer', 'Show in Explorer');
   };
   labels();
   onLocaleChange(labels);
@@ -40,20 +40,20 @@ if (invoke && panel) {
     release = null;
     download.hidden = true;
     notes.textContent = '';
-    status.textContent = tr('正在检查…', 'Checking…');
+    status.textContent = tr('Đang kiểm tra…', 'Checking…');
     try {
       const result = await invoke('cast_check_update');
-      version.textContent = 'OpalCast ' + result.current;
+      version.textContent = 'ZDesk ' + result.current;
       release = result.release;
       if (release) {
         status.textContent = result.current + ' → ' + release.tag + ' · ' + (release.size / 1048576).toFixed(1) + ' MB';
         notes.textContent = release.notes;
         download.hidden = false;
       } else {
-        status.textContent = tr('未找到适用的新稳定版本。', 'No newer compatible stable release.');
+        status.textContent = tr('Không tìm thấy bản ổn định mới hơn phù hợp.', 'No newer compatible stable release.');
       }
     } catch (error) {
-      status.textContent = tr('检查失败：', 'Check failed: ') + String(error);
+      status.textContent = tr('Kiểm tra thất bại: ', 'Check failed: ') + String(error);
     } finally {
       busy = check.disabled = false;
     }
@@ -64,17 +64,17 @@ if (invoke && panel) {
     cancel.hidden = false;
     reveal.hidden = true;
     path = null;
-    status.textContent = tr('正在下载并校验…', 'Downloading and verifying…');
+    status.textContent = tr('Đang tải và xác minh…', 'Downloading and verifying…');
     let unlisten;
     try {
       unlisten = await window.__TAURI__.event.listen('opalcast:update-progress', event => {
-        status.textContent = tr('下载中 ', 'Downloading ') + event.payload + '%';
+        status.textContent = tr('Đang tải ', 'Downloading ') + event.payload + '%';
       });
       path = await invoke('cast_download_update', { tag: release.tag });
       reveal.hidden = false;
-      status.textContent = tr('校验通过。请结束投屏后运行下载的安装包。', 'Verified. End casting before running the downloaded installer.');
+      status.textContent = tr('Đã xác minh. Hãy dừng trình chiếu trước khi chạy bộ cài đã tải về.', 'Verified. End casting before running the downloaded installer.');
     } catch (error) {
-      status.textContent = tr('下载未完成：', 'Download not completed: ') + String(error);
+      status.textContent = tr('Tải chưa hoàn tất: ', 'Download not completed: ') + String(error);
     } finally {
       if (unlisten) unlisten();
       busy = check.disabled = download.disabled = false;

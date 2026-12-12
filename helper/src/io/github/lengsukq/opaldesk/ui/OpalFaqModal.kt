@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -42,6 +45,8 @@ import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.guide.OpalFaqCatalog
 import io.github.lengsukq.opaldesk.guide.OpalFaqCategory
 import io.github.lengsukq.opaldesk.guide.OpalFaqEntry
+import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.util.Locale
 
 /**
@@ -160,9 +165,19 @@ fun OpalFaqWindow(
 fun OpalFaqPanel(
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     val config = LocalConfiguration.current
-    val activeLocale = remember(config) {
-        config.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
+    val languagePref by AppPrefs.languagePrefFlow.collectAsState()
+    LaunchedEffect(Unit) {
+        AppPrefs.hydrateFlows(ctx)
+    }
+    val activeLocale = remember(config, languagePref) {
+        val normalized = OpalLocalePolicy.normalizeLanguagePref(languagePref)
+        if (normalized != OpalLocalePolicy.LANG_SYSTEM) {
+            OpalLocalePolicy.toLocale(normalized)
+        } else {
+            config.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
+        }
     }
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(OpalFaqCategory.ALL) }

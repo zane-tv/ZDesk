@@ -1,122 +1,488 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-06",
-  "headline": "OpalDesk 使用指南",
-  "subtitle": "免 Root · 120fps 多窗合成工作站 · 云端热更新文档",
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-12",
+  "headline": "Hướng dẫn sử dụng ZDesk",
+  "subtitle": "Không cần Root · Bàn làm việc đa cửa sổ 120fps · Tài liệu trực tuyến",
   "announcement": {
-    "badge": "窗口体验",
-    "title": "统一自动布局与独立应用缩放",
-    "body": "自由调整窗口，无需选择手机或平板显示模式。通过标题栏的百分比按钮或应用显示设置调整界面大小；部分应用需要重新加载才会切换单双栏布局。"
+    "badge": "Điểm mới",
+    "title": "Thanh tiêu đề siêu gọn, bố cục tự động và thu phóng theo ứng dụng",
+    "body": "Tự do kéo chỉnh kích thước cửa sổ trên mọi màn hình. Nhấn nút % trên thanh tiêu đề hoặc vào Cài đặt hiển thị để chỉnh tỷ lệ từng ứng dụng; một số ứng dụng cần tải lại để chuyển bố cục."
   },
   "sections": [
     {
       "id": "features",
-      "title": "核心特性",
+      "title": "Tính năng cốt lõi",
       "items": [
         {
           "badge": "120fps",
           "accent": "blue",
-          "title": "真多窗桌面与一键分屏",
-          "body": "支持自由拖拽缩放、边缘八向贴边、2~8 窗一键分屏排版与 5 套持久化桌面配置槽位。",
+          "title": "Đa cửa sổ thực thụ & chia khung nhanh",
+          "body": "Hỗ trợ kéo thả tự do, hút cạnh 8 hướng, chia nhanh 2–8 cửa sổ và lưu tối đa 5 hồ sơ bàn làm việc độc lập.",
           "action": "open_tiling",
-          "actionLabel": "分屏布局"
+          "actionLabel": "Chia cửa sổ"
         },
         {
-          "badge": "即时应用",
+          "badge": "Tức thì",
           "accent": "cyan",
-          "title": "自动布局与应用独立缩放",
-          "body": "全局显示密度可调整；单个应用通过百分比设置界面大小，松手即生效并记忆配置。较大的缩放比例可能使应用切换为紧凑布局；必要时重新加载应用。",
+          "title": "Bố cục tự động & tỷ lệ từng ứng dụng",
+          "body": "Điều chỉnh mật độ hiển thị toàn cục hoặc chỉnh tỷ lệ phần trăm riêng từng ứng dụng, áp dụng ngay khi thả tay và tự động ghi nhớ.",
           "action": "open_dpi",
-          "actionLabel": "显示设置"
+          "actionLabel": "Chỉnh DPI"
         },
         {
-          "badge": "键鼠优化",
+          "badge": "Phím chuột",
           "accent": "emerald",
-          "title": "物理键盘输入法与快捷键",
-          "body": "连接物理键盘时直接显示系统中文候选栏；所有桌面快捷键可随时查看、总开关关闭或单项禁用。",
+          "title": "Bàn phím vật lý, bộ gõ & phím tắt",
+          "body": "Tối ưu cho bàn phím Bluetooth/USB cùng hệ thống phím tắt bàn làm việc; dễ dàng xem bảng phím tắt, bật/tắt nhanh hoặc tắt riêng từng tổ hợp.",
           "action": "open_shortcuts",
-          "actionLabel": "查看快捷键"
+          "actionLabel": "Phím tắt"
         },
         {
-          "badge": "外接大屏",
+          "badge": "Màn hình ngoài",
           "accent": "amber",
-          "title": "有线显示器 & 无线电视投屏",
-          "body": "支持 USB-C / HDMI 外接屏高刷输出与 Miracast 无线电视独立投射，搭配手机精准触控板与一键息屏省电。",
+          "title": "Màn hình có dây & truyền hình không dây",
+          "body": "Xuất hình tần số quét cao qua USB-C / HDMI hoặc Miracast lên TV, kèm bàn di chuột chính xác trên điện thoại và tắt màn hình tiết kiệm pin.",
           "action": "open_control_center",
-          "actionLabel": "控制中心"
+          "actionLabel": "Điều khiển"
         },
         {
-          "badge": "跨端协同",
+          "badge": "Đa thiết bị",
           "accent": "blue",
-          "title": "Mac / Windows / Web 投屏与音频分流",
-          "body": "支持局域网与 USB 跨端投屏桌面或独立应用小窗，默认开启手机与 DeX 按应用独立音频分流。",
+          "title": "Truyền màn hình Mac / Windows / Web & tách âm thanh",
+          "body": "Truyền toàn bộ bàn làm việc hoặc từng cửa sổ ứng dụng qua mạng nội bộ / USB, hỗ trợ tách âm thanh riêng giữa điện thoại và thiết bị nhận.",
           "action": "open_console",
-          "actionLabel": "打开控制台"
+          "actionLabel": "Bảng điều khiển"
         },
         {
-          "badge": "个性化",
+          "badge": "Tùy biến",
           "accent": "cyan",
-          "title": "Dock 自定义与下拉快捷磁贴",
-          "body": "支持隐藏底部 Dock、调节透明度与缩放比例；系统下拉控制中心支持添加「进入 DeX / 息屏 / 无线投屏」磁贴。",
+          "title": "Tùy chỉnh thanh ứng dụng & ô bật nhanh",
+          "body": "Ẩn/hiện thanh ứng dụng, tùy chỉnh vị trí, độ trong suốt và tỷ lệ biểu tượng; hỗ trợ thêm ô bật nhanh ZDesk trên thanh trạng thái hệ thống.",
           "action": "open_dock_settings",
-          "actionLabel": "自定义 Dock"
+          "actionLabel": "Tùy chỉnh Dock"
         }
       ]
     },
     {
       "id": "tips",
-      "title": "实用技巧与排障",
+      "title": "Mẹo sử dụng & Khắc phục lỗi",
       "items": [
         {
-          "badge": "输入法",
+          "badge": "Phím tắt",
           "accent": "emerald",
-          "title": "物理键盘中英文切换与冲突处理",
-          "body": "物理键盘模式下可直接用 Shift+Space、Ctrl+Space 或地球键切换中英文；若 Ctrl+W / Alt+Tab / Esc 与浏览器、终端或游戏冲突，可在快捷键面板中单独关闭。",
+          "title": "Chuyển ngôn ngữ gõ & xử lý trùng phím tắt",
+          "body": "Với bàn phím vật lý, dùng Shift+Space, Ctrl+Space hoặc phím Địa cầu để đổi bộ gõ. Nếu Ctrl+W, Alt+Tab hay Esc trùng với trình duyệt hoặc trò chơi, hãy tắt riêng phím đó trong mục Phím tắt.",
           "action": "open_shortcuts",
-          "actionLabel": "快捷键设置"
+          "actionLabel": "Cài đặt phím"
         },
         {
-          "badge": "外接屏",
+          "badge": "Màn hình ngoài",
           "accent": "blue",
-          "title": "外接显示器分辨率与直投提示",
-          "body": "有线 USB-C / HDMI 建议保持「自动（推荐）」模式以优先 Shell 直投原生分辨率；电视画面被裁切时可在手机触控板或设置中调节 0–6% 过扫描边距。",
+          "title": "Độ phân giải màn hình ngoài & chống cắt viền TV",
+          "body": "Khi nối cáp USB-C / HDMI nên giữ chế độ Tự động để ưu tiên xuất độ phân giải gốc. Nếu TV bị cắt mép hình, hãy chỉnh lề an toàn 0–6% trong cài đặt hiển thị.",
           "action": "open_console",
-          "actionLabel": "显示设置"
+          "actionLabel": "Cài đặt hiển thị"
         },
         {
-          "badge": "触控注入",
+          "badge": "Cảm ứng",
           "accent": "amber",
-          "title": "如遇个别机型点击无响应",
-          "body": "部分 ROM 限制系统输入注入时，可在主控制台「设置 → 引擎配置」中将输入后端切换为「/dev/uhid 内核通道」，立即恢复多点触控与键鼠响应。",
+          "title": "Xử lý khi cửa sổ không nhận chạm hoặc nhấp chuột",
+          "body": "Hãy bật Gỡ lỗi USB (cùng cài đặt bảo mật liên quan trên HyperOS/ColorOS). Nếu hệ thống vẫn chặn điều khiển, vào Cài đặt → Cấu hình lõi và chuyển kênh nhập sang /dev/uhid.",
           "action": "open_console",
-          "actionLabel": "引擎设置"
+          "actionLabel": "Cấu hình lõi"
         },
         {
-          "badge": "问题反馈",
+          "badge": "Phản hồi",
           "accent": "cyan",
-          "title": "一键上报诊断日志与交流群",
-          "body": "遇到偶发闪退或外接屏适配问题，可在主控制台「日志」页一键上报脱敏日志（不截屏），或加入 QQ 群 1042317917 获取最新版与实时反馈。",
-          "action": "join_qq",
-          "actionLabel": "加入 QQ 群"
+          "title": "Xuất nhật ký chẩn đoán & báo lỗi trên GitHub",
+          "body": "Khi gặp sự cố hoặc muốn góp ý tính năng mới, hãy xuất nhật ký đã ẩn dữ liệu nhạy cảm trong mục Nhật ký và gửi báo cáo trực tiếp tại GitHub Issues của ZDesk.",
+          "action": "open_url",
+          "actionLabel": "Báo lỗi",
+          "url": "https://github.com/zane-tv/ZDesk/issues"
         }
       ]
     }
   ],
   "links": [
     {
-      "label": "GitHub 仓库",
-      "url": "https://github.com/lengsukq/OpalDesk",
+      "label": "Kho GitHub ZDesk",
+      "url": "https://github.com/zane-tv/ZDesk",
       "action": "open_url"
     },
     {
-      "label": "项目官网",
-      "url": "https://lengsukq.github.io/OpalDesk/",
+      "label": "Bản phát hành",
+      "url": "https://github.com/zane-tv/ZDesk/releases",
       "action": "open_url"
     },
     {
-      "label": "加入 QQ 群",
-      "url": "",
-      "action": "join_qq"
+      "label": "Báo lỗi / Góp ý",
+      "url": "https://github.com/zane-tv/ZDesk/issues",
+      "action": "open_url"
     }
-  ]
+  ],
+  "locales": {
+    "vi": {
+      "headline": "Hướng dẫn sử dụng ZDesk",
+      "subtitle": "Không cần Root · Bàn làm việc đa cửa sổ 120fps · Tài liệu trực tuyến",
+      "announcement": {
+        "badge": "Điểm mới",
+        "title": "Thanh tiêu đề siêu gọn, bố cục tự động và thu phóng theo ứng dụng",
+        "body": "Tự do kéo chỉnh kích thước cửa sổ trên mọi màn hình. Nhấn nút % trên thanh tiêu đề hoặc vào Cài đặt hiển thị để chỉnh tỷ lệ từng ứng dụng; một số ứng dụng cần tải lại để chuyển bố cục."
+      },
+      "sections": [
+        {
+          "id": "features",
+          "title": "Tính năng cốt lõi",
+          "items": [
+            {
+              "badge": "120fps",
+              "accent": "blue",
+              "title": "Đa cửa sổ thực thụ & chia khung nhanh",
+              "body": "Hỗ trợ kéo thả tự do, hút cạnh 8 hướng, chia nhanh 2–8 cửa sổ và lưu tối đa 5 hồ sơ bàn làm việc độc lập.",
+              "action": "open_tiling",
+              "actionLabel": "Chia cửa sổ"
+            },
+            {
+              "badge": "Tức thì",
+              "accent": "cyan",
+              "title": "Bố cục tự động & tỷ lệ từng ứng dụng",
+              "body": "Điều chỉnh mật độ hiển thị toàn cục hoặc chỉnh tỷ lệ phần trăm riêng từng ứng dụng, áp dụng ngay khi thả tay và tự động ghi nhớ.",
+              "action": "open_dpi",
+              "actionLabel": "Chỉnh DPI"
+            },
+            {
+              "badge": "Phím chuột",
+              "accent": "emerald",
+              "title": "Bàn phím vật lý, bộ gõ & phím tắt",
+              "body": "Tối ưu cho bàn phím Bluetooth/USB cùng hệ thống phím tắt bàn làm việc; dễ dàng xem bảng phím tắt, bật/tắt nhanh hoặc tắt riêng từng tổ hợp.",
+              "action": "open_shortcuts",
+              "actionLabel": "Phím tắt"
+            },
+            {
+              "badge": "Màn hình ngoài",
+              "accent": "amber",
+              "title": "Màn hình có dây & truyền hình không dây",
+              "body": "Xuất hình tần số quét cao qua USB-C / HDMI hoặc Miracast lên TV, kèm bàn di chuột chính xác trên điện thoại và tắt màn hình tiết kiệm pin.",
+              "action": "open_control_center",
+              "actionLabel": "Điều khiển"
+            },
+            {
+              "badge": "Đa thiết bị",
+              "accent": "blue",
+              "title": "Truyền màn hình Mac / Windows / Web & tách âm thanh",
+              "body": "Truyền toàn bộ bàn làm việc hoặc từng cửa sổ ứng dụng qua mạng nội bộ / USB, hỗ trợ tách âm thanh riêng giữa điện thoại và thiết bị nhận.",
+              "action": "open_console",
+              "actionLabel": "Bảng điều khiển"
+            },
+            {
+              "badge": "Tùy biến",
+              "accent": "cyan",
+              "title": "Tùy chỉnh thanh ứng dụng & ô bật nhanh",
+              "body": "Ẩn/hiện thanh ứng dụng, tùy chỉnh vị trí, độ trong suốt và tỷ lệ biểu tượng; hỗ trợ thêm ô bật nhanh ZDesk trên thanh trạng thái hệ thống.",
+              "action": "open_dock_settings",
+              "actionLabel": "Tùy chỉnh Dock"
+            }
+          ]
+        },
+        {
+          "id": "tips",
+          "title": "Mẹo sử dụng & Khắc phục lỗi",
+          "items": [
+            {
+              "badge": "Phím tắt",
+              "accent": "emerald",
+              "title": "Chuyển ngôn ngữ gõ & xử lý trùng phím tắt",
+              "body": "Với bàn phím vật lý, dùng Shift+Space, Ctrl+Space hoặc phím Địa cầu để đổi bộ gõ. Nếu Ctrl+W, Alt+Tab hay Esc trùng với trình duyệt hoặc trò chơi, hãy tắt riêng phím đó trong mục Phím tắt.",
+              "action": "open_shortcuts",
+              "actionLabel": "Cài đặt phím"
+            },
+            {
+              "badge": "Màn hình ngoài",
+              "accent": "blue",
+              "title": "Độ phân giải màn hình ngoài & chống cắt viền TV",
+              "body": "Khi nối cáp USB-C / HDMI nên giữ chế độ Tự động để ưu tiên xuất độ phân giải gốc. Nếu TV bị cắt mép hình, hãy chỉnh lề an toàn 0–6% trong cài đặt hiển thị.",
+              "action": "open_console",
+              "actionLabel": "Cài đặt hiển thị"
+            },
+            {
+              "badge": "Cảm ứng",
+              "accent": "amber",
+              "title": "Xử lý khi cửa sổ không nhận chạm hoặc nhấp chuột",
+              "body": "Hãy bật Gỡ lỗi USB (cùng cài đặt bảo mật liên quan trên HyperOS/ColorOS). Nếu hệ thống vẫn chặn điều khiển, vào Cài đặt → Cấu hình lõi và chuyển kênh nhập sang /dev/uhid.",
+              "action": "open_console",
+              "actionLabel": "Cấu hình lõi"
+            },
+            {
+              "badge": "Phản hồi",
+              "accent": "cyan",
+              "title": "Xuất nhật ký chẩn đoán & báo lỗi trên GitHub",
+              "body": "Khi gặp sự cố hoặc muốn góp ý tính năng mới, hãy xuất nhật ký đã ẩn dữ liệu nhạy cảm trong mục Nhật ký và gửi báo cáo trực tiếp tại GitHub Issues của ZDesk.",
+              "action": "open_url",
+              "actionLabel": "Báo lỗi",
+              "url": "https://github.com/zane-tv/ZDesk/issues"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "Kho GitHub ZDesk",
+          "url": "https://github.com/zane-tv/ZDesk",
+          "action": "open_url"
+        },
+        {
+          "label": "Bản phát hành",
+          "url": "https://github.com/zane-tv/ZDesk/releases",
+          "action": "open_url"
+        },
+        {
+          "label": "Báo lỗi / Góp ý",
+          "url": "https://github.com/zane-tv/ZDesk/issues",
+          "action": "open_url"
+        }
+      ]
+    },
+    "en": {
+      "headline": "ZDesk User Guide",
+      "subtitle": "Root-Free · 120fps Multi-Window Workstation · Live Guide",
+      "announcement": {
+        "badge": "Highlights",
+        "title": "Ultra-Compact Title Bar, Auto Layout & Per-App Scaling",
+        "body": "Resize floating windows freely on any screen. Tap the % button in the title bar or open Display Settings to tune per-app scaling; reload an app if it needs to switch single/dual-pane layout."
+      },
+      "sections": [
+        {
+          "id": "features",
+          "title": "Core Features",
+          "items": [
+            {
+              "badge": "120fps",
+              "accent": "blue",
+              "title": "True Multi-Window Desktop & Instant Tiling",
+              "body": "Drag and resize freely with 8-way edge snapping, one-tap 2–8 window tiling layouts, and 5 persistent workspace profile slots.",
+              "action": "open_tiling",
+              "actionLabel": "Tiling"
+            },
+            {
+              "badge": "Instant",
+              "accent": "cyan",
+              "title": "Auto Layout & Per-App Scaling",
+              "body": "Adjust global workspace density or tune individual app zoom percentages in real time; changes apply immediately and persist per app.",
+              "action": "open_dpi",
+              "actionLabel": "Display"
+            },
+            {
+              "badge": "Input",
+              "accent": "emerald",
+              "title": "Hardware Keyboard, IME & Shortcuts",
+              "body": "Optimized for Bluetooth and USB keyboards with full desktop shortcuts; inspect, toggle globally, or disable individual hotkeys anytime.",
+              "action": "open_shortcuts",
+              "actionLabel": "Shortcuts"
+            },
+            {
+              "badge": "Monitors",
+              "accent": "amber",
+              "title": "Wired External Displays & Wireless TV Cast",
+              "body": "High-refresh USB-C / HDMI monitor output and wireless Miracast TV projection, paired with a precision phone trackpad and screen-off power saving.",
+              "action": "open_control_center",
+              "actionLabel": "Control Center"
+            },
+            {
+              "badge": "Cross-Device",
+              "accent": "blue",
+              "title": "Mac / Windows / Web Cast & Split Audio",
+              "body": "Cast the full desktop or standalone floating app windows over LAN or USB, with per-app audio split routing between phone and receiver.",
+              "action": "open_console",
+              "actionLabel": "Console"
+            },
+            {
+              "badge": "Custom",
+              "accent": "cyan",
+              "title": "Customizable Dock & Quick Settings Tiles",
+              "body": "Hide or reposition the Dock, tune translucency and icon scale, and add Quick Settings tiles for instant desktop launch or screen-off.",
+              "action": "open_dock_settings",
+              "actionLabel": "Dock Setup"
+            }
+          ]
+        },
+        {
+          "id": "tips",
+          "title": "Tips & Troubleshooting",
+          "items": [
+            {
+              "badge": "Shortcuts",
+              "accent": "emerald",
+              "title": "Keyboard Language Switching & Hotkey Conflicts",
+              "body": "Use Shift+Space, Ctrl+Space, or the Globe key on physical keyboards to switch IME languages. If Ctrl+W, Alt+Tab, or Esc clashes with browsers or games, disable that hotkey individually in Shortcuts.",
+              "action": "open_shortcuts",
+              "actionLabel": "Shortcuts"
+            },
+            {
+              "badge": "Displays",
+              "accent": "blue",
+              "title": "External Monitor Resolution & TV Overscan",
+              "body": "Keep wired USB-C / HDMI displays on Auto mode for native resolution output. If a TV clips screen edges, adjust the 0–6% overscan margin in Display Settings.",
+              "action": "open_console",
+              "actionLabel": "Display"
+            },
+            {
+              "badge": "Touch",
+              "accent": "amber",
+              "title": "Fixing Unresponsive Touch or Clicks",
+              "body": "Enable USB Debugging (plus security input options on HyperOS / ColorOS). If your ROM still blocks input injection, switch Input Backend to /dev/uhid under Settings → Engine.",
+              "action": "open_console",
+              "actionLabel": "Engine"
+            },
+            {
+              "badge": "Feedback",
+              "accent": "cyan",
+              "title": "Diagnostic Logs & GitHub Issues",
+              "body": "For bug reports or feature ideas, export a sanitized diagnostic log from the Logs tab and open a ticket on the ZDesk GitHub Issues tracker.",
+              "action": "open_url",
+              "actionLabel": "Issues",
+              "url": "https://github.com/zane-tv/ZDesk/issues"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Repo",
+          "url": "https://github.com/zane-tv/ZDesk",
+          "action": "open_url"
+        },
+        {
+          "label": "Releases",
+          "url": "https://github.com/zane-tv/ZDesk/releases",
+          "action": "open_url"
+        },
+        {
+          "label": "Issues",
+          "url": "https://github.com/zane-tv/ZDesk/issues",
+          "action": "open_url"
+        }
+      ]
+    },
+    "zh": {
+      "headline": "ZDesk 使用指南",
+      "subtitle": "免 Root · 120fps 多窗合成工作站 · 云端热更新文档",
+      "announcement": {
+        "badge": "窗口体验",
+        "title": "超紧凑标题栏、自动布局与单应用独立缩放",
+        "body": "自由调整窗口尺寸，无需手动切换手机或平板模式。通过标题栏百分比按钮或应用显示设置调整界面大小；部分应用需要重新加载才会切换单双栏布局。"
+      },
+      "sections": [
+        {
+          "id": "features",
+          "title": "核心特性",
+          "items": [
+            {
+              "badge": "120fps",
+              "accent": "blue",
+              "title": "真多窗桌面与一键分屏",
+              "body": "支持自由拖拽缩放、边缘八向贴边、2~8 窗一键分屏排版与 5 套持久化桌面配置槽位。",
+              "action": "open_tiling",
+              "actionLabel": "分屏布局"
+            },
+            {
+              "badge": "即时应用",
+              "accent": "cyan",
+              "title": "自动布局与应用独立缩放",
+              "body": "支持调整全局显示密度，也可按百分比设置单个应用缩放比例，松手即生效并自动记忆配置。",
+              "action": "open_dpi",
+              "actionLabel": "显示设置"
+            },
+            {
+              "badge": "键鼠优化",
+              "accent": "emerald",
+              "title": "物理键盘输入法与快捷键",
+              "body": "连接蓝牙或 USB 实体键盘时支持系统候选栏与完整桌面快捷键；可随时查看、总开关关闭或单项禁用。",
+              "action": "open_shortcuts",
+              "actionLabel": "查看快捷键"
+            },
+            {
+              "badge": "外接大屏",
+              "accent": "amber",
+              "title": "有线显示器 & 无线电视投屏",
+              "body": "支持 USB-C / HDMI 外接屏高刷输出与 Miracast 无线电视独立投射，搭配手机精准触控板与一键息屏省电。",
+              "action": "open_control_center",
+              "actionLabel": "控制中心"
+            },
+            {
+              "badge": "跨端协同",
+              "accent": "blue",
+              "title": "Mac / Windows / Web 投屏与音频分流",
+              "body": "支持局域网与 USB 跨端投屏桌面或独立应用小窗，默认开启手机与桌面按应用独立音频分流。",
+              "action": "open_console",
+              "actionLabel": "打开控制台"
+            },
+            {
+              "badge": "个性化",
+              "accent": "cyan",
+              "title": "Dock 自定义与下拉快捷磁贴",
+              "body": "支持隐藏底部 Dock、调节透明度与缩放比例；系统下拉控制中心支持添加「进入桌面 / 息屏 / 无线投屏」磁贴。",
+              "action": "open_dock_settings",
+              "actionLabel": "自定义 Dock"
+            }
+          ]
+        },
+        {
+          "id": "tips",
+          "title": "实用技巧与排障",
+          "items": [
+            {
+              "badge": "输入法",
+              "accent": "emerald",
+              "title": "物理键盘中英文切换与冲突处理",
+              "body": "物理键盘模式下可用 Shift+Space、Ctrl+Space 或地球键切换中英文；若 Ctrl+W / Alt+Tab / Esc 与浏览器或游戏冲突，可在快捷键面板中单独关闭。",
+              "action": "open_shortcuts",
+              "actionLabel": "快捷键设置"
+            },
+            {
+              "badge": "外接屏",
+              "accent": "blue",
+              "title": "外接显示器分辨率与直投提示",
+              "body": "有线 USB-C / HDMI 建议保持「自动（推荐）」模式以优先原生分辨率输出；电视画面被裁切时可在设置中调节 0–6% 安全边距。",
+              "action": "open_console",
+              "actionLabel": "显示设置"
+            },
+            {
+              "badge": "触控注入",
+              "accent": "amber",
+              "title": "如遇个别机型点击无响应",
+              "body": "部分 ROM 限制系统输入注入时，可在主控制台「设置 → 引擎配置」中将输入后端切换为「/dev/uhid 内核通道」，恢复多点触控与键鼠响应。",
+              "action": "open_console",
+              "actionLabel": "引擎设置"
+            },
+            {
+              "badge": "问题反馈",
+              "accent": "cyan",
+              "title": "导出诊断日志与 GitHub 反馈",
+              "body": "遇到偶发闪退或外接屏适配问题，可在主控制台「日志」页导出脱敏日志，并前往 ZDesk GitHub Issues 提交反馈与建议。",
+              "action": "open_url",
+              "actionLabel": "提交反馈",
+              "url": "https://github.com/zane-tv/ZDesk/issues"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/zane-tv/ZDesk",
+          "action": "open_url"
+        },
+        {
+          "label": "版本发布",
+          "url": "https://github.com/zane-tv/ZDesk/releases",
+          "action": "open_url"
+        },
+        {
+          "label": "问题反馈",
+          "url": "https://github.com/zane-tv/ZDesk/issues",
+          "action": "open_url"
+        }
+      ]
+    }
+  }
 }

@@ -92,7 +92,7 @@ fun WindowTrafficLightCluster(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(1.dp),
         modifier = modifier.pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {
@@ -168,7 +168,7 @@ fun MacTrafficLightButton(
 
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(16.dp)
             .clip(CircleShape)
             .semantics {
                 contentDescription = labelText
@@ -179,17 +179,17 @@ fun MacTrafficLightButton(
     ) {
         Box(
             modifier = Modifier
-                .size(12.5.dp)
+                .size(9.5.dp)
                 .clip(CircleShape)
                 .background(fill)
-                .border(0.75.dp, stroke, CircleShape),
+                .border(0.6.dp, stroke, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (symbolAlpha > 0f) {
-                Canvas(modifier = Modifier.size(7.5.dp)) {
+                Canvas(modifier = Modifier.size(6.dp)) {
                     val w = size.width
                     val h = size.height
-                    val sw = 1.25.dp.toPx()
+                    val sw = 1.05.dp.toPx()
                     when (type) {
                         TrafficLightType.CLOSE -> {
                             drawLine(symbolTint, Offset(w * 0.22f, h * 0.22f), Offset(w * 0.78f, h * 0.78f), sw, StrokeCap.Round)

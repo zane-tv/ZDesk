@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpalCast",
+  "productName": "ZDesk",
   "version": "1.0.37",
   "identifier": "io.github.lengsukq.opaldesk.desktop",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "OpalCast",
+        "title": "ZDesk",
         "width": 1240,
         "height": 820,
         "minWidth": 900,
@@ -47,8 +47,8 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": [
-          "SimpChinese",
-          "English"
+          "English",
+          "Vietnamese"
         ],
         "displayLanguageSelector": false
       }

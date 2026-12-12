@@ -105,17 +105,17 @@ impl TrustStore {
     pub fn upsert(&self, mut incoming: TrustedDevice) -> Result<TrustedDevice, String> {
         let norm_fp = fingerprint::normalize(&incoming.cert_fingerprint);
         if norm_fp.len() < fingerprint::MIN_PREFIX_HEX_LENGTH {
-            return Err("无效的设备证书指纹，长度不足 16 位十六进制".into());
+            return Err("Invalid device certificate fingerprint: must be at least 16 hex characters".into());
         }
         let clean_host = incoming.host.trim().to_string();
         if clean_host.is_empty() {
-            return Err("设备主机地址不能为空".into());
+            return Err("Device host address cannot be empty".into());
         }
 
         let mut guard = self
             .inner
             .lock()
-            .map_err(|_| "信任存储锁异常".to_string())?;
+            .map_err(|_| "Trust store lock poisoned".to_string())?;
 
         let existing_idx = guard.devices.iter().position(|d| {
             let stored_fp = fingerprint::normalize(&d.cert_fingerprint);
@@ -190,7 +190,7 @@ impl TrustStore {
         let mut guard = self
             .inner
             .lock()
-            .map_err(|_| "信任存储锁异常".to_string())?;
+            .map_err(|_| "Trust store lock poisoned".to_string())?;
         guard
             .devices
             .retain(|d| d.id != target && d.cert_fingerprint != target);
@@ -218,16 +218,16 @@ impl TrustStore {
     fn persist_atomic(path: &Path, data: &TrustStoreDisk) -> Result<(), String> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)
-                .map_err(|e| format!("创建配置目录 {} 失败: {e}", parent.display()))?;
+                .map_err(|e| format!("Failed to create config directory {}: {e}", parent.display()))?;
         }
         let serialized = serde_json::to_string_pretty(data)
-            .map_err(|e| format!("序列化信任列表失败: {e}"))?;
+            .map_err(|e| format!("Failed to serialize trust store: {e}"))?;
         let tmp_path = path.with_extension("json.tmp");
         fs::write(&tmp_path, serialized.as_bytes())
-            .map_err(|e| format!("写入临时信任文件失败: {e}"))?;
+            .map_err(|e| format!("Failed to write temporary trust file: {e}"))?;
 
         if fs::rename(&tmp_path, path).is_err() {
-            fs::copy(&tmp_path, path).map_err(|e| format!("替换信任存储文件失败: {e}"))?;
+            fs::copy(&tmp_path, path).map_err(|e| format!("Failed to replace trust store file: {e}"))?;
             let _ = fs::remove_file(&tmp_path);
         }
         Ok(())

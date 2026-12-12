@@ -52,7 +52,7 @@ class SentryFeedbackTest {
 
         assertEquals("anon-device-001", limiter.installationId())
         assertEquals(5, limiter.currentQuota().remaining)
-        assertEquals("今日剩余 5/5 次", limiter.currentQuota().remainingLabel())
+        assertEquals("5/5 remaining today", limiter.currentQuota().remainingLabel())
         assertTrue(limiter.canUpload())
 
         repeat(4) { limiter.recordConfirmedUpload() }
@@ -64,7 +64,7 @@ class SentryFeedbackTest {
         assertEquals(0, fifth.remaining)
         assertTrue(fifth.isExhausted)
         assertFalse(limiter.canUpload())
-        assertEquals("今日反馈与日志上传次数已达上限（5/5），请明天再试", limiter.limitReachedMessage())
+        assertEquals(FeedbackRateLimiter.LIMIT_REACHED_MESSAGE, limiter.limitReachedMessage())
 
         currentDay = "2026-11-25"
         val nextDay = limiter.currentQuota()

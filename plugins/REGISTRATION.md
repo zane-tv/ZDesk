@@ -1,37 +1,37 @@
-# 官方插件注册与开发指南
+# Official Plugin Registration & Development Guide
 
-适用于当前 Host API 1。此规范针对 OpalDesk 仓库内的官方插件，不是第三方任意代码插件平台。现有实现仅信任 `moonlight` 与 `ipv6`；新增插件 ID 需要宿主代码和构建流程配合更新。给现有插件新增通用设置项通常不需要修改导航或渲染器。
+Applies to `Host API 1`. This specification governs official first-party plugins maintained inside the **ZDesk** repository (`zane-tv/ZDesk`) and is not an arbitrary third-party plugin sandbox. The runtime currently trusts only `moonlight` and `ipv6`; introducing a new plugin ID requires coordinated updates to host code and build scripts. Adding generic settings to an existing plugin usually requires no navigation or renderer changes.
 
-## 1. 注册结构
+## 1. Registration Architecture
 
-| 层级 | 位置 | 职责 |
+| Layer | Location | Responsibility |
 | --- | --- | --- |
-| 插件身份与签名 | `shared/plugins/src/.../plugin/OfficialPluginVerifier.java`、`OfficialPluginPackage.java`、`OfficialPluginCodePayload.java` | 固定可信 ID、Host API、ABI、版本、长度及签名格式 |
-| SDK 契约 | `bridge/src/io/github/lengsukq/opaldesk/daemon/plugin/sdk/` | 宿主与插件共享的接口、设置描述；不复制到独立插件 DEX |
-| 插件实现 | `plugins/<id>/src/`；IPv6 的 Helper 实现在 `plugins/ipv6/helper/src/` | 实现固定入口及业务功能 |
-| 宿主运行时 | `bridge/src/.../plugin/PluginCodeRuntime.java`、`OfficialPluginRuntime.java`、`OfficialPluginStore.java` | 验签后的装载、启停、安装事务与版本管理 |
-| 配置权限与存储 | `bridge/src/.../plugin/PluginSettingsPolicy.java`、`PluginConfigStore.java` | 面板白名单、版本绑定与配置校验 |
-| UI 目录 | `helper/src/.../plugins/OfficialPluginCatalog.kt` | 名称、下载地址、大小限制、版本及可用状态 |
-| 设置渲染 | `helper/src/.../ui/PluginSettingsRenderer.kt` | 根据声明渲染通用设置，分派宿主专用面板 |
+| Identity & Signing | `shared/plugins/src/.../plugin/OfficialPluginVerifier.java`, `OfficialPluginPackage.java`, `OfficialPluginCodePayload.java` | Pinned trusted IDs, Host API, ABI, versioning, bounds, and signature format |
+| SDK Contract | `bridge/src/io/github/lengsukq/opaldesk/daemon/plugin/sdk/` | Interfaces and settings schema shared between host and plugins (excluded from plugin DEX) |
+| Plugin Implementation | `plugins/<id>/src/`; IPv6 Helper code in `plugins/ipv6/helper/src/` | Fixed SDK entry points and feature logic |
+| Host Runtime | `bridge/src/.../plugin/PluginCodeRuntime.java`, `OfficialPluginRuntime.java`, `OfficialPluginStore.java` | Signature-verified loading, lifecycle control, atomic install transactions, version ledger |
+| Settings Policy & Store | `bridge/src/.../plugin/PluginSettingsPolicy.java`, `PluginConfigStore.java` | Host panel allowlist, version binding, value validation, atomic persistence |
+| UI Catalog | `helper/src/.../plugins/OfficialPluginCatalog.kt` | Display names, release download URLs, size caps, versions, availability |
+| Settings Renderer | `helper/src/.../ui/PluginSettingsRenderer.kt` | Renders generic options from declarations and dispatches allowlisted host panels |
 
-流程：官方目录 → 下载签名头及包 → 宿主校验 ID / API / ABI / 版本 / 签名 / 摘要 → 固定入口装载与设置声明校验 → 安装提交 → 插件中心读取配置 → 用户确认启用。
+Flow: Official catalog -> download signed manifest & package -> host verifies ID / API / ABI / version / signature / SHA-256 -> load fixed entry point & validate settings schema -> commit install -> Plugin Center loads settings -> user explicitly enables service.
 
-正式模式通过 `InMemoryDexClassLoader` 加载已验证 DEX，要求入口实际来自该加载器并实现对应契约。预览模式可以内置实现。签名代码拥有宿主进程权限，并不运行在第三方安全沙箱中。
+Official mode loads verified DEX bytes via `InMemoryDexClassLoader`, requiring the entry class to originate from that loader and implement the declared contract. Preview mode may bundle implementations inline. Signed plugin code runs with host process privileges, not inside a third-party sandbox.
 
-## 2. 已注册插件
+## 2. Registered Official Plugins
 
-| ID | Daemon 入口（包名 `io.github.lengsukq.opaldesk.extensions` 下） | SDK | ABI |
+| ID | Daemon Entry Point (under `io.github.lengsukq.opaldesk.extensions`) | SDK Interface | ABI |
 | --- | --- | --- | --- |
 | `moonlight` | `moonlight.MoonlightExtensionImpl` | `MoonlightExtension` | `arm64-v8a` |
-| `ipv6` | `ipv6.Ipv6ExtensionImpl` | `Ipv6Extension` | `any`（无 native） |
+| `ipv6` | `ipv6.Ipv6ExtensionImpl` | `Ipv6Extension` | `any` (no native code) |
 
-IPv6 另有 Helper 入口 `io.github.lengsukq.opaldesk.extensions.ipv6.DdnsProviderImpl`，实现 `shared/plugins/src/.../plugin/sdk/DdnsProviderExtension.java`，由 `DdnsPluginRuntime.kt` 验证并加载同一签名包。DDNS 凭据由宿主管理，不进入通用设置或 Daemon。
+IPv6 additionally provides Helper entry point `io.github.lengsukq.opaldesk.extensions.ipv6.DdnsProviderImpl` implementing `shared/plugins/src/.../plugin/sdk/DdnsProviderExtension.java`, verified and loaded from the same signed package by `DdnsPluginRuntime.kt`. DDNS credentials stay strictly in the host and never enter generic plugin settings or the daemon.
 
-每个 Daemon 入口返回 `apiVersion() == 1`，并实现 `settings()`；使用现有 SDK 能力，不让插件自行拼接宿主 UI 或绕过宿主安全检查。新增选项需要由实际业务读取并使用，只有声明不会自动改变运行逻辑。
+Each daemon entry point returns `apiVersion() == 1` and implements `settings()`. Plugins must consume declared SDK capabilities rather than constructing host UI directly or bypassing host security checks. Any newly declared setting must actually be read and honored by runtime logic.
 
-## 3. 给现有插件注册设置项
+## 3. Registering Settings on an Existing Plugin
 
-在对应 `*ExtensionImpl.java` 的 `settings()` 中返回 `new PluginSettings(List.of(...))`。以下是 IPv6 已有的通用设置示例（修改时复用现有 ID，不要重复添加）：
+Return `new PluginSettings(List.of(...))` from `*ExtensionImpl.java`'s `settings()` method. Example based on IPv6's existing generic options (always reuse existing IDs when editing rather than duplicating them):
 
 ```java
 import io.github.lengsukq.opaldesk.daemon.plugin.sdk.PluginSettings;
@@ -42,8 +42,8 @@ public PluginSettings settings() {
     return new PluginSettings(List.of(
         new PluginSettings.Option(
             "pending_limit", PluginSettings.Kind.SELECT,
-            "待配对连接上限", "Pending pairing limit",
-            "限制尚未认证的公网连接数量", "Limit unauthenticated public connections",
+            "Pending pairing limit", "Pending pairing limit",
+            "Limit unauthenticated public connections", "Limit unauthenticated public connections",
             "4", List.of(
                 new PluginSettings.Choice("1", "1", "1"),
                 new PluginSettings.Choice("2", "2", "2"),
@@ -52,76 +52,77 @@ public PluginSettings settings() {
             ), 0, 0, 0),
         new PluginSettings.Option(
             "invite_minutes", PluginSettings.Kind.SLIDER,
-            "配对二维码有效期（分钟）", "Pairing QR lifetime (minutes)",
-            "下次开启公网访问时生效", "Applies next time public access starts",
+            "Pairing QR lifetime (minutes)", "Pairing QR lifetime (minutes)",
+            "Applies next time public access starts", "Applies next time public access starts",
             "5", List.of(), 1, 5, 1)
     ));
 }
 ```
 
-此片段只展示两个通用选项；实际 IPv6 实现还包含专用面板、分组和恢复默认操作，不应将整个现有列表替换成示例。`Ipv6ExtensionImpl.limits(Map<String, String>)` 读取这些值，宿主仍保留硬性安全上限。
+This snippet illustrates two generic options; the real IPv6 implementation also includes dedicated host panels, sections, and a reset action — do not overwrite the full list with this snippet. `Ipv6ExtensionImpl.limits(Map<String, String>)` consumes these values while the host still enforces hard security caps.
 
-| Kind | 用途 | 值与行为 |
+| Kind | Purpose | Value & Behavior |
 | --- | --- | --- |
-| `INFO` | 说明文字 | 不保存值 |
-| `SECTION` | 分组标题 | 不保存值 |
-| `HOST_PANEL` | 宿主专用 UI | 必须同时通过 Daemon 白名单和 Helper 渲染器注册 |
-| `SWITCH` | 开关 | 字符串 `true` 或 `false` |
-| `SELECT` | 单选 | 默认值和保存值必须在 `Choice.value` 中 |
-| `SLIDER` | 整数滑块 | `min`、`max`、`step`；松手提交，拖动期间显示草稿 |
-| `INPUT` | 非敏感短文本 | `max` 为最大长度，点击应用提交 |
-| `ACTION` | 恢复默认 | 当前只支持 ID `reset_settings`，确认后提交空字符串 |
+| `INFO` | Informational text | No stored value |
+| `SECTION` | Group heading | No stored value |
+| `HOST_PANEL` | Dedicated host-rendered UI | Must be allowlisted in both Daemon policy and Helper renderer |
+| `SWITCH` | Boolean toggle | String `"true"` or `"false"` |
+| `SELECT` | Single-choice picker | Default and stored values must match a declared `Choice.value` |
+| `SLIDER` | Integer slider | `min`, `max`, `step`; previews while dragging, commits on release |
+| `INPUT` | Non-sensitive short text | `max` defines max length; commits on Apply |
+| `ACTION` | Reset to defaults | Currently supports only ID `reset_settings`, submitting empty string on confirmation |
 
-### 字段约束
+### Field Validation Rules
 
-- 每个插件最多 16 个选项；ID 使用 `[a-z][a-z0-9_]{0,47}`，同一插件内唯一。发布后应保持稳定。
-- 中英文标题必填，各最多 80 字符；说明可空，各最多 300 字符；默认值及输入值最多 256 字符；拒绝 ISO 控制字符。
-- `SELECT` 最多 8 个互不重复的值；Choice 的值和中英文标题各最多 48 字符且非空。其他类型不能带 choices。
-- `SLIDER` 范围在 -100000 到 100000，min < max，step ≥ 1，范围必须能被 step 整除且不超过 1000 步；值使用规范十进制整数字符串。
-- `INPUT` 的 max 为 1–256；禁止将密码、Token、私钥等写入通用配置。
+- At most 16 options per plugin; IDs match `[a-z][a-z0-9_]{0,47}`, unique within a plugin, and must remain stable once shipped.
+- Both localized title slots are required (max 80 chars each); descriptions are optional (max 300 chars each); defaults and input values max 256 chars; ISO control characters are rejected.
+- `SELECT` allows at most 8 distinct choices; each choice value and label must be non-empty and max 48 chars. Non-`SELECT` kinds must pass an empty choice list.
+- `SLIDER` bounds must stay within `-100000..100000`, `min < max`, `step >= 1`, range evenly divisible by `step`, and at most 1,000 steps; stored as canonical decimal integer strings.
+- `INPUT` requires `max` in `1..256`; never store passwords, tokens, or private keys in generic plugin config.
 
-## 4. 注册专用面板
+## 4. Registering Dedicated Host Panels
 
-只有现有通用组件不足以表达复杂功能时才使用 `HOST_PANEL`。注册必须同时修改三处：
+Use `HOST_PANEL` only when generic controls cannot represent the workflow. Registration requires updating three places together:
 
-1. 插件 `settings()` 声明 `Option("panel_id", Kind.HOST_PANEL, ...)`。
-2. `PluginSettingsPolicy.java` 的 `PANELS` 为该插件 ID 加入 `panel_id`。不得授权其他插件的面板。
-3. `PluginSettingsRenderer.kt` 的 `panelRenderers` 以 `pluginId.optionId` 为键，注册宿主 Compose 函数。函数接收 `(connected, isZh, values)`；连接状态、权限、忙碌状态和会话生命周期仍由宿主管理。
+1. Declare `Option("panel_id", Kind.HOST_PANEL, ...)` inside the plugin's `settings()`.
+2. Allowlist `panel_id` under that plugin's ID in `PluginSettingsPolicy.java` (`PANELS`). Never authorize panels belonging to another plugin.
+3. Register the host Compose renderer under `pluginId.optionId` in `PluginSettingsRenderer.kt` (`panelRenderers`). Renderers receive connection state, locale flag, and values while the host retains ownership of permissions, busy states, and session lifecycle.
 
-现有白名单：`moonlight.streaming`（串流与配对、详细诊断开关）；`ipv6.public_access`（公网访问及配对二维码）；`ipv6.ddns`（公网开启且在手机主屏时才显示可操作的 DDNS 配置）。未注册面板不可通过宿主声明校验；缺少 UI 渲染器时显示不支持提示。通用设置只需要声明，无须在两个注册表中重复登记。
+Current allowlist: `moonlight.streaming` (streaming, pairing, verbose diagnostics); `ipv6.public_access` (public access controls & pairing QR); `ipv6.ddns` (interactive DDNS controls shown only when public access is active on the main phone screen). Unregistered panels fail host declaration validation; missing UI renderers show an unsupported placeholder. Generic controls need only be declared in `settings()`.
 
-## 5. 配置与生命周期
+## 5. Configuration & Lifecycle Rules
 
-- 手机控制台「插件」和 DeX 设置「插件中心」使用同一官方目录及设置渲染逻辑。通用配置修改须在引擎连接、手机主屏可操作且无并行保存时进行。
-- Helper 通过 `BridgeClientOfficialPlugins.kt` 读取或修改指定插件 ID、已安装版本、选项 ID 和字符串值，提交后重新读取确认；Daemon 校验值类型及当前安装版本。
-- 配置按插件 ID 原子持久化，正式与预览配置隔离。未知字段不生效，失效值回退默认。卸载与重装保留通用设置；恢复默认不清除信任设备或 DDNS 凭据。
-- 安装不等于开启串流或公网；更新与卸载使旧声明缓存失效。Moonlight 原生库已加载时须重启引擎后更新或卸载；IPv6 更新前关闭公网访问，卸载不会关闭局域网监听。
-- 新设置应明确是立即生效、下次会话生效还是需要重启。不得在每帧投屏或输入路径做额外磁盘、网络或设置解析。
+- Phone Console **Plugins** and DeX Settings **Plugin Center** share the exact same catalog and settings renderer. Generic setting edits require an active engine connection, interactive phone-screen eligibility where applicable, and serialized saves.
+- Helper reads and writes `(pluginId, installedVersion, optionId, stringValue)` via `BridgeClientOfficialPlugins.kt` and refreshes after commit; the daemon validates types and verifies version alignment.
+- Config files persist atomically per plugin ID with strict official/preview isolation. Unknown keys are ignored and invalid values revert to defaults. Uninstall/reinstall preserves generic settings; Reset to Defaults clears generic values without touching trusted devices or DDNS credentials.
+- Installing never auto-enables streaming or public access; updating/uninstalling invalidates cached declarations. Moonlight requires an engine restart once its native library is loaded; IPv6 requires disabling public access prior to update (uninstalling never stops standard LAN listening).
+- Clearly document whether each setting takes effect immediately, on next session, or after restart. Never perform disk I/O, network requests, or config parsing on per-frame casting or input hot paths.
 
-## 6. 新增官方插件 ID
+## 6. Adding a New Official Plugin ID
 
-当前没有运行时自注册任意 ID 的机制。新增独立插件需完成宿主适配：
+Runtime self-registration of arbitrary IDs is intentionally unsupported. Adding a new official plugin requires full host integration:
 
-1. 设计稳定 ID、SDK 接口、固定入口、所需权限、资源所有权和释放时机。
-2. 在可信 ID、包解析与兼容性策略中显式登记；扩展装载、安装/卸载、状态与设置 IPC、配置策略及测试。默认拒绝未知 ID。
-3. 将实现置于独立源码目录，更新 `bridge/build.gradle.kts` 的源集、独立 DEX/native 打包和宿主排除规则；不得将插件业务实现偷偷编入正式宿主。
-4. 注册 `OfficialPluginCatalog` 的下载渠道、版本和状态字段、大小限制、安装/更新约束。专用面板按第 4 节注册；普通设置复用通用渲染器。
-5. 扩展 `scripts/package-official-plugin.py`、`verify-official-plugin-artifacts.py`、`verify-published-plugins.sh` 与 `.github/workflows/plugins-release.yml` 中的受支持 ID、ABI、资产和发布验证。当前脚本只支持两个已有插件，不能直接传入任意 ID。
-6. 补充测试与真机验收；按独立版本发布。新增 SDK 契约不兼容时须提升 Host API 并协调宿主版本，不能静默改变现有契约。
+1. Define a stable ID, SDK interface, fixed entry class, permissions, resource ownership, and teardown semantics.
+2. Register the ID in trusted-ID verification, package parsing, and compatibility checks; extend loading, install/uninstall, status/settings IPC, config policies, and unit tests. Unknown IDs must fail closed.
+3. Place implementation code in an isolated source directory and update `bridge/build.gradle.kts` source sets, standalone DEX/native staging, and host exclusion rules so plugin code never leaks into official host artifacts.
+4. Register the plugin in `OfficialPluginCatalog` (download URLs, versions, size limits, install/update guards) and add any `HOST_PANEL` renderers per Section 4.
+5. Update `scripts/package-official-plugin.py`, `verify-official-plugin-artifacts.py`, `verify-published-plugins.sh`, and `.github/workflows/plugins-release.yml` for the new ID, ABI, and assets.
+6. Add full automated tests and perform real-device QA before releasing independently. Breaking SDK changes require bumping `Host API` and coordinating host upgrades.
 
-## 7. 版本、签名与发布验收
+## 7. Versioning, Signing & Release Verification
 
-版本号独立采用 MAJOR.MINOR.PATCH（各段 0–999），编码 `MAJOR * 1000000 + MINOR * 1000 + PATCH`，必须大于 0。修改包内容需提升版本；拒绝降级及同版本不同摘要。
+Versions follow `MAJOR.MINOR.PATCH` (0–999 per segment), encoded as `MAJOR * 1000000 + MINOR * 1000 + PATCH` (`> 0`). Every payload modification must increment the version; downgrades and same-version digest mismatches are rejected.
 
-完整打包、生产公钥与签名密钥配置、固定 Release tag 及公开资产验证见 [官方插件 README](README.md)。生产工作流只上传审核产物；维护者确认后发布包与匹配的签名头。主程序正式发布前必须通过公开下载验签门禁。
+See [Official Plugins README](README.md) for packaging commands, production key variables, pinned release tags, and publication gates.
 
 ```bash
-# 使用临时密钥验证 SDK、包签名、native 与核心 DEX 隔离
+# Verify SDK, signatures, native staging, and core DEX isolation using ephemeral keys
 bash scripts/verify-official-plugin-build.sh
-# 使用已经安全配置的生产公钥，验证真正公开下载的包
+
+# Verify live publicly published plugin archives against the pinned production public key
 bash scripts/verify-published-plugins.sh
 ```
 
-第二条命令要求 `ORG_GRADLE_PROJECT_officialPluginPublicKey` 已设置，并使用正式模式构建出的 `bridge/build/libs/opaldesk.jar`。临时密钥不能用于生产发布。
+The second command requires `ORG_GRADLE_PROJECT_officialPluginPublicKey` and an official-mode `bridge/build/libs/opaldesk.jar`. Ephemeral keys must never be used for production releases.
 
-验收重点：合法签名、错误签名/摘要/ID/API/ABI、降级、重复 ID、非法默认值、越权面板、未安装状态、配置读写与恢复默认、安装中断、更新/卸载和重启保护、无主线投屏性能回退。临时密钥的构建测试不等同于真机动态加载与生产发布验收。
+Verification focus: valid signature, tampered signature/digest/ID/API/ABI, downgrade rejection, duplicate IDs, invalid defaults, unauthorized panels, uninstalled state, config read/write/reset, interrupted installs, update/uninstall restart guards, and zero casting performance regression.

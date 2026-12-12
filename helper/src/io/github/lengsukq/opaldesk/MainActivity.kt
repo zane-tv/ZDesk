@@ -140,7 +140,6 @@ class MainActivity : ComponentActivity() {
                             io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                                 this@MainActivity,
                                 vi = "Có bản cập nhật tiện ích mới: $detail. Mở Trung tâm tiện ích để cập nhật.",
-                                zh = "插件有新版本：$detail，请前往官方插件中心更新",
                                 en = "Plugin updates: $detail. Open Official plugins to update.",
                             ),
                             Toast.LENGTH_LONG,

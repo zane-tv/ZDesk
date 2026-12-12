@@ -1,87 +1,84 @@
-# Android 窗口引擎实现说明
+# Android Window Engine Implementation Notes
 
-本文档描述仓库当前实现，而不是早期重构草案。对应源码版本为 **1.0.31**（2026-12-03）；已发布二进制版本以 GitHub Releases 为准。
+This document describes the current implementation in the **ZDesk** repository rather than an early rewrite proposal. It reflects the current source baseline (**1.0.37**); published binary coverage is governed by [GitHub Releases](https://github.com/zane-tv/ZDesk/releases).
 
-## 1. 目标与边界
+## 1. Goals & Boundaries
 
-OpalDesk 在普通 Android 应用进程之外运行 shell 守护进程。守护进程为每个受管窗口创建标准全屏模式的任务显示环境；Android 负责应用任务生命周期和应用内容绘制，OpalDesk 主机客户端负责窗口布局、装饰、输入命中和桌面交互。
+ZDesk runs a dedicated shell daemon outside the standard Android application process. For each managed window, the daemon provisions a standard fullscreen task display environment; Android owns app task lifecycles and content rendering, while the ZDesk host client owns window layout, chrome, input hit-testing, and desktop interactions.
 
-架构不依赖 OEM Freeform 模式或悬浮标题栏来拼出本机多窗口。它仍然使用 Android 平台能力和部分反射适配，因此跨显示器任务启动、显示器资源、输入注入和外接屏行为无法在所有 ROM 上保证一致。
+The architecture does not depend on OEM Freeform mode or floating `SYSTEM_ALERT_WINDOW` titlebars to assemble local multi-window workspaces. It still relies on Android platform capabilities and isolated reflection adapters, so cross-display task launches, virtual display quotas, input injection, and external monitor behavior cannot be guaranteed identically across every OEM ROM.
 
-## 2. 模块边界
+## 2. Module Boundaries
 
-| 模块 | 责任 | 主要入口 |
+| Module | Responsibilities | Primary Entry Points |
 | --- | --- | --- |
-| bridge/ | Java shell 守护进程、虚拟显示屏、窗口会话、任务状态、输入、远程流 | OpalDeskDaemon, CompositorEngine, VirtualDisplayPool |
-| helper/ | Android 主机 APK、控制台、Compose 工作区、窗口 Surface、激活和外屏 UI | BridgeService, BridgeClient, OpalCompositorWorkspace, WindowSurfaceHost |
-| receiver/ | 独立 Android OpalCast 接收应用 | CastHomeActivity, OpalCastClient |
-| macos/OpalDeskMac/ | 原生 Swift 6 接收端与 USB ADB 桥接 | OpalDeskMac, OpalDeskCore |
-| windows/ | Tauri v2 桌面接收端与 WebView2 前端 | src-tauri/, 同步后的 site/cast/ |
-| site/ | 产品展示、Web 接收端、局域网激活页面 | index.html, overview.html, cast/ |
+| `bridge/` | Java shell daemon, virtual displays, window sessions, task reconciliation, input routing, remote streaming | `OpalDeskDaemon`, `CompositorEngine`, `VirtualDisplayPool` |
+| `helper/` | Android host APK, Console, Compose workstation, window Surface hosts, activation, external display UI | `BridgeService`, `BridgeClient`, `OpalCompositorWorkspace`, `WindowSurfaceHost` |
+| `receiver/` | Standalone Android receiver APK (`OpalCast`) | `CastHomeActivity`, `OpalCastClient` |
+| `macos/OpalDeskMac/` | Native Swift 6 macOS client (`ZDesk.app`) & USB ADB bridge | `OpalDeskMac`, `OpalDeskCore` |
+| `windows/` | Tauri v2 desktop receiver & WebView2 frontend | `src-tauri/`, synced `site/cast/` |
+| `site/` | Product landing site, Web Cast receiver, LAN activation page | `index.html`, `overview.html`, `cast/` |
 
-## 3. 主机工作流
+## 3. Host Workflow
 
-1. helper 通过 Wireless Debugging 中的内置 ADB、Shizuku/Sui、电脑 ADB 或可选 Root 引导 daemon。
-2. daemon 校验主机 APK 的签名证书，并通过 shell 身份运行。若 Root 启动，则在注册 Binder/控制 Socket 前尝试 fail-closed 降权至 UID 2000；失败时不以 UID 0 继续服务。
-3. BridgeService 与 BridgeClient 建立控制通道，传送场景状态、窗口操作、显示策略和输入请求。
-4. CompositorEngine 管理窗口会话、Z 顺序、任务对账、位置和显示配置；Android 平台操作由 platform/ 适配层隔离。
-5. VirtualDisplayPool 依据设备实际创建结果与配置上限租用显示屏。需要时捕获后台 TaskSnapshot、释放槽位，并在窗口再次活动时尝试恢复。
-6. 主机客户端将活动显示画面显示在 TextureView/SurfaceTexture 上，与 Compose 窗口边框、阴影和控制元素一起绘制。
+1. `:helper` bootstraps the daemon via built-in Wireless Debugging ADB, Shizuku/Sui, PC ADB, or optional Root.
+2. The daemon verifies the host APK's signing certificate SHA-256 and runs under the Android `shell` identity (`uid=2000`). If launched via Root, it performs a fail-closed privilege drop to `uid=2000` before registering Binder IPC or opening control sockets; if privilege drop fails, it exits rather than serving as `uid=0`.
+3. `BridgeService` and `BridgeClient` establish the control channel to exchange scene snapshots, window operations, display policies, and input events.
+4. `CompositorEngine` manages window sessions, Z-order, task reconciliation, bounds, and display settings; platform-specific Android operations are isolated behind `platform/` adapters.
+5. `VirtualDisplayPool` leases displays according to real creation outcomes and configured ceilings. When needed, it captures background `TaskSnapshot` bitmaps, releases display slots, and wakes windows seamlessly when activated again.
+6. The host client renders active displays on `TextureView` / `SurfaceTexture` surfaces inside a unified Compose `RenderNode` alongside window chrome, shadows, and controls.
 
-工作区中的拖动主要改变客户端窗口位置，不会在每个拖动帧都调用 VirtualDisplay.resize()。用户提交新窗口尺寸后再更新对应缓冲区/显示尺寸。系统刷新率、客户端帧预算和渲染负载决定最终表现，代码路径本身不等于设备能够持续达到某个固定帧率。
+Dragging a window updates client-side canvas geometry directly without calling `VirtualDisplay.resize()` on every motion frame. Underlying buffer and display dimensions are committed once the user finishes resizing. Actual smoothness depends on display refresh rate, client frame budgets, and workload rather than hard-coding a fixed framerate guarantee.
 
-## 4. 显示屏与任务生命周期
+## 4. Display & Task Lifecycle
 
-VirtualDisplayFactory 根据 Android API 版本选择可用创建方式；AndroidDisplayDriver 管理显示屏与任务操作；TaskApiAdapter 和 TaskLaunchPolicy 负责平台任务启动与状态检查。各 Android 版本和 ROM 的 API 能力并不完全相同。
+`VirtualDisplayFactory` selects the appropriate display creation API for each Android SDK level; `AndroidDisplayDriver` manages display and task actions; `TaskApiAdapter` and `TaskLaunchPolicy` handle task launches and state checks across Android versions and OEM ROMs.
 
-VirtualDisplayPool 将活动窗口的显示屏作为租约管理。设备或 ROM 拒绝新建显示屏时，池使用实际失败状态调整可用槽位；非活动窗口可显示快照并释放显示屏资源。快照恢复会重新启动或恢复任务，再连接显示 Surface；耗时取决于任务、设备负载和系统调度。
+`VirtualDisplayPool` manages active window displays as leases. When the OS or ROM rejects allocating an additional virtual display, the pool adapts its usable ceiling dynamically; inactive windows render cached snapshots and free their display slots. Restoring a hibernated window relaunches or resumes the task and reattaches its output surface; wake latency depends on the app, system load, and Android scheduling.
 
-显示器拔插、Activity 生命周期、旋转、窗口分辨率提交和进程恢复都可能令状态发生变化。CompositorTaskReconciler 及显示器策略代码负责将系统观察到的任务/屏幕状态重新映射到应用场景。外屏的有线稳定兼容模式为可选设置，默认关闭。
+External monitor hotplug events, Activity lifecycle transitions, screen rotation, resize commits, and process recovery can all mutate state. `CompositorTaskReconciler` and display policy controllers map observed OS task/display state back into the workspace scene. Wired external-display stability compatibility mode is opt-in and disabled by default.
 
-## 5. 窗口合成与输入
+## 5. Window Composition & Input Routing
 
-- WindowSession 保存纯状态字段，CompositorSceneSerializer 生成客户端场景快照。
-- OpalCompositorWorkspace 将应用 Surface、窗口 chrome、Dock、菜单栏、任务视图和桌面覆盖层放在同一个 Compose 工作区。
-- WindowSurfaceHost 维护 TextureView/SurfaceTexture 生命周期，并在快照和活动画面之间切换。
-- WindowSurfaceInputMapper 把工作区坐标转换为目标 VirtualDisplay 坐标。
-- daemon 的 PerDisplayInputRouter 首选按 displayId 注入系统输入。设备允许且初始化成功时，回退路径可使用 Linux /dev/uhid 虚拟输入设备。
-- ImeDisplayPolicyResolver、DexImeManager 与 helper 端 IME 通道协调软键盘和外接键盘焦点；具体行为取决于系统 IME 和 Android 实现。
-- 手写笔、悬停、滚轮、取消事件和触控接触区域会经过策略或事件清理代码。跨屏输入受 ROM 和访问权限限制，UHID 并非所有设备都可用。
+- `WindowSession` stores pure JVM state fields, and `CompositorSceneSerializer` generates client scene snapshots.
+- `OpalCompositorWorkspace` hosts app surfaces, window chrome, Dock, menu bar, Task Overview, and desktop overlays inside one unified Compose workspace.
+- `WindowSurfaceHost` manages `TextureView` / `SurfaceTexture` lifecycles and seamless transitions between snapshots and live frames.
+- `WindowSurfaceInputMapper` translates workspace pointer coordinates into target `VirtualDisplay` coordinates.
+- The daemon's `PerDisplayInputRouter` injects events targeted by `displayId` via `IInputManager` first. When permitted and supported by the kernel, it falls back to per-display Linux `/dev/uhid` virtual input devices.
+- `ImeDisplayPolicyResolver`, `DexImeManager`, and helper IME channels coordinate soft keyboards and hardware keyboard focus; exact behavior depends on the system IME and Android build.
+- Stylus axes, hover events, scroll wheels, cancel events, and touch contact areas pass through sanitization and policy filters. Cross-display input remains subject to ROM policies, and `/dev/uhid` availability varies across devices.
 
-## 6. Binder 安全边界
+## 6. Binder Security Boundary
 
-- BridgeBinderService 检查调用进程 UID，并要求主机签名证书 SHA-256 与 daemon 构建时预期值匹配。
-- daemon 控制通道使用单实例控制 Socket，避免重复实例各自创建显示屏。
-- 主机进程验证 daemon 响应，并将用户操作限制在协议声明的事务范围。
-- Root 增强仅在明确请求时设置兼容项；常规服务仍以 shell 身份工作。系统设置写入失败不应被解释成激活成功。
-- App 内更新对下载产物做摘要与包名检查；签名身份用于安装更新时的 Android 包校验。
+- `BridgeBinderService` validates caller UID and enforces that the host APK signing certificate SHA-256 matches the build-time expected digest.
+- The daemon control channel binds a single-instance abstract socket (`@io.github.lengsukq.opaldesk.daemon.ctl`) so duplicate daemon processes cannot allocate competing displays.
+- The host validates daemon responses and restricts operations to declared protocol transaction codes.
+- Optional Root enhancements apply only explicitly requested compatibility flags; normal runtime loops always execute as `uid=2000` (`shell`). Failed system-setting writes are never treated as successful activation.
+- In-app updates verify download SHA-256 digests and package identity; Android enforces signing certificate continuity during installation.
 
-## 7. 跨设备输出
+## 7. Cross-Device Output
 
-daemon 中的远程会话层负责授权、编码、输入和媒体/剪贴板消息。局域网会话使用 TLS 与配对信任流程；Web 页面通过 WebSocket 接入。USB 桌面连接可经 ADB forwarding 建立本地回环通道。
+The daemon's remote session layer handles authorization, encoding, input forwarding, audio streaming, file transfer, and clipboard/notification messages. LAN sessions use TLS with certificate fingerprint pinning; browser clients connect over WebSocket; wired USB desktop connections tunnel over local ADB port forwarding.
 
-接收客户端包括 Android receiver/、原生 macOS、Windows WebView2 客户端和 site/cast/ 浏览器应用。各端复用消息协议，但功能能力并非完全相同：硬件解码、剪贴板、文件传输、通知、音频、摄像头和麦克风支持需要结合接收端实现与操作系统权限判断。WebCodecs 对某一浏览器/设备可用的编码格式也可能不同。
+Receivers span Android (`receiver/`), native macOS (`ZDesk.app`), Windows Tauri v2 (`windows/`), and Web Cast (`site/cast/`). Clients share wire protocols while adapting hardware decoding, clipboard, file browsing, notifications, split audio, camera, and microphone features to each platform's capabilities and OS permissions.
 
-## 8. 兼容状态与维护
+## 8. Compatibility & Testing Practices
 
-v1.0.31 加强了任务启动失败处理、显示器热插拔和状态恢复、键鼠焦点/坐标/滚轮处理、音频恢复记录，并增加默认关闭的手写笔/手指与有线显示兼容模式。
+Core state machines, geometry calculations, and policy rules are kept in pure JVM-testable classes whenever possible. Automated suites reside in `bridge/test/`, `helper/test/`, `receiver/test/`, `site/cast/test/`, `macos/OpalDeskMac/Tests/`, and `windows/`.
 
-当前已知事项：
+Known device-level considerations:
+- OEM ROMs vary in cross-display Activity launch rules, input injection allowances, and display power controls.
+- Wired Display Stability Compatibility Mode requires reconnecting the monitor after toggling.
+- DRM-protected video surfaces may be blocked from capture or secondary-display presentation by Android.
+- Always record device model, Android API level, ROM build, monitor/connection path, and enabled compatibility switches when reporting hardware compatibility observations.
 
-- OEM 设备验证仍在进行；部分 ROM 可能拒绝副屏 Activity 启动、输入注入或特定显示器控制调用。
-- 有线显示稳定兼容模式需要重新连接显示器后生效。
-- Windows 客户端全屏冻结仍在排查。
-- 受保护的应用画面可能由 Android 系统阻止捕获或显示。
+## 9. Key Source Locations
 
-纯状态策略和几何逻辑尽量留在可 JVM 测试的类中。主要测试位于 bridge/test/、helper/test/、receiver/test/、site/cast/test/ 和 macOS/Windows 各自测试目录。设备兼容性结论应同时记录机型、Android/API、ROM、显示器/连接方式及启用的兼容模式，不能从浏览器模拟器或某一台设备外推。
-
-## 9. 相关实现
-
-- daemon 入口与配置：bridge/src/io/github/lengsukq/opaldesk/daemon/OpalDeskDaemon.java
-- 显示与窗口几何：bridge/src/io/github/lengsukq/opaldesk/daemon/DisplayGeometryUtil.java
-- compositor / 池：bridge/src/io/github/lengsukq/opaldesk/daemon/compositor/
-- 输入：bridge/src/io/github/lengsukq/opaldesk/daemon/input/
-- 平台适配：bridge/src/io/github/lengsukq/opaldesk/daemon/platform/
-- Binder 与签名验证：bridge/src/io/github/lengsukq/opaldesk/daemon/ipc/
-- Android 工作区：helper/src/io/github/lengsukq/opaldesk/compositor/
-- 远程协议实现：bridge/src/io/github/lengsukq/opaldesk/daemon/stream/、site/cast/js/
+- Daemon entry point & config: `bridge/src/io/github/lengsukq/opaldesk/daemon/OpalDeskDaemon.java`
+- Display & window geometry: `bridge/src/io/github/lengsukq/opaldesk/daemon/DisplayGeometryUtil.java`
+- Compositor & virtual display pool: `bridge/src/io/github/lengsukq/opaldesk/daemon/compositor/`
+- Input routing: `bridge/src/io/github/lengsukq/opaldesk/daemon/input/`
+- Platform adapters: `bridge/src/io/github/lengsukq/opaldesk/daemon/platform/`
+- Binder & signature verification: `bridge/src/io/github/lengsukq/opaldesk/daemon/ipc/`
+- Android workspace UI: `helper/src/io/github/lengsukq/opaldesk/compositor/`
+- Remote streaming protocol: `bridge/src/io/github/lengsukq/opaldesk/daemon/stream/`, `site/cast/js/`

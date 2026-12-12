@@ -88,12 +88,12 @@ public struct RemoteAppInfo: Decodable, Sendable, Equatable, Identifiable, Hasha
 
     public static func profileSearchKeywords(userId: Int, profileType: String = "") -> [String] {
         guard userId > 0 else { return [] }
-        var words = ["u\(userId)", "user \(userId)", "分身", "多开", "双开", "clone", "dual"]
+        var words = ["u\(userId)", "user \(userId)", "clone", "dual", "nhân bản", "song song"]
         switch normalizeProfileType(profileType, userId: userId) {
         case "work":
-            words.append(contentsOf: ["工作", "work", "企业"])
+            words.append(contentsOf: ["work", "công việc", "enterprise"])
         case "private":
-            words.append(contentsOf: ["隐私", "私密", "private"])
+            words.append(contentsOf: ["private", "riêng tư"])
         default:
             break
         }

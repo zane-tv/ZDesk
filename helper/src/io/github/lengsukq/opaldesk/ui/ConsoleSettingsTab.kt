@@ -279,7 +279,7 @@ fun ConsoleEngineSettingsTab(
             Row(
                 modifier = Modifier.fillMaxWidth().consoleSearchAnchor(navController, ConsoleSectionKeys.APP_UPDATE_GUIDE),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     OpalText(text = stringResource(R.string.settings_update_guide_title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)

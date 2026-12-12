@@ -425,20 +425,20 @@ fun DesktopWallpaperContextMenu(
                 .background(OpalPalette.DividerColor),
         )
         ContextMenuRow(
-            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tìm kiếm / Tất cả ứng dụng", "全局搜索 / 全部应用", "Search / All Apps"),
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Tìm kiếm / Tất cả ứng dụng", en = "Search / All Apps"),
             textColor = OpalPalette.AccentBlue,
         ) {
             onDismiss()
             onOpenSpotlight()
         }
         ContextMenuRow(
-            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trung tâm điều khiển", "控制中心", "Control Center"),
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Trung tâm điều khiển", en = "Control Center"),
         ) {
             onDismiss()
             onOpenControlCenter()
         }
         ContextMenuRow(
-            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trung tâm thông báo", "通知中心", "Notifications"),
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Trung tâm thông báo", en = "Notifications"),
         ) {
             onDismiss()
             onOpenNotifications()
@@ -451,7 +451,7 @@ fun DesktopWallpaperContextMenu(
                 .background(OpalPalette.DividerColor),
         )
         ContextMenuRow(
-            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Kho tiện ích", "组件商店", "Widget Store"),
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Kho tiện ích", en = "Widget Store"),
             textColor = OpalPalette.AccentBlue,
         ) {
             onDismiss()
@@ -459,9 +459,9 @@ fun DesktopWallpaperContextMenu(
         }
         ContextMenuRow(
             title = if (isWidgetEditMode) {
-                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thoát sửa Bàn làm việc", "退出桌面编辑", "Exit Desktop Edit")
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Thoát sửa Bàn làm việc", en = "Exit Desktop Edit")
             } else {
-                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Sửa Bàn làm việc", "编辑桌面", "Edit Desktop")
+                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Sửa Bàn làm việc", en = "Edit Desktop")
             },
         ) {
             onDismiss()
@@ -479,7 +479,7 @@ fun DesktopWallpaperContextMenu(
             onDismiss()
         }
         ContextMenuRow(
-            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Cài đặt ZDesk", en = "ZDesk Settings"),
             textColor = OpalPalette.AccentBlue,
         ) {
             onDismiss()
@@ -508,7 +508,7 @@ fun DesktopWallpaperContextMenu(
                 .background(OpalPalette.DividerColor),
         )
         ContextMenuRow(
-            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thoát Bàn làm việc", "退出桌面", "Exit Desktop"),
+            title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Thoát Bàn làm việc", en = "Exit Desktop"),
             textColor = OpalPalette.AccentDanger,
         ) {
             onDismiss()

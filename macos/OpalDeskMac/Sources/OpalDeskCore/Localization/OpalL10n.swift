@@ -15,7 +15,7 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .system: return OpalL10n.text("lang.system")
         case .vi: return "Tiếng Việt"
         case .en: return "English"
-        case .zhHans: return "简体中文"
+        case .zhHans: return OpalL10n.text("lang.zh_hans")
         }
     }
 }

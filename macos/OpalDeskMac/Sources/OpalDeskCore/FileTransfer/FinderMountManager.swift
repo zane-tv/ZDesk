@@ -49,9 +49,9 @@ public enum FinderMountError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .mountFailed(let detail):
-            return "挂载到访达失败：\(detail)"
+            return OpalL10n.format("files.mount.err.failed_fmt", detail)
         case .invalidMountPoint(let detail):
-            return "挂载目录无效：\(detail)"
+            return OpalL10n.format("files.mount.err.invalid_point_fmt", detail)
         }
     }
 }
@@ -273,7 +273,7 @@ public final class FinderMountManager: Sendable {
     ) async throws -> URL {
         let shouldUnmountPriorFirst: Bool = try state.withLock { s in
             if s.isTransitioning || s.mountState == .mounting {
-                throw FinderMountError.mountFailed("挂载操作正在进行中")
+                throw FinderMountError.mountFailed(OpalL10n.text("files.mount.err.in_progress"))
             }
             s.isTransitioning = true
             return s.activeServer != nil || s.activeMountPoint != nil
@@ -316,7 +316,7 @@ public final class FinderMountManager: Sendable {
             )
             guard result.exitCode == 0 else {
                 let detail = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-                let msg = detail.isEmpty ? "mount_webdav 退出码 \(result.exitCode)" : detail
+                let msg = detail.isEmpty ? "mount_webdav exit code \(result.exitCode)" : detail
                 clearPendingAndTransition()
                 server.stop()
                 removeJournalEntry(mountPath: mountPoint.standardizedFileURL.path)

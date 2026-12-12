@@ -139,30 +139,29 @@ object ProfileConfigStore {
         get() = _stateFlow.value.workingConfig
 
     fun defaultSlots(): List<WorkspaceProfileConfig> = listOf(
-        WorkspaceProfileConfig(id = 0, name = "本机桌面"),
-        WorkspaceProfileConfig(id = 1, name = "外接显示器"),
-        WorkspaceProfileConfig(id = 2, name = "投屏电脑 / Mac"),
-        WorkspaceProfileConfig(id = 3, name = "投屏平板 / 手机"),
-        WorkspaceProfileConfig(id = 4, name = "自定义方案 5"),
+        WorkspaceProfileConfig(id = 0, name = "Local Desktop"),
+        WorkspaceProfileConfig(id = 1, name = "External Monitor"),
+        WorkspaceProfileConfig(id = 2, name = "PC / Mac Cast"),
+        WorkspaceProfileConfig(id = 3, name = "Tablet / Phone Cast"),
+        WorkspaceProfileConfig(id = 4, name = "Custom Slot 5"),
     )
 
     /**
-     * Maps untouched default slot names into the active UI locale while preserving any
-     * custom name renamed by the user.
+     * Maps untouched default slot names (including legacy persisted defaults) into the active
+     * UI locale while preserving any custom name renamed by the user.
      */
     fun localizedSlotName(
         slot: WorkspaceProfileConfig,
         languageTag: String = OpalLocalePolicy.currentEffectiveTag(),
     ): String {
         val raw = slot.name.trim()
-        if (languageTag == OpalLocalePolicy.LANG_ZH_CN) return raw
-        val isVi = languageTag == OpalLocalePolicy.LANG_VI
+        val isVi = languageTag.startsWith("vi", ignoreCase = true)
         return when (raw) {
-            "本机桌面" -> if (isVi) "Bàn làm việc máy" else "Local Desktop"
-            "外接显示器" -> if (isVi) "Màn hình rời" else "External Monitor"
-            "投屏电脑 / Mac" -> if (isVi) "Truyền PC / Mac" else "PC / Mac Cast"
-            "投屏平板 / 手机" -> if (isVi) "Truyền Máy tính bảng" else "Tablet / Phone Cast"
-            "自定义方案 5" -> if (isVi) "Hồ sơ tùy chỉnh 5" else "Custom Slot 5"
+            "Local Desktop", "\u672c\u673a\u684c\u9762" -> if (isVi) "Bàn làm việc máy" else "Local Desktop"
+            "External Monitor", "\u5916\u63a5\u663e\u793a\u5668" -> if (isVi) "Màn hình rời" else "External Monitor"
+            "PC / Mac Cast", "\u6295\u5c4f\u7535\u8111 / Mac" -> if (isVi) "Truyền PC / Mac" else "PC / Mac Cast"
+            "Tablet / Phone Cast", "\u6295\u5c4f\u5e73\u677f / \u624b\u673a" -> if (isVi) "Truyền Máy tính bảng" else "Tablet / Phone Cast"
+            "Custom Slot 5", "\u81ea\u5b9a\u4e49\u65b9\u6848 5" -> if (isVi) "Hồ sơ tùy chỉnh 5" else "Custom Slot 5"
             else -> raw
         }
     }
@@ -219,7 +218,13 @@ object ProfileConfigStore {
                 lower.contains("web") ||
                 lower.contains("browser")
             val key = "cast:${lower.ifEmpty { "remote" }}"
-            val label = cleanPeer.ifEmpty { if (isDesktopPeer) "投屏电脑" else "投屏设备" }
+            val label = cleanPeer.ifEmpty {
+                if (isDesktopPeer) {
+                    OpalLocalePolicy.pick(vi = "Máy tính nhận truyền", en = "Cast PC")
+                } else {
+                    OpalLocalePolicy.pick(vi = "Thiết bị nhận truyền", en = "Cast Device")
+                }
+            }
             return DisplayTargetIdentity(
                 key = key,
                 label = label,
@@ -238,7 +243,11 @@ object ProfileConfigStore {
                 defaultSlotId = 1,
             )
         }
-        return DisplayTargetIdentity(key = "local", label = "本机桌面", defaultSlotId = 0)
+        return DisplayTargetIdentity(
+            key = "local",
+            label = OpalLocalePolicy.pick(vi = "Bàn làm việc máy", en = "Local Desktop"),
+            defaultSlotId = 0,
+        )
     }
 
     /** Persist only this display preference, not unrelated unsaved workspace changes. */

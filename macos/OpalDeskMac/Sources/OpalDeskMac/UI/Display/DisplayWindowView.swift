@@ -262,7 +262,7 @@ public struct DisplayWindowView: View {
                     }
                     .fixedSize(horizontal: true, vertical: false)
                     }
-                    .frame(maxWidth: max(60, geometry.size.width - 240))
+                    .frame(maxWidth: max(60, geometry.size.width - 392))
                     topBarDivider
                     sessionExitControls
                 }
@@ -270,6 +270,7 @@ public struct DisplayWindowView: View {
                 .padding(.vertical, 5)
                 .background(Color(red: 0.09, green: 0.12, blue: 0.16).opacity(0.92), in: RoundedRectangle(cornerRadius: 16))
                 .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.white.opacity(0.18)) }
+                .frame(maxWidth: max(220, geometry.size.width - OpalSpacing.md * 2))
                 .padding(.horizontal, OpalSpacing.md)
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { toolbarSize = $0 }
                 .offset(x: travelX * toolbarFraction.x, y: safeTop + travelY * toolbarFraction.y)
@@ -460,12 +461,14 @@ public struct DisplayWindowView: View {
         } label: {
             Text(OpalL10n.text("display.quit"))
                 .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
                 .padding(.horizontal, 9)
                 .frame(height: OpalControlSize.iconButtonCompact)
                 .background(Color.red.opacity(0.84), in: Capsule())
                 .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
+        .fixedSize(horizontal: true, vertical: false)
         .help(OpalL10n.text("display.quit_help"))
     }
 
@@ -485,6 +488,7 @@ public struct DisplayWindowView: View {
                 }
                 Text(title)
                     .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
             }
             .padding(.horizontal, 9)
             .frame(height: OpalControlSize.iconButtonCompact)
@@ -495,6 +499,7 @@ public struct DisplayWindowView: View {
             .foregroundStyle(isActive ? tint : .white.opacity(0.92))
         }
         .buttonStyle(.plain)
+        .fixedSize(horizontal: true, vertical: false)
         .help(help)
     }
 

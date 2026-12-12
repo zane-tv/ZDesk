@@ -55,14 +55,14 @@ object AppProfileKey {
         }
     }
 
-    /** Extra search keywords so users can type "分身" / "双开" / "clone" / "工作" / "work". */
+    /** Extra search keywords so users can search cloned / work / private profile apps in English or Vietnamese. */
     fun searchKeywords(profileType: String, userId: Int): List<String> {
         if (userId <= 0) return emptyList()
         return when (normalizeProfileType(profileType, userId)) {
-            PROFILE_CLONE -> listOf("分身", "双开", "多开", "clone", "dual", "u$userId")
-            PROFILE_WORK -> listOf("工作", "work", "managed", "u$userId")
-            PROFILE_PRIVATE -> listOf("隐私", "private", "u$userId")
-            else -> listOf("多用户", "profile", "user", "u$userId")
+            PROFILE_CLONE -> listOf("nhân bản", "nhan ban", "nhân đôi", "clone", "dual", "u$userId")
+            PROFILE_WORK -> listOf("công việc", "cong viec", "work", "managed", "u$userId")
+            PROFILE_PRIVATE -> listOf("riêng tư", "rieng tu", "private", "u$userId")
+            else -> listOf("đa người dùng", "ho so", "hồ sơ", "profile", "user", "u$userId")
         }
     }
 

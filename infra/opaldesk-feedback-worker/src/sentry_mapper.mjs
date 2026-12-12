@@ -220,7 +220,7 @@ export function extractPublicIssueSummary(issue, kind = extractFeedbackKind(issu
     .replace(/\s+/g, " ")
     .trim();
   if (!stripped || ANONYMOUS_MANUAL_LOG_REGEX.test(stripped)) {
-    return kind === FeedbackKind.FEATURE ? "功能建议" : "手动诊断日志上报";
+    return kind === FeedbackKind.FEATURE ? "Feature request" : "Manual diagnostic log report";
   }
   return stripped.length > MAX_SUMMARY_CHARS
     ? `${stripped.slice(0, MAX_SUMMARY_CHARS - 1).trimEnd()}…`

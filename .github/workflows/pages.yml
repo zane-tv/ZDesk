@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: Deploy ZDesk Pages (site/)
 
 on:
   push:
@@ -20,11 +20,23 @@ concurrency:
 
 jobs:
   build:
-    name: Package OpalDesk Showcase & Web Cast (site/)
+    name: Package ZDesk Pages (site/)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate ZDesk site/ assets & guide.json
+        shell: bash
+        run: |
+          if [ ! -f "site/index.html" ]; then
+            echo "::error::Missing site/index.html"
+            exit 1
+          fi
+          if [ -f "site/guide.json" ]; then
+            python3 -m json.tool site/guide.json >/dev/null
+          fi
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -35,13 +47,14 @@ jobs:
           path: "./site"
 
   deploy:
-    name: Deploy to GitHub Pages
+    name: Deploy ZDesk Pages (site/)
     needs: build
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy ZDesk Pages to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

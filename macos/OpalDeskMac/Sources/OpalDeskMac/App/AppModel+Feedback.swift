@@ -123,10 +123,14 @@ extension AppModel {
     }
 
     public func copyQqGroupNumber() {
+        let urlStr = FeedbackHistoryLogic.githubIssuesUrl
+        if let url = URL(string: urlStr) {
+            NSWorkspace.shared.open(url)
+        }
         let pb = NSPasteboard.general
         pb.clearContents()
-        pb.setString(FeedbackHistoryLogic.qqGroupNumber, forType: .string)
-        showToast(OpalL10n.format("app.feedback.copied_qq_fmt", FeedbackHistoryLogic.qqGroupNumber))
+        pb.setString(urlStr, forType: .string)
+        showToast(OpalL10n.format("app.feedback.copied_qq_fmt", urlStr))
     }
 
     public func submitManualFeedback(
@@ -254,7 +258,7 @@ extension AppModel {
         }
 
         let isLookupRecord: (FeedbackRecord) -> Bool = { rec in
-            rec.fromCodeLookup || rec.summary.hasPrefix("通过反馈码 #")
+            rec.fromCodeLookup || FeedbackHistoryLogic.isPlaceholderSummary(rec.summary)
         }
         let eventIds = FeedbackHistoryLogic.selectEventIdsForBatchQuery(records.filter { !isLookupRecord($0) })
         let lookupRecords = records.filter { isLookupRecord($0) && (!$0.status.isTerminal || force) }.prefix(5)

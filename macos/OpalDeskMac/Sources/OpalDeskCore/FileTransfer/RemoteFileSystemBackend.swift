@@ -13,15 +13,15 @@ public enum RemoteFileSystemError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .notFound(let path):
-            return "远端路径不存在：\(path)"
+            return OpalL10n.format("files.fs.err.not_found_fmt", path)
         case .alreadyExists(let path):
-            return "远端路径已存在：\(path)"
+            return OpalL10n.format("files.fs.err.already_exists_fmt", path)
         case .permissionDenied(let detail):
-            return "远端权限不足：\(detail)"
+            return OpalL10n.format("files.fs.err.permission_denied_fmt", detail)
         case .invalidPath(let path):
-            return "非法远端路径：\(path)"
+            return OpalL10n.format("files.fs.err.invalid_path_fmt", path)
         case .ioError(let detail):
-            return "远端文件 I/O 错误：\(detail)"
+            return OpalL10n.format("files.fs.err.io_fmt", detail)
         }
     }
 }

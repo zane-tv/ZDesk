@@ -8,7 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Lightweight SharedPreferences persistence for OpalCast receiver settings, per-host
+ * Lightweight SharedPreferences persistence for ZDesk Cast receiver settings, per-host
  * permanent auth tokens, recent endpoints, and remote app usage sorting.
  */
 object ReceiverPrefs {
@@ -66,7 +66,7 @@ object ReceiverPrefs {
         if (raw <= 0) 0 else BITRATE_PRESETS_KBPS.firstOrNull { it == raw } ?: raw.coerceIn(2_500, 100_000)
 
     fun formatBitrateLabel(kbps: Int): String =
-        if (kbps <= 0) "自动" else "${kbps / 1000} Mbps"
+        if (kbps <= 0) "Auto" else "${kbps / 1000} Mbps"
 
     fun getPreferredBitrateKbps(ctx: Context): Int =
         normalizeBitrateKbps(prefs(ctx).getInt(KEY_PREFERRED_BITRATE_KBPS, 0))

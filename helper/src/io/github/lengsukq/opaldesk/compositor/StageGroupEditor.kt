@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.*
 
 /** Shared desktop visual language; host owns operations and positioning. */
@@ -23,8 +24,8 @@ internal fun StageGroupEditor(group: StageTaskGroup, appCount: Int, busy: Boolea
     canMerge: Boolean, canSave: Boolean, width: Dp, maxHeight: Dp,
     onRename: (String) -> Unit, onMerge: () -> Unit, onSave: () -> Unit,
     onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val zh = LocalContext.current.resources.configuration.locales[0].language == "zh"
-    fun label(chinese: String, english: String) = if (zh) chinese else english
+    val ctx = LocalContext.current
+    fun label(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     var draft by remember(group.id, group.name) { mutableStateOf(group.name) }
     val name = draft.trim()
     Column(modifier.width(width).heightIn(max = maxHeight)
@@ -41,24 +42,24 @@ internal fun StageGroupEditor(group: StageTaskGroup, appCount: Int, busy: Boolea
             }
             Column(Modifier.weight(1f)) {
                 OpalText(group.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                OpalText(label("$appCount 个应用 · 编辑任务组", "$appCount apps · Edit group"),
+                OpalText(label("$appCount ứng dụng · Sửa nhóm", "$appCount apps · Edit group"),
                     fontSize = 11.sp, color = OpalPalette.TextSecondary, maxLines = 2)
             }
             OpalGlyphButton(ChromeGlyph.CLOSE, size = 28.dp, onClick = onDismiss)
         }
         Column(Modifier.fillMaxWidth().clip(OpalShapes.card).background(OpalPalette.GlassSurface).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OpalText(label("任务组名称", "Group name"), fontSize = 11.sp, color = OpalPalette.TextSecondary)
+            OpalText(label("Tên nhóm", "Group name"), fontSize = 11.sp, color = OpalPalette.TextSecondary)
             OpalTextInput(value = draft, onValueChange = { draft = it.take(60) },
-                placeholder = label("输入名称", "Enter a name"), modifier = Modifier.fillMaxWidth())
-            OpalButton(label = label("保存名称", "Save name"), enabled = !busy && name.isNotEmpty() && name != group.name,
+                placeholder = label("Nhập tên", "Enter a name"), modifier = Modifier.fillMaxWidth())
+            OpalButton(label = label("Lưu tên", "Save name"), enabled = !busy && name.isNotEmpty() && name != group.name,
                 modifier = Modifier.fillMaxWidth(), compact = true, onClick = { onRename(name) })
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            StageEditorAction(ChromeGlyph.STAGE_MANAGER, label("合并到当前任务组", "Merge into current group"),
-                if (canMerge) label("保留窗口并组合应用", "Combine the app windows") else label("存在重复应用", "Duplicate apps"), !busy && canMerge, onMerge)
-            StageEditorAction(ChromeGlyph.TILE_LEFT, label("保存为布局预设", "Save layout preset"),
-                label("保存此组的窗口布局", "Keep this group's window layout"), !busy && canSave, onSave)
+            StageEditorAction(ChromeGlyph.STAGE_MANAGER, label("Gộp vào nhóm hiện tại", "Merge into current group"),
+                if (canMerge) label("Giữ cửa sổ và gộp ứng dụng", "Combine the app windows") else label("Có ứng dụng trùng", "Duplicate apps"), !busy && canMerge, onMerge)
+            StageEditorAction(ChromeGlyph.TILE_LEFT, label("Lưu làm bố cục mẫu", "Save layout preset"),
+                label("Lưu bố cục cửa sổ của nhóm này", "Keep this group's window layout"), !busy && canSave, onSave)
         }
     }
 }

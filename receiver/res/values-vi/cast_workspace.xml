@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_all_devices">Tất cả thiết bị</string>
+    <string name="cast_all_devices_hint">Hoạt động trên các thiết bị đã kết nối của bạn.</string>
+    <string name="cast_device_tools">Công cụ thiết bị</string>
+    <string name="cast_device_tools_hint">Kết nối nền giúp bạn quản lý tệp mà không cần bật truyền màn hình.</string>
+</resources>

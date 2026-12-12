@@ -51,7 +51,7 @@ class OpalPeerCastMutexTest {
             selfLanIp = "192.168.31.105",
         )
         assertFalse(blockedRecv.allowed)
-        assertTrue(blockedRecv.reason.contains("单向"))
+        assertTrue(blockedRecv.reason.contains("one-way"))
 
         // Self-loop IP and loopback rejected
         assertFalse(
@@ -72,7 +72,7 @@ class OpalPeerCastMutexTest {
             receivingPeerName = "Xiaomi Pad",
         )
         assertFalse(blockedSend.allowed)
-        assertTrue(blockedSend.reason.contains("双向"))
+        assertTrue(blockedSend.reason.contains("two-way"))
 
         // Idle -> sending allowed
         assertTrue(OpalPeerCastMutex.validateEnableSending(false, "").allowed)

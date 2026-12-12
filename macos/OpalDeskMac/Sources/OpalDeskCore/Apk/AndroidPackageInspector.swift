@@ -114,10 +114,10 @@ public enum AndroidPackageInspector {
 
         var warnings: [String] = []
         if !signature.isSigned {
-            warnings.append("未检测到有效的 APK 签名，部分系统可能会拒绝安装")
+            warnings.append(OpalL10n.text("apk.warn.unsigned_apk"))
         }
         if manifest.packageName.isEmpty {
-            warnings.append("未能从 AndroidManifest.xml 中解析出有效包名")
+            warnings.append(OpalL10n.text("apk.warn.missing_package"))
         }
 
         let fallbackName = manifest.applicationLabel
@@ -312,12 +312,12 @@ public enum AndroidPackageInspector {
         }
 
         if baseApkEntry == nil {
-            warnings.append("容器内未找到基础 APK，部分信息来自元数据清单")
+            warnings.append(OpalL10n.text("apk.warn.missing_base_apk"))
         } else if !signature.isSigned {
-            warnings.append("基础 APK 未检测到有效签名，部分系统可能会拒绝安装")
+            warnings.append(OpalL10n.text("apk.warn.unsigned_base_apk"))
         }
         if !obbFiles.isEmpty {
-            warnings.append("包含 \(obbFiles.count) 个 OBB 扩展数据包，安装时将一并处理")
+            warnings.append(OpalL10n.format("apk.warn.obb_count_fmt", obbFiles.count))
         }
 
         return AndroidPackageInfo(
@@ -522,9 +522,9 @@ public enum AndroidPackageInspector {
         return (nil, nil)
     }
 
-    // MARK: - Chinese Permission Classification
+    // MARK: - Permission Classification
 
-    /// Classifies a single Android permission string into a Chinese human-readable description and category.
+    /// Classifies a single Android permission string into a localized human-readable description and category.
     public static func classifyPermission(_ permission: String) -> AndroidPermissionDetail {
         let trimmed = permission.trimmingCharacters(in: .whitespacesAndNewlines)
         let shortName = trimmed.split(separator: ".").last.map(String.init) ?? trimmed
@@ -533,7 +533,7 @@ public enum AndroidPackageInspector {
             return AndroidPermissionDetail(
                 name: trimmed,
                 shortName: shortName,
-                displayName: known.label,
+                displayName: OpalL10n.text(known.labelKey),
                 category: known.category,
                 isSensitive: known.sensitive
             )
@@ -592,46 +592,46 @@ public enum AndroidPackageInspector {
     }
 
     private struct KnownPermissionEntry: Sendable {
-        let label: String
+        let labelKey: String
         let category: AndroidPermissionCategory
         let sensitive: Bool
     }
 
     private static let knownPermissions: [String: KnownPermissionEntry] = [
-        "android.permission.CAMERA": .init(label: "拍摄照片和录制视频", category: .camera, sensitive: true),
-        "android.permission.RECORD_AUDIO": .init(label: "录制音频 / 使用麦克风", category: .microphone, sensitive: true),
-        "android.permission.ACCESS_FINE_LOCATION": .init(label: "访问精确位置 (GPS)", category: .location, sensitive: true),
-        "android.permission.ACCESS_COARSE_LOCATION": .init(label: "访问大致位置", category: .location, sensitive: true),
-        "android.permission.ACCESS_BACKGROUND_LOCATION": .init(label: "在后台持续访问位置", category: .location, sensitive: true),
-        "android.permission.READ_EXTERNAL_STORAGE": .init(label: "读取外部存储文件", category: .storage, sensitive: true),
-        "android.permission.WRITE_EXTERNAL_STORAGE": .init(label: "写入外部存储文件", category: .storage, sensitive: true),
-        "android.permission.MANAGE_EXTERNAL_STORAGE": .init(label: "访问设备上所有文件", category: .storage, sensitive: true),
-        "android.permission.READ_MEDIA_IMAGES": .init(label: "读取相册图片", category: .storage, sensitive: true),
-        "android.permission.READ_MEDIA_VIDEO": .init(label: "读取设备视频", category: .storage, sensitive: true),
-        "android.permission.READ_MEDIA_AUDIO": .init(label: "读取音频文件", category: .storage, sensitive: true),
-        "android.permission.READ_CONTACTS": .init(label: "读取通讯录联系人", category: .contacts, sensitive: true),
-        "android.permission.WRITE_CONTACTS": .init(label: "修改通讯录联系人", category: .contacts, sensitive: true),
-        "android.permission.READ_PHONE_STATE": .init(label: "读取设备状态与通话信息", category: .phoneAndSms, sensitive: true),
-        "android.permission.CALL_PHONE": .init(label: "直接拨打电话", category: .phoneAndSms, sensitive: true),
-        "android.permission.READ_CALL_LOG": .init(label: "读取通话记录", category: .phoneAndSms, sensitive: true),
-        "android.permission.READ_SMS": .init(label: "读取短信内容", category: .phoneAndSms, sensitive: true),
-        "android.permission.RECEIVE_SMS": .init(label: "接收短信", category: .phoneAndSms, sensitive: true),
-        "android.permission.SEND_SMS": .init(label: "发送短信", category: .phoneAndSms, sensitive: true),
-        "android.permission.SYSTEM_ALERT_WINDOW": .init(label: "在其他应用上层显示悬浮窗", category: .overlayAndSystem, sensitive: true),
-        "android.permission.WRITE_SETTINGS": .init(label: "修改系统设置", category: .overlayAndSystem, sensitive: true),
-        "android.permission.REQUEST_INSTALL_PACKAGES": .init(label: "请求安装其他应用包", category: .installAndAccessibility, sensitive: true),
-        "android.permission.QUERY_ALL_PACKAGES": .init(label: "读取已安装应用列表", category: .installAndAccessibility, sensitive: true),
-        "android.permission.BIND_ACCESSIBILITY_SERVICE": .init(label: "无障碍服务控制", category: .installAndAccessibility, sensitive: true),
-        "android.permission.POST_NOTIFICATIONS": .init(label: "发送通知提醒", category: .notifications, sensitive: false),
-        "android.permission.INTERNET": .init(label: "访问网络", category: .networkAndBluetooth, sensitive: false),
-        "android.permission.ACCESS_NETWORK_STATE": .init(label: "查看网络连接状态", category: .networkAndBluetooth, sensitive: false),
-        "android.permission.ACCESS_WIFI_STATE": .init(label: "查看 WLAN 状态", category: .networkAndBluetooth, sensitive: false),
-        "android.permission.BLUETOOTH": .init(label: "连接蓝牙设备", category: .networkAndBluetooth, sensitive: false),
-        "android.permission.BLUETOOTH_CONNECT": .init(label: "连接已配对的蓝牙设备", category: .networkAndBluetooth, sensitive: false),
-        "android.permission.BLUETOOTH_SCAN": .init(label: "扫描附近蓝牙设备", category: .networkAndBluetooth, sensitive: false),
-        "android.permission.VIBRATE": .init(label: "控制振动", category: .other, sensitive: false),
-        "android.permission.WAKE_LOCK": .init(label: "防止设备休眠", category: .other, sensitive: false),
-        "android.permission.FOREGROUND_SERVICE": .init(label: "运行前台服务", category: .other, sensitive: false),
-        "android.permission.RECEIVE_BOOT_COMPLETED": .init(label: "开机自动启动", category: .other, sensitive: false),
+        "android.permission.CAMERA": .init(labelKey: "apk.perm.camera", category: .camera, sensitive: true),
+        "android.permission.RECORD_AUDIO": .init(labelKey: "apk.perm.record_audio", category: .microphone, sensitive: true),
+        "android.permission.ACCESS_FINE_LOCATION": .init(labelKey: "apk.perm.fine_location", category: .location, sensitive: true),
+        "android.permission.ACCESS_COARSE_LOCATION": .init(labelKey: "apk.perm.coarse_location", category: .location, sensitive: true),
+        "android.permission.ACCESS_BACKGROUND_LOCATION": .init(labelKey: "apk.perm.bg_location", category: .location, sensitive: true),
+        "android.permission.READ_EXTERNAL_STORAGE": .init(labelKey: "apk.perm.read_ext_storage", category: .storage, sensitive: true),
+        "android.permission.WRITE_EXTERNAL_STORAGE": .init(labelKey: "apk.perm.write_ext_storage", category: .storage, sensitive: true),
+        "android.permission.MANAGE_EXTERNAL_STORAGE": .init(labelKey: "apk.perm.manage_ext_storage", category: .storage, sensitive: true),
+        "android.permission.READ_MEDIA_IMAGES": .init(labelKey: "apk.perm.read_media_images", category: .storage, sensitive: true),
+        "android.permission.READ_MEDIA_VIDEO": .init(labelKey: "apk.perm.read_media_video", category: .storage, sensitive: true),
+        "android.permission.READ_MEDIA_AUDIO": .init(labelKey: "apk.perm.read_media_audio", category: .storage, sensitive: true),
+        "android.permission.READ_CONTACTS": .init(labelKey: "apk.perm.read_contacts", category: .contacts, sensitive: true),
+        "android.permission.WRITE_CONTACTS": .init(labelKey: "apk.perm.write_contacts", category: .contacts, sensitive: true),
+        "android.permission.READ_PHONE_STATE": .init(labelKey: "apk.perm.read_phone_state", category: .phoneAndSms, sensitive: true),
+        "android.permission.CALL_PHONE": .init(labelKey: "apk.perm.call_phone", category: .phoneAndSms, sensitive: true),
+        "android.permission.READ_CALL_LOG": .init(labelKey: "apk.perm.read_call_log", category: .phoneAndSms, sensitive: true),
+        "android.permission.READ_SMS": .init(labelKey: "apk.perm.read_sms", category: .phoneAndSms, sensitive: true),
+        "android.permission.RECEIVE_SMS": .init(labelKey: "apk.perm.receive_sms", category: .phoneAndSms, sensitive: true),
+        "android.permission.SEND_SMS": .init(labelKey: "apk.perm.send_sms", category: .phoneAndSms, sensitive: true),
+        "android.permission.SYSTEM_ALERT_WINDOW": .init(labelKey: "apk.perm.system_alert_window", category: .overlayAndSystem, sensitive: true),
+        "android.permission.WRITE_SETTINGS": .init(labelKey: "apk.perm.write_settings", category: .overlayAndSystem, sensitive: true),
+        "android.permission.REQUEST_INSTALL_PACKAGES": .init(labelKey: "apk.perm.request_install_packages", category: .installAndAccessibility, sensitive: true),
+        "android.permission.QUERY_ALL_PACKAGES": .init(labelKey: "apk.perm.query_all_packages", category: .installAndAccessibility, sensitive: true),
+        "android.permission.BIND_ACCESSIBILITY_SERVICE": .init(labelKey: "apk.perm.bind_accessibility", category: .installAndAccessibility, sensitive: true),
+        "android.permission.POST_NOTIFICATIONS": .init(labelKey: "apk.perm.post_notifications", category: .notifications, sensitive: false),
+        "android.permission.INTERNET": .init(labelKey: "apk.perm.internet", category: .networkAndBluetooth, sensitive: false),
+        "android.permission.ACCESS_NETWORK_STATE": .init(labelKey: "apk.perm.access_network_state", category: .networkAndBluetooth, sensitive: false),
+        "android.permission.ACCESS_WIFI_STATE": .init(labelKey: "apk.perm.access_wifi_state", category: .networkAndBluetooth, sensitive: false),
+        "android.permission.BLUETOOTH": .init(labelKey: "apk.perm.bluetooth", category: .networkAndBluetooth, sensitive: false),
+        "android.permission.BLUETOOTH_CONNECT": .init(labelKey: "apk.perm.bluetooth_connect", category: .networkAndBluetooth, sensitive: false),
+        "android.permission.BLUETOOTH_SCAN": .init(labelKey: "apk.perm.bluetooth_scan", category: .networkAndBluetooth, sensitive: false),
+        "android.permission.VIBRATE": .init(labelKey: "apk.perm.vibrate", category: .other, sensitive: false),
+        "android.permission.WAKE_LOCK": .init(labelKey: "apk.perm.wake_lock", category: .other, sensitive: false),
+        "android.permission.FOREGROUND_SERVICE": .init(labelKey: "apk.perm.foreground_service", category: .other, sensitive: false),
+        "android.permission.RECEIVE_BOOT_COMPLETED": .init(labelKey: "apk.perm.receive_boot_completed", category: .other, sensitive: false),
     ]
 }

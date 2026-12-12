@@ -1,8 +1,10 @@
 /**
- * Low-overhead browser camera MJPEG capturer for OpalCast v1.2 Root-gated camera mapping.
+ * Low-overhead browser camera MJPEG capturer for ZDesk Cast v1.2 Root-gated camera mapping.
  * Captures webcam frames via getUserMedia and encodes compact JPEG frames at ~15 fps (640x480)
  * using an offscreen canvas for `TYPE_CAMERA_FRAME (0x30)`.
  */
+
+import { t } from './i18n.js';
 
 export const DEFAULT_CAMERA_WIDTH = 640;
 export const DEFAULT_CAMERA_HEIGHT = 480;
@@ -42,7 +44,7 @@ export class OpalCameraCapturer {
     }
     this.facing = normFacing;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      this.onError?.('当前浏览器不支持摄像头采集（需通过 HTTPS 或 localhost 访问）');
+      this.onError?.(t('media.errCamUnsupported'));
       return false;
     }
 
@@ -122,8 +124,8 @@ export class OpalCameraCapturer {
       if (gen === this.generation) {
         this.stop();
         const msg = err?.name === 'NotAllowedError'
-          ? '摄像头权限被拒绝，请在浏览器地址栏允许摄像头访问'
-          : `无法启动摄像头：${err?.message || err}`;
+          ? t('media.errCamDenied')
+          : t('media.errCamStart', { detail: err?.message || err });
         this.onError?.(msg);
       }
       return false;

@@ -1,26 +1,31 @@
 package io.github.lengsukq.opaldesk.guide
 
+import java.text.Normalizer
 import java.util.Locale
 
 /**
- * Category filter tabs for the built-in OpalDesk FAQ catalog.
+ * Category filter tabs for the built-in ZDesk FAQ catalog.
  */
 enum class OpalFaqCategory(
     val zhLabel: String,
     val enLabel: String,
+    val viLabel: String,
 ) {
-    ALL("全部", "All"),
-    TOUCH_INPUT("触控与键鼠", "Touch & Input"),
-    CAST_CONNECTION("投屏与连接", "Cast & Network"),
-    DISPLAY_ACTIVATION("显示与激活", "Display & Setup"),
+    ALL("全部", "All", "Tất cả"),
+    TOUCH_INPUT("触控与键鼠", "Touch & Input", "Cảm ứng & Nhập liệu"),
+    CAST_CONNECTION("投屏与连接", "Cast & Network", "Truyền màn hình & Mạng"),
+    DISPLAY_ACTIVATION("显示与激活", "Display & Setup", "Hiển thị & Kích hoạt"),
     ;
 
-    fun label(locale: Locale = Locale.getDefault()): String =
-        if (OpalFaqCatalog.isChineseLocale(locale)) zhLabel else enLabel
+    fun label(locale: Locale = Locale.getDefault()): String = when {
+        OpalFaqCatalog.isVietnameseLocale(locale) -> viLabel
+        OpalFaqCatalog.isChineseLocale(locale) -> zhLabel
+        else -> enLabel
+    }
 }
 
 /**
- * Structured, pure-Kotlin FAQ entry supporting bilingual display and keyword search.
+ * Structured, pure-Kotlin FAQ entry supporting multi-language display (`vi`, `en`, `zh`) and keyword search.
  */
 data class OpalFaqEntry(
     val id: String,
@@ -32,10 +37,10 @@ data class OpalFaqEntry(
 )
 
 /**
- * Pure-JVM testable bilingual FAQ catalog and filtering engine for OpalDesk `:helper`.
+ * Pure-JVM testable tri-locale FAQ catalog and filtering engine for ZDesk `:helper`.
  *
  * Keeps the highest-frequency troubleshooting entry (unresponsive touch / USB debugging)
- * pinned at index 0 in both Simplified Chinese and English catalogs.
+ * pinned at index 0 across Vietnamese, Simplified Chinese, and English catalogs.
  */
 object OpalFaqCatalog {
     const val ID_TOUCH_UNRESPONSIVE = "touch_unresponsive"
@@ -48,13 +53,19 @@ object OpalFaqCatalog {
     const val ID_SCREEN_OFF_DISCONNECT = "screen_off_disconnect"
     const val ID_AUDIO_ROUTING = "audio_routing"
 
+    fun isVietnameseLocale(locale: Locale = Locale.getDefault()): Boolean =
+        locale.language.equals("vi", ignoreCase = true)
+
     fun isChineseLocale(locale: Locale = Locale.getDefault()): Boolean =
         locale.language.equals("zh", ignoreCase = true)
 
     fun categories(): List<OpalFaqCategory> = OpalFaqCategory.entries
 
-    fun entries(locale: Locale = Locale.getDefault()): List<OpalFaqEntry> =
-        if (isChineseLocale(locale)) ZH_ENTRIES else EN_ENTRIES
+    fun entries(locale: Locale = Locale.getDefault()): List<OpalFaqEntry> = when {
+        isVietnameseLocale(locale) -> VI_ENTRIES
+        isChineseLocale(locale) -> ZH_ENTRIES
+        else -> EN_ENTRIES
+    }
 
     fun filterEntries(
         entries: List<OpalFaqEntry>,
@@ -73,9 +84,26 @@ object OpalFaqCatalog {
             .filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return byCategory
         return byCategory.filter { entry ->
-            val haystack = buildSearchableText(entry)
-            tokens.all { token -> haystack.contains(token) }
+            val rawHaystack = buildSearchableText(entry)
+            val foldedHaystack = foldDiacritics(rawHaystack)
+            tokens.all { token ->
+                rawHaystack.contains(token) || foldedHaystack.contains(foldDiacritics(token))
+            }
         }
+    }
+
+    private fun foldDiacritics(text: String): String {
+        val normalized = Normalizer.normalize(text, Normalizer.Form.NFD)
+        val out = StringBuilder(normalized.length)
+        for (ch in normalized) {
+            when {
+                ch == 'đ' -> out.append('d')
+                ch == 'Đ' -> out.append('d')
+                Character.getType(ch) == Character.NON_SPACING_MARK.toInt() -> Unit
+                else -> out.append(ch)
+            }
+        }
+        return out.toString()
     }
 
     fun search(
@@ -86,6 +114,8 @@ object OpalFaqCatalog {
 
     private fun buildSearchableText(entry: OpalFaqEntry): String = buildString {
         append(entry.id)
+        append(' ')
+        append(entry.category.viLabel)
         append(' ')
         append(entry.category.zhLabel)
         append(' ')
@@ -104,6 +134,146 @@ object OpalFaqCatalog {
         }
     }.lowercase(Locale.ROOT)
 
+    val VI_ENTRIES: List<OpalFaqEntry> = listOf(
+        OpalFaqEntry(
+            id = ID_TOUCH_UNRESPONSIVE,
+            category = OpalFaqCategory.TOUCH_INPUT,
+            question = "Không nhận cảm ứng / Cửa sổ bàn làm việc bấm không phản hồi",
+            summary = "Cần bật Gỡ lỗi USB cùng quyền điều khiển bảo mật trong Tùy chọn nhà phát triển và đảm bảo dịch vụ nền đang kết nối.",
+            steps = listOf(
+                "Vào «Cài đặt hệ thống → Tùy chọn nhà phát triển» trên điện thoại và đảm bảo đã bật «Gỡ lỗi USB».",
+                "Trên máy Xiaomi / Redmi (HyperOS / MIUI), cần bật thêm «Gỡ lỗi USB (Cài đặt bảo mật)», nếu không hệ thống sẽ chặn thao tác chạm và phím chuột xuyên màn hình.",
+                "Trên máy OPPO / OnePlus / Realme (ColorOS), kéo xuống cuối Tùy chọn nhà phát triển và bật «Tắt giám sát quyền».",
+                "Quay lại bảng điều khiển ZDesk kiểm tra trạng thái đã hiển thị «Nhân sẵn sàng». Nếu ROM vẫn chặn điều khiển, vào «Cài đặt → Cấu hình lõi» chuyển kênh nhập sang «/dev/uhid».",
+            ),
+            keywords = listOf(
+                "cảm ứng", "chạm", "nhấp chuột", "không phản hồi", "gỡ lỗi usb", "usb debugging",
+                "cài đặt bảo mật", "hyperos", "miui", "xiaomi", "oppo", "coloros", "giám sát quyền", "uhid",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_MOUSE_CURSOR_MISSING,
+            category = OpalFaqCategory.TOUCH_INPUT,
+            question = "Mất con trỏ chuột ngoài hoặc không nhận chuột",
+            summary = "Chuyển đích định tuyến phím chuột ngoài về «Ưu tiên màn hình truyền / ngoài» và kiểm tra ứng dụng truyền màn hình khác có chiếm quyền chuột không.",
+            steps = listOf(
+                "Vào bảng điều khiển «Hiển thị → Thiết bị ngoại vi & Hình nền → Đích xuất phím chuột ngoài» và chọn lại «Ưu tiên màn hình truyền / ngoài».",
+                "Kiểm tra kết nối Bluetooth hoặc đầu chuyển USB-C có ổn định không, thử rút cắm lại đầu thu hoặc kết nối lại Bluetooth.",
+                "Tắt các công cụ truyền màn hình hoặc chế độ máy tính khác (như Scrcpy) đang chạy nền để tránh tranh giành quyền chuột.",
+                "Trong lúc truyền màn hình, bạn có thể nhấn nút chuyển phím chuột ngay trên thanh công cụ Bàn di chuột điện thoại.",
+            ),
+            keywords = listOf(
+                "chuột", "con trỏ", "mất chuột", "không nhận", "ngoại vi", "định tuyến", "bluetooth", "usb",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_CUSTOM_KEY_MOUSE_HIJACK,
+            category = OpalFaqCategory.TOUCH_INPUT,
+            question = "Tùy chỉnh nút bên hông chuột & ghi lại phím tắt riêng",
+            summary = "Ghi nhận nhanh bất kỳ tổ hợp phím hoặc nút hông chuột nào trong mục Phím tắt; áp dụng đồng nhất cho cả USB lẫn không dây.",
+            steps = listOf(
+                "Vào bảng điều khiển «Hiển thị → Phím tắt bàn phím → Tùy chỉnh phím & nút chuột», nhấn «+ Thêm ánh xạ».",
+                "Nhấn trực tiếp tổ hợp phím hoặc nút hông chuột muốn gán trong khung ghi, chọn thao tác bàn làm việc rồi lưu lại.",
+                "Ánh xạ đã lưu sẽ tự động hoạt động trên truyền màn hình USB, mạng nội bộ không dây và phím chuột gắn ngoài.",
+                "Lưu ý: các phím hệ thống bảo lưu (nguồn, chụp màn hình) hoặc phím tắt độc quyền của trình duyệt sẽ do hệ thống ưu tiên xử lý.",
+            ),
+            keywords = listOf(
+                "nút hông", "chuột", "phím tắt", "gán phím", "ghi phím", "tùy chỉnh", "trình duyệt",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_DEX_IME_KEYBOARD,
+            category = OpalFaqCategory.TOUCH_INPUT,
+            question = "Không gõ được tiếng Việt / không đổi được bộ gõ trên bàn phím vật lý",
+            summary = "Kiểm tra cài đặt bộ gõ khóa trên bàn làm việc và tránh xung đột với các phím tắt tùy chỉnh.",
+            steps = listOf(
+                "Vào «Hiển thị → Bộ gõ bàn làm việc» để kiểm tra bộ gõ đang chọn và tùy chọn hiển thị bàn phím ảo khi gắn bàn phím vật lý.",
+                "Khi kết nối bàn phím Bluetooth hoặc USB, nhấn Shift+Space, Ctrl+Space hoặc phím Địa cầu để chuyển ngôn ngữ nhập.",
+                "Nếu phím bị nuốt hoặc không ra chữ, vào «Hiển thị → Phím tắt bàn phím» kiểm tra xem có tổ hợp nào bị gán trùng hay không.",
+                "Sau khi chuyển giữa các cửa sổ ứng dụng, hãy bấm một lần vào ô nhập liệu để lấy lại tiêu điểm.",
+            ),
+            keywords = listOf(
+                "bộ gõ", "gõ chữ", "bàn phím", "bàn phím vật lý", "tiếng việt", "ngôn ngữ", "ime",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_WIRELESS_CAST_NETWORK,
+            category = OpalFaqCategory.CAST_CONNECTION,
+            question = "Truyền không dây không tìm thấy thiết bị, quá thời gian hoặc bị giật",
+            summary = "Đảm bảo hai máy dùng chung mạng nội bộ, tắt cách ly AP và VPN, ưu tiên Wi-Fi 5GHz hoặc chia sẻ mạng qua cáp USB.",
+            steps = listOf(
+                "Xác nhận điện thoại và máy nhận cùng kết nối một mạng Wi-Fi nội bộ và đã bật «Chia sẻ thiết bị này» trong mục Liên kết đa thiết bị.",
+                "Kiểm tra bộ định tuyến có bật «Cách ly AP / Mạng khách» không, đồng thời tạm tắt VPN hoặc proxy trên cả hai thiết bị.",
+                "Nếu không tự quét thấy thiết bị, chọn «Kết nối thủ công bằng IP» và nhập trực tiếp địa chỉ IP:Cổng hiển thị trên máy phát.",
+                "Khi hình ảnh bị trễ hoặc giật, ưu tiên chuyển sang Wi-Fi 5GHz hoặc cắm cáp bật «Truyền trực tiếp qua chia sẻ mạng USB».",
+            ),
+            keywords = listOf(
+                "không dây", "truyền màn hình", "không tìm thấy", "quá thời gian", "giật", "trễ",
+                "mạng nội bộ", "lan", "ap", "vpn", "5ghz", "usb", "ip",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_ACTIVATION_PAIRING_STUCK,
+            category = OpalFaqCategory.DISPLAY_ACTIVATION,
+            question = "Kích hoạt thất bại hoặc ghép nối Gỡ lỗi không dây quay mãi",
+            summary = "Đối chiếu lại mã ghép nối 6 số và cổng động mới nhất, bật lại Gỡ lỗi không dây hoặc kích hoạt qua Shizuku / ADB máy tính.",
+            steps = listOf(
+                "Vào «Tùy chọn nhà phát triển → Gỡ lỗi không dây → Ghép nối thiết bị bằng mã» và nhập đúng mã 6 số cùng số cổng hiện tại (cổng sẽ đổi mỗi lần mở lại hộp thoại).",
+                "Nên chia đôi màn hình hoặc nhập qua thông báo nổi, không đóng hoàn toàn hộp thoại mã ghép nối trước khi hoàn tất.",
+                "Nếu xoay chờ quá lâu, hãy tắt rồi bật lại công tắc «Gỡ lỗi không dây» và đảm bảo điện thoại vẫn kết nối Wi-Fi.",
+                "Bạn cũng có thể chuyển sang kích hoạt một chạm qua Shizuku hoặc chạy lệnh ADB từ máy tính.",
+            ),
+            keywords = listOf(
+                "kích hoạt", "thất bại", "gỡ lỗi không dây", "ghép nối", "mã 6 số", "cổng", "shizuku", "adb",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_APP_ASPECT_DPI,
+            category = OpalFaqCategory.DISPLAY_ACTIVATION,
+            question = "Một số ứng dụng sai tỷ lệ khung hình, có viền đen hoặc chữ quá nhỏ",
+            summary = "Chỉnh DPI / tỷ lệ riêng từng ứng dụng, đổi mẫu cửa sổ Máy tính / Máy tính bảng / Dọc hoặc bật xuất điểm ảnh gốc 1:1.",
+            steps = listOf(
+                "Vào «Hiển thị → DPI riêng từng ứng dụng» (hoặc nhấn nút % trên thanh tiêu đề cửa sổ) để tăng/giảm độ phóng đại cho ứng dụng đó.",
+                "Đổi mẫu khung hình giữa Dọc, Máy tính bảng và Máy tính để phù hợp với các ứng dụng thiết kế ưu tiên màn hình dọc.",
+                "Nếu màn hình di động 4:3 xuất hiện viền đen hai bên, vào «Hiển thị → Độ phân giải & tần số quét tùy chỉnh» bật «Xuất điểm ảnh gốc 1:1».",
+                "Nếu TV bị cắt mất viền hoặc thanh ứng dụng, hãy chỉnh lề an toàn TV (Overscan) trong khoảng 0–6%.",
+            ),
+            keywords = listOf(
+                "tỷ lệ", "viền đen", "chữ nhỏ", "dpi", "phóng đại", "độ phân giải", "màn hình dọc", "overscan",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_SCREEN_OFF_DISCONNECT,
+            category = OpalFaqCategory.CAST_CONNECTION,
+            question = "Tắt màn hình điện thoại bị đen hình hoặc ngắt kết nối khi chạy nền",
+            summary = "Cấp quyền pin không hạn chế, khóa ZDesk trong đa nhiệm và ưu tiên «Màn hình tối cảm ứng» khi truyền lên TV.",
+            steps = listOf(
+                "Vào «Cài đặt hệ thống → Ứng dụng → ZDesk → Pin» và chọn «Không hạn chế» để hệ thống không bóp tiến trình nền.",
+                "Khóa ZDesk trong màn hình ứng dụng gần đây và thêm vào danh sách cho phép tự khởi chạy / chống dọn bộ nhớ của máy.",
+                "Khi truyền không dây lên TV (Miracast), một số máy sẽ đóng băng hình nếu tắt màn hình cứng; hãy ưu tiên nút «Làm tối màn hình» trên thanh công cụ bàn di chuột.",
+                "Thoát bàn làm việc sẽ tự bật sáng máy; khi đang tắt màn hình mềm có thể chạm đúp màn hình, bấm đúp Tăng âm lượng hoặc bấm cùng lúc Tăng+Giảm âm lượng để đánh thức.",
+            ),
+            keywords = listOf(
+                "tắt màn hình", "đen màn hình", "ngắt kết nối", "chạy nền", "pin", "không hạn chế",
+                "làm tối", "âm lượng", "đánh thức",
+            ),
+        ),
+        OpalFaqEntry(
+            id = ID_AUDIO_ROUTING,
+            category = OpalFaqCategory.CAST_CONNECTION,
+            question = "Truyền màn hình không có tiếng hoặc âm thanh phát sai thiết bị",
+            summary = "Kiểm tra chế độ tách âm thanh trong Cài đặt và xác nhận âm lượng phương tiện trên cả hai thiết bị.",
+            steps = listOf(
+                "Vào bảng điều khiển «Cài đặt → Tách âm thanh & Phương tiện từ xa», chọn «Tách theo ứng dụng», «Phát toàn bộ sang thiết bị nhận» hoặc «Chỉ giữ trên điện thoại».",
+                "Kiểm tra âm lượng phương tiện trên điện thoại và loa của máy tính / TV không bị tắt tiếng hoặc chuyển nhầm đầu ra khác.",
+                "Sau khi đổi chế độ định tuyến âm thanh, nếu ứng dụng đang phát chưa chuyển ngay thì tạm dừng rồi phát lại hoặc kết nối lại phiên truyền.",
+            ),
+            keywords = listOf(
+                "âm thanh", "tiếng", "không có tiếng", "tắt tiếng", "tách âm thanh", "loa", "âm lượng", "audio",
+            ),
+        ),
+    )
+
     val ZH_ENTRIES: List<OpalFaqEntry> = listOf(
         OpalFaqEntry(
             id = ID_TOUCH_UNRESPONSIVE,
@@ -114,7 +284,7 @@ object OpalFaqCatalog {
                 "打开手机「系统设置 → 开发者选项」，确认已开启「USB 调试」。",
                 "小米 / Redmi（HyperOS / MIUI）机型需额外开启「USB 调试（安全设置）」，否则系统会拦截跨屏点击与键鼠注入。",
                 "OPPO / 一加 / 真我（ColorOS）机型需在开发者选项最底部开启「禁止权限监控」。",
-                "返回 OpalDesk 主控制台顶部确认引擎状态为「引擎就绪 / 已连接」；若个别 ROM 仍限制系统注入，可在「设置 → 底层引擎配置」将输入后端切换为「/dev/uhid 内核通道」。",
+                "返回 ZDesk 主控制台顶部确认引擎状态为「引擎就绪 / 已连接」；若个别 ROM 仍限制系统注入，可在「设置 → 底层引擎配置」将输入后端切换为「/dev/uhid 内核通道」。",
             ),
             keywords = listOf(
                 "触控", "点击", "无响应", "没反应", "USB调试", "USB 调试", "安全设置",
@@ -154,10 +324,10 @@ object OpalFaqCatalog {
         OpalFaqEntry(
             id = ID_DEX_IME_KEYBOARD,
             category = OpalFaqCategory.TOUCH_INPUT,
-            question = "DeX 输入法或实体键盘无法正常打字 / 切换中英文",
-            summary = "检查 DeX 锁定输入法、投屏直通与实体键盘策略，并避免自定义键鼠映射与常用打字快捷键冲突。",
+            question = "桌面输入法或实体键盘无法正常打字 / 切换中英文",
+            summary = "检查锁定输入法、投屏直通与实体键盘策略，并避免自定义键鼠映射与常用打字快捷键冲突。",
             steps = listOf(
-                "进入控制台「显示 → DeX 输入法」，确认目标锁定输入法及实体键盘软键盘显示策略设置正确。",
+                "进入控制台「显示 → 输入法设置」，确认目标锁定输入法及实体键盘软键盘显示策略设置正确。",
                 "连接蓝牙或 USB 实体键盘后，可使用 Shift+Space、Ctrl+Space 或地球键在当前窗口内切换中英文。",
                 "若出现按键被吞或无法上屏，前往「显示 → 键盘快捷键」检查是否启用了冲突的自定义键鼠劫持映射或全局热键。",
                 "部分应用首次切窗时需点击一次输入框重新获取焦点。",
@@ -202,7 +372,7 @@ object OpalFaqCatalog {
             question = "部分 App 画面比例异常、黑边或字体过小",
             summary = "通过单应用独立 DPI 调节显示密度，或切换桌面 / 平板 / 竖屏窗口预设与 1:1 点对点输出。",
             steps = listOf(
-                "进入「显示 → 单 App 独立 DPI」，或在 DeX 桌面内右键/长按应用图标，或在窗口菜单与全屏控制栏中点击 DPI，单独调高或调低该应用的 DPI。",
+                "进入「显示 → 单 App 独立 DPI」，或在桌面内右键/长按应用图标，或在窗口标题栏与全屏控制栏中点击 % / DPI，单独调高或调低该应用的显示比例。",
                 "在窗口标题栏或布局菜单中切换「桌面 / 平板 / 竖屏」窗口比例预设，以适配竖屏优先的移动应用。",
                 "若 4:3 或异形便携屏两侧出现黑边，前往「显示 → 自定义分辨率与刷新率」开启「点对点原生输出（关闭系统缩放）」。",
                 "若电视画面边缘被裁切，可在「外接屏与无线投电视」中微调 0–6% 防裁边安全边距（Overscan）。",
@@ -217,10 +387,10 @@ object OpalFaqCatalog {
             question = "熄屏投屏黑屏或后台断连",
             summary = "配置电池无限制、锁定后台与防杀白名单；无线投电视优先使用「暗屏触控」。",
             steps = listOf(
-                "进入手机「系统设置 → 应用管理 → OpalDesk → 省电策略」，设置为「无限制 / 允许后台高耗电」。",
-                "在系统最近任务界面下拉或点击菜单「锁定」OpalDesk，并将其加入系统管家的自启动与防清理白名单。",
+                "进入手机「系统设置 → 应用管理 → ZDesk → 省电策略」，设置为「无限制 / 允许后台高耗电」。",
+                "在系统最近任务界面下拉或点击菜单「锁定」ZDesk，并将其加入系统管家的自启动与防清理白名单。",
                 "无线投屏（尤其是 Miracast 投电视）时，部分机型物理息屏会导致画面冻结或断连，建议优先使用触控板顶部的「暗屏触控」。",
-                "退出 DeX 自动亮屏；软黑屏期间可双击屏幕、双击音量+或同时按音量±唤醒主机屏幕。",
+                "退出桌面自动亮屏；软黑屏期间可双击屏幕、双击音量+或同时按音量±唤醒主机屏幕。",
             ),
             keywords = listOf(
                 "熄屏", "息屏", "黑屏", "断连", "后台", "杀后台", "电池", "省电", "白名单", "暗屏触控",
@@ -253,7 +423,7 @@ object OpalFaqCatalog {
                 "Open Android Settings → Developer Options and make sure \"USB Debugging\" is enabled.",
                 "On Xiaomi / Redmi (HyperOS / MIUI), also enable \"USB Debugging (Security Settings)\" so the OS allows cross-display touch and mouse injection.",
                 "On OPPO / OnePlus / Realme (ColorOS), enable \"Disable Permission Monitoring\" near the bottom of Developer Options.",
-                "Confirm the top status pill in OpalDesk Console shows \"Engine Ready\". If touch is still blocked on your ROM, switch Input Backend to \"/dev/uhid\" under Settings → Engine.",
+                "Confirm the top status pill in ZDesk Console shows \"Engine Ready\". If touch is still blocked on your ROM, switch Input Backend to \"/dev/uhid\" under Settings → Engine.",
             ),
             keywords = listOf(
                 "touch", "click", "unresponsive", "usb debugging", "security settings",
@@ -293,16 +463,16 @@ object OpalFaqCatalog {
         OpalFaqEntry(
             id = ID_DEX_IME_KEYBOARD,
             category = OpalFaqCategory.TOUCH_INPUT,
-            question = "DeX IME or physical keyboard cannot type / switch language",
-            summary = "Check DeX locked IME and cast input settings, and ensure custom key mappings do not conflict with typing shortcuts.",
+            question = "Desktop IME or physical keyboard cannot type / switch language",
+            summary = "Check locked IME and cast input settings, and ensure custom key mappings do not conflict with typing shortcuts.",
             steps = listOf(
-                "Open Console → Display → DeX Input Method to check your locked IME, cast text pipe status, and hardware keyboard soft-IME policy.",
+                "Open Console → Display → Input Method to check your locked IME, cast text pipe status, and hardware keyboard soft-IME policy.",
                 "With a Bluetooth or USB keyboard attached, press Shift+Space, Ctrl+Space, or the Globe key to toggle input languages.",
                 "If keys are swallowed or do not commit text, check Display → Keyboard Shortcuts for conflicting custom hijack mappings or global hotkeys.",
                 "Tap the target text field once after switching windows to ensure input focus.",
             ),
             keywords = listOf(
-                "ime", "keyboard", "physical keyboard", "typing", "chinese", "english", "language", "candidate", "dex",
+                "ime", "keyboard", "physical keyboard", "typing", "vietnamese", "chinese", "english", "language", "candidate", "dex",
             ),
         ),
         OpalFaqEntry(
@@ -341,7 +511,7 @@ object OpalFaqCatalog {
             question = "App aspect ratio issues, black bars, or tiny fonts",
             summary = "Adjust Per-App Custom DPI, switch Desktop / Tablet / Portrait window presets, or enable 1:1 native pixel output.",
             steps = listOf(
-                "Open Console → Display → Per-App Custom DPI (or right-click / long-press an app icon or use the window/fullscreen DPI menu in DeX) to tune density for that specific app.",
+                "Open Console → Display → Per-App Custom DPI (or right-click / long-press an app icon or tap the % button in the window title bar) to tune density for that specific app.",
                 "Switch between Desktop, Tablet, and Portrait window presets to match mobile-first apps.",
                 "To fix side black bars on 4:3 or portable monitors, enable \"1:1 Native Pixel Output\" under Display → Custom Resolution & Refresh Rate.",
                 "If a TV crops screen edges or the dock, adjust TV Safe Margin (Overscan) from 0% to 6%.",
@@ -354,12 +524,12 @@ object OpalFaqCatalog {
             id = ID_SCREEN_OFF_DISCONNECT,
             category = OpalFaqCategory.CAST_CONNECTION,
             question = "Black screen on host screen-off or background disconnects",
-            summary = "Set unrestricted battery usage, lock OpalDesk in Recents, and prefer Dim Trackpad for wireless TV casting.",
+            summary = "Set unrestricted battery usage, lock ZDesk in Recents, and prefer Dim Trackpad for wireless TV casting.",
             steps = listOf(
-                "In Android Settings → Apps → OpalDesk → Battery, select \"Unrestricted\" to prevent OS background throttling.",
-                "Lock OpalDesk in the system Recents switcher and add it to your ROM's autostart / memory cleanup allowlist.",
+                "In Android Settings → Apps → ZDesk → Battery, select \"Unrestricted\" to prevent OS background throttling.",
+                "Lock ZDesk in the system Recents switcher and add it to your ROM's autostart / memory cleanup allowlist.",
                 "On wireless TV (Miracast) sessions, use \"Dim Pad\" in the phone trackpad toolbar instead of physical screen-off if your ROM drops video on sleep.",
-                "Exiting DeX automatically wakes the host screen; during soft screen-off you can double-tap the screen, double-press Volume+, or press Volume+ and Volume- together to wake it.",
+                "Exiting Desktop automatically wakes the host screen; during soft screen-off you can double-tap the screen, double-press Volume+, or press Volume+ and Volume- together to wake it.",
             ),
             keywords = listOf(
                 "screen off", "black screen", "disconnect", "background", "battery", "unrestricted", "whitelist", "dim pad",

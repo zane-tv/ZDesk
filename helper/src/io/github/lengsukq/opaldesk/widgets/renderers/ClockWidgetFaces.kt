@@ -39,11 +39,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalText
 import io.github.lengsukq.opaldesk.widgets.WidgetSizeClass
@@ -166,7 +168,7 @@ internal fun LiquidGradientClockDigits(
 }
 
 // ---------------------------------------------------------------------------
-// Digital Clock + Hitokoto (每日一言) Face
+// Digital Clock + Daily Quote Face
 // ---------------------------------------------------------------------------
 
 @Composable
@@ -184,6 +186,7 @@ internal fun LiquidDigitalClockFace(
     onRefreshQuote: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val tightPortraitCard = maxHeight < 148.dp || maxWidth < 290.dp
@@ -227,7 +230,7 @@ internal fun LiquidDigitalClockFace(
                     )
                     if (!compactQuote) {
                         OpalText(
-                            text = if (isZh) "轻触切模拟表盘" else "Tap for analog",
+                            text = OpalLocalePolicy.pick(ctx, vi = "Chạm đổi đồng hồ kim", en = "Tap for analog"),
                             color = colors.textMuted,
                             fontSize = 10.sp,
                             maxLines = 1,
@@ -236,7 +239,7 @@ internal fun LiquidDigitalClockFace(
                 }
             }
 
-            // Integrated Hitokoto (每日一言) Glass Quote Bar — eliminates empty void
+            // Integrated Daily Quote Glass Bar — eliminates empty void
             HitokotoGlassCard(
                 quote = quote,
                 accent = accent,
@@ -494,12 +497,13 @@ internal fun PomodoroRingTimerFace(
     onTogglePhase: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     val phaseLabel = when {
-        isRunning && isBreakPhase -> if (isZh) "休息中" else "Resting"
-        isRunning -> if (isZh) "专注中" else "Focusing"
-        isBreakPhase -> if (isZh) "准备休息" else "Break Ready"
-        else -> if (isZh) "准备专注" else "Focus Ready"
+        isRunning && isBreakPhase -> OpalLocalePolicy.pick(ctx, vi = "Đang nghỉ", en = "Resting")
+        isRunning -> OpalLocalePolicy.pick(ctx, vi = "Đang tập trung", en = "Focusing")
+        isBreakPhase -> OpalLocalePolicy.pick(ctx, vi = "Sẵn sàng nghỉ", en = "Break Ready")
+        else -> OpalLocalePolicy.pick(ctx, vi = "Sẵn sàng tập trung", en = "Focus Ready")
     }
 
     if (sizeClass == WidgetSizeClass.COMPACT) {
@@ -524,7 +528,8 @@ internal fun PomodoroRingTimerFace(
             ) {
                 WidgetGlassActionButton(
                     onClick = onToggleRun,
-                    label = if (isRunning) (if (isZh) "暂停" else "Pause") else (if (isZh) "开始" else "Start"),
+                    label = if (isRunning) OpalLocalePolicy.pick(ctx, vi = "Tạm dừng", en = "Pause")
+                    else OpalLocalePolicy.pick(ctx, vi = "Bắt đầu", en = "Start"),
                     accent = accent,
                     filled = true,
                     circular = false,
@@ -544,7 +549,7 @@ internal fun PomodoroRingTimerFace(
                         onClick = onReset,
                         circular = true,
                         size = 26.dp,
-                        contentDescription = if (isZh) "重置" else "Reset",
+                        contentDescription = OpalLocalePolicy.pick(ctx, vi = "Đặt lại", en = "Reset"),
                         icon = { tint -> WidgetGlyphIcon(WidgetGlyph.RESET, tint, 12.dp) },
                     )
                 }
@@ -575,8 +580,8 @@ internal fun PomodoroRingTimerFace(
                 horizontalAlignment = Alignment.Start,
             ) {
                 OpalText(
-                    text = if (isBreakPhase) (if (isZh) "短暂休整 · 5 分钟" else "Short Break · 5 min")
-                    else (if (isZh) "深度专注 · 25 分钟" else "Deep Focus · 25 min"),
+                    text = if (isBreakPhase) OpalLocalePolicy.pick(ctx, vi = "Nghỉ ngắn · 5 phút", en = "Short Break · 5 min")
+                    else OpalLocalePolicy.pick(ctx, vi = "Tập trung sâu · 25 phút", en = "Deep Focus · 25 min"),
                     color = colors.textPrimary,
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -584,7 +589,11 @@ internal fun PomodoroRingTimerFace(
                 )
                 Spacer(Modifier.height(4.dp))
                 OpalText(
-                    text = if (isZh) "已完成 ${(progress * 100).roundToInt()}%" else "${(progress * 100).roundToInt()}% complete",
+                    text = OpalLocalePolicy.pick(
+                        ctx,
+                        vi = "Đã xong ${(progress * 100).roundToInt()}%",
+                        en = "${(progress * 100).roundToInt()}% complete",
+                    ),
                     color = colors.textSecondary,
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -597,7 +606,8 @@ internal fun PomodoroRingTimerFace(
                 ) {
                     WidgetGlassActionButton(
                         onClick = onToggleRun,
-                        label = if (isRunning) (if (isZh) "暂停" else "Pause") else (if (isZh) "开始" else "Start"),
+                        label = if (isRunning) OpalLocalePolicy.pick(ctx, vi = "Tạm dừng", en = "Pause")
+                        else OpalLocalePolicy.pick(ctx, vi = "Bắt đầu", en = "Start"),
                         accent = accent,
                         filled = true,
                         circular = false,
@@ -609,15 +619,15 @@ internal fun PomodoroRingTimerFace(
                         onClick = onReset,
                         circular = true,
                         size = 32.dp,
-                        contentDescription = if (isZh) "重置" else "Reset",
+                        contentDescription = OpalLocalePolicy.pick(ctx, vi = "Đặt lại", en = "Reset"),
                         icon = { tint -> WidgetGlyphIcon(WidgetGlyph.RESET, tint, 13.dp) },
                     )
                 }
                 Spacer(Modifier.height(7.dp))
                 WidgetGlassActionButton(
                     onClick = onTogglePhase,
-                    label = if (isBreakPhase) (if (isZh) "切回 25m 专注" else "Switch to 25m Focus")
-                    else (if (isZh) "切换 5m 休息" else "Switch to 5m Break"),
+                    label = if (isBreakPhase) OpalLocalePolicy.pick(ctx, vi = "Chuyển 25p tập trung", en = "Switch to 25m Focus")
+                    else OpalLocalePolicy.pick(ctx, vi = "Chuyển 5p nghỉ", en = "Switch to 5m Break"),
                     circular = false,
                     size = 28.dp,
                     modifier = Modifier.fillMaxWidth(),

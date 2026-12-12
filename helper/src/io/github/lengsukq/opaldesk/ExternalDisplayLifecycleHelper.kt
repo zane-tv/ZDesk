@@ -176,7 +176,7 @@ internal fun buildAndPublishDirectSession(
     )
     val hz = if (negotiatedMoonlight && remote.fpsX100 > 0) (remote.fpsX100 / 100f).roundToInt()
         else (curMode?.refreshRate ?: 60f).roundToInt().coerceAtLeast(24)
-    val dispName = curDisplay?.name ?: io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Màn hình rời", zh = "外接屏", en = "External Display")
+    val dispName = curDisplay?.name ?: io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Màn hình rời", en = "External Display")
     val isRemoteCast = ExternalDisplayPolicy.isRemoteCastDisplay(
         displayId = currentDisplayId,
         displayName = dispName,

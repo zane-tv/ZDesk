@@ -2,6 +2,150 @@ import Foundation
 
 // MARK: - Downlink Session Payloads (Android -> Mac)
 
+/// Optional nested `"specs"` hardware telemetry payload inside downlink `0x10 DEVICE_STATE`.
+public struct DeviceHardwareSpecs: Decodable, Sendable, Equatable {
+    public var manufacturer: String
+    public var model: String
+    public var brand: String
+    public var soc: String
+    public var hardware: String
+    public var abi: String
+    public var cpuCores: Int
+    public var androidRelease: String
+    public var androidSdk: Int
+    public var ramTotalMb: Int64
+    public var ramAvailMb: Int64
+    public var storageTotalMb: Int64
+    public var storageAvailMb: Int64
+    public var screenWidth: Int
+    public var screenHeight: Int
+    public var screenRefreshHz: Int
+    public var batteryTempC: Double?
+    public var batteryCharging: Bool
+
+    public init(
+        manufacturer: String = "",
+        model: String = "",
+        brand: String = "",
+        soc: String = "",
+        hardware: String = "",
+        abi: String = "",
+        cpuCores: Int = 0,
+        androidRelease: String = "",
+        androidSdk: Int = 0,
+        ramTotalMb: Int64 = 0,
+        ramAvailMb: Int64 = 0,
+        storageTotalMb: Int64 = 0,
+        storageAvailMb: Int64 = 0,
+        screenWidth: Int = 0,
+        screenHeight: Int = 0,
+        screenRefreshHz: Int = 0,
+        batteryTempC: Double? = nil,
+        batteryCharging: Bool = false
+    ) {
+        self.manufacturer = manufacturer
+        self.model = model
+        self.brand = brand
+        self.soc = soc
+        self.hardware = hardware
+        self.abi = abi
+        self.cpuCores = max(0, cpuCores)
+        self.androidRelease = androidRelease
+        self.androidSdk = max(0, androidSdk)
+        self.ramTotalMb = max(0, ramTotalMb)
+        self.ramAvailMb = max(0, ramAvailMb)
+        self.storageTotalMb = max(0, storageTotalMb)
+        self.storageAvailMb = max(0, storageAvailMb)
+        self.screenWidth = max(0, screenWidth)
+        self.screenHeight = max(0, screenHeight)
+        self.screenRefreshHz = max(0, screenRefreshHz)
+        self.batteryTempC = batteryTempC
+        self.batteryCharging = batteryCharging
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case manufacturer, model, brand, soc, hardware, abi, cpuCores
+        case androidRelease, androidSdk
+        case ramTotalMb, ramAvailMb, storageTotalMb, storageAvailMb
+        case screenWidth, screenHeight, screenRefreshHz
+        case batteryTempC, batteryCharging
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            manufacturer: try c.decodeIfPresent(String.self, forKey: .manufacturer) ?? "",
+            model: try c.decodeIfPresent(String.self, forKey: .model) ?? "",
+            brand: try c.decodeIfPresent(String.self, forKey: .brand) ?? "",
+            soc: try c.decodeIfPresent(String.self, forKey: .soc) ?? "",
+            hardware: try c.decodeIfPresent(String.self, forKey: .hardware) ?? "",
+            abi: try c.decodeIfPresent(String.self, forKey: .abi) ?? "",
+            cpuCores: try c.decodeIfPresent(Int.self, forKey: .cpuCores) ?? 0,
+            androidRelease: try c.decodeIfPresent(String.self, forKey: .androidRelease) ?? "",
+            androidSdk: try c.decodeIfPresent(Int.self, forKey: .androidSdk) ?? 0,
+            ramTotalMb: try c.decodeIfPresent(Int64.self, forKey: .ramTotalMb) ?? 0,
+            ramAvailMb: try c.decodeIfPresent(Int64.self, forKey: .ramAvailMb) ?? 0,
+            storageTotalMb: try c.decodeIfPresent(Int64.self, forKey: .storageTotalMb) ?? 0,
+            storageAvailMb: try c.decodeIfPresent(Int64.self, forKey: .storageAvailMb) ?? 0,
+            screenWidth: try c.decodeIfPresent(Int.self, forKey: .screenWidth) ?? 0,
+            screenHeight: try c.decodeIfPresent(Int.self, forKey: .screenHeight) ?? 0,
+            screenRefreshHz: try c.decodeIfPresent(Int.self, forKey: .screenRefreshHz) ?? 0,
+            batteryTempC: try c.decodeIfPresent(Double.self, forKey: .batteryTempC),
+            batteryCharging: try c.decodeIfPresent(Bool.self, forKey: .batteryCharging) ?? false
+        )
+    }
+
+    public var hasAnySpecs: Bool {
+        !manufacturer.isEmpty || !model.isEmpty || !brand.isEmpty || !soc.isEmpty
+            || !hardware.isEmpty || !androidRelease.isEmpty || androidSdk > 0
+            || ramTotalMb > 0 || storageTotalMb > 0 || (screenWidth > 0 && screenHeight > 0)
+    }
+
+    public var ramUsedMb: Int64 {
+        guard ramTotalMb > 0 else { return 0 }
+        return min(ramTotalMb, max(0, ramTotalMb - ramAvailMb))
+    }
+
+    public var ramUsedFraction: Double {
+        guard ramTotalMb > 0 else { return 0 }
+        return min(max(Double(ramUsedMb) / Double(ramTotalMb), 0), 1)
+    }
+
+    public var storageUsedMb: Int64 {
+        guard storageTotalMb > 0 else { return 0 }
+        return min(storageTotalMb, max(0, storageTotalMb - storageAvailMb))
+    }
+
+    public var storageUsedFraction: Double {
+        guard storageTotalMb > 0 else { return 0 }
+        return min(max(Double(storageUsedMb) / Double(storageTotalMb), 0), 1)
+    }
+
+    public var validBatteryTempC: Double? {
+        guard let temp = batteryTempC, temp.isFinite, temp > -30.0, temp < 110.0, temp != -1.0 else {
+            return nil
+        }
+        return temp
+    }
+
+    public var displayModelName: String {
+        let cleanBrand = (brand.isEmpty ? manufacturer : brand).trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        if cleanBrand.isEmpty { return cleanModel }
+        if cleanModel.isEmpty { return cleanBrand }
+        if cleanModel.lowercased().hasPrefix(cleanBrand.lowercased()) {
+            return cleanModel
+        }
+        return "\(cleanBrand) \(cleanModel)"
+    }
+
+    public var displayProcessorName: String {
+        let cleanSoc = soc.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanSoc.isEmpty { return cleanSoc }
+        return hardware.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 /// Downlink `0x10 DEVICE_STATE` UTF-8 JSON payload.
 public struct DeviceStatePayload: Decodable, Sendable, Equatable {
     public var deviceName: String
@@ -27,6 +171,7 @@ public struct DeviceStatePayload: Decodable, Sendable, Equatable {
     public var fullscreenWindowTitle: String
     public var hostTopAppPackage: String
     public var hostTopAppLabel: String
+    public var specs: DeviceHardwareSpecs?
 
     public var layoutMode: OpalCastLayoutMode? {
         OpalCastLayoutMode(rawValue: activeLayoutMode)
@@ -55,7 +200,8 @@ public struct DeviceStatePayload: Decodable, Sendable, Equatable {
         tilingRatios: [Int] = [],
         fullscreenWindowTitle: String = "",
         hostTopAppPackage: String = "",
-        hostTopAppLabel: String = ""
+        hostTopAppLabel: String = "",
+        specs: DeviceHardwareSpecs? = nil
     ) {
         self.deviceName = deviceName
         self.sinkType = sinkType
@@ -80,6 +226,7 @@ public struct DeviceStatePayload: Decodable, Sendable, Equatable {
         self.fullscreenWindowTitle = fullscreenWindowTitle
         self.hostTopAppPackage = hostTopAppPackage
         self.hostTopAppLabel = hostTopAppLabel
+        self.specs = specs
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -87,7 +234,7 @@ public struct DeviceStatePayload: Decodable, Sendable, Equatable {
         case bitrateKbps, batteryPct, blackout, audioEnabled, injectStatus
         case adaptiveSingleEnabled, defaultSingleWidthDp, activeLayoutMode
         case topAppPackage, topAppLabel, tilingSlots, tilingRatios, fullscreenWindowTitle
-        case hostTopAppPackage, hostTopAppLabel
+        case hostTopAppPackage, hostTopAppLabel, specs
     }
 
     public init(from decoder: Decoder) throws {
@@ -117,7 +264,8 @@ public struct DeviceStatePayload: Decodable, Sendable, Equatable {
             tilingRatios: try c.decodeIfPresent([Int].self, forKey: .tilingRatios) ?? [],
             fullscreenWindowTitle: try c.decodeIfPresent(String.self, forKey: .fullscreenWindowTitle) ?? "",
             hostTopAppPackage: try c.decodeIfPresent(String.self, forKey: .hostTopAppPackage) ?? "",
-            hostTopAppLabel: try c.decodeIfPresent(String.self, forKey: .hostTopAppLabel) ?? ""
+            hostTopAppLabel: try c.decodeIfPresent(String.self, forKey: .hostTopAppLabel) ?? "",
+            specs: try c.decodeIfPresent(DeviceHardwareSpecs.self, forKey: .specs)
         )
     }
 

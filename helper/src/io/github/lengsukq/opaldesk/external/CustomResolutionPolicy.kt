@@ -20,7 +20,7 @@ data class CustomResolutionSpec(
         get() = "${width}x${height}@${fps}"
 
     val displayText: String
-        get() = if (fps > 0) "${width}×${height} · ${fps}Hz" else "${width}×${height} · 自动Hz"
+        get() = localizedDisplayText()
 
     fun localizedDisplayText(
         languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag(),
@@ -29,7 +29,6 @@ data class CustomResolutionSpec(
         val autoHz = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
             tag = languageTag,
             vi = "Hz tự động",
-            zh = "自动Hz",
             en = "Auto Hz",
         )
         return "${width}×${height} · $autoHz"
@@ -74,16 +73,16 @@ object CustomResolutionPolicy {
      */
     val BUILTIN_PRESETS: List<CustomResolutionSpec> = listOf(
         CustomResolutionSpec(1920, 1080, 60, "1080p 16:9"),
-        CustomResolutionSpec(1920, 1080, 120, "1080p 高刷"),
+        CustomResolutionSpec(1920, 1080, 120, "1080p High Hz"),
         CustomResolutionSpec(2560, 1440, 60, "2K 16:9"),
-        CustomResolutionSpec(2560, 1440, 120, "2K 高刷"),
+        CustomResolutionSpec(2560, 1440, 120, "2K High Hz"),
         CustomResolutionSpec(2560, 1600, 60, "2.5K 16:10"),
         CustomResolutionSpec(2880, 1800, 60, "Mac 16:10"),
-        CustomResolutionSpec(3440, 1440, 60, "21:9 带鱼屏"),
-        CustomResolutionSpec(2560, 1080, 60, "21:9 准带鱼"),
+        CustomResolutionSpec(3440, 1440, 60, "21:9 Ultrawide"),
+        CustomResolutionSpec(2560, 1080, 60, "21:9 Wide 1080p"),
         CustomResolutionSpec(3840, 2160, 60, "4K UHD"),
-        CustomResolutionSpec(1280, 720, 60, "720p 流畅"),
-        CustomResolutionSpec(1080, 1920, 60, "竖屏 9:16"),
+        CustomResolutionSpec(1280, 720, 60, "720p Smooth"),
+        CustomResolutionSpec(1080, 1920, 60, "Portrait 9:16"),
     )
 
     fun localizedPresetLabel(
@@ -91,15 +90,14 @@ object CustomResolutionPolicy {
         languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag(),
     ): String {
         val raw = spec.label.ifBlank { return spec.shortResolutionText }
-        if (languageTag == io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_ZH_CN) return raw
-        val isVi = languageTag == io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_VI
+        val isVi = languageTag.startsWith("vi", ignoreCase = true)
         return when (raw) {
-            "1080p 高刷" -> if (isVi) "1080p Tần số cao" else "1080p High Hz"
-            "2K 高刷" -> if (isVi) "2K Tần số cao" else "2K High Hz"
-            "21:9 带鱼屏" -> if (isVi) "21:9 Siêu rộng" else "21:9 Ultrawide"
-            "21:9 准带鱼" -> if (isVi) "21:9 Rộng 1080p" else "21:9 Wide 1080p"
-            "720p 流畅" -> if (isVi) "720p Mượt" else "720p Smooth"
-            "竖屏 9:16" -> if (isVi) "Màn dọc 9:16" else "Portrait 9:16"
+            "1080p High Hz" -> if (isVi) "1080p Tần số cao" else "1080p High Hz"
+            "2K High Hz" -> if (isVi) "2K Tần số cao" else "2K High Hz"
+            "21:9 Ultrawide" -> if (isVi) "21:9 Siêu rộng" else "21:9 Ultrawide"
+            "21:9 Wide 1080p" -> if (isVi) "21:9 Rộng 1080p" else "21:9 Wide 1080p"
+            "720p Smooth" -> if (isVi) "720p Mượt" else "720p Smooth"
+            "Portrait 9:16" -> if (isVi) "Màn dọc 9:16" else "Portrait 9:16"
             else -> raw
         }
     }
@@ -132,25 +130,49 @@ object CustomResolutionPolicy {
         val hStr = heightRaw.trim()
         val fStr = fpsRaw.trim()
         if (wStr.isEmpty() || hStr.isEmpty()) {
-            return CustomResolutionParseResult(null, error = "请输入宽度和高度（像素）")
+            return CustomResolutionParseResult(
+                null,
+                error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Vui lòng nhập chiều rộng và chiều cao (pixel)",
+                    en = "Please enter width and height (pixels)",
+                ),
+            )
         }
         val rawW = wStr.toIntOrNull()
-            ?: return CustomResolutionParseResult(null, error = "宽度必须为整数，例如 2560")
+            ?: return CustomResolutionParseResult(
+                null,
+                error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Chiều rộng phải là số nguyên, ví dụ 2560",
+                    en = "Width must be an integer, e.g. 2560",
+                ),
+            )
         val rawH = hStr.toIntOrNull()
-            ?: return CustomResolutionParseResult(null, error = "高度必须为整数，例如 1440")
+            ?: return CustomResolutionParseResult(
+                null,
+                error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Chiều cao phải là số nguyên, ví dụ 1440",
+                    en = "Height must be an integer, e.g. 1440",
+                ),
+            )
 
         val longEdge = max(rawW, rawH)
         val shortEdge = min(rawW, rawH)
         if (longEdge < MIN_LONG_EDGE || shortEdge < MIN_SHORT_EDGE) {
             return CustomResolutionParseResult(
                 null,
-                error = "分辨率过小（长边需 ≥ $MIN_LONG_EDGE，短边需 ≥ $MIN_SHORT_EDGE）",
+                error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Độ phân giải quá nhỏ (cạnh dài ≥ $MIN_LONG_EDGE, cạnh ngắn ≥ $MIN_SHORT_EDGE)",
+                    en = "Resolution too small (long edge ≥ $MIN_LONG_EDGE, short edge ≥ $MIN_SHORT_EDGE)",
+                ),
             )
         }
         if (longEdge > MAX_LONG_EDGE || shortEdge > MAX_SHORT_EDGE) {
             return CustomResolutionParseResult(
                 null,
-                error = "分辨率超出上限（最大支持 ${MAX_LONG_EDGE}×${MAX_SHORT_EDGE}）",
+                error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Độ phân giải vượt giới hạn (tối đa ${MAX_LONG_EDGE}×${MAX_SHORT_EDGE})",
+                    en = "Resolution exceeds limit (max ${MAX_LONG_EDGE}×${MAX_SHORT_EDGE})",
+                ),
             )
         }
 
@@ -158,18 +180,39 @@ object CustomResolutionPolicy {
             0
         } else {
             val parsedFps = fStr.toIntOrNull()
-                ?: return CustomResolutionParseResult(null, error = "刷新率请留空（自动）或输入 $MIN_FPS~$MAX_FPS 的整数")
+                ?: return CustomResolutionParseResult(
+                    null,
+                    error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        vi = "Để trống tần số quét (tự động) hoặc nhập số nguyên $MIN_FPS~$MAX_FPS",
+                        en = "Leave refresh rate blank (auto) or enter an integer $MIN_FPS–$MAX_FPS",
+                    ),
+                )
             if (parsedFps !in MIN_FPS..MAX_FPS) {
-                return CustomResolutionParseResult(null, error = "刷新率需在 $MIN_FPS~$MAX_FPS Hz 之间（留空为自动）")
+                return CustomResolutionParseResult(
+                    null,
+                    error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        vi = "Tần số quét phải trong khoảng $MIN_FPS~$MAX_FPS Hz (để trống để tự động)",
+                        en = "Refresh rate must be between $MIN_FPS and $MAX_FPS Hz (blank for auto)",
+                    ),
+                )
             }
             parsedFps
         }
 
         val spec = sanitize(rawW, rawH, rawFps, labelRaw)
-            ?: return CustomResolutionParseResult(null, error = "分辨率参数无效")
+            ?: return CustomResolutionParseResult(
+                null,
+                error = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Thông số độ phân giải không hợp lệ",
+                    en = "Invalid resolution parameters",
+                ),
+            )
 
         val note = if (spec.width != rawW || spec.height != rawH) {
-            "已自动偶数对齐为 ${spec.width}×${spec.height}"
+            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                vi = "Đã tự căn chẵn thành ${spec.width}×${spec.height}",
+                en = "Auto-aligned to even dimensions: ${spec.width}×${spec.height}",
+            )
         } else {
             ""
         }
@@ -181,6 +224,7 @@ object CustomResolutionPolicy {
     fun formatAspectRatioLabel(width: Int, height: Int): String {
         if (width <= 0 || height <= 0) return ""
         val ratio = width.toFloat() / height.toFloat()
+        val portraitTag = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(vi = "Dọc", en = "Portrait")
         val known = listOf(
             (16f / 9f) to "16:9",
             (16f / 10f) to "16:10",
@@ -189,10 +233,10 @@ object CustomResolutionPolicy {
             (32f / 9f) to "32:9",
             (4f / 3f) to "4:3",
             (3f / 2f) to "3:2",
-            (9f / 16f) to "9:16 竖屏",
-            (10f / 16f) to "10:16 竖屏",
-            (9f / 21f) to "9:21 竖屏",
-            (18f / 43f) to "9:21 竖屏",
+            (9f / 16f) to "9:16 $portraitTag",
+            (10f / 16f) to "10:16 $portraitTag",
+            (9f / 21f) to "9:21 $portraitTag",
+            (18f / 43f) to "9:21 $portraitTag",
             (1f) to "1:1",
         )
         for ((target, tag) in known) {

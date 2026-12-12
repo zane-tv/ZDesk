@@ -137,7 +137,7 @@ internal fun buildWorkspaceSpotlightItems(
                 title = titleWithProfile,
                 subtitle = "$stateTag · ${win.contentWidth}×${win.contentHeight} · ${win.pkg}",
                 badge = if (profileBadge.isNotEmpty()) profileBadge else stateTag,
-                keywords = listOf(win.pkg, "窗口", "切换") +
+                keywords = listOf(win.pkg, "window", "switch", "cửa sổ", "chuyển") +
                     AppProfileKey.searchKeywords(win.profileType, win.userId),
                 usageBoost = if (win.focused) 40 else 20,
                 payload = win.appKey,

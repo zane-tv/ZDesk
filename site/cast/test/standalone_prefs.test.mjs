@@ -8,6 +8,7 @@ import {
   resolvePopoutLaunchGeometry,
   formatPopoutPrefBadges,
 } from '../js/standalone_prefs.js';
+import { setLanguagePref } from '../js/i18n.js';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -80,14 +81,26 @@ test('resolvePopoutLaunchGeometry respects preset, custom DPI, custom window siz
   assert.equal(customGeo.streamHeight % 2, 0);
 });
 
-test('formatPopoutPrefBadges reflects active overrides concisely', () => {
+test('formatPopoutPrefBadges reflects active overrides concisely in en and vi', () => {
+  setLanguagePref('en', { persist: false });
   assert.deepEqual(formatPopoutPrefBadges({}), []);
   assert.deepEqual(
     formatPopoutPrefBadges({ preferredPreset: 'fold', customDpi: 360, pinnedOnTop: true }),
-    ['折叠', '360 DPI', '置顶']
+    ['Fold', '360 DPI', 'Pinned']
   );
   assert.deepEqual(
     formatPopoutPrefBadges({ preferredPreset: 'tablet', compatibilityResolution: true }),
-    ['兼容模式']
+    ['Compat Mode']
   );
+
+  setLanguagePref('vi', { persist: false });
+  assert.deepEqual(
+    formatPopoutPrefBadges({ preferredPreset: 'fold', customDpi: 360, pinnedOnTop: true }),
+    ['Màn gập', '360 DPI', 'Đã ghim']
+  );
+  assert.deepEqual(
+    formatPopoutPrefBadges({ preferredPreset: 'tablet', compatibilityResolution: true }),
+    ['Chế độ tương thích']
+  );
+  setLanguagePref('en', { persist: false });
 });

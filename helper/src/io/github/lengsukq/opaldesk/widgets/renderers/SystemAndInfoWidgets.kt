@@ -37,10 +37,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalGlyphIcon
@@ -61,6 +63,8 @@ fun WorkstationStatusWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val connAccent = if (status.isConnected) colors.accentEmerald else colors.accentAmber
     val batteryColor = when {
@@ -72,13 +76,9 @@ fun WorkstationStatusWidgetContent(
     val pulseAlpha = if (status.isConnected) 0.96f else 0.68f
 
     val connLabel = status.connectionLabel.ifBlank {
-        if (status.isConnected) {
-            if (isZh) "已连接" else "Connected"
-        } else {
-            if (isZh) "未连接" else "Offline"
-        }
+        if (status.isConnected) tr("Đã kết nối", "Connected") else tr("Ngoại tuyến", "Offline")
     }
-    val windowLabel = if (isZh) "${status.activeWindowCount} 窗口" else "${status.activeWindowCount} Win"
+    val windowLabel = tr("${status.activeWindowCount} cửa sổ", "${status.activeWindowCount} Win")
     val batteryLabel = if (status.batteryPercent in 0..100) "${status.batteryPercent}%" else "—"
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -150,7 +150,7 @@ fun WorkstationStatusWidgetContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WorkstationQuickTile(
-                        label = if (isZh) "息屏" else "Screen",
+                        label = tr("Màn hình", "Screen"),
                         sublabel = null,
                         active = status.isPhoneScreenOff,
                         accent = colors.accentCyan,
@@ -160,7 +160,7 @@ fun WorkstationStatusWidgetContent(
                         icon = { tint -> OpalGlyphIcon(ChromeGlyph.SCREEN_OFF, tint = tint, size = 16.dp) },
                     )
                     WorkstationQuickTile(
-                        label = if (isZh) "触控板" else "Pad",
+                        label = tr("Chuột", "Pad"),
                         sublabel = null,
                         active = false,
                         accent = colors.accentBlue,
@@ -170,7 +170,7 @@ fun WorkstationStatusWidgetContent(
                         icon = { tint -> WidgetGlyphIcon(WidgetGlyph.TRACKPAD, tint = tint, size = 16.dp) },
                     )
                     WorkstationQuickTile(
-                        label = if (isZh) "静音" else "Mute",
+                        label = tr("Tắt tiếng", "Mute"),
                         sublabel = null,
                         active = status.isMuted,
                         accent = colors.accentAmber,
@@ -186,7 +186,7 @@ fun WorkstationStatusWidgetContent(
                         },
                     )
                     WorkstationQuickTile(
-                        label = if (isZh) "控制" else "Center",
+                        label = tr("Điều khiển", "Center"),
                         sublabel = null,
                         active = false,
                         accent = colors.accentBlue,
@@ -211,13 +211,10 @@ fun WorkstationStatusWidgetContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         WorkstationQuickTile(
-                            label = if (isZh) "手机息屏" else "Screen Off",
+                            label = tr("Tắt màn hình", "Screen Off"),
                             sublabel = if (showSublabel) {
-                                if (status.isPhoneScreenOff) {
-                                    if (isZh) "已息屏省电" else "Display off"
-                                } else {
-                                    if (isZh) "屏幕常亮" else "Display on"
-                                }
+                                if (status.isPhoneScreenOff) tr("Đã tắt màn hình", "Display off")
+                                else tr("Màn hình đang bật", "Display on")
                             } else {
                                 null
                             },
@@ -229,12 +226,8 @@ fun WorkstationStatusWidgetContent(
                             icon = { tint -> OpalGlyphIcon(ChromeGlyph.SCREEN_OFF, tint = tint, size = 17.dp) },
                         )
                         WorkstationQuickTile(
-                            label = if (isZh) "触控板" else "Trackpad",
-                            sublabel = if (showSublabel) {
-                                if (isZh) "手势与光标" else "Touch gestures"
-                            } else {
-                                null
-                            },
+                            label = tr("Bàn di chuột", "Trackpad"),
+                            sublabel = if (showSublabel) tr("Cử chỉ & con trỏ", "Touch gestures") else null,
                             active = false,
                             accent = colors.accentBlue,
                             compact = false,
@@ -250,13 +243,9 @@ fun WorkstationStatusWidgetContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         WorkstationQuickTile(
-                            label = if (isZh) "媒体静音" else "Mute Audio",
+                            label = tr("Tắt âm thanh", "Mute Audio"),
                             sublabel = if (showSublabel) {
-                                if (status.isMuted) {
-                                    if (isZh) "已静音" else "Muted"
-                                } else {
-                                    if (isZh) "声音开启" else "Sound on"
-                                }
+                                if (status.isMuted) tr("Đã tắt tiếng", "Muted") else tr("Âm thanh bật", "Sound on")
                             } else {
                                 null
                             },
@@ -274,12 +263,8 @@ fun WorkstationStatusWidgetContent(
                             },
                         )
                         WorkstationQuickTile(
-                            label = if (isZh) "控制中心" else "Control Center",
-                            sublabel = if (showSublabel) {
-                                if (isZh) "亮度与快捷项" else "Quick toggles"
-                            } else {
-                                null
-                            },
+                            label = tr("Trung tâm điều khiển", "Control Center"),
+                            sublabel = if (showSublabel) tr("Công tắc nhanh", "Quick toggles") else null,
                             active = false,
                             accent = colors.accentBlue,
                             compact = false,
@@ -418,6 +403,8 @@ fun NotificationOtpWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val hideOtp = instance.options().optBoolean("hideOtp",false)
     val sorted = remember(notifications, hideOtp) {
@@ -453,8 +440,8 @@ fun NotificationOtpWidgetContent(
         )
         if (sorted.isEmpty()) {
             WidgetEmptyState(
-                title = if (isZh) "暂无新通知" else "All Caught Up",
-                subtitle = if (isZh) "收到验证码或消息时会自动显示" else "Incoming notifications and OTP codes appear here",
+                title = tr("Không có thông báo mới", "All Caught Up"),
+                subtitle = tr("Thông báo và mã OTP mới sẽ hiển thị tại đây", "Incoming notifications and OTP codes appear here"),
                 accent = colors.accentBlue,
                 icon = { tint -> WidgetGlyphIcon(WidgetGlyph.BELL, tint, 17.dp) },
             )
@@ -487,7 +474,7 @@ fun NotificationOtpWidgetContent(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     OpalText(
-                                        text = if (isZh) "验证码速贴" else "Quick OTP",
+                                        text = tr("Mã OTP nhanh", "Quick OTP"),
                                         color = colors.accentEmerald,
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
@@ -517,11 +504,7 @@ fun NotificationOtpWidgetContent(
                                     callbacks.onCopyText(code)
                                     copiedCode = code
                                 },
-                                label = if (isCopied) {
-                                    if (isZh) "已复制" else "Copied"
-                                } else {
-                                    if (isZh) "复制" else "Copy"
-                                },
+                                label = if (isCopied) tr("Đã chép", "Copied") else tr("Sao chép", "Copy"),
                                 accent = colors.accentEmerald,
                                 filled = true,
                                 circular = false,
@@ -543,12 +526,12 @@ fun NotificationOtpWidgetContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         WidgetGlassBadge(
-                            text = if (isZh) "通知中心" else "Notifications",
+                            text = tr("Thông báo", "Notifications"),
                             accent = colors.accentBlue,
                             leadingIcon = { tint -> WidgetGlyphIcon(WidgetGlyph.BELL, tint, 11.dp) },
                         )
                         OpalText(
-                            text = if (isZh) "${sorted.size} 条" else "${sorted.size}",
+                            text = "${sorted.size}",
                             color = colors.textMuted,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
@@ -589,8 +572,9 @@ private fun NotificationRowCard(
     compact: Boolean,
     isZh: Boolean,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
-    val timeAgo = remember(item.timestampMs, isZh) { formatRelativeTime(item.timestampMs, isZh) }
+    val timeAgo = remember(item.timestampMs, ctx) { formatRelativeTime(item.timestampMs, isZh) }
     WidgetInnerPanel(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 13.dp,
@@ -602,7 +586,7 @@ private fun NotificationRowCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             OpalText(
-                text = item.appName.ifBlank { if (isZh) "系统通知" else "System" },
+                text = item.appName.ifBlank { OpalLocalePolicy.pick(ctx, vi = "Hệ thống", en = "System") },
                 color = colors.accentBlue,
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -642,21 +626,22 @@ private fun formatOtpDisplay(code: String): String =
     if (code.length == 6) "${code.substring(0, 3)} ${code.substring(3)}" else code
 
 private fun formatRelativeTime(timestampMs: Long, isZh: Boolean): String {
-    if (timestampMs <= 0L) return if (isZh) "刚刚" else "now"
+    val isVi = OpalLocalePolicy.isVietnamese()
+    if (timestampMs <= 0L) return if (isVi) "vừa xong" else "now"
     val diffSec = ((System.currentTimeMillis() - timestampMs) / 1000L).coerceAtLeast(0L)
     return when {
-        diffSec < 60L -> if (isZh) "刚刚" else "now"
+        diffSec < 60L -> if (isVi) "vừa xong" else "now"
         diffSec < 3600L -> {
             val m = diffSec / 60L
-            if (isZh) "${m}分钟前" else "${m}m"
+            if (isVi) "${m} phút trước" else "${m}m"
         }
         diffSec < 86400L -> {
             val h = diffSec / 3600L
-            if (isZh) "${h}小时前" else "${h}h"
+            if (isVi) "${h} giờ trước" else "${h}h"
         }
         else -> {
             val d = diffSec / 86400L
-            if (isZh) "${d}天前" else "${d}d"
+            if (isVi) "${d} ngày trước" else "${d}d"
         }
     }
 }

@@ -248,7 +248,7 @@ test('OpalInputController suppresses passive soft-keyboard popups on tablets unt
     assert.equal(currentAttrMode, 'none');
     assert.equal(ctrl.softKeyboardOpen, false);
 
-    // Manual toolbar "键盘" button toggles open and closed cleanly
+    // Manual toolbar "Keyboard" button toggles open and closed cleanly
     assert.equal(ctrl.toggleSoftKeyboard(), true);
     assert.equal(currentAttrMode, 'text');
     assert.equal(focusCalls, 2);
@@ -550,7 +550,7 @@ function createInputTestHarness({ isInputBlocked = () => false } = {}) {
   };
 }
 
-test('CJK composition removes consumed KEY_UP while composing and never swallows subsequent English KEY_UP', () => {
+test('IME composition removes consumed KEY_UP while composing and never swallows subsequent English KEY_UP', () => {
   const h = createInputTestHarness();
   try {
     h.fireIme('compositionstart');
@@ -560,12 +560,12 @@ test('CJK composition removes consumed KEY_UP while composing and never swallows
 
     // Even if a Windows IME drops keyup during composition, compositionend clears stale codes
     h.fireWin('keydown', { code: 'KeyI', key: 'Process', keyCode: 229, isComposing: true });
-    h.fireIme('compositionend', { data: '你' });
+    h.fireIme('compositionend', { data: 'việt' });
     assert.equal(h.ctrl.imeConsumedCodes.size, 0);
-    assert.deepEqual(h.texts, [{ text: '你', commit: true }]);
+    assert.deepEqual(h.texts, [{ text: 'việt', commit: true }]);
 
     // Trailing duplicate input event right after compositionend must NOT double-commit
-    h.imeStub.value = '你';
+    h.imeStub.value = 'việt';
     h.advanceTime(10);
     h.fireIme('input', { inputType: 'insertFromComposition' });
     assert.equal(h.texts.length, 1);

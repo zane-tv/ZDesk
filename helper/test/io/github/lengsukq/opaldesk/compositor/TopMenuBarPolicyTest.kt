@@ -17,11 +17,11 @@ import org.junit.Test
 class TopMenuBarPolicyTest {
 
     @Test
-    fun effectiveTopBarDpTogglesCleanlyBetweenZeroAnd28Dp() {
+    fun effectiveTopBarDpTogglesCleanlyBetweenZeroAnd22Dp() {
         assertEquals(0f, CompositorGeometry.effectiveTopBarDp(false), 0.0001f)
         assertEquals(CompositorGeometry.TOP_BAR_ENABLED_DP, CompositorGeometry.effectiveTopBarDp(true), 0.0001f)
         assertEquals(0f, TopMenuBarPolicy.resolveEffectiveTopBarDp(false), 0.0001f)
-        assertEquals(28f, TopMenuBarPolicy.resolveEffectiveTopBarDp(true), 0.0001f)
+        assertEquals(22f, TopMenuBarPolicy.resolveEffectiveTopBarDp(true), 0.0001f)
     }
 
     @Test
@@ -88,19 +88,19 @@ class TopMenuBarPolicyTest {
     }
 
     @Test
-    fun dexSettingsAndSpotlightExposeTopBarEntriesInChineseAndEnglish() {
-        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("顶栏"))
-        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("顶部栏"))
+    fun dexSettingsAndSpotlightExposeTopBarEntriesInVietnameseAndEnglish() {
+        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("thanh trên"))
+        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("thanh menu trên"))
         assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("topbar"))
         assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("menubar"))
 
         val itemsOff = DexCommandCatalog.buildItems(DexSpotlightState(topBarVisible = false))
         val itemsOn = DexCommandCatalog.buildItems(DexSpotlightState(topBarVisible = true))
-        assertEquals("已关闭", itemsOff.first { it.id == DexCommandIds.TOGGLE_TOP_BAR }.badge)
-        assertEquals("显示中", itemsOn.first { it.id == DexCommandIds.TOGGLE_TOP_BAR }.badge)
+        assertEquals("Off", itemsOff.first { it.id == DexCommandIds.TOGGLE_TOP_BAR }.badge)
+        assertEquals("Shown", itemsOn.first { it.id == DexCommandIds.TOGGLE_TOP_BAR }.badge)
 
-        val zhMatches = OpalSpotlightEngine.search(itemsOff, "顶栏")
-        assertTrue(zhMatches.any { it.item.id == DexCommandIds.TOGGLE_TOP_BAR })
+        val viMatches = OpalSpotlightEngine.search(itemsOff, "thanh trên")
+        assertTrue(viMatches.any { it.item.id == DexCommandIds.TOGGLE_TOP_BAR })
         val enMatches = OpalSpotlightEngine.search(itemsOff, "topbar")
         assertTrue(enMatches.any { it.item.id == DexCommandIds.TOGGLE_TOP_BAR })
     }

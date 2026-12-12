@@ -199,7 +199,7 @@ final class RemoteAuthHandshakeHandler {
 
             int postAuthSoTimeoutMs = resolvePostAuthWifiSoTimeoutMs(hello);
             String clientId = TrustStoreManager.sanitizeClientId(hello.clientId);
-            String clientName = TrustStoreManager.sanitizeClientName(hello.clientName, "OpalDesk 设备");
+            String clientName = TrustStoreManager.sanitizeClientName(hello.clientName, "ZDesk Device");
             if (verify.isAuthenticated()) {
                 boolean permanent = verify.isPermanent();
                 completeHandshakeAndRun(
@@ -237,7 +237,7 @@ final class RemoteAuthHandshakeHandler {
                 String permanentToken = trustStore.grantPermanentTrust(clientId, clientName, rateKey);
                 completeHandshakeAndRun(
                         networkSinkType, false, true, clientId, clientName,
-                        permanentToken, "已永久允许此设备连接", true,
+                        permanentToken, "Device permanently allowed", true,
                         hello, sock, () -> sock.setSoTimeout(postAuthSoTimeoutMs), frameTransport);
             } else if (decision == PairingApprovalCoordinator.DECISION_APPROVE_ONCE) {
                 trustStore.clearFailures(rateKey);
@@ -245,16 +245,16 @@ final class RemoteAuthHandshakeHandler {
                         ? trustStore.issueSingleUseHandoverToken(clientId, rateKey) : "";
                 completeHandshakeAndRun(
                         networkSinkType, false, false, clientId, clientName,
-                        handoverToken, "已临时允许本次连接", false,
+                        handoverToken, "Allowed for this session", false,
                         hello, sock, () -> sock.setSoTimeout(postAuthSoTimeoutMs), frameTransport);
             } else if (decision == PairingApprovalCoordinator.DECISION_REJECT) {
                 trustStore.recordRejection(rateKey);
-                sendAuthFailureAndClose(frameTransport, sock, "对方已拒绝此次投屏请求");
+                sendAuthFailureAndClose(frameTransport, sock, "Host rejected the cast request");
             } else if (decision == PairingApprovalCoordinator.DECISION_TIMED_OUT) {
                 if (publicIpv6 && reversePairing) trustStore.recordRejection(rateKey);
-                sendAuthFailureAndClose(frameTransport, sock, "等待对方确认超时，请重试");
+                sendAuthFailureAndClose(frameTransport, sock, "Timed out waiting for host confirmation; please retry");
             } else {
-                sendAuthFailureAndClose(frameTransport, sock, "对方正忙或已关闭无线接收服务");
+                sendAuthFailureAndClose(frameTransport, sock, "Host is busy or wireless receiver is disabled");
             }
         } catch (Throwable t) {
             System.err.println("OPALDESK_WIFI_CLIENT_ERR: " + t.getMessage());

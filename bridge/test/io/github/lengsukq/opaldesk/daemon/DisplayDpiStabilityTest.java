@@ -9,17 +9,17 @@ import static org.junit.Assert.assertTrue;
 public class DisplayDpiStabilityTest {
     @Test
     public void tabletWorkspaceHasStableDensityWithRoomForChromeAndModerateScale() {
-        // Reproduce 3040x1904 @ 440dpi; maximized content 2876x1706.
+        // Reproduce 3040x1904 @ 440dpi; maximized content 2876x1744 with 22dp (61px) header.
         IntRect max = new IntRect(0, 0, 2876, 1805);
         int base = DisplayGeometryUtil.resolveResponsiveWorkspaceDpi(3040, 1904, 440, max);
-        assertEquals(341, base);
+        assertEquals(348, base);
         int[] window = DisplayGeometryUtil.resolveWindowBufferSpec(max, 440, false,
                 125, 440, 0,
                 DisplayGeometryUtil.WINDOW_SUPERSAMPLE_NATIVE_1X, base);
         int[] full = DisplayGeometryUtil.resolveWindowBufferSpec(new IntRect(0, 0, 3040, 1904),
                 440, true, 125, 440, 0,
                 DisplayGeometryUtil.WINDOW_SUPERSAMPLE_NATIVE_1X, base);
-        assertEquals(426, window[2]);
+        assertEquals(435, window[2]);
         assertEquals(window[2], full[2]);
         assertTrue(Math.min(window[0], window[1]) * 160L >= 640L * window[2]);
         assertEquals(440, DisplayGeometryUtil.resolveResponsiveWorkspaceDpi(2400, 1080, 440, max));

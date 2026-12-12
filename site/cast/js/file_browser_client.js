@@ -1,8 +1,10 @@
 /**
- * OpalDesk Remote File Browser, 3-Tab Storage Analyzer & Wireless APK Installer Client.
+ * ZDesk Remote File Browser, 3-Tab Storage Analyzer & Wireless APK Installer Client.
  * Pure OPD1 v1.2/v1.3 RPC & streaming transfer state machine (`0x33/0x1B/0x1C/0x34/0x1D/0x28/0x13`).
  * Zero DOM or Tauri dependencies — works identically on Windows Tauri Desktop & Web Cast.
  */
+
+import { t } from './i18n.js';
 
 import {
   TYPE_FILE_OP_REQUEST,
@@ -61,24 +63,24 @@ export function shouldDirectOpenEntry(entry, maxSizeMb = DEFAULT_DIRECT_OPEN_MAX
   return sizeBytes <= limitMb * 1024 * 1024;
 }
 export const QUICK_NAV_SHORTCUTS = Object.freeze([
-  { label: '内部存储', path: '/sdcard', icon: 'home' },
-  { label: '下载', path: '/sdcard/Download', icon: 'download' },
-  { label: '相册 DCIM', path: '/sdcard/DCIM', icon: 'photo' },
-  { label: '图片 Pictures', path: '/sdcard/Pictures', icon: 'image' },
-  { label: '文档 Documents', path: '/sdcard/Documents', icon: 'doc' },
-  { label: '微信文件', path: '/sdcard/Android/data/com.tencent.mm/MicroMsg/Download', icon: 'chat' },
+  { label: 'Internal', path: '/sdcard', icon: 'home' },
+  { label: 'Downloads', path: '/sdcard/Download', icon: 'download' },
+  { label: 'DCIM', path: '/sdcard/DCIM', icon: 'photo' },
+  { label: 'Pictures', path: '/sdcard/Pictures', icon: 'image' },
+  { label: 'Documents', path: '/sdcard/Documents', icon: 'doc' },
+  { label: 'WeChat Files', path: '/sdcard/Android/data/com.tencent.mm/MicroMsg/Download', icon: 'chat' },
 ]);
 
 export const STORAGE_CATEGORY_META = Object.freeze({
-  photos: { label: '图片与相册', color: '#0071e3' },
-  images: { label: '图片与相册', color: '#0071e3' },
-  videos: { label: '视频录像', color: '#8b5cf6' },
-  audio: { label: '音频音乐', color: '#ec4899' },
-  documents: { label: '文档资料', color: '#17964b' },
-  apks: { label: '安装包 APK', color: '#f59e0b' },
-  archives: { label: '压缩归档', color: '#06b6d4' },
-  downloads: { label: '下载目录', color: '#6366f1' },
-  other: { label: '其他文件', color: '#64748b' },
+  photos: { label: 'Photos & Images', color: '#0071e3' },
+  images: { label: 'Photos & Images', color: '#0071e3' },
+  videos: { label: 'Videos', color: '#8b5cf6' },
+  audio: { label: 'Audio & Music', color: '#ec4899' },
+  documents: { label: 'Documents', color: '#17964b' },
+  apks: { label: 'APK Packages', color: '#f59e0b' },
+  archives: { label: 'Archives', color: '#06b6d4' },
+  downloads: { label: 'Downloads', color: '#6366f1' },
+  other: { label: 'Other Files', color: '#64748b' },
 });
 
 const UPLOAD_CHUNK_BYTES = 240 * 1024;
@@ -129,11 +131,11 @@ export function buildPathBreadcrumbs(rawPath) {
   for (const part of parts) {
     acc += '/' + part;
     crumbs.push({
-      label: acc === '/sdcard' ? '手机存储' : part,
+      label: acc === '/sdcard' ? t('fm.crumbPhoneStorage') : part,
       path: acc,
     });
   }
-  return crumbs.length > 0 ? crumbs : [{ label: '手机存储', path: DEFAULT_REMOTE_ROOT }];
+  return crumbs.length > 0 ? crumbs : [{ label: t('fm.crumbPhoneStorage'), path: DEFAULT_REMOTE_ROOT }];
 }
 
 export function formatBytes(bytes) {
@@ -196,7 +198,7 @@ export function sortRemoteEntries(entries, sortBy = 'name', sortDir = 'asc') {
 
 export function getStorageCategoryMeta(name) {
   const key = String(name || 'other').trim().toLowerCase();
-  return STORAGE_CATEGORY_META[key] || { label: name || '其他', color: '#64748b' };
+  return STORAGE_CATEGORY_META[key] || { label: name || t('fm.catOther'), color: '#64748b' };
 }
 
 /**
@@ -223,7 +225,7 @@ export class OpalFileBrowserClient {
 
   _requireSender() {
     if (typeof this.sendFrame !== 'function') {
-      throw new Error('未连接到手机端会话');
+      throw new Error(t('fm.errNotConnected'));
     }
   }
 
@@ -234,33 +236,33 @@ export class OpalFileBrowserClient {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pendingRpc.delete(requestId);
-        reject(new Error(`文件操作超时 (${payloadObj.op})`));
+        reject(new Error(t('fm.errTimeout', { op: payloadObj.op })));
       }, timeoutMs);
       this.pendingRpc.set(requestId, { resolve, reject, timer, op: payloadObj.op, transferId: payloadObj.transferId });
       const sent = this.sendFrame(TYPE_FILE_OP_REQUEST, 0, payload);
       if (sent === false) {
         clearTimeout(timer);
         this.pendingRpc.delete(requestId);
-        reject(new Error('当前连接不可用，无法发送文件请求'));
+        reject(new Error(t('fm.errSendUnavailable')));
       }
     });
   }
 
   async list(path = DEFAULT_REMOTE_ROOT) {
     const resp = await this._sendFileOp({ op: 'list', path: normalizeRemotePath(path) });
-    if (!resp.ok) throw new Error(resp.error || '读取目录失败');
+    if (!resp.ok) throw new Error(resp.error || t('fm.readDirFail'));
     return resp;
   }
 
   async stat(path) {
     const resp = await this._sendFileOp({ op: 'stat', path: normalizeRemotePath(path) });
-    if (!resp.ok) throw new Error(resp.error || '读取文件信息失败');
+    if (!resp.ok) throw new Error(resp.error || t('fm.errStatFail'));
     return resp;
   }
 
   async mkdir(path) {
     const resp = await this._sendFileOp({ op: 'mkdir', path: normalizeRemotePath(path) });
-    if (!resp.ok) throw new Error(resp.error || '新建文件夹失败');
+    if (!resp.ok) throw new Error(resp.error || t('fm.mkdirFail'));
     return resp;
   }
 
@@ -270,13 +272,13 @@ export class OpalFileBrowserClient {
       path: normalizeRemotePath(path),
       newPath: normalizeRemotePath(newPath),
     });
-    if (!resp.ok) throw new Error(resp.error || '重命名失败');
+    if (!resp.ok) throw new Error(resp.error || t('fm.renameFail'));
     return resp;
   }
 
   async deletePath(path) {
     const resp = await this._sendFileOp({ op: 'delete', path: normalizeRemotePath(path) });
-    if (!resp.ok) throw new Error(resp.error || '删除失败');
+    if (!resp.ok) throw new Error(resp.error || t('fm.deleteFail', { name: path }));
     return resp;
   }
 
@@ -285,13 +287,13 @@ export class OpalFileBrowserClient {
       { op: 'storage_scan', path: normalizeRemotePath(path), maxDepth },
       STORAGE_SCAN_TIMEOUT_MS
     );
-    if (!resp.ok || !resp.storage) throw new Error(resp.error || '存储分析失败');
+    if (!resp.ok || !resp.storage) throw new Error(resp.error || t('fm.scanFail'));
     return resp.storage;
   }
 
   async getThumbnail(path) {
     const resp = await this._sendFileOp({ op: 'thumbnail', path: normalizeRemotePath(path) }, 12_000);
-    if (!resp.ok) throw new Error(resp.error || '缩略图加载失败');
+    if (!resp.ok) throw new Error(resp.error || t('fm.thumbFail'));
     return resp.thumbnailBase64 || '';
   }
 
@@ -341,7 +343,7 @@ export class OpalFileBrowserClient {
         op: resume ? 'pull_resume' : 'pull', path: normPath, transferId,
         ...(resume ? { newPath: `${resume.offset}:${resume.total}:${resume.prefix}` } : {}),
       }, resume ? Math.max(this.timeoutMs, 120000) : this.timeoutMs);
-      if (!resp.ok) throw new Error(resp.error || '发起文件下载失败');
+      if (!resp.ok) throw new Error(resp.error || t('fm.errPullFail'));
     } catch (err) {
       const state = this.activePulls.get(transferId);
       if (state) {
@@ -426,7 +428,7 @@ export class OpalFileBrowserClient {
       clearTimeout(entry.timer);
       entry.timer = setTimeout(() => {
         this.activeUploads.delete(transferId);
-        const error = new Error(`文件上传确认超时 (${fileName})`);
+        const error = new Error(t('fm.errUploadTimeout', { name: fileName }));
         error.uploadOutcomeUnknown = true;
         entry.reject(error);
       }, this.uploadIdleMs);
@@ -455,7 +457,7 @@ export class OpalFileBrowserClient {
         0,
         encodeFileTransferChunk(transferId, FILE_FLAG_START, { fileName, totalSize })
       );
-      if (sentStart === false) cancelUpload('当前连接不可用，无法上传文件');
+      if (sentStart === false) cancelUpload(t('fm.errUploadUnavailable'));
     }
     onProgress?.(offset, totalSize);
 
@@ -477,7 +479,7 @@ export class OpalFileBrowserClient {
           encodeFileTransferChunk(transferId, FILE_FLAG_DATA, { data: chunkBytes })
         );
         if (sentData === false) {
-          cancelUpload(`连接已中断，上传 ${fileName} 失败`);
+          cancelUpload(t('fm.errUploadDisconnected', { name: fileName }));
         }
         touchUpload();
         if (onProgress) onProgress(end, totalSize);
@@ -493,7 +495,7 @@ export class OpalFileBrowserClient {
       touchUpload();
       const sentEnd = this.sendFrame(TYPE_FILE_TRANSFER_CHUNK, 0, encodeFileTransferChunk(transferId, FILE_FLAG_END));
       if (sentEnd === false) {
-        cancelUpload(`连接已中断，无法完成上传 ${fileName}`);
+        cancelUpload(t('fm.errUploadDisconnected', { name: fileName }));
       }
     } catch (err) {
       const entry = this.activeUploads.get(transferId);
@@ -516,7 +518,7 @@ export class OpalFileBrowserClient {
     const normPath = normalizeRemotePath(remotePath);
     const resolvedFormat = format || inferApkFormat(normPath);
     if (!resolvedFormat) {
-      throw new Error('仅支持 .apk / .apks / .apkm / .xapk 安装包格式');
+      throw new Error(t('fm.apkBadFormatToast'));
     }
     const installId = this.nextInstallId++;
     const payload = encodeApkInstallRequest({
@@ -530,14 +532,14 @@ export class OpalFileBrowserClient {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.activeInstalls.delete(installId);
-        reject(new Error('APK 安装超时，请检查手机端状态'));
+        reject(new Error(t('fm.errApkTimeout')));
       }, APK_INSTALL_TIMEOUT_MS);
       this.activeInstalls.set(installId, { resolve, reject, timer, onStatus });
       const sent = this.sendFrame(TYPE_APK_INSTALL_REQUEST, 0, payload);
       if (sent === false) {
         clearTimeout(timer);
         this.activeInstalls.delete(installId);
-        reject(new Error('当前连接不可用，无法发送安装请求'));
+        reject(new Error(t('fm.errApkSendUnavailable')));
       }
     });
   }
@@ -605,7 +607,7 @@ export class OpalFileBrowserClient {
 
     const flags = chunk.chunkFlags;
     if ((flags & FILE_FLAG_ABORT) !== 0) {
-      const err = new Error(chunk.abortErrorMessage || '手机端中断了文件下载');
+      const err = new Error(chunk.abortErrorMessage || t('fm.errPullAborted'));
       err.resumeRejected = true;
       this._failPull(state, err);
       return;
@@ -705,7 +707,7 @@ export class OpalFileBrowserClient {
         fileName: pending.fileName,
       });
     } else {
-      pending.reject(new Error(ack.pathOrError || `上传 ${pending.fileName} 失败`));
+      pending.reject(new Error(ack.pathOrError || t('fm.uploadFail', { name: pending.fileName })));
     }
     return true;
   }
@@ -732,12 +734,12 @@ export class OpalFileBrowserClient {
       if (status.stage === 'succeeded') {
         pending.resolve(status);
       } else {
-        pending.reject(new Error(status.message || 'APK 安装失败'));
+        pending.reject(new Error(status.message || t('fm.apkInstallFail')));
       }
     }
   }
 
-  reset(reason = '会话已断开') {
+  reset(reason = t('fm.errSessionDisconnected')) {
     const err = new Error(reason);
     for (const [, p] of this.pendingRpc) {
       clearTimeout(p.timer);

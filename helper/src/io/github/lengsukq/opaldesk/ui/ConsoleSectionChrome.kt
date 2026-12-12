@@ -69,15 +69,16 @@ import kotlinx.coroutines.launch
  * and [io.github.lengsukq.opaldesk.search.ConsoleSearchCatalog].
  */
 object ConsoleSectionKeys {
-    // Tab 0: 工作站
+    // Tab 0: Workstation
     const val HERO = "tab0_hero"
     const val QUICK_TILES = "tab0_quick_tiles"
     const val INTERCONNECT = "tab0_interconnect"
     const val TRUSTED_PEERS = "tab0_trusted_peers"
     const val MANUAL_CONNECT = "tab0_manual_connect"
     const val SLOTS_QUICK = "tab0_slots_quick"
+    const val DEVICE_SPECS = "tab0_device_specs"
 
-    // Tab 1: 显示与外设
+    // Tab 1: Display & Peripherals
     const val APPEARANCE = "tab1_appearance"
     const val FPS_DPI = "tab1_fps_dpi"
     const val EXTERNAL_DISPLAY = "tab1_external_display"
@@ -87,7 +88,7 @@ object ConsoleSectionKeys {
     const val KEYBOARD_SHORTCUTS = "tab1_keyboard_shortcuts"
     const val DEX_IME = "tab1_dex_ime"
 
-    // Tab 2: 系统设置
+    // Tab 2: System Settings
     const val NOTIFICATIONS_COMPANION = "tab2_notifications_companion"
     const val STARTUP_APPS = "tab2_startup_apps"
     const val APP_UPDATE_GUIDE = "tab2_app_update_guide"
@@ -99,7 +100,7 @@ object ConsoleSectionKeys {
     const val MAINTENANCE = "tab2_maintenance"
     const val ENGINE_LOWLEVEL = "tab2_engine_lowlevel"
 
-    // Tab 3: 诊断日志
+    // Tab 3: Diagnostics & Logs
     const val DIAGNOSTICS_LOGS = "tab3_diagnostics_logs"
     const val FEEDBACK_TRACKING = "tab3_feedback_tracking"
     const val PLUGINS = "tab4_plugins"
@@ -111,6 +112,7 @@ object ConsoleSectionKeys {
         TRUSTED_PEERS,
         MANUAL_CONNECT,
         SLOTS_QUICK,
+        DEVICE_SPECS,
         APPEARANCE,
         FPS_DPI,
         EXTERNAL_DISPLAY,
@@ -384,7 +386,7 @@ fun OpalCollapsibleSectionCard(
                 if (summaryText.isNotBlank()) {
                     Box(
                         modifier = Modifier
-                            .widthIn(max = 116.dp)
+                            .widthIn(max = 148.dp)
                             .clip(CircleShape)
                             .background(summaryAccent.copy(alpha = if (isDark) 0.18f else 0.11f))
                             .border(0.75.dp, summaryAccent.copy(alpha = if (isDark) 0.40f else 0.28f), CircleShape)

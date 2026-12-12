@@ -1,6 +1,7 @@
 package io.github.lengsukq.opaldesk.widgets
 
 import android.content.Context
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -28,13 +29,16 @@ internal object DockWidgetOptionsStore {
         state.value = state.value + (type.id to safe)
     }
 
-    fun labels(type: DockWidgetType, isZh: Boolean): List<String> = when (type) {
-        DockWidgetType.PERF_POWER -> if (isZh) listOf("GPU 优先","内存") else listOf("GPU first","RAM")
-        DockWidgetType.TIME_STATUS_COMBO -> if (isZh) listOf("CPU 负载","电池温度") else listOf("CPU load","Battery temp")
-        DockWidgetType.BATTERY_CHARGE -> if (isZh) listOf("电池温度","充放电状态") else listOf("Temperature","Charge state")
-        DockWidgetType.MINI_MEDIA -> if (isZh) listOf("三键控制","双键控制") else listOf("3 controls","2 controls")
-        DockWidgetType.TALLY -> if (isZh) listOf("每次 1 个", "每次 5 个") else listOf("Step: 1", "Step: 5")
-        DockWidgetType.TIME_WEATHER -> listOf("°C","°F")
-        DockWidgetType.NET_FPS -> if (isZh) listOf("刷新率","网络状态") else listOf("Refresh rate","Network")
+    fun labels(type: DockWidgetType, isZh: Boolean): List<String> {
+        val isVi = OpalLocalePolicy.isVietnamese()
+        return when (type) {
+            DockWidgetType.PERF_POWER -> if (isVi) listOf("Ưu tiên GPU", "RAM") else listOf("GPU first", "RAM")
+            DockWidgetType.TIME_STATUS_COMBO -> if (isVi) listOf("Tải CPU", "Nhiệt độ pin") else listOf("CPU load", "Battery temp")
+            DockWidgetType.BATTERY_CHARGE -> if (isVi) listOf("Nhiệt độ", "Trạng thái sạc") else listOf("Temperature", "Charge state")
+            DockWidgetType.MINI_MEDIA -> if (isVi) listOf("3 nút", "2 nút") else listOf("3 controls", "2 controls")
+            DockWidgetType.TALLY -> if (isVi) listOf("Bước: 1", "Bước: 5") else listOf("Step: 1", "Step: 5")
+            DockWidgetType.TIME_WEATHER -> listOf("°C", "°F")
+            DockWidgetType.NET_FPS -> if (isVi) listOf("Tần số quét", "Mạng") else listOf("Refresh rate", "Network")
+        }
     }
 }

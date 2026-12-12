@@ -20,10 +20,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalGlyphIcon
@@ -40,7 +42,7 @@ internal data class DesktopDisplayInfo(
     }
     val density: String? get() = densityDpi.takeIf { it > 0 }?.let { "$it dpi" }
     fun summary(isZh: Boolean) = listOfNotNull(
-        name.ifBlank { if (isZh) "当前显示器" else "Current display" }, resolution, refresh, density,
+        name.ifBlank { OpalLocalePolicy.pick(vi = "Màn hình hiện tại", en = "Current display") }, resolution, refresh, density,
     ).joinToString(" · ")
 }
 
@@ -95,10 +97,11 @@ private fun rememberDesktopDisplay(): DesktopDisplayInfo? {
 internal fun DisplayCardContent(
     isZh: Boolean, compact: Boolean, preferDensity: Boolean, copyEnabled: Boolean, onCopy: (String) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val info = rememberDesktopDisplay()
     val colors = LocalOpalColors.current
-    val title = if (isZh) "显示器名片" else "Display Card"
-    val copyLabel = if (isZh) "复制" else "Copy"
+    val title = OpalLocalePolicy.pick(ctx, vi = "Thông tin màn hình", en = "Display Card")
+    val copyLabel = OpalLocalePolicy.pick(ctx, vi = "Sao chép", en = "Copy")
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val tight = compact || maxWidth < 185.dp || maxHeight < 110.dp
         val details = if (tight) {
@@ -111,11 +114,11 @@ internal fun DisplayCardContent(
                 OpalText(text = if (tight) title else info?.name?.takeIf { it.isNotBlank() } ?: title,
                     modifier = Modifier.weight(1f), color = colors.textSecondary, fontSize = 12.sp,
                     fontWeight = FontWeight.Medium, maxLines = 1)
-                WidgetGlassActionButton(label = copyLabel, contentDescription = if (isZh) "复制显示器信息" else "Copy display details",
+                WidgetGlassActionButton(label = copyLabel, contentDescription = OpalLocalePolicy.pick(ctx, vi = "Sao chép thông tin màn hình", en = "Copy display details"),
                     size = if (tight) 26.dp else 30.dp, enabled = info != null && copyEnabled,
                     onClick = { info?.let { onCopy(it.summary(isZh)) } })
             }
-            OpalText(info?.resolution ?: if (isZh) "暂无显示信息" else "Display unavailable",
+            OpalText(info?.resolution ?: OpalLocalePolicy.pick(ctx, vi = "Không có thông tin màn hình", en = "Display unavailable"),
                 fontSize = if (tight) 17.sp else 27.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             if (!details.isNullOrEmpty()) OpalText(details, color = colors.textSecondary,
                 fontSize = if (tight) 11.sp else 13.sp, maxLines = 1)

@@ -22,8 +22,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * OpalCast companion design tokens — Apple/macOS Liquid Frosted Glass (液态毛玻璃) palette,
- * unified with OpalDesk (:helper), desktop, and browser receivers.
+ * ZDesk Cast companion design tokens — Apple/macOS Liquid Frosted Glass palette,
+ * unified with ZDesk (:helper), desktop, and browser receivers.
  */
 data class OpalCastPalette(
     val isDark: Boolean,

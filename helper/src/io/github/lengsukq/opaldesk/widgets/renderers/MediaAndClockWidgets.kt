@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalPalette
 import io.github.lengsukq.opaldesk.ui.OpalText
@@ -74,6 +75,8 @@ fun MediaPlayerWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val needsAccess = !media.hasSession && media.needsNotificationAccess
     val accent = when {
@@ -82,22 +85,18 @@ fun MediaPlayerWidgetContent(
         else -> colors.accentCyan
     }
     val trackTitle = media.title.ifBlank {
-        when {
-            needsAccess -> if (isZh) "需要通知使用权" else "Notification Access Needed"
-            else -> if (isZh) "暂无媒体播放" else "Nothing Playing"
-        }
+        if (needsAccess) tr("Cần quyền đọc thông báo", "Notification Access Needed")
+        else tr("Chưa phát nội dung nào", "Nothing Playing")
     }
     val trackArtist = when {
         media.artist.isNotBlank() -> media.artist
-        media.hasSession -> if (isZh) "未知艺术家" else "Unknown Artist"
-        needsAccess -> if (isZh) "授权后即可同步播放状态与封面" else "Grant access to sync tracks & artwork"
-        else -> if (isZh) "打开音乐应用即可同步控制" else "Play audio on phone to control"
+        media.hasSession -> tr("Nghệ sĩ không rõ", "Unknown Artist")
+        needsAccess -> tr("Cấp quyền để đồng bộ bài hát & ảnh bìa", "Grant access to sync tracks & artwork")
+        else -> tr("Phát nhạc trên điện thoại để điều khiển", "Play audio on phone to control")
     }
     val appLabel = media.appName.ifBlank {
-        when {
-            needsAccess -> if (isZh) "未授权" else "Permission"
-            else -> if (isZh) "媒体中心" else "Now Playing"
-        }
+        if (needsAccess) tr("Chưa cấp quyền", "Permission")
+        else tr("Đang phát", "Now Playing")
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -142,7 +141,7 @@ fun MediaPlayerWidgetContent(
                     if (needsAccess) {
                         WidgetGlassActionButton(
                             onClick = callbacks.onOpenNotificationAccess,
-                            label = if (isZh) "去授权" else "Grant",
+                            label = tr("Cấp quyền", "Grant"),
                             accent = accent,
                             filled = true,
                             circular = false,
@@ -219,7 +218,7 @@ fun MediaPlayerWidgetContent(
                         if (needsAccess) {
                             WidgetGlassActionButton(
                                 onClick = callbacks.onOpenNotificationAccess,
-                                label = if (isZh) "开启通知使用权" else "Grant Access",
+                                label = tr("Cấp quyền thông báo", "Grant Access"),
                                 accent = accent,
                                 filled = true,
                                 circular = false,
@@ -295,7 +294,7 @@ fun MediaPlayerWidgetContent(
                     ) {
                         WidgetGlassActionButton(
                             onClick = callbacks.onToggleMute,
-                            label = if (isZh) "静音" else "Mute",
+                            label = tr("Tắt tiếng", "Mute"),
                             circular = false,
                             size = 34.dp,
                             icon = { tint -> WidgetGlyphIcon(WidgetGlyph.VOLUME_MUTE, tint, 14.dp) },
@@ -303,7 +302,7 @@ fun MediaPlayerWidgetContent(
                         if (needsAccess) {
                             WidgetGlassActionButton(
                                 onClick = callbacks.onOpenNotificationAccess,
-                                label = if (isZh) "开启通知使用权" else "Grant Access",
+                                label = tr("Cấp quyền thông báo", "Grant Access"),
                                 accent = accent,
                                 filled = true,
                                 circular = false,
@@ -417,6 +416,8 @@ private fun MediaTransportRow(
     callbacks: DesktopWidgetCallbacks,
     isZh: Boolean,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -425,7 +426,7 @@ private fun MediaTransportRow(
             onClick = callbacks.onMediaPrev,
             circular = true,
             size = buttonSize,
-            contentDescription = if (isZh) "上一首" else "Previous",
+            contentDescription = tr("Bài trước", "Previous"),
             icon = { tint -> WidgetGlyphIcon(WidgetGlyph.PREV, tint, buttonSize * 0.44f) },
         )
         WidgetGlassActionButton(
@@ -434,11 +435,7 @@ private fun MediaTransportRow(
             filled = true,
             circular = true,
             size = primarySize,
-            contentDescription = if (isPlaying) {
-                if (isZh) "暂停" else "Pause"
-            } else {
-                if (isZh) "播放" else "Play"
-            },
+            contentDescription = if (isPlaying) tr("Tạm dừng", "Pause") else tr("Phát", "Play"),
             icon = { tint ->
                 WidgetGlyphIcon(
                     glyph = if (isPlaying) WidgetGlyph.PAUSE else WidgetGlyph.PLAY,
@@ -451,7 +448,7 @@ private fun MediaTransportRow(
             onClick = callbacks.onMediaNext,
             circular = true,
             size = buttonSize,
-            contentDescription = if (isZh) "下一首" else "Next",
+            contentDescription = tr("Bài tiếp", "Next"),
             icon = { tint -> WidgetGlyphIcon(WidgetGlyph.NEXT, tint, buttonSize * 0.44f) },
         )
     }
@@ -579,7 +576,9 @@ fun ClockTimerWidgetContent(
         else -> colors.accentAmber
     }
 
-    val locale = if (isZh) Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
+    val locale = if (isVi) Locale.forLanguageTag("vi") else Locale.ENGLISH
     val hoursText = remember(nowMs / 1000L) {
         SimpleDateFormat("HH", Locale.US).format(Date(nowMs))
     }
@@ -592,8 +591,8 @@ fun ClockTimerWidgetContent(
     val amPmText = remember(nowMs / 60_000L) {
         SimpleDateFormat("a", Locale.US).format(Date(nowMs))
     }
-    val dateText = remember(nowMs, isZh) {
-        val pattern = if (isZh) "M月d日 · EEEE" else "EEE, MMM d"
+    val dateText = remember(nowMs, isVi) {
+        val pattern = if (isVi) "EEEE, dd/MM" else "EEE, MMM d"
         SimpleDateFormat(pattern, locale).format(Date(nowMs))
     }
     val timerTotal = if (isBreakPhase) breakSeconds else focusSeconds
@@ -645,10 +644,10 @@ fun ClockTimerWidgetContent(
             ) {
                 WidgetGlassBadge(
                     text = when {
-                        !isTimerMode && isAnalogDial -> if (isZh) "模拟表盘" else "Analog"
-                        !isTimerMode -> if (isZh) "时钟 · 一言" else "Clock"
-                        isBreakPhase -> if (isZh) "休息 ${breakSeconds / 60}m" else "Break ${breakSeconds / 60}m"
-                        else -> if (isZh) "专注 ${focusSeconds / 60}m" else "Focus ${focusSeconds / 60}m"
+                        !isTimerMode && isAnalogDial -> tr("Đồng hồ kim", "Analog")
+                        !isTimerMode -> tr("Đồng hồ", "Clock")
+                        isBreakPhase -> tr("Nghỉ ${breakSeconds / 60}p", "Break ${breakSeconds / 60}m")
+                        else -> tr("Tập trung ${focusSeconds / 60}p", "Focus ${focusSeconds / 60}m")
                     },
                     accent = accent,
                     leadingIcon = { tint ->
@@ -663,11 +662,7 @@ fun ClockTimerWidgetContent(
                     if (!isTimerMode) {
                         WidgetGlassActionButton(
                             onClick = { isAnalogDial = !isAnalogDial },
-                            label = if (isAnalogDial) {
-                                if (isZh) "数字" else "Digital"
-                            } else {
-                                if (isZh) "模拟" else "Analog"
-                            },
+                            label = if (isAnalogDial) tr("Số", "Digital") else tr("Kim", "Analog"),
                             accent = accent,
                             circular = false,
                             size = 26.dp,
@@ -675,11 +670,7 @@ fun ClockTimerWidgetContent(
                     }
                     WidgetGlassActionButton(
                         onClick = { isTimerMode = !isTimerMode },
-                        label = if (isTimerMode) {
-                            if (isZh) "时钟" else "Clock"
-                        } else {
-                            if (isZh) "番茄钟" else "Focus"
-                        },
+                        label = if (isTimerMode) tr("Đồng hồ", "Clock") else tr("Tập trung", "Focus"),
                         accent = accent,
                         active = isTimerMode,
                         circular = false,
@@ -688,7 +679,7 @@ fun ClockTimerWidgetContent(
                 }
             }
 
-            // Main visual face: Digital+Hitokoto / Liquid Analog Dial / Pomodoro Glowing Ring
+            // Main visual face: Digital+Quote / Liquid Analog Dial / Pomodoro Glowing Ring
             Crossfade(
                 targetState = faceKey,
                 label = "clock_face_mode",
@@ -715,11 +706,8 @@ fun ClockTimerWidgetContent(
                         digitalSummary = "$hoursText:$minutesText:$secondsText",
                         dateText = dateText,
                         quote = quote,
-                        pomodoroSummary = if (isTimerRunning) {
-                            if (isZh) "专注中 $timerText" else "Focus $timerText"
-                        } else {
-                            if (isZh) "番茄专注 $timerText" else "Focus $timerText"
-                        },
+                        pomodoroSummary = if (isTimerRunning) tr("Đang tập trung $timerText", "Focus $timerText")
+                        else tr("Tập trung $timerText", "Focus $timerText"),
                         accent = accent,
                         sizeClass = sizeClass,
                         onSwitchDial = { isAnalogDial = false },

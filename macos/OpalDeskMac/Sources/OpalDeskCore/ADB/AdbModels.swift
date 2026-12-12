@@ -8,10 +8,10 @@ public enum AdbDeviceState: String, Sendable, Equatable {
 
     public var displayLabel: String {
         switch self {
-        case .device: return OpalL10n.pick(vi: "Sẵn sàng", zh: "就绪", en: "Ready")
-        case .unauthorized: return OpalL10n.pick(vi: "Chưa cấp quyền USB", zh: "未授权 USB 调试", en: "USB Unauthorized")
-        case .offline: return OpalL10n.pick(vi: "Ngoại tuyến", zh: "离线", en: "Offline")
-        case .unknown: return OpalL10n.pick(vi: "Không rõ", zh: "未知状态", en: "Unknown")
+        case .device: return OpalL10n.text("adb.state.device")
+        case .unauthorized: return OpalL10n.text("adb.state.unauthorized")
+        case .offline: return OpalL10n.text("adb.state.offline")
+        case .unknown: return OpalL10n.text("adb.state.unknown")
         }
     }
 }
@@ -90,22 +90,20 @@ public enum AdbError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .adbNotFound:
-            return "未找到 adb 可执行文件，请在「设置 → ADB」中指定路径或安装 Android Platform Tools"
+            return OpalL10n.text("adb.err.not_found")
         case .commandTimedOut(let cmd):
-            return "ADB 命令执行超时：\(cmd)"
+            return OpalL10n.format("adb.err.timeout_fmt", cmd)
         case let .commandFailed(cmd, code, stderr):
             let detail = stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-            return detail.isEmpty
-                ? "ADB 命令失败 (退出码 \(code))：\(cmd)"
-                : "ADB 命令失败 (退出码 \(code))：\(detail)"
+            return OpalL10n.format("adb.err.cmd_failed_fmt", code, detail.isEmpty ? cmd : detail)
         case .helperNotInstalled(let serial):
-            return "设备 \(serial) 未安装 OpalDesk Helper（io.github.lengsukq.opaldesk），且不存在 /data/local/tmp/opaldesk/bin/opaldesk.jar"
+            return OpalL10n.format("adb.err.helper_missing_fmt", serial)
         case .untrustedApk(let serial):
-            return "设备 \(serial) 上的 io.github.lengsukq.opaldesk 签名证书未通过校验，请重新安装官方签名的 OpalDesk Helper"
+            return OpalL10n.format("adb.err.untrusted_apk_fmt", serial)
         case .daemonStartFailed(let detail):
-            return "拉起手机端 OpalDesk 守护进程失败：\(detail)"
+            return OpalL10n.format("adb.err.daemon_start_fmt", detail)
         case .forwardPortParseFailed(let output):
-            return "无法解析 ADB 端口转发分配结果：\(output)"
+            return OpalL10n.format("adb.err.forward_parse_fmt", output)
         }
     }
 }

@@ -119,6 +119,6 @@ class AppUpdateLogicTest {
     fun formatByteSizeFormatsHumanReadableUnits() {
         assertEquals("5.4 MB", AppUpdateLogic.formatByteSize(5_662_310L))
         assertEquals("512 KB", AppUpdateLogic.formatByteSize(524_288L))
-        assertEquals("未知大小", AppUpdateLogic.formatByteSize(0L))
+        assertEquals("Unknown size", AppUpdateLogic.formatByteSize(0L))
     }
 }

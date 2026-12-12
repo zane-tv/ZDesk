@@ -129,7 +129,7 @@ extension CompanionConnectionManager {
         old?.invalidate(reason: "Device connection changed")
 
         if !mainActive {
-            fileBrowserClient.handleSessionDisconnected(reason: "正在切换伴侣连接")
+            fileBrowserClient.handleSessionDisconnected(reason: OpalL10n.text("companion.disconnect.switching"))
         }
         onStateChanged?(.connecting(deviceName: target.deviceName))
 
@@ -202,7 +202,7 @@ extension CompanionConnectionManager {
             guard let (name, cb, mainActive, channel) = transition else { return }
             channel?.invalidate(reason: "Device reconnecting")
             if !mainActive {
-                fileBrowserClient.handleSessionDisconnected(reason: "连接重连中")
+                fileBrowserClient.handleSessionDisconnected(reason: OpalL10n.text("companion.disconnect.reconnecting"))
             }
             cb?(.reconnecting(deviceName: name, attempt: attempt))
 
@@ -264,7 +264,7 @@ extension CompanionConnectionManager {
             guard let (cb, hadTopApp, onTopApp, mainActive, channel) = transition else { return }
             channel?.invalidate(reason: "Device disconnected")
             if !mainActive {
-                fileBrowserClient.handleSessionDisconnected(reason: "连接已断开")
+                fileBrowserClient.handleSessionDisconnected(reason: OpalL10n.text("companion.disconnect.disconnected"))
                 mediaBridge.stop()
                 callBridge.handleSessionDisconnected()
             }

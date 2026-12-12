@@ -1,97 +1,102 @@
 package io.github.lengsukq.opaldesk.widgets
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 
 /**
  * Built-in 2-icon-slot Dock-dedicated widgets (2x1 horizontal / 1x2 vertical capsule).
- * Managed from the Desktop Widget Store under the dedicated "Dock 专属" category.
+ * Managed from the Desktop Widget Store under the dedicated "Dock" category.
  */
 enum class DockWidgetType(
     val id: String,
     val accentColorHex: Long,
-    val titleZh: String,
+    val titleVi: String,
     val titleEn: String,
-    val subtitleZh: String,
+    val subtitleVi: String,
     val subtitleEn: String,
-    val badgeZh: String,
+    val badgeVi: String,
     val badgeEn: String,
 ) {
     PERF_POWER(
         id = "dock_perf_power",
         accentColorHex = 0xFF38BDF8,
-        titleZh = "性能与功耗监视器",
+        titleVi = "Hiệu năng & Công suất",
         titleEn = "Perf & Power Monitor",
-        subtitleZh = "实时整机功耗 (W)、电池温度与 CPU/GPU 双微柱负载",
+        subtitleVi = "Công suất thực (W), nhiệt độ pin & thanh tải CPU/GPU",
         subtitleEn = "Live wattage (W), battery temperature & dual CPU/GPU bars",
-        badgeZh = "功耗 · 负载",
+        badgeVi = "Công suất · Tải",
         badgeEn = "Telemetry",
     ),
     TIME_STATUS_COMBO(
         id = "dock_time_status",
         accentColorHex = 0xFF6366F1,
-        titleZh = "时间·状态三合一",
+        titleVi = "Giờ & Trạng thái 3 trong 1",
         titleEn = "Time & Status Pill",
-        subtitleZh = "高辨识时钟 + 实时电量功耗 + CPU 负载，一栏总览核心状态",
+        subtitleVi = "Đồng hồ rõ nét cùng công suất pin và tải CPU",
         subtitleEn = "Crisp clock paired with battery wattage and CPU load",
-        badgeZh = "推荐 · 三合一",
+        badgeVi = "Đề xuất · 3 trong 1",
         badgeEn = "All-in-One",
     ),
     BATTERY_CHARGE(
         id = "dock_battery_charge",
         accentColorHex = 0xFF22C55E,
-        titleZh = "电池与快充监视",
+        titleVi = "Pin & Sạc nhanh",
         titleEn = "Battery & Fast Charge",
-        subtitleZh = "环形电量指示 + 实时充/放电功率 (W) + 机身温度",
+        subtitleVi = "Vòng báo pin cùng công suất sạc/xả (W) và nhiệt độ",
         subtitleEn = "Mini battery ring with live charge/discharge wattage & temp",
-        badgeZh = "快充监控",
+        badgeVi = "Sạc nhanh",
         badgeEn = "Power",
     ),
     MINI_MEDIA(
         id = "dock_mini_media",
         accentColorHex = 0xFFF43F5E,
-        titleZh = "迷你媒体控制",
+        titleVi = "Điều khiển nhạc mini",
         titleEn = "Mini Media Controls",
-        subtitleZh = "同步媒体中心专辑封面，一键播放/暂停与切换下一曲",
+        subtitleVi = "Đồng bộ ảnh bìa album, phát/tạm dừng và chuyển bài nhanh",
         subtitleEn = "Synced album art with instant play/pause and next track",
-        badgeZh = "媒体联动",
+        badgeVi = "Phương tiện",
         badgeEn = "Media",
     ),
     TIME_WEATHER(
         id = "dock_time_weather",
         accentColorHex = 0xFF0EA5E9,
-        titleZh = "时空天气胶囊",
+        titleVi = "Giờ & Thời tiết",
         titleEn = "Time & Weather Pill",
-        subtitleZh = "时钟日期与实时天气温度同屏呈现，轻点直达控制中心",
+        subtitleVi = "Hiển thị giờ, ngày và thời tiết trực tiếp trong viên kính gọn",
         subtitleEn = "Clock, date and live local weather in a compact glass pill",
-        badgeZh = "天气联动",
+        badgeVi = "Thời tiết",
         badgeEn = "Weather",
     ),
     NET_FPS(
         id = "dock_net_fps",
         accentColorHex = 0xFFA855F7,
-        titleZh = "实时网速与刷新率",
+        titleVi = "Tốc độ mạng & Tần số quét",
         titleEn = "Net Speed & Refresh",
-        subtitleZh = "实时下行/上行吞吐速率 + 当前桌面刷新率 (Hz)",
+        subtitleVi = "Tốc độ tải xuống/tải lên trực tiếp cùng tần số quét (Hz)",
         subtitleEn = "Live download/upload throughput alongside display Hz",
-        badgeZh = "网络 · 刷新率",
+        badgeVi = "Mạng · Hz",
         badgeEn = "Net & Hz",
     ),
     TALLY(
         id = "dock_tally",
         accentColorHex = 0xFF419989,
-        titleZh = "随手计数",
+        titleVi = "Bộ đếm nhanh",
         titleEn = "Tally Counter",
-        subtitleZh = "盘点、练习时随手加减，离开桌面后保留计数",
+        subtitleVi = "Cộng trừ nhanh ngay trên thanh ứng dụng, tự lưu cục bộ khi rời Bàn làm việc.",
         subtitleEn = "Count items or practice reps without leaving the Dock. Your tally is saved locally.",
-        badgeZh = "免打扰",
+        badgeVi = "Ngoại tuyến",
         badgeEn = "Offline",
     );
+
+    val titleZh: String get() = titleEn
+    val subtitleZh: String get() = subtitleEn
+    val badgeZh: String get() = badgeEn
 
     val hasOwnTapActions: Boolean get() = this == MINI_MEDIA || this == TALLY
     val needsTelemetry: Boolean get() = !hasOwnTapActions
 
-    fun title(isZh: Boolean): String = if (isZh) titleZh else titleEn
-    fun subtitle(isZh: Boolean): String = if (isZh) subtitleZh else subtitleEn
-    fun badge(isZh: Boolean): String = if (isZh) badgeZh else badgeEn
+    fun title(isZh: Boolean): String = OpalLocalePolicy.pick(vi = titleVi, en = titleEn)
+    fun subtitle(isZh: Boolean): String = OpalLocalePolicy.pick(vi = subtitleVi, en = subtitleEn)
+    fun badge(isZh: Boolean): String = OpalLocalePolicy.pick(vi = badgeVi, en = badgeEn)
 
     companion object {
         fun fromId(rawId: String): DockWidgetType? =

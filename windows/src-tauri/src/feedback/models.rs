@@ -8,8 +8,8 @@ pub const MAX_DAILY_REPORTS: u32 = 5;
 pub const MAX_STORED_RECORDS: usize = 50;
 pub const MAX_BATCH_QUERY_IDS: usize = 20;
 pub const AUTO_REFRESH_INTERVAL_MS: u64 = 10 * 60 * 1000;
-pub const QQ_GROUP_NUMBER: &str = "1042317917";
-pub const LIMIT_REACHED_MESSAGE: &str = "今日反馈与日志上传次数已达上限（5/5），请明天再试";
+pub const QQ_GROUP_NUMBER: &str = "https://github.com/zane-tv/ZDesk/issues";
+pub const LIMIT_REACHED_MESSAGE: &str = "Daily feedback and log upload limit reached (5/5). Please try again tomorrow.";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -32,7 +32,7 @@ impl FeedbackQuotaSnapshot {
             max_daily,
             remaining,
             is_exhausted: remaining == 0,
-            remaining_label: format!("今日剩余 {remaining}/{max_daily} 次"),
+            remaining_label: format!("{remaining}/{max_daily} remaining today"),
         }
     }
 }
@@ -268,9 +268,9 @@ pub(super) fn summarize_problem_description(raw: &str, kind: &str) -> String {
         .unwrap_or("");
     if first.is_empty() {
         return if kind == "feature" {
-            "功能建议".to_string()
+            "Feature request".to_string()
         } else {
-            "手动诊断日志上报".to_string()
+            "Manual diagnostic log report".to_string()
         };
     }
     let chars: Vec<char> = first.chars().collect();
@@ -321,7 +321,7 @@ pub(super) fn merge_single_record(
     checked_at_ms: u64,
     mark_as_lookup: bool,
 ) {
-    let is_placeholder = rec.summary.trim().is_empty() || rec.summary.starts_with("通过反馈码 #");
+    let is_placeholder = rec.summary.trim().is_empty() || rec.summary.starts_with("Retrieved via code #");
     if is_placeholder && !remote.summary.trim().is_empty() {
         rec.summary = remote.summary.clone();
     }

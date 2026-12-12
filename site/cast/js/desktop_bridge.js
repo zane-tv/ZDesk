@@ -1,8 +1,10 @@
 /**
- * OpalDesk Desktop Native Bridge (Tauri v2 / Windows WebView2).
+ * ZDesk Desktop Native Bridge (Tauri v2 / Windows WebView2).
  * Activates exclusively when running inside the Tauri desktop shell,
  * leaving pure GitHub Pages / Web browser behavior unchanged when absent.
  */
+
+import { t } from './i18n.js';
 
 import {
   buildStandaloneWindowQuery,
@@ -36,7 +38,7 @@ export class OpalDesktopBridge {
 
   async invoke(cmd, args = {}, options = undefined) {
     if (!this.invokeFn) {
-      throw new Error('当前不处于桌面客户端环境');
+      throw new Error(t('bridge.errNotDesktop'));
     }
     return options !== undefined ? this.invokeFn(cmd, args, options) : this.invokeFn(cmd, args);
   }
@@ -465,13 +467,13 @@ export class OpalDesktopBridge {
     return this.invoke('dispatch_call_hud_action', { action });
   }
 
-  async sendNativeNotification({ title, body, appLabel = 'OpalDesk', tag = '' }) {
+  async sendNativeNotification({ title, body, appLabel = 'ZDesk', tag = '' }) {
     if (!this.enabled) return false;
     try {
       return await this.invoke('send_native_notification', {
         title: String(title || ''),
         body: String(body || ''),
-        appLabel: String(appLabel || 'OpalDesk'),
+        appLabel: String(appLabel || 'ZDesk'),
         tag: String(tag || ''),
       });
     } catch {

@@ -1,10 +1,12 @@
 /**
- * OpalDesk 1-Click Screenshot & Screen Recording Engine.
+ * ZDesk 1-Click Screenshot & Screen Recording Engine.
  * Works across Windows Tauri Desktop (saves directly to Desktop + Reveal in Explorer + Clipboard PNG)
  * and Web browsers (Clipboard PNG + browser download).
  * On Desktop, screen recordings stream directly to disk chunk-by-chunk via Tauri raw binary IPC
  * so long recordings never accumulate in WebView2 RAM or blow JSON IPC limits.
  */
+
+import { t } from './i18n.js';
 
 const RECORDING_TIMESLICE_MS = 1000;
 const RECORDING_VIDEO_BPS = 8_000_000;
@@ -19,9 +21,9 @@ function formatFileStamp(date = new Date()) {
 }
 
 function buildSafeFilePrefix(label) {
-  return String(label || 'OpalDesk')
-    .replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '_')
-    .slice(0, 28) || 'OpalDesk';
+  return String(label || 'ZDesk')
+    .replace(/[^\p{L}\p{N}_-]+/gu, '_')
+    .slice(0, 28) || 'ZDesk';
 }
 
 function triggerBrowserDownload(blob, fileName) {
@@ -70,12 +72,12 @@ export function selectPreferredRecordingMimeType() {
  * Captures the current cast canvas as a lossless PNG, copies it to clipboard when permitted,
  * and saves it to Desktop (Tauri) or triggers browser download.
  */
-export async function captureCanvasScreenshot(canvas, { desktop = null, label = 'OpalDesk' } = {}) {
+export async function captureCanvasScreenshot(canvas, { desktop = null, label = 'ZDesk' } = {}) {
   if (!canvas || !canvas.width || !canvas.height) {
-    throw new Error('当前暂无可截取的画面');
+    throw new Error(t('capture.errNoFrame'));
   }
   const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('无法导出 PNG 截图'))), 'image/png');
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t('capture.errPngExport')))), 'image/png');
   });
 
   let bytes = null;
@@ -115,7 +117,7 @@ export async function captureCanvasScreenshot(canvas, { desktop = null, label = 
  * Live Canvas screen recorder outputting MP4 (when WebView2 supports H.264 MediaRecorder) or WebM.
  */
 export class OpalScreenRecorder {
-  constructor({ getCanvas, desktop = null, getLabel = () => 'OpalDesk', onStateChange, onSaved, onError } = {}) {
+  constructor({ getCanvas, desktop = null, getLabel = () => 'ZDesk', onStateChange, onSaved, onError } = {}) {
     this.getCanvas = getCanvas;
     this.desktop = desktop;
     this.getLabel = getLabel;
@@ -157,11 +159,11 @@ export class OpalScreenRecorder {
     if (this.isRecording) return;
     const canvas = this.getCanvas?.();
     if (!canvas || !canvas.width || !canvas.height) {
-      this.onError?.('当前暂无可录制的投屏画面');
+      this.onError?.(t('capture.errNoRecordFrame'));
       return;
     }
     if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-      this.onError?.('当前环境不支持录屏 (MediaRecorder 不可用)');
+      this.onError?.(t('capture.errNoMediaRecorder'));
       return;
     }
 
@@ -205,7 +207,7 @@ export class OpalScreenRecorder {
         }
         this._cleanupStream();
         this._emitState(false);
-        this.onError?.('录屏过程中发生编码错误');
+        this.onError?.(t('capture.errRecordEncode'));
       };
       this.recorder.onstop = () => {
         void this._finalizeRecording(streamCtx, fileName, ext);
@@ -221,7 +223,7 @@ export class OpalScreenRecorder {
       }
       this._cleanupStream();
       this._emitState(false);
-      this.onError?.(err?.message || '启动录屏失败');
+      this.onError?.(err?.message || t('capture.errRecordStart'));
     }
   }
 
@@ -320,7 +322,7 @@ export class OpalScreenRecorder {
           if (streamCtx.sessionId) {
             await this.desktop.abortFileDownload?.({ sessionId: streamCtx.sessionId }).catch(() => {});
           }
-          this.onError?.('录屏时长过短，未生成视频文件');
+          this.onError?.(t('capture.errRecordTooShort'));
           return;
         }
         const done = await this.desktop.finishFileDownload({ sessionId: streamCtx.sessionId });
@@ -335,13 +337,13 @@ export class OpalScreenRecorder {
         if (streamCtx.sessionId) {
           await this.desktop.abortFileDownload?.({ sessionId: streamCtx.sessionId }).catch(() => {});
         }
-        this.onError?.(err?.message || '保存录屏文件失败');
+        this.onError?.(err?.message || t('capture.errRecordSave'));
       }
       return;
     }
 
     if (!chunks.length) {
-      this.onError?.('录屏时长过短，未生成视频文件');
+      this.onError?.(t('capture.errRecordTooShort'));
       return;
     }
 
@@ -350,7 +352,7 @@ export class OpalScreenRecorder {
       triggerBrowserDownload(blob, fileName);
       this.onSaved?.({ fileName, savedPath: '', sizeBytes: blob.size, ext });
     } catch (err) {
-      this.onError?.(err?.message || '保存录屏文件失败');
+      this.onError?.(err?.message || t('capture.errRecordSave'));
     }
   }
 

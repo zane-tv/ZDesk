@@ -5,7 +5,7 @@ import java.net.InetAddress
 import java.util.Locale
 
 internal enum class DdnsProvider(val label: String) {
-    CLOUDFLARE("Cloudflare"), ALIYUN("阿里云 DNS"), DNSPOD("腾讯云 DNSPod"), DUCKDNS("DuckDNS");
+    CLOUDFLARE("Cloudflare"), ALIYUN("Aliyun DNS"), DNSPOD("Tencent DNSPod"), DUCKDNS("DuckDNS");
     val needsAccessId get() = this == ALIYUN || this == DNSPOD
     val needsZone get() = this == CLOUDFLARE || this == DNSPOD
     val needsRecord get() = this != DUCKDNS

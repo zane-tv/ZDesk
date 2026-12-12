@@ -26,10 +26,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Semantic macOS Liquid Frosted Glass (液态毛玻璃) color tokens supporting:
- * - **Light (浅色, Default)**: translucent frosted pearl glass refracting daylight gradients with crisp dark ink
- * - **Follow System (跟随系统)**: automatically tracks Android system light/dark mode
- * - **Dark (深色)**: translucent smoked-obsidian frosted glass with luminous light ink
+ * Semantic macOS Liquid Frosted Glass color tokens supporting:
+ * - **Light (Default)**: translucent frosted pearl glass refracting daylight gradients with crisp dark ink
+ * - **Follow System**: automatically tracks Android system light/dark mode
+ * - **Dark**: translucent smoked-obsidian frosted glass with luminous light ink
  */
 @Immutable
 data class OpalThemeColors(
@@ -177,7 +177,7 @@ internal val LocalDesktopChromeAppearance = compositionLocalOf { DesktopChromeAp
 
 /**
  * Root theme provider subscribing live to [AppPrefs.themeModeFlow] so switching between
- * Frosted White Glass (简白大玻璃), Follow System (跟随系统), and Dark Mode (暗色模式) updates
+ * Frosted White Glass, Follow System, and Dark Mode updates
  * the Console, Local Desktop, External Monitor Presentation, and Trackpad in instant lockstep.
  */
 @Composable

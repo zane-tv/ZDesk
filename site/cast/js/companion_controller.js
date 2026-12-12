@@ -1,5 +1,5 @@
 /**
- * OpalDesk Background Companion Hub, Call Control HUD Coordinator, T9 Dialer & BLE Nearby Controller.
+ * ZDesk Background Companion Hub, Call Control HUD Coordinator, T9 Dialer & BLE Nearby Controller.
  *
  * Transport arbitration:
  *  - When an active Desktop Cast session is authenticated, all Companion events/actions flow over
@@ -481,7 +481,7 @@ export class OpalCompanionController {
       ws.onopen = () => {
         if (!ownsSocket()) return;
         const hello = encodeHello({
-          clientName: this.desktop.enabled ? 'OpalCast Windows' : 'OpalCast Web',
+          clientName: this.desktop.enabled ? 'ZDesk Cast Windows' : 'ZDesk Cast Web',
           clientId: this.app.clientId, width: 720, height: 1280, dpi: 240, fps: 30,
           bitrateKbps: 2500, audioEnabled: false, authToken,
           transportHint: isUsb ? 'usb' : 'wifi_tls',
@@ -756,7 +756,7 @@ export class OpalCompanionController {
         void this.desktop.sendNativeNotification({
           title: item.title || item.appLabel || t('companion.nativeNotifTitle'),
           body: item.otpCode ? t('companion.nativeNotifOtpBody', { code: item.otpCode, text: item.text }) : item.text,
-          appLabel: sourceName + ' · ' + (item.appLabel || item.pkg || 'OpalDesk'),
+          appLabel: sourceName + ' · ' + (item.appLabel || item.pkg || 'ZDesk'),
           tag: JSON.stringify([sourceId, item.key]),
         });
       }

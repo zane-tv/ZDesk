@@ -47,14 +47,14 @@ public struct ShortcutAppCandidate: Sendable, Equatable, Hashable, Identifiable 
         self.profileType = RemoteAppInfo.normalizeProfileType(profileType, userId: normalizedUid)
     }
 
-    public func toShortcutSpec() -> AppShortcutSpec {
+    public func toShortcutSpec(fallbackIconPNGData: Data? = nil) -> AppShortcutSpec {
         AppShortcutSpec(
             packageName: packageName,
             activityClass: activityClass,
             appLabel: appLabel,
             deviceKey: deviceKey,
             deviceName: deviceName,
-            iconPNGData: iconPNGData,
+            iconPNGData: iconPNGData ?? fallbackIconPNGData,
             userId: userId,
             profileType: profileType
         )
@@ -86,11 +86,12 @@ public struct ShortcutManagerSheet: View {
     public let onLaunchShortcut: ((CreatedAppShortcut) -> Void)?
     public let onRevealInFinder: ((CreatedAppShortcut) -> Void)?
     public let onShortcutsChanged: (([CreatedAppShortcut]) -> Void)?
+    public let iconBase64Lookup: (@MainActor (_ appKey: String, _ packageName: String) -> String?)?
     public let onClose: () -> Void
 
     private enum SheetTab: String, CaseIterable, Identifiable {
-        case installed = "已创建"
-        case createBatch = "批量创建"
+        case installed = "installed"
+        case createBatch = "createBatch"
         var id: String { rawValue }
     }
 
@@ -111,6 +112,7 @@ public struct ShortcutManagerSheet: View {
         onLaunchShortcut: ((CreatedAppShortcut) -> Void)? = nil,
         onRevealInFinder: ((CreatedAppShortcut) -> Void)? = nil,
         onShortcutsChanged: (([CreatedAppShortcut]) -> Void)? = nil,
+        iconBase64Lookup: (@MainActor (_ appKey: String, _ packageName: String) -> String?)? = nil,
         onClose: @escaping () -> Void
     ) {
         self.availableApps = availableApps
@@ -119,6 +121,7 @@ public struct ShortcutManagerSheet: View {
         self.onLaunchShortcut = onLaunchShortcut
         self.onRevealInFinder = onRevealInFinder
         self.onShortcutsChanged = onShortcutsChanged
+        self.iconBase64Lookup = iconBase64Lookup
         self.onClose = onClose
 
         let preset: ShortcutDirectoryPreset
@@ -205,6 +208,7 @@ public struct ShortcutManagerSheet: View {
 
                 Button(OpalL10n.text("shortcut.choose_dir")) { pickCustomDirectory() }
                     .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+                    .fixedSize(horizontal: true, vertical: false)
 
                 OpalGlassIconButton(
                     systemName: "folder",
@@ -288,8 +292,9 @@ public struct ShortcutManagerSheet: View {
         HStack(spacing: OpalSpacing.md) {
             OpalAppMonogram(
                 label: shortcut.displayName,
-                packageKey: shortcut.packageName,
+                packageKey: shortcut.appKey,
                 iconData: shortcut.iconData,
+                iconBase64: iconBase64Lookup?(shortcut.appKey, shortcut.packageName),
                 fallbackSymbol: "app.fill",
                 size: 36,
                 cornerRadius: 10
@@ -319,6 +324,7 @@ public struct ShortcutManagerSheet: View {
                     Label(OpalL10n.text("shortcut.test_launch"), systemImage: "play.fill")
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+                .fixedSize(horizontal: true, vertical: false)
 
                 OpalGlassIconButton(
                     systemName: "folder",
@@ -429,6 +435,7 @@ public struct ShortcutManagerSheet: View {
                 label: candidate.appLabel,
                 packageKey: candidate.appKey,
                 iconData: candidate.iconPNGData,
+                iconBase64: iconBase64Lookup?(candidate.appKey, candidate.packageName),
                 fallbackSymbol: "app.fill",
                 size: 34,
                 cornerRadius: 9
@@ -548,7 +555,19 @@ public struct ShortcutManagerSheet: View {
     private func createSelectedShortcuts() {
         let specs = availableApps
             .filter { selectedCandidateIds.contains($0.id) }
-            .map { $0.toShortcutSpec() }
+            .map { candidate in
+                let fallbackIconData: Data? = {
+                    guard candidate.iconPNGData == nil,
+                          let b64 = iconBase64Lookup?(candidate.appKey, candidate.packageName),
+                          !b64.isEmpty,
+                          let decoded = Data(base64Encoded: b64, options: .ignoreUnknownCharacters),
+                          !decoded.isEmpty else {
+                        return nil
+                    }
+                    return decoded
+                }()
+                return candidate.toShortcutSpec(fallbackIconPNGData: fallbackIconData)
+            }
         guard !specs.isEmpty else { return }
 
         do {

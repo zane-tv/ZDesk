@@ -245,12 +245,12 @@ private fun TrackpadPrimaryHalf(
                     }
                 }
             }
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         OpalText(
             text = label,
-            fontSize = 13.sp,
+            fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             color = if (held) Color.White else OpalPalette.TextPrimary,
             maxLines = 1,
@@ -286,12 +286,12 @@ private fun TrackpadSecondaryHalf(
                     }
                 }
             }
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         OpalText(
             text = label,
-            fontSize = 13.sp,
+            fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             color = OpalPalette.TextPrimary,
             maxLines = 1,
@@ -318,15 +318,15 @@ private fun TrackpadUtilitySegment(
             .fillMaxHeight()
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 5.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OpalGlyphIcon(glyph = glyph, tint = iconTint, size = 14.dp)
-        Spacer(Modifier.width(5.5.dp))
+        OpalGlyphIcon(glyph = glyph, tint = iconTint, size = 13.dp)
+        Spacer(Modifier.width(4.dp))
         OpalText(
             text = label,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
             color = textColor,
             maxLines = 1,

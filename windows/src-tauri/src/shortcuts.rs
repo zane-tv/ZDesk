@@ -92,7 +92,7 @@ impl ShortcutStore {
     }
 
     pub fn upsert(&self, rec: AppShortcutRecord) -> Result<AppShortcutRecord, String> {
-        let mut guard = self.records.lock().map_err(|_| "快捷方式存储锁异常".to_string())?;
+        let mut guard = self.records.lock().map_err(|_| "Shortcut store lock poisoned".to_string())?;
         let target_key = rec.app_key();
         guard.retain(|r| r.app_key() != target_key);
         guard.push(rec.clone());
@@ -101,7 +101,7 @@ impl ShortcutStore {
     }
 
     pub fn remove(&self, pkg_or_key: &str) -> Result<bool, String> {
-        let mut guard = self.records.lock().map_err(|_| "快捷方式存储锁异常".to_string())?;
+        let mut guard = self.records.lock().map_err(|_| "Shortcut store lock poisoned".to_string())?;
         let mut removed = false;
         guard.retain(|r| {
             if r.app_key() == pkg_or_key || (r.user_id == 0 && r.pkg == pkg_or_key) {
@@ -120,12 +120,12 @@ impl ShortcutStore {
 
     fn save_locked(&self, list: &[AppShortcutRecord]) -> Result<(), String> {
         if let Some(parent) = self.manifest_path.parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("无法创建配置目录: {e}"))?;
+            fs::create_dir_all(parent).map_err(|e| format!("Failed to create config directory: {e}"))?;
         }
         let body =
-            serde_json::to_string_pretty(list).map_err(|e| format!("序列化快捷方式清单失败: {e}"))?;
+            serde_json::to_string_pretty(list).map_err(|e| format!("Failed to serialize shortcut manifest: {e}"))?;
         fs::write(&self.manifest_path, body.as_bytes())
-            .map_err(|e| format!("写入快捷方式清单失败: {e}"))
+            .map_err(|e| format!("Failed to write shortcut manifest: {e}"))
     }
 }
 
@@ -159,7 +159,7 @@ pub fn sanitize_shortcut_filename(raw: &str) -> String {
         .collect();
     let trimmed = cleaned.trim().trim_matches('.');
     if trimmed.is_empty() {
-        "OpalDesk App".to_string()
+        "ZDesk App".to_string()
     } else {
         trimmed.chars().take(64).collect()
     }
@@ -234,7 +234,7 @@ pub fn register_url_protocol() -> Result<bool, String> {
     #[cfg(target_os = "windows")]
     {
         let exe_path = std::env::current_exe()
-            .map_err(|e| format!("无法获取当前可执行文件路径: {e}"))?;
+            .map_err(|e| format!("Failed to resolve current executable path: {e}"))?;
         let exe_str = exe_path.to_string_lossy();
         let command_value = format!("\"{exe_str}\" \"%1\"");
 
@@ -245,10 +245,10 @@ pub fn register_url_protocol() -> Result<bool, String> {
                     r"HKCU\Software\Classes\opaldesk",
                     "/ve",
                     "/d",
-                    "URL:OpalDesk Protocol",
+                    "URL:ZDesk Protocol",
                     "/f",
                 ],
-                "注册协议名称",
+                "Register protocol name",
             ),
             (
                 &[
@@ -260,7 +260,7 @@ pub fn register_url_protocol() -> Result<bool, String> {
                     "",
                     "/f",
                 ],
-                "注册 URL Protocol 标记",
+                "Register URL Protocol marker",
             ),
             (
                 &[
@@ -271,7 +271,7 @@ pub fn register_url_protocol() -> Result<bool, String> {
                     &command_value,
                     "/f",
                 ],
-                "注册启动命令行",
+                "Register launch command",
             ),
         ];
 
@@ -280,9 +280,9 @@ pub fn register_url_protocol() -> Result<bool, String> {
                 .args(*args)
                 .creation_flags(CREATE_NO_WINDOW)
                 .status()
-                .map_err(|e| format!("{label}失败: {e}"))?;
+                .map_err(|e| format!("{label} failed: {e}"))?;
             if !status.success() {
-                return Err(format!("{label}失败 (exit={})", status));
+                return Err(format!("{label} failed (exit={})", status));
             }
         }
         return Ok(true);
@@ -302,7 +302,7 @@ pub fn create_desktop_shortcut(
     store: &ShortcutStore,
 ) -> Result<AppShortcutRecord, String> {
     if req.pkg.trim().is_empty() {
-        return Err("缺少应用包名".to_string());
+        return Err("Missing app package name".to_string());
     }
     let _ = register_url_protocol();
 
@@ -313,13 +313,13 @@ pub fn create_desktop_shortcut(
     };
     let safe_name = sanitize_shortcut_filename(&label);
     let deep_link_url = build_popout_deep_link(req);
-    fs::create_dir_all(desktop_dir).map_err(|e| format!("无法访问桌面目录: {e}"))?;
-    let shortcut_path = desktop_dir.join(format!("{safe_name} (OpalDesk).lnk"));
+    fs::create_dir_all(desktop_dir).map_err(|e| format!("Unable to access desktop directory: {e}"))?;
+    let shortcut_path = desktop_dir.join(format!("{safe_name} (ZDesk).lnk"));
 
     #[cfg(target_os = "windows")]
     {
         let exe_path = std::env::current_exe()
-            .map_err(|e| format!("无法获取 OpalDesk 可执行文件路径: {e}"))?;
+            .map_err(|e| format!("Failed to resolve ZDesk executable path: {e}"))?;
         let script = r#"
 $ws = New-Object -ComObject WScript.Shell
 $s = $ws.CreateShortcut($env:OPAL_LNK_PATH)
@@ -334,13 +334,13 @@ $s.Save()
             .env("OPAL_LNK_PATH", shortcut_path.to_string_lossy().as_ref())
             .env("OPAL_TARGET_EXE", exe_path.to_string_lossy().as_ref())
             .env("OPAL_DEEP_LINK", &deep_link_url)
-            .env("OPAL_DESC", format!("使用 OpalDesk 小窗启动 {label}"))
+            .env("OPAL_DESC", format!("Launch {label} in a ZDesk pop-out window"))
             .creation_flags(CREATE_NO_WINDOW)
             .output()
-            .map_err(|e| format!("调用 PowerShell 创建快捷方式失败: {e}"))?;
+            .map_err(|e| format!("Failed to invoke PowerShell to create shortcut: {e}"))?;
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-            return Err(format!("创建桌面快捷方式失败: {stderr}"));
+            return Err(format!("Failed to create desktop shortcut: {stderr}"));
         }
     }
 
@@ -348,7 +348,7 @@ $s.Save()
     {
         let content = format!("[InternetShortcut]\nURL={deep_link_url}\n");
         fs::write(&shortcut_path, content.as_bytes())
-            .map_err(|e| format!("写入快捷方式文件失败: {e}"))?;
+            .map_err(|e| format!("Failed to write shortcut file: {e}"))?;
     }
 
     store.upsert(AppShortcutRecord {
@@ -369,7 +369,7 @@ mod tests {
         let req = CreateAppShortcutRequest {
             pkg: "com.tencent.mm".into(),
             cls: ".ui.LauncherUI".into(),
-            app_label: "微信".into(),
+            app_label: "Messenger".into(),
             user_id: 0,
             profile_type: String::new(),
             host: "192.168.31.88".into(),
@@ -401,7 +401,7 @@ mod tests {
         let req = CreateAppShortcutRequest {
             pkg: "com.tencent.mm".into(),
             cls: ".ui.LauncherUI".into(),
-            app_label: "微信 (分身)".into(),
+            app_label: "Messenger (Clone)".into(),
             user_id: 999,
             profile_type: "clone".into(),
             host: "192.168.31.88".into(),

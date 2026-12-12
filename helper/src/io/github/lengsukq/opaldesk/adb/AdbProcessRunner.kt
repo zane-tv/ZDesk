@@ -3,6 +3,7 @@ package io.github.lengsukq.opaldesk.adb
 import android.content.Context
 import android.util.Log
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileInputStream
@@ -67,8 +68,8 @@ object AdbProcessRunner {
     fun runSu(timeoutMs: Long, shellCmd: String): CmdResult = execProcess(
         pb = ProcessBuilder("su", "-c", shellCmd).redirectErrorStream(true),
         timeoutMs = timeoutMs,
-        timeoutLabel = "Root 命令执行超时",
-        errorPrefix = "未找到 su 或无 Root 权限",
+        timeoutLabel = OpalLocalePolicy.pick(vi = "Lệnh Root quá thời gian", en = "Root command timed out"),
+        errorPrefix = OpalLocalePolicy.pick(vi = "Không tìm thấy su hoặc chưa có quyền Root", en = "su not found or Root permission denied"),
     )
 
     fun runAdb(ctx: Context, timeoutMs: Long, vararg args: String): CmdResult =
@@ -94,7 +95,13 @@ object AdbProcessRunner {
                 put("ADB_MDNS_OPENSCREEN", "0")
             }
         }
-        return execProcess(pb, timeoutMs, timeoutLabel = "命令执行超时", errorPrefix = "执行出错", stdinFile = stdinFile)
+        return execProcess(
+            pb,
+            timeoutMs,
+            timeoutLabel = OpalLocalePolicy.pick(ctx, vi = "Lệnh thực thi quá thời gian", en = "Command timed out"),
+            errorPrefix = OpalLocalePolicy.pick(ctx, vi = "Lỗi thực thi", en = "Execution error"),
+            stdinFile = stdinFile,
+        )
     }
 
     /** Connects to `host:port` via local ADB with automatic `127.0.0.1` fallback. Returns `(connectedTarget, errorOutput)`. */
@@ -121,8 +128,8 @@ object AdbProcessRunner {
     fun execProcess(
         pb: ProcessBuilder,
         timeoutMs: Long,
-        timeoutLabel: String = "命令执行超时",
-        errorPrefix: String = "执行出错",
+        timeoutLabel: String = OpalLocalePolicy.pick(vi = "Lệnh thực thi quá thời gian", en = "Command timed out"),
+        errorPrefix: String = OpalLocalePolicy.pick(vi = "Lỗi thực thi", en = "Execution error"),
         stdinFile: File? = null,
     ): CmdResult {
         var proc: Process? = null

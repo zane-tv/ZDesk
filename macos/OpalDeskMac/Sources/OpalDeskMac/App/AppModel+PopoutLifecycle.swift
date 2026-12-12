@@ -34,6 +34,7 @@ extension AppModel {
     /// Handles `0x15 APP_LIST` frames received on the main desktop session.
     func handleMainSessionAppList(_ apps: [RemoteAppInfo]) {
         cachedDesktopApps = apps
+        ingestAppIcons(from: apps)
         if var ctx = remoteAppPickerContext, ctx.target == .activeDesktop {
             ctx.apps = apps
             ctx.isLoading = false
@@ -223,6 +224,7 @@ extension AppModel {
                 )
                 guard var updated = self.remoteAppPickerContext, updated.id == currentCtx.id else { return }
                 updated.apps = res.apps
+                self.ingestAppIcons(from: res.apps)
                 if !res.deviceName.isEmpty { updated.deviceName = res.deviceName }
                 if !res.authToken.isEmpty { updated.resolvedAuthToken = res.authToken }
                 if !res.verifiedFingerprint.isEmpty { updated.resolvedFingerprint = res.verifiedFingerprint }

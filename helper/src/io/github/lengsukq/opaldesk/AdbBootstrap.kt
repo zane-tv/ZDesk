@@ -11,6 +11,7 @@ import io.github.lengsukq.opaldesk.adb.DaemonBootstrapScripts
 import io.github.lengsukq.opaldesk.adb.ShizukuBootstrap
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -155,10 +156,28 @@ object AdbBootstrap {
         listener: ProgressListener?,
     ) = submitBootstrap(ctx, listener, "connectAndBootstrap") { appCtx ->
         if (!AdbProcessRunner.isNativeAdbAvailable(appCtx)) {
-            postResult(listener, false, "内置 ADB 模块 (libadb.so) 不可用"); return@submitBootstrap
+            postResult(
+                listener,
+                false,
+                OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Mô-đun ADB tích hợp (libadb.so) không khả dụng",
+                    en = "Built-in ADB module (libadb.so) is unavailable",
+                ),
+            )
+            return@submitBootstrap
         }
         if (connectPort !in 1..65535) {
-            postResult(listener, false, "请填写无线调试主页显示的端口号"); return@submitBootstrap
+            postResult(
+                listener,
+                false,
+                OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Vui lòng nhập số cổng hiển thị trên trang Gỡ lỗi không dây",
+                    en = "Please enter the port shown on the Wireless Debugging screen",
+                ),
+            )
+            return@submitBootstrap
         }
         try { connectAndBootstrapCore(appCtx, connectHost, connectPort, listener, needStartServer = true) }
         finally { AdbProcessRunner.stopLocalAdbServerSync(appCtx) }
@@ -184,9 +203,29 @@ object AdbBootstrap {
                 }
             }
             when {
-                code.isEmpty() -> postResult(listener, false, "请输入 6 位配对码")
-                !AdbProcessRunner.isAllowedLocalHost(host) -> postResult(listener, false, "安全拦截：配对地址仅允许本机 IP（拒绝外部地址 $host）")
-                pairPort !in 1..65535 -> postResult(listener, false, "未自动发现配对端口，请按「配对码:端口」输入（例如 551857:36565）")
+                code.isEmpty() -> postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Vui lòng nhập mã ghép nối 6 chữ số", en = "Please enter the 6-digit pairing code"),
+                )
+                !AdbProcessRunner.isAllowedLocalHost(host) -> postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Chặn bảo mật: địa chỉ ghép nối chỉ cho phép IP nội bộ (đã từ chối $host)",
+                        en = "Security block: pairing host must be a local device IP (rejected $host)",
+                    ),
+                )
+                pairPort !in 1..65535 -> postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Chưa tự tìm thấy cổng ghép nối, hãy nhập theo dạng \"mã:cổng\" (ví dụ 551857:36565)",
+                        en = "Pairing port not auto-discovered; enter \"code:port\" (e.g. 551857:36565)",
+                    ),
+                )
                 else -> pairAndBootstrapSync(appCtx, host, pairPort, code, ds.connectHost, ds.connectPort, listener)
             }
         }
@@ -197,10 +236,15 @@ object AdbBootstrap {
         rootEnhance: Boolean = AppPrefs.isRootEnhanceEnabled(ctx),
         listener: ProgressListener?,
     ) = submitBootstrap(ctx, listener, "rootBootstrap") { appCtx ->
-        postStep(listener, "正在请求 Root (su) 权限...")
+        postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Đang yêu cầu quyền Root (su)…", en = "Requesting Root (su) permission…"))
         val staged = DaemonBootstrapScripts.stageBridgeJarWithSha256(appCtx)
         if (staged == null || staged.first.isEmpty() || staged.second.isEmpty()) {
-            postResult(listener, false, "无法从 APK 释放并校验 opaldesk.jar"); return@submitBootstrap
+            postResult(
+                listener,
+                false,
+                OpalLocalePolicy.pick(appCtx, vi = "Không thể giải nén và kiểm tra opaldesk.jar từ APK", en = "Failed to extract and verify opaldesk.jar from APK"),
+            )
+            return@submitBootstrap
         }
         val script = DaemonBootstrapScripts.buildRootBootstrapScript(
             stagedPath = staged.first,
@@ -211,34 +255,72 @@ object AdbBootstrap {
         val out = res.output.trim()
         if (res.code != 0 || !out.contains("LAUNCH_DONE")) {
             val hint = if (out.contains("NO_ROOT")) {
-                "未获取到 Root 权限（请在 Magisk / KernelSU / APatch 弹窗中允许授权，或改用无线调试/Shizuku/ADB 激活）。"
-            } else "Root 执行失败（设备可能未 Root 或未对 OpalDesk 授权 Root）：\n$out"
+                OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Không có quyền Root (hãy cấp quyền trong Magisk / KernelSU / APatch, hoặc dùng Gỡ lỗi không dây / Shizuku / ADB).",
+                    en = "Root permission not granted (approve in Magisk / KernelSU / APatch, or use Wireless Debugging / Shizuku / ADB).",
+                )
+            } else {
+                OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Chạy Root thất bại (thiết bị chưa Root hoặc chưa cấp quyền Root cho ZDesk):\n$out",
+                    en = "Root execution failed (device may not be rooted or ZDesk was not granted Root):\n$out",
+                )
+            }
             postResult(listener, false, hint); return@submitBootstrap
         }
         if (markAutoRoot) setAutoRootEnabled(appCtx, true)
         lastActivationMethod = DIAG_ROOT
-        awaitDaemonBinderReady(appCtx, DIAG_ROOT, listener, "Root 一键激活成功，OpalDesk 服务已就绪！")
+        awaitDaemonBinderReady(
+            appCtx,
+            DIAG_ROOT,
+            listener,
+            OpalLocalePolicy.pick(appCtx, vi = "Kích hoạt bằng Root thành công, dịch vụ ZDesk đã sẵn sàng!", en = "Root activation succeeded; ZDesk engine is ready!"),
+        )
     }
 
     fun shizukuBootstrapAsync(ctx: Context, markAutoShizuku: Boolean, listener: ProgressListener?) =
         submitBootstrap(ctx, listener, "shizukuBootstrap") { appCtx ->
             if (!ShizukuBootstrap.isBinderAlive()) {
-                postResult(listener, false, "未检测到运行中的 Shizuku 服务，请先启动 Shizuku（或使用内置无线调试激活）。")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Không phát hiện dịch vụ Shizuku đang chạy. Hãy bật Shizuku trước (hoặc dùng Gỡ lỗi không dây tích hợp).",
+                        en = "No running Shizuku service detected. Please start Shizuku first (or use built-in Wireless Debugging).",
+                    ),
+                )
                 return@submitBootstrap
             }
             if (ShizukuBootstrap.isPreV11()) {
-                postResult(listener, false, "当前 Shizuku 版本过低（需 v11 及以上）。")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Phiên bản Shizuku quá cũ (cần v11 trở lên).", en = "Shizuku version is too old (v11 or newer required)."),
+                )
                 return@submitBootstrap
             }
             if (!ShizukuBootstrap.isPermissionGranted()) {
-                postResult(listener, false, "尚未授予 OpalDesk 使用 Shizuku 的权限，请先点击授权按钮。")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Chưa cấp quyền Shizuku cho ZDesk. Hãy nhấn nút cấp quyền trước.", en = "ZDesk is not authorized in Shizuku yet. Please tap Authorize first."),
+                )
                 return@submitBootstrap
             }
 
-            postStep(listener, "正在通过 Shizuku 释放 opaldesk.jar 并拉起守护进程...")
+            postStep(
+                listener,
+                OpalLocalePolicy.pick(appCtx, vi = "Đang triển khai opaldesk.jar và khởi động dịch vụ nền qua Shizuku…", en = "Staging opaldesk.jar and starting daemon via Shizuku…"),
+            )
             val jarPair = DaemonBootstrapScripts.readAssetJarBytesWithSha256(appCtx)
             if (jarPair == null || jarPair.first.isEmpty() || jarPair.second.isEmpty()) {
-                postResult(listener, false, "无法读取内置 assets/opaldesk.jar，请重新安装完整 APK。")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Không thể đọc assets/opaldesk.jar tích hợp, vui lòng cài lại APK đầy đủ.", en = "Failed to read bundled assets/opaldesk.jar; please reinstall the full APK."),
+                )
                 return@submitBootstrap
             }
             val (jarBytes, expSha) = jarPair
@@ -250,18 +332,27 @@ object AdbBootstrap {
             val res = ShizukuBootstrap.execShell(25000, null, launchCmd)
             if (res.code != 0 || !res.output.contains("LAUNCH_DONE")) {
                 ShizukuBootstrap.execShell(2000, null, "rm -f '$tmpJar' 2>/dev/null")
-                postResult(listener, false, "Shizuku 启动守护进程失败:\n${res.output}")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Shizuku khởi động dịch vụ nền thất bại:\n${res.output}", en = "Shizuku failed to launch daemon:\n${res.output}"),
+                )
                 return@submitBootstrap
             }
             if (markAutoShizuku) setAutoShizukuEnabled(appCtx, true)
             lastActivationMethod = DIAG_SHIZUKU
-            awaitDaemonBinderReady(appCtx, DIAG_SHIZUKU, listener, "Shizuku 一键激活成功，OpalDesk 服务已就绪！")
+            awaitDaemonBinderReady(
+                appCtx,
+                DIAG_SHIZUKU,
+                listener,
+                OpalLocalePolicy.pick(appCtx, vi = "Kích hoạt bằng Shizuku thành công, dịch vụ ZDesk đã sẵn sàng!", en = "Shizuku activation succeeded; ZDesk engine is ready!"),
+            )
         }
 
     private fun submitBootstrap(ctx: Context, listener: ProgressListener?, label: String, block: (Context) -> Unit) {
         val appCtx = ctx.applicationContext
         // Reset user-stopping flag before any activation attempt so BridgeProvider accepts the
-        // newly started daemon's Binder handshake even right after "停止引擎".
+        // newly started daemon's Binder handshake even right after stopping the engine.
         BridgeService.sUserStopping = false
         BridgeService.ensureStarted(appCtx)
         OpalLogStore.i("ADB", "Bootstrap started: $label")
@@ -271,7 +362,11 @@ object AdbBootstrap {
             catch (t: Throwable) {
                 Log.e(TAG, "$label failed", t)
                 OpalLogStore.e("ADB", "$label threw exception", t)
-                postResult(listener, false, "执行异常: ${t.message}")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Lỗi thực thi: ${t.message}", en = "Execution error: ${t.message}"),
+                )
             } finally {
                 bootstrapActiveCount.decrementAndGet()
             }
@@ -282,31 +377,59 @@ object AdbBootstrap {
         appCtx: Context, pairHost: String?, pairPort: Int, pairCode: String?,
         connectHost: String?, connectPort: Int, listener: ProgressListener?,
     ) {
-        if (!AdbProcessRunner.isNativeAdbAvailable(appCtx)) { postResult(listener, false, "内置 ADB 模块 (libadb.so) 不可用"); return }
+        if (!AdbProcessRunner.isNativeAdbAvailable(appCtx)) {
+            postResult(listener, false, OpalLocalePolicy.pick(appCtx, vi = "Mô-đun ADB tích hợp (libadb.so) không khả dụng", en = "Built-in ADB module (libadb.so) is unavailable"))
+            return
+        }
         val pHost = pairHost?.trim().orEmpty().ifEmpty { getLocalIpv4() }
-        if (!AdbProcessRunner.isAllowedLocalHost(pHost)) { postResult(listener, false, "安全拦截：配对主机必须是本机回环或本机局域网 IP"); return }
+        if (!AdbProcessRunner.isAllowedLocalHost(pHost)) {
+            postResult(listener, false, OpalLocalePolicy.pick(appCtx, vi = "Chặn bảo mật: máy chủ ghép nối phải là loopback hoặc IP nội bộ", en = "Security block: pairing host must be loopback or local LAN IP"))
+            return
+        }
         val code = pairCode?.trim().orEmpty()
-        if (pairPort !in 1..65535 || code.isEmpty()) { postResult(listener, false, "请填写完整的配对端口和 6 位配对码"); return }
+        if (pairPort !in 1..65535 || code.isEmpty()) {
+            postResult(listener, false, OpalLocalePolicy.pick(appCtx, vi = "Vui lòng nhập đầy đủ cổng ghép nối và mã 6 chữ số", en = "Please enter both the pairing port and 6-digit pairing code"))
+            return
+        }
 
         try {
-            postStep(listener, "正在启动内置 ADB 服务...")
+            postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Đang khởi động dịch vụ ADB tích hợp…", en = "Starting built-in ADB server…"))
             val startRes = AdbProcessRunner.runAdb(appCtx, 10000, "start-server")
-            if (startRes.code != 0) { postResult(listener, false, "ADB 服务启动失败:\n${startRes.output}"); return }
+            if (startRes.code != 0) {
+                postResult(listener, false, OpalLocalePolicy.pick(appCtx, vi = "Khởi động dịch vụ ADB thất bại:\n${startRes.output}", en = "Failed to start ADB server:\n${startRes.output}"))
+                return
+            }
 
             val pairTarget = "$pHost:$pairPort"
-            postStep(listener, "正在与 $pairTarget 配对...")
+            postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Đang ghép nối với $pairTarget…", en = "Pairing with $pairTarget…"))
             val pairRes = AdbProcessRunner.runAdb(appCtx, 15000, "pair", pairTarget, code)
             val pOut = pairRes.output.trim()
             val pLow = pOut.lowercase(Locale.ROOT)
             if (pairRes.code != 0 || pLow.contains("failed") || pLow.contains("error")) {
-                postResult(listener, false, "配对失败 ($pairTarget):\n$pOut\n提示：请确保没有关闭系统的「与设备配对」弹窗导致配对码刷新。")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Ghép nối thất bại ($pairTarget):\n$pOut\nGợi ý: Không đóng hộp thoại \"Ghép nối với thiết bị\" của hệ thống để tránh mã bị làm mới.",
+                        en = "Pairing failed ($pairTarget):\n$pOut\nTip: Keep the system \"Pair with device\" dialog open so the code does not refresh.",
+                    ),
+                )
                 return
             }
 
-            postStep(listener, "配对成功！正在等待无线调试连接端口...")
+            postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Ghép nối thành công! Đang chờ cổng kết nối Gỡ lỗi không dây…", en = "Paired! Waiting for Wireless Debugging connect port…"))
             val (cHost, cPort) = awaitConnectEndpoint(connectHost?.trim().orEmpty().ifEmpty { pHost }, connectPort)
             if (cPort <= 0) {
-                postResult(listener, true, "已成功完成设备配对！请关闭系统的配对弹窗，输入无线调试主界面显示的连接端口后点击「已配对·直连」。")
+                postResult(
+                    listener,
+                    true,
+                    OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Đã ghép nối thiết bị thành công! Hãy đóng hộp thoại ghép nối của hệ thống, nhập cổng kết nối trên trang Gỡ lỗi không dây rồi nhấn \"Kết nối trực tiếp\".",
+                        en = "Device paired successfully! Close the system pairing dialog, enter the connection port on the Wireless Debugging page, and tap Direct Connect.",
+                    ),
+                )
                 return
             }
             connectAndBootstrapCore(appCtx, cHost, cPort, listener, needStartServer = false)
@@ -330,22 +453,36 @@ object AdbBootstrap {
         appCtx: Context, connectHost: String?, connectPort: Int, listener: ProgressListener?, needStartServer: Boolean,
     ) {
         val host = connectHost?.trim().orEmpty().ifEmpty { getLocalIpv4() }
-        if (!AdbProcessRunner.isAllowedLocalHost(host)) { postResult(listener, false, "安全拦截：无线调试连接地址仅允许本机 IP"); return }
-        postStep(listener, "正在连接无线调试 $host:$connectPort...")
+        if (!AdbProcessRunner.isAllowedLocalHost(host)) {
+            postResult(listener, false, OpalLocalePolicy.pick(appCtx, vi = "Chặn bảo mật: địa chỉ Gỡ lỗi không dây chỉ cho phép IP nội bộ", en = "Security block: Wireless Debugging host must be a local device IP"))
+            return
+        }
+        postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Đang kết nối Gỡ lỗi không dây $host:$connectPort…", en = "Connecting to Wireless Debugging $host:$connectPort…"))
         if (needStartServer) {
             val startRes = AdbProcessRunner.runAdb(appCtx, 8000, "start-server")
-            if (startRes.code != 0) { postResult(listener, false, "ADB 服务启动失败:\n${startRes.output}"); return }
+            if (startRes.code != 0) {
+                postResult(listener, false, OpalLocalePolicy.pick(appCtx, vi = "Khởi động dịch vụ ADB thất bại:\n${startRes.output}", en = "Failed to start ADB server:\n${startRes.output}"))
+                return
+            }
         }
         val (target, errOut) = AdbProcessRunner.connectAdbTarget(appCtx, host, connectPort)
         if (target == null) {
-            postResult(listener, false, "连接无线调试失败 ($host:$connectPort):\n$errOut\n若为新设备，请先用「配对码」完成配对并确认连接端口已更新。")
+            postResult(
+                listener,
+                false,
+                OpalLocalePolicy.pick(
+                    appCtx,
+                    vi = "Kết nối Gỡ lỗi không dây thất bại ($host:$connectPort):\n$errOut\nNếu là thiết bị mới, hãy ghép nối bằng mã 6 số trước và kiểm tra lại cổng kết nối.",
+                    en = "Wireless Debugging connection failed ($host:$connectPort):\n$errOut\nFor a new device, pair with a 6-digit code first and confirm the connect port.",
+                ),
+            )
             return
         }
         lastActivationMethod = DIAG_WIRELESS
         lastWirelessHost = host
         lastWirelessPort = connectPort
 
-        postStep(listener, "已连接！正在直推 opaldesk.jar 并授权启动守护进程...")
+        postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Đã kết nối! Đang đẩy opaldesk.jar và khởi động dịch vụ nền…", en = "Connected! Pushing opaldesk.jar and launching daemon…"))
         val staged = DaemonBootstrapScripts.stageBridgeJarWithSha256(appCtx)
         val expectedSha = staged?.second ?: DaemonBootstrapScripts.computeAssetJarSha256(appCtx)
         val remoteTmp = "/data/local/tmp/opd_${DaemonBootstrapScripts.randomHex16()}.jar"
@@ -381,8 +518,13 @@ object AdbBootstrap {
                 OpalLogStore.e("ADB", "Wireless shell launch failed rc=${shRes.code}: ${shRes.output.take(400)}")
                 val tail = AdbProcessRunner.runAdb(appCtx, 3000, "-s", target, "shell",
                     DaemonBootstrapScripts.buildLogTailCommand()).output.trim()
-                postResult(listener, false, "远程 Shell 启动失败:\n${shRes.output}" +
-                    tail.takeIf { it.isNotEmpty() }?.let { "\n守护进程日志:\n$it" }.orEmpty())
+                val logHeader = OpalLocalePolicy.pick(appCtx, vi = "\nNhật ký dịch vụ nền:\n", en = "\nDaemon log:\n")
+                postResult(
+                    listener,
+                    false,
+                    OpalLocalePolicy.pick(appCtx, vi = "Khởi chạy Shell từ xa thất bại:\n${shRes.output}", en = "Remote shell launch failed:\n${shRes.output}") +
+                        tail.takeIf { it.isNotEmpty() }?.let { "$logHeader$it" }.orEmpty(),
+                )
                 return
             }
             if (shRes.output.lineSequence().any { it.trim() == "LAUNCH_DONE" }) {
@@ -390,8 +532,14 @@ object AdbBootstrap {
             } else {
                 OpalLogStore.w("ADB", "Wireless shell rc=0 without LAUNCH_DONE; verifying fresh Binder")
             }
-            awaitDaemonBinderReady(appCtx, DIAG_WIRELESS, listener, "无线调试激活成功，OpalDesk 服务已就绪！",
-                wirelessTarget = target, rejectedPreviousBinder = previousBinder)
+            awaitDaemonBinderReady(
+                appCtx,
+                DIAG_WIRELESS,
+                listener,
+                OpalLocalePolicy.pick(appCtx, vi = "Kích hoạt Gỡ lỗi không dây thành công, dịch vụ ZDesk đã sẵn sàng!", en = "Wireless Debugging activation succeeded; ZDesk engine is ready!"),
+                wirelessTarget = target,
+                rejectedPreviousBinder = previousBinder,
+            )
         } finally {
             // Wait until verification completes before deleting the unique staging path.
             try { AdbProcessRunner.runAdb(appCtx, 2000, "-s", target, "shell", "rm -f '$remoteTmp' 2>/dev/null") }
@@ -403,7 +551,12 @@ object AdbBootstrap {
         val cleanTail = tailDiag.trim()
         val hints = StringBuilder()
         if (cleanTail.contains("offline", ignoreCase = true)) {
-            hints.append("\n提示：检测到无线调试连接已断开；部分机型关闭「无线调试」会连带终止后台守护进程，激活后请保持「无线调试」开启。")
+            hints.append(
+                OpalLocalePolicy.pick(
+                    vi = "\nGợi ý: Phát hiện kết nối Gỡ lỗi không dây đã ngắt; trên một số máy, tắt \"Gỡ lỗi không dây\" sẽ dừng dịch vụ nền. Hãy giữ \"Gỡ lỗi không dây\" luôn bật sau khi kích hoạt.",
+                    en = "\nTip: Wireless Debugging disconnected; on some devices, turning off Wireless Debugging terminates the background daemon. Please keep Wireless Debugging enabled after activation.",
+                ),
+            )
         }
         val hasVisibilityBlocked = cleanTail.contains("OPALDESK_PUSH_BINDER_FAIL", ignoreCase = true) && (
             cleanTail.contains("pmNotFound", ignoreCase = true) ||
@@ -414,18 +567,33 @@ object AdbBootstrap {
             ) || cleanTail.contains("OPALDESK_PROVIDER_EXT_WARN: holder=null", ignoreCase = true)
         if (hasVisibilityBlocked) {
             hints.append(
-                "\n提示：守护进程（uid=2000）无法访问本应用包或通信 Provider（pmNotFound / holder=null）。" +
-                    "若设备启用了 Hide My Applist（隐藏应用列表）/ LSPosed 等模块，" +
-                    "请取消对系统 Shell（com.android.shell）隐藏 OpalDesk，或确认未安装在受隔离的分身空间后重试。",
+                OpalLocalePolicy.pick(
+                    vi = "\nGợi ý: Dịch vụ nền (uid=2000) không thể truy cập gói ứng dụng hoặc Provider (pmNotFound / holder=null). " +
+                        "Nếu đang dùng Hide My Applist / LSPosed, hãy bỏ ẩn ZDesk khỏi Shell hệ thống (com.android.shell) và đảm bảo ứng dụng không cài trong không gian nhân bản bị cô lập.",
+                    en = "\nTip: The daemon (uid=2000) cannot access this app package or Provider (pmNotFound / holder=null). " +
+                        "If Hide My Applist / LSPosed is enabled, unhide ZDesk from system shell (com.android.shell) and ensure it is not installed in an isolated clone profile.",
+                ),
             )
         }
         if (cleanTail.contains("CERT_MISMATCH", ignoreCase = true) ||
             cleanTail.contains("OPALDESK_SECURITY_REJECT", ignoreCase = true)
         ) {
-            hints.append("\n提示：检测到安装包签名校验不匹配，请从官方渠道重新安装同一签名的 OpalDesk APK 后重试。")
+            hints.append(
+                OpalLocalePolicy.pick(
+                    vi = "\nGợi ý: Chữ ký gói cài đặt không khớp. Vui lòng cài lại bản ZDesk APK chính thức cùng chữ ký rồi thử lại.",
+                    en = "\nTip: Package signature mismatch detected. Please reinstall an official ZDesk APK with a matching signature and retry.",
+                ),
+            )
         }
-        val tailSection = if (cleanTail.isNotEmpty()) "\n日志摘要:\n$cleanTail" else ""
-        return "守护进程命令已下发，但暂未收到 Binder 握手，请稍等几秒或查看 /data/local/tmp/opaldesk/logs/opaldesk.log$hints$tailSection"
+        val tailSection = if (cleanTail.isNotEmpty()) {
+            OpalLocalePolicy.pick(vi = "\nTóm tắt nhật ký:\n$cleanTail", en = "\nLog summary:\n$cleanTail")
+        } else {
+            ""
+        }
+        return OpalLocalePolicy.pick(
+            vi = "Đã gửi lệnh khởi chạy dịch vụ nền nhưng chưa nhận được bắt tay Binder. Hãy chờ vài giây hoặc kiểm tra /data/local/tmp/opaldesk/logs/opaldesk.log$hints$tailSection",
+            en = "Daemon launch command was sent, but no Binder handshake was received yet. Wait a few seconds or inspect /data/local/tmp/opaldesk/logs/opaldesk.log$hints$tailSection",
+        )
     }
 
     private fun awaitDaemonBinderReady(
@@ -436,7 +604,7 @@ object AdbBootstrap {
         wirelessTarget: String? = null,
         rejectedPreviousBinder: android.os.IBinder? = null,
     ) {
-        postStep(listener, "守护进程已拉起，正在验证 Binder 连接...")
+        postStep(listener, OpalLocalePolicy.pick(appCtx, vi = "Đã khởi động dịch vụ nền, đang xác minh kết nối Binder…", en = "Daemon launched, verifying Binder connection…"))
         val deadline = System.currentTimeMillis() + 12000
         while (System.currentTimeMillis() < deadline) {
             BridgeClient.requestBinder(appCtx)

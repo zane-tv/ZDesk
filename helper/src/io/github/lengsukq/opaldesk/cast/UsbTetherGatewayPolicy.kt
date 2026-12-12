@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.cast
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.RemoteStreamStatus
 import java.util.Locale
@@ -10,7 +11,11 @@ import java.util.Locale
  */
 object UsbTetherGatewayPolicy {
     const val DEFAULT_CAST_PORT = 19878
-    const val BETA_DISCLAIMER = "Beta 测试功能：受各系统 USB 网卡驱动与机型策略差异影响，不保证所有设备均可正常使用。"
+    val BETA_DISCLAIMER: String
+        get() = OpalLocalePolicy.pick(
+            vi = "Tính năng Beta: do khác biệt về trình điều khiển USB mạng và chính sách từng máy, không đảm bảo hoạt động trên mọi thiết bị.",
+            en = "Beta feature: due to USB network driver and device policy differences, compatibility is not guaranteed on all devices.",
+        )
 
     data class UsbTetherCandidate(
         val interfaceName: String,
@@ -103,7 +108,9 @@ object UsbTetherGatewayPolicy {
         INT_FIELD_REGEX.findAll(body).forEach { m ->
             m.groupValues[2].toIntOrNull()?.let { ints[m.groupValues[1]] = it }
         }
-        val devName = strs["deviceName"].orEmpty().trim().ifEmpty { "Android 设备" }
+        val devName = strs["deviceName"].orEmpty().trim().ifEmpty {
+            OpalLocalePolicy.pick(vi = "Thiết bị Android", en = "Android Device")
+        }
         val shortFp = strs["certShortFp"].orEmpty().trim()
         val protoVer = ints["protocolVersion"] ?: 1
         return CastHealthInfo(deviceName = devName, certShortFp = shortFp, protocolVersion = protoVer)

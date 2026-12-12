@@ -2,6 +2,7 @@ package io.github.lengsukq.opaldesk.ui
 
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 
 /** Display-ready entry for an enabled (or previously locked) Android input method. */
@@ -18,7 +19,8 @@ data class DexImeOption(
  * resolving display labels, and formatting user-facing status badges.
  */
 object DexImeCatalog {
-    const val BUILT_IN_BRIDGE_LABEL = "OpalDesk 投屏直输通道"
+    val BUILT_IN_BRIDGE_LABEL: String
+        get() = OpalLocalePolicy.pick(vi = "Kênh nhập trực tiếp ZDesk", en = "ZDesk Direct Input Bridge")
 
     fun isBuiltInBridgeIme(imeId: String): Boolean =
         imeId.trim() == BridgeProtocol.OPALDESK_BRIDGE_IME_ID
@@ -74,7 +76,7 @@ object DexImeCatalog {
                 enabledInSystem = false,
             )
         }
-        // Prioritize WeType (微信输入法) at the top of the selectable list.
+        // Prioritize WeType at the top of the selectable list.
         return byId.values.sortedByDescending { isWeTypeIme(it.id) }
     }
 
@@ -85,7 +87,7 @@ object DexImeCatalog {
 
     fun fallbackLabelForImeId(imeId: String): String {
         val clean = imeId.trim()
-        if (clean.isEmpty()) return "跟随系统"
+        if (clean.isEmpty()) return OpalLocalePolicy.pick(vi = "Theo hệ thống", en = "Follow System")
         if (isBuiltInBridgeIme(clean)) return BUILT_IN_BRIDGE_LABEL
         val pkg = extractPackageName(clean)
         val service = clean.substringAfter('/', "").substringAfterLast('.')
@@ -94,43 +96,36 @@ object DexImeCatalog {
 
     fun resolveLabel(imeId: String, options: List<DexImeOption>): String {
         val clean = imeId.trim()
-        if (clean.isEmpty()) return "跟随系统"
+        if (clean.isEmpty()) return OpalLocalePolicy.pick(vi = "Theo hệ thống", en = "Follow System")
         return options.firstOrNull { it.id == clean }?.label ?: fallbackLabelForImeId(clean)
     }
 
-    fun displayModeTitle(mode: Int): String = when (mode) {
-        BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL -> "始终窗口内"
-        BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST -> "手机屏幕"
-        else -> "智能自动"
-    }
+    fun displayModeTitle(mode: Int): String = localizedDisplayModeTitle(mode, null)
 
     fun localizedDisplayModeTitle(mode: Int, ctx: Context? = null): String = when (mode) {
         BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL ->
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trong cửa sổ", "始终窗口内", "In Window")
+            OpalLocalePolicy.pick(ctx, vi = "Trong cửa sổ", en = "In Window")
         BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST ->
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Màn hình máy", "手机屏幕", "Phone Screen")
+            OpalLocalePolicy.pick(ctx, vi = "Màn hình máy", en = "Phone Screen")
         else ->
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự động", "智能自动", "Smart Auto")
+            OpalLocalePolicy.pick(ctx, vi = "Tự động", en = "Smart Auto")
     }
 
     fun localizedDisplayModeDescription(mode: Int, ctx: Context? = null): String = when (mode) {
-        BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+        BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL -> OpalLocalePolicy.pick(
             ctx,
-            "Luôn hiện bộ gõ hệ thống ngay trong cửa sổ ứng dụng trên Bàn làm việc và màn hình rời",
-            "本机 DeX 与外接屏一律在应用窗口内原生弹出系统输入法，不回退到手机主屏",
-            "Always render the system IME natively inside app windows on local ZDesk and external displays",
+            vi = "Luôn hiện bộ gõ hệ thống ngay trong cửa sổ ứng dụng trên Bàn làm việc và màn hình rời",
+            en = "Always render the system IME natively inside app windows on local ZDesk and external displays",
         )
-        BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+        BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST -> OpalLocalePolicy.pick(
             ctx,
-            "Luôn chuyển bàn phím ảo về màn hình điện thoại (phù hợp gõ cùng Bàn di chuột)",
-            "强制将软键盘回退到手机主屏输入（适合手持手机触控板盲打，外屏不弹键盘）",
-            "Always route soft keyboards back to the phone screen (ideal for phone trackpad typing)",
+            vi = "Luôn chuyển bàn phím ảo về màn hình điện thoại (phù hợp gõ cùng Bàn di chuột)",
+            en = "Always route soft keyboards back to the phone screen (ideal for phone trackpad typing)",
         )
-        else -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+        else -> OpalLocalePolicy.pick(
             ctx,
-            "Màn hình rời & bàn phím cứng tự hiện bộ gõ trong cửa sổ; cảm ứng dùng bàn phím toàn chiều rộng; truyền màn hình dùng bộ gõ máy nhận",
-            "外接屏与实体键盘自动在窗口内原生弹出输入法，本机纯触控用全宽键盘，远程投屏用对端输入法",
-            "Auto: in-window IME on external displays & hardware keyboards, full-width on local touch, receiver IME on cast",
+            vi = "Màn hình rời & bàn phím cứng tự hiện bộ gõ trong cửa sổ; cảm ứng dùng bàn phím toàn chiều rộng; truyền màn hình dùng bộ gõ máy nhận",
+            en = "Auto: in-window IME on external displays & hardware keyboards, full-width on local touch, receiver IME on cast",
         )
     }
 
@@ -142,30 +137,22 @@ object DexImeCatalog {
     ): String {
         val modeTitle = localizedDisplayModeTitle(displayMode, ctx)
         if (lockedImeId.isBlank()) {
-            return "$modeTitle · ${io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Bộ gõ tự động", "自动输入法", "Auto IME")}"
+            return "$modeTitle · ${OpalLocalePolicy.pick(ctx, vi = "Bộ gõ tự động", en = "Auto IME")}"
         }
         val label = resolveLabel(lockedImeId, options)
-        return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+        return OpalLocalePolicy.pick(
             ctx,
-            "$modeTitle · Khóa $label",
-            "$modeTitle · 锁定 $label",
-            "$modeTitle · Locked $label",
+            vi = "$modeTitle · Khóa $label",
+            en = "$modeTitle · Locked $label",
         )
     }
 
-    fun displayModeDescription(mode: Int): String = when (mode) {
-        BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL ->
-            "本机 DeX 与外接屏一律在应用窗口内原生弹出系统输入法，不回退到手机主屏"
-        BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST ->
-            "强制将软键盘回退到手机主屏输入（适合手持手机触控板盲打，外屏不弹键盘）"
-        else ->
-            "外接屏与实体键盘自动在窗口内原生弹出输入法，本机纯触控用全宽键盘，远程投屏用对端输入法"
-    }
+    fun displayModeDescription(mode: Int): String = localizedDisplayModeDescription(mode, null)
 
     fun effectivePolicyBadge(policy: Int): String = when (policy) {
-        BridgeProtocol.DisplayImePolicy.LOCAL -> "窗口内原生"
-        BridgeProtocol.DisplayImePolicy.HIDE -> "已屏蔽本机弹键盘"
-        else -> "回退手机屏"
+        BridgeProtocol.DisplayImePolicy.LOCAL -> OpalLocalePolicy.pick(vi = "Trong cửa sổ", en = "In-Window Native")
+        BridgeProtocol.DisplayImePolicy.HIDE -> OpalLocalePolicy.pick(vi = "Đã ẩn bàn phím máy", en = "Host IME Hidden")
+        else -> OpalLocalePolicy.pick(vi = "Màn hình máy", en = "Phone Screen")
     }
 
     fun formatCompactEntrySubtitle(
@@ -176,16 +163,16 @@ object DexImeCatalog {
         val modeTitle = displayModeTitle(displayMode)
         if (lockedImeId.isBlank()) {
             return if (displayMode == BridgeProtocol.DexImeDisplayMode.AUTO) {
-                "$modeTitle · 推荐微信输入法"
+                "$modeTitle · ${OpalLocalePolicy.pick(vi = "Gợi ý WeType", en = "WeType Recommended")}"
             } else {
-                "$modeTitle · 自动输入法"
+                "$modeTitle · ${OpalLocalePolicy.pick(vi = "Bộ gõ tự động", en = "Auto IME")}"
             }
         }
         val lockedLabel = resolveLabel(lockedImeId, options)
         return if (displayMode == BridgeProtocol.DexImeDisplayMode.AUTO) {
-            "锁定 $lockedLabel"
+            OpalLocalePolicy.pick(vi = "Khóa $lockedLabel", en = "Locked $lockedLabel")
         } else {
-            "$modeTitle · 锁定 $lockedLabel"
+            OpalLocalePolicy.pick(vi = "$modeTitle · Khóa $lockedLabel", en = "$modeTitle · Locked $lockedLabel")
         }
     }
 

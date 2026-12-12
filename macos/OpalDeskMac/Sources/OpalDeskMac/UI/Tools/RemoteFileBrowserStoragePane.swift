@@ -389,7 +389,13 @@ extension RemoteFileBrowserWindowView {
                     .foregroundStyle(.secondary)
                     .frame(width: 26, alignment: .leading)
 
-                OpalAppMonogram(label: app.displayLabel, packageKey: app.pkg, size: 32, cornerRadius: 9)
+                OpalAppMonogram(
+                    label: app.displayLabel,
+                    packageKey: app.pkg,
+                    iconBase64: appIconBase64ForPackage?(app.pkg),
+                    size: 32,
+                    cornerRadius: 9
+                )
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(app.displayLabel)

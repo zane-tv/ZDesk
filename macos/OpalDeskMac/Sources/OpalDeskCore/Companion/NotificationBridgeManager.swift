@@ -5,13 +5,13 @@ import os
 
 // MARK: - Pure OTP Verification Code Extractor
 
-/// Pure, dependency-free SMS/notification OTP verification code extractor for Chinese & English messages.
+/// Pure, dependency-free SMS/notification OTP verification code extractor for English & Vietnamese messages.
 /// Serves as a local Mac fallback whenever Android does not supply a pre-extracted `otpCode`.
 public enum OtpExtractor: Sendable {
     private static let otpKeywords: [String] = [
-        // Chinese
-        "验证码", "校验码", "动态码", "安全码", "认证码", "确认码",
-        "一次性密码", "动态密码", "短信码", "登录码", "交易码", "提取码", "口令",
+        // Vietnamese (matched case-insensitively)
+        "mã xác thực", "mã xác minh", "mã otp", "mã bảo mật", "mã đăng nhập",
+        "mã giao dịch", "mã kích hoạt", "mã xác nhận", "mật khẩu một lần", "mã pin",
         // English (matched case-insensitively)
         "verification code", "verify code", "security code", "auth code",
         "authentication code", "login code", "sign-in code", "signin code",
@@ -21,16 +21,16 @@ public enum OtpExtractor: Sendable {
     ]
 
     private static let negativePrefixTokens: [String] = [
-        "尾号", "卡号", "账户", "账号", "订单", "单号", "快递", "运单",
-        "金额", "余额", "消费", "支付", "扣款", "收款", "人民币", "rmb", "usd", "cny",
-        "¥", "￥", "$", "€", "£", "****", "***",
+        "số tài khoản", "số thẻ", "tài khoản", "đơn hàng", "mã đơn", "vận đơn",
+        "số tiền", "số dư", "thanh toán", "chuyển khoản", "năm", "year", "vnd", "vnđ", "rmb", "usd", "cny",
+        "¥", "￥", "$", "€", "£", "₫", "****", "***",
         "ending in", "order", "account", "invoice", "tel:", "phone"
     ]
 
     private static let negativeSuffixUnits: [String] = [
-        "元", "块", "美元", "港币", "欧元", "英镑", "rmb", "usd", "cny",
-        "年", "月", "日", "时", "分", "秒", "分钟", "小时", "天",
-        "ms", "sec", "min", "mins", "%", "件", "笔", "人", "次"
+        "đồng", "vnđ", "vnd", "rmb", "usd", "cny",
+        "năm", "tháng", "ngày", "giờ", "phút", "giây",
+        "ms", "sec", "min", "mins", "%"
     ]
 
     /// Extracts an OTP code from separate notification title and body strings.
@@ -220,7 +220,7 @@ public enum OtpExtractor: Sendable {
         for neg in negativePrefixTokens {
             if let negRange = trimmedPrefix.range(of: neg, options: .backwards) {
                 let tailAfterNeg = String(trimmedPrefix[negRange.upperBound...])
-                    .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ":：为是")))
+                    .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ":：")))
                 let hasKeywordBetween = otpKeywords.contains { tailAfterNeg.contains($0) }
                 if !hasKeywordBetween && tailAfterNeg.count <= 3 {
                     return true
@@ -268,7 +268,7 @@ public enum OtpExtractor: Sendable {
             let kwEnd = kw.location + kw.length
             let dist: Int
             if candStart >= kwEnd {
-                // Slight preference when code immediately follows the keyword ("验证码：123456").
+                // Slight preference when code immediately follows the keyword ("code: 123456").
                 dist = (candStart - kwEnd) * 2
             } else if kw.location >= candEnd {
                 dist = (kw.location - candEnd) * 2 + 1

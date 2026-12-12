@@ -1,22 +1,21 @@
 /**
- * Zero-dependency ES Module i18n engine for OpalDesk Web Cast & Windows Tauri clients.
- * Follows `docs/I18N_SPEC.md`:
- *  - Supported locales: `en` (canonical default/fallback) and `zh-CN` (Simplified Chinese).
- *  - Default preference: `system` (any `zh*` system tag -> `zh-CN`, all others -> `en`).
+ * Zero-dependency ES Module i18n engine for ZDesk Web Cast & Windows Tauri clients.
+ *  - Supported locales: `en` (canonical default/fallback) and `vi` (Vietnamese).
+ *  - Default preference: `system` (any `vi*` system tag -> `vi`, all others -> `en`).
  *  - Persisted manual override in `localStorage` (`opaldesk-cast-lang-v1`).
  */
 
 import enDict from './locales/en.js';
-import zhCnDict from './locales/zh-CN.js';
+import viDict from './locales/vi.js';
 
 export const LANG_SYSTEM = 'system';
 export const LANG_EN = 'en';
-export const LANG_ZH_CN = 'zh-CN';
+export const LANG_VI = 'vi';
 export const STORAGE_LANGUAGE_PREF = 'opaldesk-cast-lang-v1';
 
 export const LOCALE_DICTS = Object.freeze({
   [LANG_EN]: enDict,
-  [LANG_ZH_CN]: zhCnDict,
+  [LANG_VI]: viDict,
 });
 
 const SMS_REJECT_TEMPLATES = Object.freeze({
@@ -25,10 +24,10 @@ const SMS_REJECT_TEMPLATES = Object.freeze({
     "Can't talk right now. I'll get back to you soon.",
     'Please send me a message instead. Thanks!',
   ]),
-  [LANG_ZH_CN]: Object.freeze([
-    '我现在正在开会，稍后给您回电。',
-    '正在忙，暂时不方便接听，稍后联系您。',
-    '请发消息联系，谢谢。',
+  [LANG_VI]: Object.freeze([
+    'Tôi đang họp, lát nữa sẽ gọi lại cho bạn.',
+    'Hiện tôi đang bận, không tiện nghe máy. Tôi sẽ liên hệ lại sau.',
+    'Vui lòng nhắn tin cho tôi nhé, cảm ơn!',
   ]),
 });
 
@@ -65,15 +64,15 @@ function writeStoredPref(pref) {
 }
 
 /**
- * Normalizes a user or persisted language preference into `'system' | 'zh-CN' | 'en'`.
+ * Normalizes a user or persisted language preference into `'system' | 'vi' | 'en'`.
  */
 export function normalizeLanguagePref(raw) {
   const cleaned = String(raw ?? '').trim();
   if (!cleaned) return LANG_SYSTEM;
   const lower = cleaned.toLowerCase().replace(/_/g, '-');
   if (lower === LANG_SYSTEM) return LANG_SYSTEM;
-  if (lower === 'zh' || lower === 'zh-cn' || lower === 'zh-hans' || lower.startsWith('zh-hans-')) {
-    return LANG_ZH_CN;
+  if (lower === 'vi' || lower.startsWith('vi-')) {
+    return LANG_VI;
   }
   if (lower === 'en' || lower.startsWith('en-')) {
     return LANG_EN;
@@ -82,11 +81,11 @@ export function normalizeLanguagePref(raw) {
 }
 
 /**
- * Resolves the effective locale (`'zh-CN'` or `'en'`) from a preference and system language tags.
+ * Resolves the effective locale (`'vi'` or `'en'`) from a preference and system language tags.
  */
 export function resolveLocale(pref = LANG_SYSTEM, systemLanguages = readSystemLanguages()) {
   const normalized = normalizeLanguagePref(pref);
-  if (normalized === LANG_ZH_CN) return LANG_ZH_CN;
+  if (normalized === LANG_VI) return LANG_VI;
   if (normalized === LANG_EN) return LANG_EN;
 
   const tags = Array.isArray(systemLanguages)
@@ -95,11 +94,11 @@ export function resolveLocale(pref = LANG_SYSTEM, systemLanguages = readSystemLa
       ? [systemLanguages]
       : [];
 
-  const hasChinese = tags.some((tag) => {
+  const hasVietnamese = tags.some((tag) => {
     const normTag = String(tag ?? '').trim().toLowerCase().replace(/_/g, '-');
-    return normTag === 'zh' || normTag.startsWith('zh-');
+    return normTag === 'vi' || normTag.startsWith('vi-');
   });
-  return hasChinese ? LANG_ZH_CN : LANG_EN;
+  return hasVietnamese ? LANG_VI : LANG_EN;
 }
 
 /**

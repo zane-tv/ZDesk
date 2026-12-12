@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 
 @Composable
 internal fun KeyboardShortcutsBody(
@@ -50,11 +51,17 @@ internal fun KeyboardShortcutsBody(
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 OpalSwitchRow(
-                    title = "启用桌面全局快捷键",
+                    title = OpalLocalePolicy.pick(vi = "Bật phím tắt toàn cục Bàn làm việc", en = "Enable Global Desktop Shortcuts"),
                     subtitle = if (globalEnabled) {
-                        "下方各项可按需单独关闭，关闭后将直接透传给应用"
+                        OpalLocalePolicy.pick(
+                            vi = "Có thể tắt riêng từng mục bên dưới để chuyển thẳng phím cho ứng dụng",
+                            en = "Toggle individual shortcuts below; disabled combos pass straight to apps",
+                        )
                     } else {
-                        "已全部关闭 · 所有组合键原样透传给当前应用"
+                        OpalLocalePolicy.pick(
+                            vi = "Đã tắt hết · Mọi tổ hợp phím chuyển thẳng cho ứng dụng hiện tại",
+                            en = "All off · Every key combo passes straight through to the focused app",
+                        )
                     },
                     checked = globalEnabled,
                     onCheckedChange = onToggleGlobal,
@@ -73,7 +80,7 @@ internal fun KeyboardShortcutsBody(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             OpalText(
-                text = "窗口控制",
+                text = OpalLocalePolicy.pick(vi = "Điều khiển cửa sổ", en = "Window Controls"),
                 fontSize = if (compact) 11.sp else 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextSecondary,
@@ -153,13 +160,13 @@ internal fun KeyboardShortcutsBody(
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     OpalText(
-                        text = "一键分屏排版",
+                        text = OpalLocalePolicy.pick(vi = "Xếp cửa sổ nhanh", en = "One-Key Window Tiling"),
                         fontSize = if (compact) 11.5.sp else 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = OpalPalette.TextPrimary,
                     )
                     OpalText(
-                        text = "自动按列或网格排列当前可见窗口",
+                        text = OpalLocalePolicy.pick(vi = "Tự động xếp các cửa sổ đang mở theo cột hoặc lưới", en = "Auto-arrange visible windows into columns or grids"),
                         fontSize = if (compact) 10.sp else 11.sp,
                         color = OpalPalette.TextMuted,
                     )
@@ -223,13 +230,13 @@ internal fun KeyboardShortcutsBody(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 OpalText(
-                    text = "输入法与常用直通",
+                    text = OpalLocalePolicy.pick(vi = "Bộ gõ & Phím thông dụng", en = "IME & Standard Passthrough"),
                     fontSize = if (compact) 11.sp else 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextSecondary,
                 )
                 OpalText(
-                    text = "始终直通应用",
+                    text = OpalLocalePolicy.pick(vi = "Luôn chuyển thẳng cho ứng dụng", en = "Always passed to apps"),
                     fontSize = 10.sp,
                     color = OpalPalette.TextMuted,
                 )

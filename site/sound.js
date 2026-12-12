@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpalDesk — Procedural Web Audio Engine (Zero External Assets)
+   ZDesk — Procedural Web Audio Engine (Zero External Assets)
    Glassy Compositor Chimes · VirtualDisplay Wake Pulses · Tactile UI Clicks
    ========================================================================== */
 (() => {

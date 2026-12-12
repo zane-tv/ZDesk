@@ -12,6 +12,7 @@ import androidx.core.content.FileProvider
 import io.github.lengsukq.opaldesk.cast.OpalPeerDiscovery
 import io.github.lengsukq.opaldesk.cast.PeerFloatingAppService
 import io.github.lengsukq.opaldesk.external.ExternalTrackpadBridge
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
 import io.github.lengsukq.opaldesk.protocol.DaemonStatus
@@ -34,10 +35,17 @@ import java.util.concurrent.TimeUnit
  * Pure JVM-testable log level, immutable entry model, ring buffer, filtering, and diagnostic
  * report formatter shared by [OpalLogStore] and unit tests.
  */
-enum class OpalLogLevel(val code: String, val label: String) {
-    INFO("I", "信息"),
-    WARN("W", "警告"),
-    ERROR("E", "错误"),
+enum class OpalLogLevel(
+    val code: String,
+    private val labelEn: String,
+    private val labelVi: String,
+) {
+    INFO("I", "Info", "Thông tin"),
+    WARN("W", "Warn", "Cảnh báo"),
+    ERROR("E", "Error", "Lỗi");
+
+    val label: String
+        get() = OpalLocalePolicy.pick(vi = labelVi, en = labelEn)
 }
 
 data class OpalLogEntry(
@@ -249,39 +257,39 @@ object OpalLogFilter {
         generatedAtText: String,
         env: DiagnosticEnvironmentSnapshot = DiagnosticEnvironmentSnapshot(),
     ): String = buildString(8192) {
-        appendLine("=== OpalDesk 诊断日志报告 ===")
-        appendLine("生成时间: $generatedAtText")
-        appendLine("应用版本: v$appVersion")
-        appendLine("设备信息: $deviceSummary")
+        appendLine("=== ZDesk Diagnostic Log Report ===")
+        appendLine("Generated: $generatedAtText")
+        appendLine("App Version: v$appVersion")
+        appendLine("Device: $deviceSummary")
         appendLine(
-            "引擎状态: ${if (status.connected) "已连接" else "未连接"} | " +
+            "Engine Status: ${if (status.connected) "Connected" else "Disconnected"} | " +
                 "uid=${status.daemonUid} | rootEnhanced=${status.rootEnhanced} | " +
                 "VD=${status.activeVdCount}/${status.maxVdCount} | windows=${scene.windows.size}",
         )
         appendLine(
-            "画布与输入: ${status.canvasWidth}x${status.canvasHeight}@${status.canvasDpi}dpi | " +
+            "Canvas & Input: ${status.canvasWidth}x${status.canvasHeight}@${status.canvasDpi}dpi | " +
                 "targetFps=${status.targetFps} | dpiScale=${status.windowDpiScalePct}% | " +
                 "inputMode=${inputBackendModeLabel(status.inputBackendMode)} | " +
                 "inject=${status.injectBackendLabel} (status=${status.injectStatus})",
         )
         appendLine(
-            "投屏状态: connected=${remote.connected} | channel=${remote.channelLabel} | " +
+            "Cast Status: connected=${remote.connected} | channel=${remote.channelLabel} | " +
                 "wifi=${remote.wifiEnabled}:${remote.wifiPort} | lanIp=${remote.lanIp.ifBlank { "-" }}",
         )
         if (env.displaySummary.isNotBlank() || env.externalDisplaySummary.isNotBlank()) {
             appendLine(
-                "主屏与外屏: ${env.displaySummary.ifBlank { "-" }} | " +
+                "Displays: ${env.displaySummary.ifBlank { "-" }} | " +
                     "ext=${env.externalDisplaySummary.ifBlank { "none" }}",
             )
         }
         if (env.networkSummary.isNotBlank() || env.floatingOverlaySummary.isNotBlank()) {
             appendLine(
-                "网络与悬浮: net=${env.networkSummary.ifBlank { "-" }} | " +
+                "Network & Floating: net=${env.networkSummary.ifBlank { "-" }} | " +
                     "floating=${env.floatingOverlaySummary.ifBlank { "none" }}",
             )
         }
         if (scene.windows.isNotEmpty()) {
-            appendLine("--- 当前窗口列表 (${scene.windows.size}) ---")
+            appendLine("--- Open Windows (${scene.windows.size}) ---")
             scene.windows.forEach { w ->
                 appendLine(
                     "wid=${w.windowId} pkg=${w.pkg} state=${w.state} displayId=${w.displayId} " +
@@ -291,17 +299,17 @@ object OpalLogFilter {
             }
         }
         appendLine()
-        appendLine("=== 客户端日志 (${helperEntries.size} 条) ===")
+        appendLine("=== Helper Logs (${helperEntries.size} entries) ===")
         if (helperEntries.isEmpty()) {
-            appendLine("(无记录)")
+            appendLine("(No records)")
         } else {
             helperEntries.forEach { appendLine(it.formatLine()) }
         }
         appendLine()
         val daemonLines = daemonLogText.lineSequence().filter { it.isNotBlank() }.toList()
-        appendLine("=== 守护进程日志 (${daemonLines.size} 条) ===")
+        appendLine("=== Daemon Logs (${daemonLines.size} lines) ===")
         if (daemonLines.isEmpty()) {
-            appendLine("(守护进程未连接或暂无输出)")
+            appendLine("(Daemon disconnected or no output)")
         } else {
             daemonLines.forEach { appendLine(it) }
         }
@@ -587,11 +595,17 @@ object OpalLogStore {
             val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", outFile)
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "OpalDesk 诊断日志 ($stamp)")
+                putExtra(
+                    Intent.EXTRA_SUBJECT,
+                    OpalLocalePolicy.pick(ctx, vi = "Nhật ký chẩn đoán ZDesk ($stamp)", en = "ZDesk Diagnostic Log ($stamp)"),
+                )
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            val chooser = Intent.createChooser(shareIntent, "导出 OpalDesk 诊断日志").apply {
+            val chooser = Intent.createChooser(
+                shareIntent,
+                OpalLocalePolicy.pick(ctx, vi = "Xuất nhật ký chẩn đoán ZDesk", en = "Export ZDesk Diagnostic Log"),
+            ).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             ctx.startActivity(chooser)

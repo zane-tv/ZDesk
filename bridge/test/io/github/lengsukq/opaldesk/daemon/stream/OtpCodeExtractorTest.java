@@ -39,6 +39,18 @@ public class OtpCodeExtractorTest {
     }
 
     @Test
+    public void testVietnameseSmsVerificationCodes() {
+        assertEquals("739201",
+                OtpCodeExtractor.extract("Ngân hàng", "Mã xác thực của bạn là 739201, có hiệu lực trong 5 phút."));
+        assertEquals("482910",
+                OtpCodeExtractor.extract("ZDesk", "Mã xác nhận đăng nhập: 482910. Không chia sẻ cho người khác."));
+        assertEquals("918273",
+                OtpCodeExtractor.extract("OTP", "Mã OTP giao dịch 918273 (hiệu lực 2 phút)."));
+        assertEquals("554433",
+                OtpCodeExtractor.extract("", "Ma xac nhan cua ban la 554433"));
+    }
+
+    @Test
     public void testBankSmsWithMoneyYearCardTailAndHotlineSelectsTrueOtp() {
         String sms = "【招商银行】您尾号8848的信用卡于2026年05月消费¥1280.00，本次交易验证码：482910，5分钟内有效，详询95555";
         assertEquals("482910", OtpCodeExtractor.extract("招商银行", sms));

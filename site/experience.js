@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpalDesk — Signature 3D Spatial Hardware & Wayland Compositor Stage
+   ZDesk — Signature 3D Spatial Hardware & Wayland Compositor Stage
    - Precision Chamfered 3D Tablet (Xiaomi Pad 8 Pro) & Phone (Xiaomi 14 Pro)
    - Generated interactive workspace textures, light and dark
    - Exploded Z-Depth Wayland Multi-Window RenderNode Layers
@@ -136,15 +136,27 @@ function mountSignature3D(THREE) {
     workspaceBack.material.opacity = workspaceAlpha;
   }
 
+  function syncWaferTextures() {
+    const isLight = state.theme === 'pure-frost';
+    const isVi = state.lang === 'vi';
+    waferRecords.forEach((w) => {
+      w.topMat.map = isLight
+        ? (isVi ? w.topTexLightVi : w.topTexLightEn)
+        : (isVi ? w.topTexDarkVi : w.topTexDarkEn);
+      w.topMat.needsUpdate = true;
+    });
+  }
+
   callbacks.onThemeChange = (nextTheme) => {
     targetBlend = nextTheme === 'pure-frost' ? 1.0 : 0.0;
     const isLight = nextTheme === 'pure-frost';
     dockMat.map = makeDockTexture(THREE, isLight);
     dockMat.needsUpdate = true;
-    waferRecords.forEach((w) => {
-      w.topMat.map = isLight ? w.topTexLight : w.topTexDark;
-      w.topMat.needsUpdate = true;
-    });
+    syncWaferTextures();
+  };
+
+  callbacks.onLangChange = () => {
+    syncWaferTextures();
   };
 
   const raycaster = new THREE.Raycaster();
@@ -224,9 +236,13 @@ function mountSignature3D(THREE) {
     if (hits.length > 0) {
       const obj = hits[0].object;
       const ud = obj.userData || {};
-      let text = ud.label || '';
-      if (ud.kind === 'pool') text = state.lang === 'en' ? `${ud.slot.titleEn} · ${ud.slot.sub}` : `${ud.slot.titleZh} · ${ud.slot.sub}`;
-      if (ud.kind === 'wafer') text = state.lang === 'en' ? ud.spec.en : ud.spec.zh;
+      let text = state.lang === 'vi' ? (ud.labelVi || ud.labelEn || ud.label || '') : (ud.labelEn || ud.label || '');
+      if (ud.kind === 'pool') {
+        text = state.lang === 'vi'
+          ? `${ud.slot.titleVi} · ${ud.slot.subVi}`
+          : `${ud.slot.titleEn} · ${ud.slot.subEn}`;
+      }
+      if (ud.kind === 'wafer') text = state.lang === 'vi' ? ud.spec.vi : ud.spec.en;
       if (text) {
         cursorNodeLabel.textContent = text;
         cursorAura.classList.add('hovering-node');

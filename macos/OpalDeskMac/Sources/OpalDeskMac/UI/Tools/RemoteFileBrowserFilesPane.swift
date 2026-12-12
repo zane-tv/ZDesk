@@ -346,13 +346,14 @@ extension RemoteFileBrowserWindowView {
             sortableColumnHeader(OpalL10n.text("files.col.name"), option: .name)
                 .frame(maxWidth: .infinity, alignment: .leading)
             sortableColumnHeader(OpalL10n.text("files.col.size"), option: .size)
-                .frame(width: 66, alignment: .trailing)
+                .frame(width: 84, alignment: .trailing)
             sortableColumnHeader(OpalL10n.text("files.col.modified"), option: .modifiedDate)
                 .frame(width: 124, alignment: .trailing)
             Text(OpalL10n.text("files.col.actions"))
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .frame(width: 112, alignment: .trailing)
+                .lineLimit(1)
+                .frame(width: 162, alignment: .trailing)
         }
         .padding(.horizontal, OpalSpacing.lg)
         .padding(.vertical, 7)
@@ -372,6 +373,7 @@ extension RemoteFileBrowserWindowView {
                 Text(title)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(isActive ? .primary : .secondary)
+                    .lineLimit(1)
                 if isActive {
                     Image(systemName: sortAscending ? "chevron.up" : "chevron.down")
                         .font(.system(size: 9, weight: .bold))
@@ -405,7 +407,7 @@ extension RemoteFileBrowserWindowView {
                 Text(item.formattedSize)
                     .font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(.secondary)
-                    .frame(width: 66, alignment: .trailing)
+                    .frame(width: 84, alignment: .trailing)
 
                 Text(item.formattedModifiedDate)
                     .font(.system(size: 11.5).monospacedDigit())
@@ -431,6 +433,7 @@ extension RemoteFileBrowserWindowView {
                         Text(OpalL10n.text("files.action.install"))
                     }
                     .buttonStyle(OpalLiquidButtonStyle(variant: .emerald, size: .mini, isPill: true))
+                    .fixedSize(horizontal: true, vertical: false)
                     .help(OpalL10n.text("files.action.install_help"))
                 }
 
@@ -469,7 +472,7 @@ extension RemoteFileBrowserWindowView {
                 .frame(width: 24)
                 .accessibilityLabel(OpalL10n.format("files.action.more_a11y_fmt", item.name))
             }
-            .frame(width: 112, alignment: .trailing)
+            .frame(width: 162, alignment: .trailing)
         }
         .padding(.horizontal, OpalSpacing.sm)
         .padding(.vertical, 3)

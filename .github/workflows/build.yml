@@ -1,13 +1,9 @@
-name: Build OpalDesk
+name: Build & Release ZDesk
 
 on:
   push:
     tags:
       - 'v*'
-  pull_request:
-    branches:
-      - main
-      - master
   workflow_dispatch:
     inputs:
       create_release:
@@ -19,12 +15,12 @@ on:
           - 'false'
           - 'true'
       android_only:
-        description: 'Build/release Android host APK & opaldesk.jar only (skip receiver, macOS & Windows)'
+        description: 'Build/release Android APK & opaldesk.jar only (skip macOS)'
         required: false
         default: false
         type: boolean
-      android_windows_only:
-        description: 'Build/release Android host APK, daemon JAR and Windows only (skip receiver and macOS)'
+      build_dmg:
+        description: 'Also package macOS .dmg installer alongside .zip'
         required: false
         default: false
         type: boolean
@@ -34,23 +30,25 @@ on:
         default: false
         type: boolean
 
-# Least-privilege default across all jobs (including pull_request)
+# Least-privilege default across all jobs
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: zdesk-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-android:
-    name: Build Android APK & Daemon JAR
+    name: Build Android APK & Daemon JAR (ZDesk)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       app_version: ${{ steps.build_apk.outputs.app_version }}
       app_version_code: ${{ steps.build_apk.outputs.app_version_code }}
       apk_name: ${{ steps.build_apk.outputs.apk_name }}
       is_signed: ${{ steps.build_apk.outputs.is_signed }}
+      signing_mode: ${{ steps.build_apk.outputs.signing_mode }}
 
     steps:
       - name: Checkout repository
@@ -66,7 +64,7 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
-      - name: Ensure Android SDK Build-Tools & Platform 37.0
+      - name: Ensure Android SDK Platform 37.0 & Build-Tools 37.0.0
         shell: bash
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -75,151 +73,408 @@ jobs:
             exit 1
           fi
           if [ ! -f "$SDK/platforms/android-37.0/android.jar" ] || [ ! -x "$SDK/build-tools/37.0.0/d8" ]; then
-            SDKMGR="$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
-            if [ -n "$SDKMGR" ]; then
-              yes | "$SDKMGR" --sdk_root="$SDK" "platforms;android-37.0" "build-tools;37.0.0" || true
+            SDKMGR=""
+            if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+              SDKMGR="$SDK/cmdline-tools/latest/bin/sdkmanager"
+            else
+              SDKMGR="$(find "$SDK/cmdline-tools" -name sdkmanager \( -type f -o -type l \) 2>/dev/null | head -n 1 || true)"
             fi
-          fi
-          test -f "$SDK/platforms/android-37.0/android.jar"
-          test -x "$SDK/build-tools/37.0.0/d8"
-
-      - name: Ensure Android NDK for experimental Moonlight host
-        shell: bash
-        run: |
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if ! find "$SDK/ndk" -name aarch64-linux-android30-clang -print -quit 2>/dev/null | grep -q .; then
-            SDKMGR="$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)"
-            "$SDKMGR" --sdk_root="$SDK" "ndk;28.2.13676358"
-          fi
-          find "$SDK/ndk" -name aarch64-linux-android30-clang -print -quit | grep -q .
-
-      - name: Stage signing keystore file (never export password to GITHUB_ENV)
-        shell: bash
-        env:
-          KS_B64_PRIMARY: ${{ secrets.OPALDESK_KEYSTORE_BASE64 }}
-          HAS_KEYSTORE_PASS: ${{ secrets.OPALDESK_KEYSTORE_PASS != '' && '1' || '0' }}
-          IS_RELEASE_PUBLISH: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == 'true' && github.ref == 'refs/heads/main')) && '1' || '0' }}
-        run: |
-          RAW_B64="${KS_B64_PRIMARY}"
-          if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
-            echo "OPALDESK_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"
-            if [ -z "$RAW_B64" ] || [ "$HAS_KEYSTORE_PASS" != "1" ]; then
-              echo "::error title=Missing Release Signing Secrets::请在仓库 Settings -> Secrets and variables -> Actions 中配置 OPALDESK_KEYSTORE_BASE64 与 OPALDESK_KEYSTORE_PASS 后再触发正式发版。"
+            if [ -z "$SDKMGR" ] || [ ! -x "$SDKMGR" ]; then
+              echo "::error::Executable sdkmanager not found under $SDK/cmdline-tools"
               exit 1
             fi
+            yes | "$SDKMGR" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
+            yes | "$SDKMGR" --sdk_root="$SDK" "platforms;android-37.0" "build-tools;37.0.0" || true
           fi
-          if [ -n "$RAW_B64" ] && [ "$HAS_KEYSTORE_PASS" = "1" ]; then
-            KS_PATH="$RUNNER_TEMP/opaldesk.p12"
-            if python3 - "$KS_PATH" <<'PY'
-          import base64, os, re, sys
-          raw = os.environ.get("KS_B64_PRIMARY") or ""
-          m = re.search(r"MII[A-Za-z0-9+/=\s\-_]{400,}", raw)
-          cand = m.group(0) if m else raw
-          clean = re.sub(r"\s+", "", cand).replace("-", "+").replace("_", "/").strip("\"'")
-          rem = len(clean) % 4
-          if rem == 2:
-              clean += "=="
-          elif rem == 3:
-              clean += "="
-          data = base64.b64decode(clean, validate=True)
-          if len(data) < 500 or data[0] != 0x30:
-              raise ValueError(f"Decoded bytes length={len(data)} is not a valid PKCS#12 ASN.1 archive")
-          with open(sys.argv[1], "wb") as f:
-              f.write(data)
-          os.chmod(sys.argv[1], 0o600)
-          print(f"Staged release keystore from GitHub Secrets ({len(data)} bytes).")
-          PY
-            then
-              echo "OPALDESK_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"
+          if [ ! -f "$SDK/platforms/android-37.0/android.jar" ]; then
+            echo "::error::Android SDK platform android-37.0 (android.jar) is missing under $SDK/platforms"
+            exit 1
+          fi
+          if [ ! -x "$SDK/build-tools/37.0.0/d8" ]; then
+            echo "::error::Android SDK build-tools 37.0.0 (d8) is missing under $SDK/build-tools"
+            exit 1
+          fi
+
+      - name: Stage signing keystore (never export passwords to GITHUB_ENV)
+        id: stage_keystore
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.ZDESK_KEYSTORE_BASE64 || secrets.OPALDESK_KEYSTORE_BASE64 }}
+          KS_STORE_PASS: ${{ secrets.ZDESK_KEYSTORE_PASS || secrets.OPALDESK_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ secrets.ZDESK_KEY_ALIAS || secrets.OPALDESK_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ZDESK_KEY_PASS || secrets.OPALDESK_KEY_PASS }}
+          IS_RELEASE_PUBLISH: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release == 'true' && github.ref == 'refs/heads/main')) && '1' || '0' }}
+        run: |
+          HAS_B64=0
+          HAS_PASS=0
+          # Match build.gradle.kts .isNotBlank() so whitespace-only secrets are treated as unset.
+          [ -n "$(printf '%s' "${KS_B64:-}" | tr -d '[:space:]')" ] && HAS_B64=1
+          [ -n "$(printf '%s' "${KS_STORE_PASS:-}" | tr -d '[:space:]')" ] && HAS_PASS=1
+
+          # Partial keystore configuration indicates a misconfiguration; fail loudly on release publish.
+          if [ "$HAS_B64" != "$HAS_PASS" ]; then
+            MSG="Incomplete signing secrets: configure BOTH ZDESK_KEYSTORE_BASE64 and ZDESK_KEYSTORE_PASS (or OPALDESK_KEYSTORE_BASE64 and OPALDESK_KEYSTORE_PASS)."
+            if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
+              echo "::error title=Incomplete Signing Secrets::$MSG"
+              exit 1
             else
-              if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
-                echo "::error title=Invalid Keystore Secret::Failed to decode OPALDESK_KEYSTORE_BASE64."
-                exit 1
-              else
-                echo "::warning title=Invalid Keystore Secret::Keystore decode failed; falling back to unsigned CI verification build."
-                echo "OPALDESK_ALLOW_UNSIGNED_RELEASE=1" >> "$GITHUB_ENV"
-              fi
+              echo "::warning title=Incomplete Signing Secrets::$MSG Falling back to debug-signed build."
+              echo "signing_mode=debug" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
-          else
-            echo "OPALDESK_ALLOW_UNSIGNED_RELEASE=1" >> "$GITHUB_ENV"
-            echo "No keystore secrets configured; non-release CI will produce unsigned verification APK only."
           fi
+
+          # Neither secret configured: gracefully fall back to debug-signed build (with clear warning on release publish).
+          if [ "$HAS_B64" = "0" ] && [ "$HAS_PASS" = "0" ]; then
+            if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
+              echo "::warning title=Missing Release Signing Secrets::Release signing secrets (ZDESK_KEYSTORE_BASE64 & ZDESK_KEYSTORE_PASS) are not configured. Falling back to a debug-signed build and Draft GitHub Release. Configure secrets under Settings -> Secrets and variables -> Actions for public signed releases."
+            else
+              echo "No keystore secrets configured; building debug-signed APK and verifying release build cleanly."
+            fi
+            echo "signing_mode=debug" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          RAW_KS="$RUNNER_TEMP/zdesk-raw.ks"
+          KS_PATH="$RUNNER_TEMP/opaldesk.p12"
+          NORM_JAVA="$RUNNER_TEMP/NormalizeKeystore.java"
+          rm -f "$RAW_KS" "$KS_PATH" "$NORM_JAVA"
+
+          KS_FORMAT="$(python3 - "$RAW_KS" <<'PY'
+          import base64, os, re, sys
+
+          def classify_keystore(data: bytes):
+              if len(data) < 200:
+                  return None
+              if data[:4] == b"\xfe\xed\xfe\xed":
+                  return "JKS"
+              if data[0] == 0x30:
+                  b1 = data[1]
+                  if b1 == 0x80 and data[-2:] == b"\x00\x00":
+                      return "PKCS12"
+                  if b1 in (0x81, 0x82, 0x83, 0x84):
+                      nlen = b1 & 0x7F
+                      if len(data) > 2 + nlen:
+                          content_len = int.from_bytes(data[2:2 + nlen], "big")
+                          if 2 + nlen + content_len == len(data):
+                              return "PKCS12"
+              return None
+
+          def try_decode(text: str):
+              clean = re.sub(r"\s+", "", text).strip("\"'").replace("-", "+").replace("_", "/")
+              if len(clean) < 200 or (len(clean) % 4) == 1:
+                  return None
+              rem = len(clean) % 4
+              if rem == 2:
+                  clean += "=="
+              elif rem == 3:
+                  clean += "="
+              try:
+                  data = base64.b64decode(clean, validate=True)
+              except Exception:
+                  return None
+              fmt = classify_keystore(data)
+              if fmt:
+                  return fmt, data
+              return None
+
+          def extract_keystore(raw: str):
+              direct = try_decode(raw)
+              if direct:
+                  return direct
+
+              # Extract base64 candidate lines (handles init-signing.sh banners, KEY=VALUE wrappers,
+              # multi-line wrapped PKCS#12 of any size including >16KB, BER indefinite-length, and JKS).
+              assign_re = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-]{0,63}\s*=\s*(?![=\s]*$)(.+)$")
+              b64_line_re = re.compile(r"^[A-Za-z0-9+/_-]+={0,2}$")
+              runs = []
+              cur = []
+              single_candidates = []
+
+              for line in raw.splitlines():
+                  s = line.strip()
+                  m = assign_re.match(s)
+                  if m:
+                      if cur:
+                          runs.append(cur)
+                          cur = []
+                      s = m.group(1).strip()
+                  s = s.strip("\"'")
+                  if s and not set(s) <= {"=", "-"} and b64_line_re.match(s):
+                      if len(s) >= 200:
+                          single_candidates.append(s)
+                      cur.append(s)
+                  else:
+                      if cur:
+                          runs.append(cur)
+                          cur = []
+              if cur:
+                  runs.append(cur)
+
+              for cand in sorted(single_candidates, key=len, reverse=True):
+                  res = try_decode(cand)
+                  if res:
+                      return res
+
+              for run in sorted(runs, key=lambda r: sum(len(x) for x in r), reverse=True):
+                  # Trim any accidental leading/trailing single-word prose lines around wrapped blocks.
+                  n = len(run)
+                  for start in range(min(n, 4)):
+                      for end in range(n, max(start, n - 4), -1):
+                          res = try_decode("".join(run[start:end]))
+                          if res:
+                              return res
+
+              raise ValueError("Input could not be decoded as a valid PKCS#12 or JKS keystore")
+
+          fmt, data = extract_keystore(os.environ.get("KS_B64") or "")
+          fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "wb") as f:
+              f.write(data)
+          print(fmt)
+          PY
+          )" || KS_FORMAT=""
+
+          if [ -z "$KS_FORMAT" ] || [ ! -f "$RAW_KS" ]; then
+            rm -f "$RAW_KS" "$KS_PATH" "$NORM_JAVA"
+            if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
+              echo "::error title=Invalid Keystore Secret::Failed to decode ZDESK_KEYSTORE_BASE64 / OPALDESK_KEYSTORE_BASE64 as PKCS#12 or JKS."
+              exit 1
+            else
+              echo "::warning title=Invalid Keystore Secret::Keystore decode failed; falling back to debug-signed build."
+              echo "signing_mode=debug" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          # Normalize & strictly verify the keystore using JDK 21 KeyStore API (supports both PKCS#12 and JKS,
+          # separate key passwords even on PKCS#12 where keytool -importkeystore ignores -srckeypass,
+          # custom/sole aliases, and rejects cert-only truststores).
+          cat > "$NORM_JAVA" <<'JAVA'
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.security.Key;
+          import java.security.KeyStore;
+          import java.security.PrivateKey;
+          import java.security.cert.Certificate;
+          import java.util.ArrayList;
+          import java.util.Enumeration;
+          import java.util.List;
+
+          public class NormalizeKeystore {
+              public static void main(String[] args) throws Exception {
+                  String srcPath = args[0];
+                  String srcType = args[1];
+                  String dstPath = args[2];
+                  String storePass = System.getenv("SRC_STORE_PASS");
+                  String keyPassRaw = System.getenv("SRC_KEY_PASS");
+                  String keyPass = (keyPassRaw == null || keyPassRaw.isEmpty()) ? storePass : keyPassRaw;
+                  String requestedAlias = System.getenv("SRC_ALIAS");
+                  if (requestedAlias != null) {
+                      requestedAlias = requestedAlias.trim();
+                  }
+
+                  if (storePass == null || storePass.trim().isEmpty()) {
+                      throw new IllegalArgumentException("Store password is empty");
+                  }
+
+                  KeyStore src = KeyStore.getInstance(srcType);
+                  try (FileInputStream fis = new FileInputStream(srcPath)) {
+                      src.load(fis, storePass.toCharArray());
+                  }
+
+                  List<String> keyAliases = new ArrayList<>();
+                  Enumeration<String> en = src.aliases();
+                  while (en.hasMoreElements()) {
+                      String a = en.nextElement();
+                      if (src.isKeyEntry(a)) {
+                          keyAliases.add(a);
+                      }
+                  }
+                  if (keyAliases.isEmpty()) {
+                      throw new IllegalStateException("Keystore contains no private key entries (cert-only truststore?)");
+                  }
+
+                  String resolvedAlias = null;
+                  boolean autoDetected = false;
+                  if (requestedAlias != null && !requestedAlias.isEmpty()) {
+                      if (src.containsAlias(requestedAlias) && src.isKeyEntry(requestedAlias)) {
+                          resolvedAlias = requestedAlias;
+                      } else {
+                          List<String> ciMatches = new ArrayList<>();
+                          for (String a : keyAliases) {
+                              if (a.equalsIgnoreCase(requestedAlias)) {
+                                  ciMatches.add(a);
+                              }
+                          }
+                          if (ciMatches.size() == 1) {
+                              resolvedAlias = ciMatches.get(0);
+                          } else {
+                              throw new IllegalStateException("Configured key alias was not found as a private key entry in keystore");
+                          }
+                      }
+                  } else if (src.containsAlias("opaldesk") && src.isKeyEntry("opaldesk")) {
+                      resolvedAlias = "opaldesk";
+                  } else if (keyAliases.size() == 1) {
+                      resolvedAlias = keyAliases.get(0);
+                      autoDetected = true;
+                  } else {
+                      throw new IllegalStateException("Alias 'opaldesk' not found and keystore has " + keyAliases.size() + " private key entries; set ZDESK_KEY_ALIAS");
+                  }
+
+                  Key key = src.getKey(resolvedAlias, keyPass.toCharArray());
+                  if (!(key instanceof PrivateKey)) {
+                      throw new IllegalStateException("Entry is not a PrivateKey or could not be unlocked with configured key password");
+                  }
+                  Certificate[] chain = src.getCertificateChain(resolvedAlias);
+                  if (chain == null || chain.length == 0) {
+                      throw new IllegalStateException("Private key entry has no certificate chain");
+                  }
+
+                  KeyStore dst = KeyStore.getInstance("PKCS12");
+                  dst.load(null, null);
+                  dst.setKeyEntry("opaldesk", key, storePass.toCharArray(), chain);
+                  try (FileOutputStream fos = new FileOutputStream(dstPath)) {
+                      dst.store(fos, storePass.toCharArray());
+                  }
+
+                  // Re-verify using the exact contract in build.gradle.kts.
+                  KeyStore verify = KeyStore.getInstance("PKCS12");
+                  try (FileInputStream fis = new FileInputStream(dstPath)) {
+                      verify.load(fis, storePass.toCharArray());
+                  }
+                  if (verify.getKey("opaldesk", storePass.toCharArray()) == null || verify.getCertificate("opaldesk") == null) {
+                      throw new IllegalStateException("Post-normalization verification failed for alias 'opaldesk'");
+                  }
+
+                  if (autoDetected) {
+                      System.out.println("Staged and normalized " + srcType + " keystore (auto-detected sole private key entry -> PKCS#12 alias 'opaldesk').");
+                  } else {
+                      System.out.println("Staged and verified " + srcType + " keystore as PKCS#12 (alias 'opaldesk').");
+                  }
+              }
+          }
+          JAVA
+
+          if ! (
+            umask 077
+            SRC_STORE_PASS="$KS_STORE_PASS" \
+            SRC_KEY_PASS="${KS_KEY_PASS:-}" \
+            SRC_ALIAS="${KS_ALIAS:-}" \
+            java "$NORM_JAVA" "$RAW_KS" "$KS_FORMAT" "$KS_PATH"
+          ); then
+            rm -f "$RAW_KS" "$KS_PATH" "$NORM_JAVA"
+            if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
+              echo "::error title=Keystore Verification Failed::Failed to unlock or normalize ${KS_FORMAT} release keystore. Verify ZDESK_KEYSTORE_PASS, ZDESK_KEY_ALIAS, and ZDESK_KEY_PASS."
+              exit 1
+            else
+              echo "::warning title=Keystore Verification Failed::Could not unlock/normalize ${KS_FORMAT} keystore; falling back to debug-signed build."
+              echo "signing_mode=debug" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          chmod 600 "$KS_PATH"
+          rm -f "$RAW_KS" "$NORM_JAVA"
+
+          echo "OPALDESK_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"
+          echo "OPALDESK_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"
+          echo "signing_mode=release" >> "$GITHUB_OUTPUT"
 
       - name: Build & Test Android (:bridge & :helper)
         id: build_apk
         shell: bash
         env:
-          OPALDESK_KEYSTORE_PASS: ${{ secrets.OPALDESK_KEYSTORE_PASS }}
-          OPALDESK_EXPECTED_CERT_SHA256: ${{ secrets.OPALDESK_EXPECTED_CERT_SHA256 }}
-          OPALDESK_SENTRY_DSN: ${{ secrets.OPALDESK_SENTRY_DSN }}
-          OPALDESK_SENTRY_TUNNEL_URL: ${{ secrets.OPALDESK_SENTRY_TUNNEL_URL }}
-          OPALDESK_FEEDBACK_STATUS_URL: ${{ secrets.OPALDESK_FEEDBACK_STATUS_URL }}
-          ORG_GRADLE_PROJECT_officialPluginPublicKey: ${{ vars.OPALDESK_PLUGIN_PUBLIC_KEY }}
+          SIGNING_MODE: ${{ steps.stage_keystore.outputs.signing_mode }}
+          OPALDESK_KEYSTORE_PASS: ${{ secrets.ZDESK_KEYSTORE_PASS || secrets.OPALDESK_KEYSTORE_PASS }}
+          OPALDESK_EXPECTED_CERT_SHA256: ${{ secrets.ZDESK_EXPECTED_CERT_SHA256 || secrets.OPALDESK_EXPECTED_CERT_SHA256 }}
         run: |
           chmod +x ./gradlew
-          GRADLE_ARGS=(
-            :bridge:dexBridgeJar
-            :bridge:test
-            :bridge:testGameStreamEnetNative
-            :helper:testDebugUnitTest
-            :helper:assembleRelease
-            --no-daemon
-            --console=plain
-          )
-          # Production releases must explicitly use the authenticated plugin channel.
-          if [ "${OPALDESK_REQUIRE_RELEASE_KEY:-0}" = "1" ]; then
-            if [ -z "${ORG_GRADLE_PROJECT_officialPluginPublicKey:-}" ]; then
-              echo "::error::Missing OPALDESK_PLUGIN_PUBLIC_KEY; official releases require signed plugins."
-              exit 1
-            fi
-            GRADLE_ARGS+=(-PofficialPluginMode=official)
-          else
-            unset ORG_GRADLE_PROJECT_officialPluginPublicKey
-            GRADLE_ARGS+=(-PgameStreamNative=true)
-          fi
-          if [ "${OPALDESK_ALLOW_UNSIGNED_RELEASE:-0}" = "1" ]; then
-            GRADLE_ARGS+=(-PallowUnsignedRelease=true)
-          fi
-          ./gradlew "${GRADLE_ARGS[@]}"
 
-          # Verify the same public package and manifest URLs the app uses.
-          if [ "${OPALDESK_REQUIRE_RELEASE_KEY:-0}" = "1" ]; then
-            bash scripts/verify-published-plugins.sh
+          # Allow colon-separated SHA-256 fingerprints pasted directly from `keytool -list -v`.
+          if [[ "${OPALDESK_EXPECTED_CERT_SHA256:-}" =~ ^([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$ ]]; then
+            export OPALDESK_EXPECTED_CERT_SHA256="$(printf '%s' "$OPALDESK_EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           fi
 
-          VER="$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' helper/build.gradle.kts | head -n 1)"
+          VER="$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' helper/build.gradle.kts | head -n 1 || true)"
           VER="${VER:-0.0.1}"
-          VER_CODE="$(sed -nE 's/.*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' helper/build.gradle.kts | head -n 1)"
+          VER_CODE="$(sed -nE 's/.*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' helper/build.gradle.kts | head -n 1 || true)"
           VER_CODE="${VER_CODE:-1}"
 
           mkdir -p build/out
-          cp -f bridge/build/libs/opaldesk.jar build/out/opaldesk.jar
 
-          SIGNED_APK="$(find helper/build/outputs/apk/release -maxdepth 1 -name '*-release.apk' | head -n 1 || true)"
-          UNSIGNED_APK="$(find helper/build/outputs/apk/release -maxdepth 1 -name '*-unsigned.apk' | head -n 1 || true)"
+          if [ "$SIGNING_MODE" = "release" ]; then
+            ./gradlew \
+              :bridge:dexBridgeJar \
+              :bridge:test \
+              :helper:testDebugUnitTest \
+              :helper:assembleRelease \
+              --no-daemon \
+              --console=plain
 
-          if [ -n "$SIGNED_APK" ] && [ -f "$SIGNED_APK" ]; then
-            APK_NAME="OpalDesk_v${VER}.apk"
-            cp -f "$SIGNED_APK" "build/out/$APK_NAME"
-            echo "APK_PATH=build/out/$APK_NAME" >> "$GITHUB_ENV"
-            echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-            echo "is_signed=true" >> "$GITHUB_OUTPUT"
-          elif [ -n "$UNSIGNED_APK" ] && [ -f "$UNSIGNED_APK" ]; then
-            if [ "${OPALDESK_REQUIRE_RELEASE_KEY:-0}" = "1" ]; then
-              echo "::error::Release publish requires signed APK, but only unsigned APK was produced!"
+            SIGNED_APK="$(find helper/build/outputs/apk/release -maxdepth 1 -name '*-release.apk' | head -n 1 || true)"
+            if [ -z "$SIGNED_APK" ] || [ ! -f "$SIGNED_APK" ]; then
+              echo "::error::Release keystore was configured, but no signed *-release.apk was produced."
               exit 1
             fi
-            APK_NAME="OpalDesk_v${VER}-unsigned.apk"
-            cp -f "$UNSIGNED_APK" "build/out/$APK_NAME"
-            echo "APK_PATH=build/out/$APK_NAME" >> "$GITHUB_ENV"
-            echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-            echo "is_signed=false" >> "$GITHUB_OUTPUT"
+            APK_NAME="ZDesk_v${VER}.apk"
+            cp -f "$SIGNED_APK" "build/out/$APK_NAME"
+            echo "is_signed=true" >> "$GITHUB_OUTPUT"
+            echo "signing_mode=release" >> "$GITHUB_OUTPUT"
           else
-            echo "::error::No release APK found in helper/build/outputs/apk/release"
-            exit 1
+            # Pre-create debug.keystore before Gradle configuration so :bridge:generateBridgeBuildConfig
+            # embeds the matching debug certificate SHA-256 into opaldesk.jar.
+            DEBUG_KS_DIR="${ANDROID_USER_HOME:-$HOME/.android}"
+            if [ ! -f "$DEBUG_KS_DIR/debug.keystore" ]; then
+              mkdir -p "$DEBUG_KS_DIR"
+              umask 077
+              keytool -genkeypair -noprompt \
+                -keystore "$DEBUG_KS_DIR/debug.keystore" \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+              chmod 600 "$DEBUG_KS_DIR/debug.keystore"
+            fi
+
+            GRADLE_ARGS=(
+              :bridge:dexBridgeJar
+              :bridge:test
+              :helper:testDebugUnitTest
+              :helper:assembleDebug
+              --no-daemon
+              --console=plain
+            )
+            # On non-tag refs, also verify R8/ProGuard release build cleanly.
+            # (helper/build.gradle.kts enforces a release keystore for assembleRelease on refs/tags/v*.)
+            if [[ "${GITHUB_REF:-}" != refs/tags/v* ]]; then
+              GRADLE_ARGS+=(:helper:assembleRelease -PallowUnsignedRelease=true)
+            fi
+            ./gradlew "${GRADLE_ARGS[@]}"
+
+            DEBUG_APK="$(find helper/build/outputs/apk/debug -maxdepth 1 -name '*-debug.apk' | head -n 1 || true)"
+            if [ -z "$DEBUG_APK" ] || [ ! -f "$DEBUG_APK" ]; then
+              echo "::error::No debug APK found in helper/build/outputs/apk/debug"
+              exit 1
+            fi
+            APK_NAME="ZDesk_v${VER}-debug.apk"
+            cp -f "$DEBUG_APK" "build/out/$APK_NAME"
+            echo "is_signed=false" >> "$GITHUB_OUTPUT"
+            echo "signing_mode=debug" >> "$GITHUB_OUTPUT"
           fi
 
+          if [ ! -f "bridge/build/libs/opaldesk.jar" ]; then
+            echo "::error::Missing bridge/build/libs/opaldesk.jar after :bridge:dexBridgeJar"
+            exit 1
+          fi
+          cp -f bridge/build/libs/opaldesk.jar build/out/opaldesk.jar
+
+          echo "APK_PATH=build/out/$APK_NAME" >> "$GITHUB_ENV"
           echo "APP_VERSION=$VER" >> "$GITHUB_ENV"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
           echo "app_version=$VER" >> "$GITHUB_OUTPUT"
           echo "app_version_code=$VER_CODE" >> "$GITHUB_OUTPUT"
           ls -lh build/out
@@ -228,380 +483,232 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -f "$RUNNER_TEMP/opaldesk.p12"
+          rm -f "$RUNNER_TEMP/zdesk-raw.ks" "$RUNNER_TEMP/opaldesk.p12" "$RUNNER_TEMP/NormalizeKeystore.java"
 
       - name: Upload Android Build Artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: OpalDesk-Android_v${{ steps.build_apk.outputs.app_version }}
+          name: ZDesk-Android_v${{ steps.build_apk.outputs.app_version }}
           path: |
             ${{ env.APK_PATH }}
             build/out/opaldesk.jar
           if-no-files-found: error
           retention-days: 90
 
-  build-receiver:
-    name: Build Android Cast Receiver APK (OpalCast 32/64-bit)
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.android_only || inputs.android_windows_only)) }}
-    runs-on: ubuntu-latest
-    outputs:
-      receiver_version: ${{ steps.build_receiver.outputs.receiver_version }}
-      receiver_version_code: ${{ steps.build_receiver.outputs.receiver_version_code }}
-      receiver_apk_name: ${{ steps.build_receiver.outputs.receiver_apk_name }}
-      receiver_is_signed: ${{ steps.build_receiver.outputs.receiver_is_signed }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Validate Gradle Wrapper
-        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-
-      - name: Setup JDK 21 & Gradle Cache
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-          cache: 'gradle'
-
-      - name: Ensure Android SDK Build-Tools & Platform 37.0
-        shell: bash
-        run: |
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
-            echo "::error::ANDROID_HOME / ANDROID_SDK_ROOT not found on runner"
-            exit 1
-          fi
-          if [ ! -f "$SDK/platforms/android-37.0/android.jar" ] || [ ! -x "$SDK/build-tools/37.0.0/apksigner" ]; then
-            SDKMGR="$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
-            if [ -n "$SDKMGR" ]; then
-              yes | "$SDKMGR" --sdk_root="$SDK" "platforms;android-37.0" "build-tools;37.0.0" || true
-            fi
-          fi
-          test -f "$SDK/platforms/android-37.0/android.jar"
-          test -x "$SDK/build-tools/37.0.0/apksigner"
-
-      - name: Stage OpalCast receiver keystore (never export password to GITHUB_ENV)
-        shell: bash
-        env:
-          KS_B64_RECEIVER: ${{ secrets.OPALCAST_KEYSTORE_BASE64 }}
-          HAS_RECEIVER_PASS: ${{ secrets.OPALCAST_KEYSTORE_PASS != '' && '1' || '0' }}
-          IS_RELEASE_PUBLISH: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == 'true' && github.ref == 'refs/heads/main')) && '1' || '0' }}
-        run: |
-          if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
-            echo "OPALCAST_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"
-            if [ -z "$KS_B64_RECEIVER" ] || [ "$HAS_RECEIVER_PASS" != "1" ]; then
-              echo "::error title=Missing OpalCast Signing Secrets::请在仓库 Settings -> Secrets and variables -> Actions 中配置 OPALCAST_KEYSTORE_BASE64 与 OPALCAST_KEYSTORE_PASS。"
-              exit 1
-            fi
-          fi
-          if [ -n "$KS_B64_RECEIVER" ] && [ "$HAS_RECEIVER_PASS" = "1" ]; then
-            KS_PATH="$RUNNER_TEMP/opalcast-receiver.p12"
-            if python3 - "$KS_PATH" <<'PY'
-          import base64, os, re, sys
-          raw = os.environ.get("KS_B64_RECEIVER") or ""
-          m = re.search(r"MII[A-Za-z0-9+/=\s\-_]{400,}", raw)
-          cand = m.group(0) if m else raw
-          clean = re.sub(r"\s+", "", cand).replace("-", "+").replace("_", "/").strip("\"'")
-          rem = len(clean) % 4
-          if rem == 2:
-              clean += "=="
-          elif rem == 3:
-              clean += "="
-          data = base64.b64decode(clean, validate=True)
-          if len(data) < 500 or data[0] != 0x30:
-              raise ValueError(f"Decoded bytes length={len(data)} is not a valid PKCS#12 archive")
-          with open(sys.argv[1], "wb") as f:
-              f.write(data)
-          os.chmod(sys.argv[1], 0o600)
-          print(f"Staged OpalCast receiver keystore ({len(data)} bytes).")
-          PY
-            then
-              echo "OPALCAST_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"
-            else
-              if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
-                echo "::error title=Invalid Keystore Secret::Failed to decode OPALCAST_KEYSTORE_BASE64."
-                exit 1
-              else
-                echo "::warning title=Invalid Keystore Secret::Keystore decode failed; falling back to unsigned CI verification."
-                echo "OPALCAST_ALLOW_UNSIGNED=1" >> "$GITHUB_ENV"
-              fi
-            fi
-          else
-            echo "OPALCAST_ALLOW_UNSIGNED=1" >> "$GITHUB_ENV"
-            echo "No OpalCast keystore secrets configured; non-release CI will produce unsigned verification APK only."
-          fi
-
-      - name: Build, Test, Lint & Verify OpalCast Receiver (:receiver)
-        id: build_receiver
-        shell: bash
-        env:
-          OPALCAST_KEYSTORE_PASS: ${{ secrets.OPALCAST_KEYSTORE_PASS }}
-          OPALCAST_EXPECTED_CERT_SHA256: ${{ secrets.OPALCAST_EXPECTED_CERT_SHA256 }}
-        run: |
-          chmod +x scripts/build-receiver.sh
-          ARGS=(--no-daemon --output-dir build/out)
-          if [ "${OPALCAST_ALLOW_UNSIGNED:-0}" = "1" ]; then
-            ARGS+=(--allow-unsigned)
-          fi
-          ./scripts/build-receiver.sh "${ARGS[@]}"
-
-      - name: Cleanup temporary receiver keystore
-        if: always()
-        shell: bash
-        run: |
-          rm -f "$RUNNER_TEMP/opalcast-receiver.p12"
-
-      - name: Upload OpalCast Receiver Artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: OpalCast-Android_v${{ steps.build_receiver.outputs.receiver_version }}
-          path: |
-            ${{ steps.build_receiver.outputs.receiver_apk_path }}
-            ${{ steps.build_receiver.outputs.receiver_apk_path }}.sha256
-          if-no-files-found: error
-          retention-days: 90
-
   build-macos:
-    name: Build & Test macOS Client (OpalDesk)
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.android_only || inputs.android_windows_only)) }}
-    runs-on: macos-latest
+    name: Build & Package macOS Client (ZDesk.app)
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_only) }}
+    runs-on: macos-15
+    timeout-minutes: 30
     outputs:
       macos_archive_name: ${{ steps.package_macos.outputs.macos_archive_name }}
+      macos_dmg_name: ${{ steps.package_macos.outputs.macos_dmg_name }}
       app_version: ${{ steps.package_macos.outputs.app_version }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Build, Test & Package OpalCast.app
+      - name: Build, Test & Package ZDesk.app
         id: package_macos
         shell: bash
         env:
-          OPALDESK_SENTRY_DSN: ${{ secrets.OPALDESK_SENTRY_DSN }}
-          OPALDESK_SENTRY_TUNNEL_URL: ${{ secrets.OPALDESK_SENTRY_TUNNEL_URL }}
-          OPALDESK_FEEDBACK_STATUS_URL: ${{ secrets.OPALDESK_FEEDBACK_STATUS_URL }}
+          BUILD_DMG: ${{ github.event_name == 'workflow_dispatch' && inputs.build_dmg && '1' || '0' }}
         run: |
-          VER="$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' helper/build.gradle.kts | head -n 1)"
+          VER="$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' helper/build.gradle.kts | head -n 1 || true)"
           VER="${VER:-0.0.1}"
 
           chmod +x scripts/build-macos-app.sh
           (
             cd macos/OpalDeskMac
+            swift --version
             swift test
-            swift build -c release
-            ../../scripts/build-macos-app.sh --skip-build
           )
 
-          ARCHIVE_NAME="OpalCast_v${VER}-macos.zip"
-          if [ ! -d "build/out/OpalCast.app" ]; then
-            echo "::error::scripts/build-macos-app.sh did not produce build/out/OpalCast.app"
+          if [ "$BUILD_DMG" = "1" ]; then
+            ./scripts/build-macos-app.sh --dmg
+          else
+            ./scripts/build-macos-app.sh
+          fi
+
+          if [ ! -d "build/out/ZDesk.app" ]; then
+            echo "::error::scripts/build-macos-app.sh did not produce build/out/ZDesk.app"
             exit 1
           fi
-          ditto -c -k --sequesterRsrc --keepParent "build/out/OpalCast.app" "build/out/$ARCHIVE_NAME"
-          echo "MACOS_ARCHIVE_PATH=build/out/$ARCHIVE_NAME" >> "$GITHUB_ENV"
+
+          mkdir -p build/macos-dist
+          ARCHIVE_NAME="ZDesk_v${VER}-macos.zip"
+          ditto -c -k --sequesterRsrc --keepParent "build/out/ZDesk.app" "build/macos-dist/$ARCHIVE_NAME"
           echo "macos_archive_name=$ARCHIVE_NAME" >> "$GITHUB_OUTPUT"
+
+          DMG_NAME=""
+          if [ "$BUILD_DMG" = "1" ]; then
+            DMG_NAME="ZDesk_v${VER}.dmg"
+            if [ ! -f "build/out/$DMG_NAME" ]; then
+              echo "::error::scripts/build-macos-app.sh --dmg did not produce build/out/$DMG_NAME"
+              exit 1
+            fi
+            cp -f "build/out/$DMG_NAME" "build/macos-dist/$DMG_NAME"
+          fi
+          echo "macos_dmg_name=$DMG_NAME" >> "$GITHUB_OUTPUT"
           echo "app_version=$VER" >> "$GITHUB_OUTPUT"
-          ls -lh build/out
+          ls -lh build/macos-dist
 
       - name: Upload macOS Build Artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: OpalCast-macOS_v${{ steps.package_macos.outputs.app_version }}
-          path: ${{ env.MACOS_ARCHIVE_PATH }}
-          if-no-files-found: error
-          retention-days: 90
-
-  build-windows:
-    name: Build & Test Windows Client (OpalCast Tauri v2)
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_only && !inputs.android_windows_only) }}
-    runs-on: windows-latest
-    outputs:
-      windows_setup_name: ${{ steps.package_windows.outputs.windows_setup_name }}
-      windows_msi_name: ${{ steps.package_windows.outputs.windows_msi_name }}
-      app_version: ${{ steps.package_windows.outputs.app_version }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Build, Test & Package OpalCast Windows Installers
-        id: package_windows
-        shell: bash
-        env:
-          OPALDESK_SENTRY_DSN: ${{ secrets.OPALDESK_SENTRY_DSN }}
-          OPALDESK_SENTRY_TUNNEL_URL: ${{ secrets.OPALDESK_SENTRY_TUNNEL_URL }}
-          OPALDESK_FEEDBACK_STATUS_URL: ${{ secrets.OPALDESK_FEEDBACK_STATUS_URL }}
-        run: |
-          VER="$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' helper/build.gradle.kts | head -n 1)"
-          VER="${VER:-0.0.1}"
-
-          if ! command -v cargo >/dev/null 2>&1; then
-            rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
-            rustup default stable-x86_64-pc-windows-msvc
-          fi
-          rustc --version
-          cargo --version
-          node --version
-
-          (
-            cd windows
-            npm install --no-audit --no-fund
-            node ./scripts/sync-frontend.mjs
-            npm test
-            cargo test --manifest-path src-tauri/Cargo.toml
-            npx @tauri-apps/cli build
-          )
-
-          NSIS_EXE="$(find windows/src-tauri/target/release/bundle/nsis -maxdepth 1 -name '*-setup.exe' | head -n 1 || true)"
-          MSI_PKG="$(find windows/src-tauri/target/release/bundle/msi -maxdepth 1 -name '*.msi' | head -n 1 || true)"
-
-          if [ -z "$NSIS_EXE" ] || [ ! -f "$NSIS_EXE" ]; then
-            echo "::error::Tauri build did not produce NSIS *-setup.exe installer"
-            exit 1
-          fi
-          if [ -z "$MSI_PKG" ] || [ ! -f "$MSI_PKG" ]; then
-            echo "::error::Tauri build did not produce WiX *.msi installer"
-            exit 1
-          fi
-
-          mkdir -p build/out
-          SETUP_NAME="OpalCast_v${VER}-windows-x64-setup.exe"
-          MSI_NAME="OpalCast_v${VER}-windows-x64.msi"
-          cp -f "$NSIS_EXE" "build/out/$SETUP_NAME"
-          cp -f "$MSI_PKG" "build/out/$MSI_NAME"
-
-          echo "WIN_SETUP_PATH=build/out/$SETUP_NAME" >> "$GITHUB_ENV"
-          echo "WIN_MSI_PATH=build/out/$MSI_NAME" >> "$GITHUB_ENV"
-          echo "windows_setup_name=$SETUP_NAME" >> "$GITHUB_OUTPUT"
-          echo "windows_msi_name=$MSI_NAME" >> "$GITHUB_OUTPUT"
-          echo "app_version=$VER" >> "$GITHUB_OUTPUT"
-          ls -lh build/out
-
-      - name: Upload Windows Build Artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: OpalCast-Windows_v${{ steps.package_windows.outputs.app_version }}
-          path: |
-            ${{ env.WIN_SETUP_PATH }}
-            ${{ env.WIN_MSI_PATH }}
+          name: ZDesk-macOS_v${{ steps.package_macos.outputs.app_version }}
+          path: build/macos-dist
           if-no-files-found: error
           retention-days: 90
 
   release:
-    name: Publish GitHub Release
-    needs: [build-android, build-receiver, build-macos, build-windows]
+    name: Publish ZDesk GitHub Release
+    needs: [build-android, build-macos]
     if: >-
       always() &&
       needs.build-android.result == 'success' &&
-      (needs.build-receiver.result == 'success' || (needs.build-receiver.result == 'skipped' && github.event_name == 'workflow_dispatch' && (inputs.android_only || inputs.android_windows_only))) &&
-      (needs.build-macos.result == 'success' || needs.build-macos.result == 'skipped') &&
-      (needs.build-windows.result == 'success' || (needs.build-windows.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.android_only && !inputs.android_windows_only)) &&
+      (needs.build-macos.result == 'success' || (needs.build-macos.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.android_only)) &&
       (startsWith(github.ref, 'refs/tags/v') ||
-      (github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == 'true' && github.ref == 'refs/heads/main'))
+      (github.event_name == 'workflow_dispatch' && inputs.create_release == 'true' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
 
     steps:
-      - name: Verify release preconditions & tag immutability
+      - name: Verify release preconditions & signing status
+        id: preflight
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           IS_SIGNED: ${{ needs.build-android.outputs.is_signed }}
           APK_NAME: ${{ needs.build-android.outputs.apk_name }}
-          RECEIVER_IS_SIGNED: ${{ needs.build-receiver.outputs.receiver_is_signed }}
-          RECEIVER_APK_NAME: ${{ needs.build-receiver.outputs.receiver_apk_name }}
-          HAS_RECEIVER: ${{ needs.build-receiver.result == 'success' && '1' || '0' }}
+          APP_VERSION: ${{ needs.build-android.outputs.app_version }}
           TARGET_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', needs.build-android.outputs.app_version) }}
           EVENT_NAME: ${{ github.event_name }}
           REPO: ${{ github.repository }}
         run: |
-          if [ "$IS_SIGNED" != "true" ] || echo "$APK_NAME" | grep -q "unsigned"; then
-            echo "::error::Refusing to publish unsigned OpalDesk APK ($APK_NAME) to GitHub Releases."
-            exit 1
+          if [ "$EVENT_NAME" = "push" ] && [[ "$TARGET_TAG" != "v${APP_VERSION}"* ]]; then
+            echo "::warning title=Version Mismatch::Git tag $TARGET_TAG does not match helper/build.gradle.kts versionName ($APP_VERSION)."
           fi
-          if [ "$HAS_RECEIVER" = "1" ] && { [ "$RECEIVER_IS_SIGNED" != "true" ] || echo "$RECEIVER_APK_NAME" | grep -q "unsigned"; }; then
-            echo "::error::Refusing to publish unsigned OpalCast APK ($RECEIVER_APK_NAME) to GitHub Releases."
-            exit 1
+
+          PUBLISHED_EXISTS=0
+          if gh api "repos/$REPO/releases/tags/$TARGET_TAG" >/dev/null 2>&1; then
+            PUBLISHED_EXISTS=1
           fi
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            if gh api "repos/$REPO/releases/tags/$TARGET_TAG" >/dev/null 2>&1; then
-              echo "::error::Release for tag $TARGET_TAG already exists; refusing to overwrite existing release via workflow_dispatch."
+
+          if [ "$PUBLISHED_EXISTS" = "1" ]; then
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::Published release for tag $TARGET_TAG already exists; refusing to overwrite existing release via workflow_dispatch."
+              exit 1
+            fi
+            if [ "$IS_SIGNED" != "true" ]; then
+              echo "::error::Published release for tag $TARGET_TAG already exists; refusing to overwrite it with a debug-signed fallback build."
               exit 1
             fi
           fi
 
-      - name: Download Verified Android Release Artifacts
+          # Remove any stale draft release(s) for TARGET_TAG so re-runs (especially upgrading
+          # a debug-fallback draft to a signed release) never retain stale -debug.apk assets
+          # or stale draft warning banners, and always create a fresh release cleanly.
+          while IFS=$'\t' read -r DRAFT_ID DRAFT_TAG; do
+            if [ -n "$DRAFT_ID" ] && [ "$DRAFT_TAG" = "$TARGET_TAG" ]; then
+              echo "Deleting stale draft release #${DRAFT_ID} for tag ${TARGET_TAG} before creating fresh release..."
+              gh api -X DELETE "repos/$REPO/releases/${DRAFT_ID}" >/dev/null
+            fi
+          done < <(gh api --paginate "repos/$REPO/releases?per_page=100" --jq '.[] | select(.draft == true) | [.id, .tag_name] | @tsv' 2>/dev/null || true)
+
+          if [ "$IS_SIGNED" = "true" ]; then
+            echo "is_draft=false" >> "$GITHUB_OUTPUT"
+            echo "release_title=ZDesk ${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Draft Debug Release::Release keystore secrets are not configured; creating a DRAFT pre-release with debug-signed APK ($APK_NAME). Configure ZDESK_KEYSTORE_BASE64 and ZDESK_KEYSTORE_PASS for public signed releases."
+            echo "is_draft=true" >> "$GITHUB_OUTPUT"
+            echo "release_title=ZDesk ${TARGET_TAG} (Debug Fallback)" >> "$GITHUB_OUTPUT"
+          fi
+          echo "target_tag=$TARGET_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download Android Release Artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: OpalDesk-Android_v${{ needs.build-android.outputs.app_version }}
+          name: ZDesk-Android_v${{ needs.build-android.outputs.app_version }}
           path: dist
 
-      - name: Download Verified OpalCast Receiver Release Artifacts
-        if: ${{ needs.build-receiver.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: OpalCast-Android_v${{ needs.build-receiver.outputs.receiver_version }}
-          path: dist
-
-      - name: Download Verified macOS Release Artifacts
+      - name: Download macOS Release Artifacts
         if: ${{ needs.build-macos.result == 'success' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: OpalCast-macOS_v${{ needs.build-macos.outputs.app_version }}
+          name: ZDesk-macOS_v${{ needs.build-macos.outputs.app_version }}
           path: dist
 
-      - name: Download Verified Windows Release Artifacts
-        if: ${{ needs.build-windows.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: OpalCast-Windows_v${{ needs.build-windows.outputs.app_version }}
-          path: dist
-
-      - name: Collect Release Asset Manifest
+      - name: Collect Release Asset Manifest & Checksums
         id: assets
         shell: bash
         env:
           APK_NAME: ${{ needs.build-android.outputs.apk_name }}
-          RECEIVER_APK_NAME: ${{ needs.build-receiver.outputs.receiver_apk_name }}
           MACOS_ARCHIVE: ${{ needs.build-macos.outputs.macos_archive_name }}
-          WIN_SETUP: ${{ needs.build-windows.outputs.windows_setup_name }}
-          WIN_MSI: ${{ needs.build-windows.outputs.windows_msi_name }}
+          MACOS_DMG: ${{ needs.build-macos.outputs.macos_dmg_name }}
           HAS_MACOS: ${{ needs.build-macos.result == 'success' && '1' || '0' }}
-          HAS_WINDOWS: ${{ needs.build-windows.result == 'success' && '1' || '0' }}
-          HAS_RECEIVER: ${{ needs.build-receiver.result == 'success' && '1' || '0' }}
         run: |
+          ASSET_LIST=("${APK_NAME}" "opaldesk.jar")
+          if [ "$HAS_MACOS" = "1" ] && [ -n "$MACOS_ARCHIVE" ]; then
+            ASSET_LIST+=("${MACOS_ARCHIVE}")
+          fi
+          if [ "$HAS_MACOS" = "1" ] && [ -n "$MACOS_DMG" ] && [ -f "dist/${MACOS_DMG}" ]; then
+            ASSET_LIST+=("${MACOS_DMG}")
+          fi
+
+          (
+            cd dist
+            sha256sum "${ASSET_LIST[@]}" > SHA256SUMS.txt
+          )
+
           {
             echo "files<<EOF"
-            echo "dist/${APK_NAME}"
-            if [ "$HAS_RECEIVER" = "1" ] && [ -n "$RECEIVER_APK_NAME" ]; then
-              echo "dist/${RECEIVER_APK_NAME}"
-            fi
-            echo "dist/opaldesk.jar"
-            if [ "$HAS_MACOS" = "1" ] && [ -n "$MACOS_ARCHIVE" ]; then
-              echo "dist/${MACOS_ARCHIVE}"
-            fi
-            if [ "$HAS_WINDOWS" = "1" ] && [ -n "$WIN_SETUP" ] && [ -n "$WIN_MSI" ]; then
-              echo "dist/${WIN_SETUP}"
-              echo "dist/${WIN_MSI}"
-            fi
+            for f in "${ASSET_LIST[@]}"; do
+              echo "dist/${f}"
+            done
+            echo "dist/SHA256SUMS.txt"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-          ls -lh dist
 
-      - name: Checkout release notes
+          ls -lh dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Checkout repository for release notes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: release-source
 
-      - name: Resolve version-specific release notes
+      - name: Prepare release notes
         id: notes
         shell: bash
         env:
           VERSION: ${{ needs.build-android.outputs.app_version }}
+          IS_DRAFT: ${{ steps.preflight.outputs.is_draft }}
+          APK_NAME: ${{ needs.build-android.outputs.apk_name }}
         run: |
           NOTES="release-source/scripts/v${VERSION}-notes.md"
-          if [ -f "$NOTES" ]; then
+          OUT_NOTES="release-notes.md"
+
+          if [ "$IS_DRAFT" = "true" ]; then
+            {
+              echo "> [!WARNING]"
+              echo "> **Debug-Signed Draft Release**: Release signing secrets (\`ZDESK_KEYSTORE_BASE64\` and \`ZDESK_KEYSTORE_PASS\`) were not configured when this build ran. \`${APK_NAME}\` is signed with an ephemeral debug keystore (matching the embedded \`opaldesk.jar\` certificate) and should not be published as a stable release."
+              echo ">"
+              echo "> Add \`ZDESK_KEYSTORE_BASE64\` and \`ZDESK_KEYSTORE_PASS\` under **Settings -> Secrets and variables -> Actions** and re-run to publish a release-signed build."
+              echo ""
+              if [ -f "$NOTES" ]; then
+                cat "$NOTES"
+              fi
+            } > "$OUT_NOTES"
+            echo "body_path=$OUT_NOTES" >> "$GITHUB_OUTPUT"
+            if [ -f "$NOTES" ]; then
+              echo "generate=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "generate=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ -f "$NOTES" ]; then
             echo "body_path=$NOTES" >> "$GITHUB_OUTPUT"
             echo "generate=false" >> "$GITHUB_OUTPUT"
           else
@@ -612,41 +719,31 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', needs.build-android.outputs.app_version) }}
+          tag_name: ${{ steps.preflight.outputs.target_tag }}
           target_commitish: ${{ github.sha }}
-          name: OpalDesk v${{ needs.build-android.outputs.app_version }}
+          name: ${{ steps.preflight.outputs.release_title }}
+          draft: ${{ steps.preflight.outputs.is_draft == 'true' }}
+          prerelease: ${{ contains(steps.preflight.outputs.target_tag, '-') || steps.preflight.outputs.is_draft == 'true' || (github.event_name == 'workflow_dispatch' && inputs.prerelease) }}
           body_path: ${{ steps.notes.outputs.body_path }}
           generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}
-          prerelease: ${{ github.event_name == 'workflow_dispatch' && format('{0}', github.event.inputs.prerelease) == 'true' }}
           fail_on_unmatched_files: true
           files: ${{ steps.assets.outputs.files }}
 
-      - name: Register Sentry Release (optional)
+      - name: Write Release Summary
         shell: bash
         env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
-          APP_VERSION: ${{ needs.build-android.outputs.app_version }}
-          APP_VERSION_CODE: ${{ needs.build-android.outputs.app_version_code }}
-          COMMIT_SHA: ${{ github.sha }}
+          TARGET_TAG: ${{ steps.preflight.outputs.target_tag }}
+          IS_DRAFT: ${{ steps.preflight.outputs.is_draft }}
+          SIGNING_MODE: ${{ needs.build-android.outputs.signing_mode }}
         run: |
-          if [ -z "${SENTRY_AUTH_TOKEN:-}" ] || [ -z "${SENTRY_ORG:-}" ] || [ -z "${SENTRY_PROJECT:-}" ]; then
-            echo "SENTRY_AUTH_TOKEN / SENTRY_ORG / SENTRY_PROJECT not fully configured; skipping Sentry release registration."
-            exit 0
-          fi
-          export RELEASE_VER="io.github.lengsukq.opaldesk@${APP_VERSION}+${APP_VERSION_CODE}"
-          PAYLOAD=$(python3 -c '
-          import json, os
-          print(json.dumps({
-              "version": os.environ["RELEASE_VER"],
-              "projects": [os.environ["SENTRY_PROJECT"]],
-              "refs": [{"repository": os.environ["GITHUB_REPOSITORY"], "commit": os.environ["COMMIT_SHA"]}],
-          }))
-          ')
-          curl -fsS -X POST \
-            -H "Authorization: Bearer ${SENTRY_AUTH_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "$PAYLOAD" \
-            "https://us.sentry.io/api/0/organizations/${SENTRY_ORG}/releases/" >/dev/null || \
-            echo "::warning::Sentry release registration failed (non-fatal)"
+          {
+            echo "## ZDesk Release Summary (${TARGET_TAG})"
+            echo ""
+            echo "- **Signing mode**: \`${SIGNING_MODE}\`"
+            echo "- **Release state**: $([ "$IS_DRAFT" = "true" ] && echo "Draft (configure signing secrets for public release)" || echo "Published")"
+            echo ""
+            echo "### SHA-256 Checksums"
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import moe.shizuku.server.IRemoteProcess
 import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
@@ -131,22 +132,54 @@ object ShizukuBootstrap {
     fun buildStateSummary(ctx: Context): String {
         if (isBinderAlive()) {
             if (isPreV11()) {
-                return "当前 Shizuku 版本过低（低于 v11），请升级 Shizuku 后重试。"
+                return OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Phiên bản Shizuku quá cũ (dưới v11), vui lòng cập nhật Shizuku rồi thử lại.",
+                    en = "Shizuku version is too old (below v11). Please update Shizuku and retry.",
+                )
             }
             val uid = getRemoteUid()
-            val mode = if (uid == 0) "Root / Sui 模式" else "ADB Shell 模式 · uid=${if (uid > 0) uid else 2000}"
+            val mode = if (uid == 0) {
+                OpalLocalePolicy.pick(ctx, vi = "Chế độ Root / Sui", en = "Root / Sui Mode")
+            } else {
+                OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Chế độ ADB Shell · uid=${if (uid > 0) uid else 2000}",
+                    en = "ADB Shell Mode · uid=${if (uid > 0) uid else 2000}",
+                )
+            }
             if (isPermissionGranted()) {
-                return "Shizuku 服务运行中（$mode）· 已授权，可免配对码一键激活"
+                return OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Shizuku đang chạy ($mode) · Đã cấp quyền, kích hoạt một chạm không cần mã ghép nối",
+                    en = "Shizuku running ($mode) · Authorized for one-tap activation without pairing code",
+                )
             }
             if (shouldShowRationale()) {
-                return "Shizuku 服务运行中（$mode）· 曾在弹窗中设为不再询问，请打开 Shizuku 手动勾选 OpalDesk"
+                return OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Shizuku đang chạy ($mode) · Đã chọn không hỏi lại trước đó; hãy mở Shizuku để cấp quyền thủ công cho ZDesk",
+                    en = "Shizuku running ($mode) · Permission was previously denied; open Shizuku and grant access to ZDesk",
+                )
             }
-            return "Shizuku 服务运行中（$mode）· 点击下方按钮授权后自动激活"
+            return OpalLocalePolicy.pick(
+                ctx,
+                vi = "Shizuku đang chạy ($mode) · Nhấn nút bên dưới để cấp quyền và tự động kích hoạt",
+                en = "Shizuku running ($mode) · Tap below to authorize and activate automatically",
+            )
         }
         if (isShizukuInstalled(ctx)) {
-            return "已安装 Shizuku，但后台服务尚未启动。点击「打开 Shizuku」启动后再返回即可一键激活。"
+            return OpalLocalePolicy.pick(
+                ctx,
+                vi = "Đã cài Shizuku nhưng dịch vụ nền chưa chạy. Nhấn \"Mở Shizuku\" để khởi động rồi quay lại kích hoạt một chạm.",
+                en = "Shizuku is installed, but its service is not running yet. Tap \"Open Shizuku\" to start it, then return for one-tap activation.",
+            )
         }
-        return "未检测到 Shizuku / Sui 服务。若设备已常驻 Shizuku 可免输配对码秒级激活；未安装也可直接使用「无线调试」。"
+        return OpalLocalePolicy.pick(
+            ctx,
+            vi = "Không phát hiện Shizuku / Sui. Nếu thiết bị có Shizuku chạy nền sẽ kích hoạt tức thì không cần mã; hoặc dùng trực tiếp \"Gỡ lỗi không dây\".",
+            en = "Shizuku / Sui not detected. When Shizuku is running, activation takes one tap with no pairing code; otherwise use Wireless Debugging directly.",
+        )
     }
 
     fun requestPermissionIfPossible(): Boolean = try {
@@ -200,12 +233,24 @@ object ShizukuBootstrap {
         try {
             val binder = Shizuku.getBinder()
             if (binder == null || !binder.pingBinder()) {
-                return ShellResult(-1, "Shizuku Binder 不可用，请确认 Shizuku 服务正在运行")
+                return ShellResult(
+                    -1,
+                    OpalLocalePolicy.pick(
+                        vi = "Shizuku Binder không khả dụng, hãy chắc chắn dịch vụ Shizuku đang chạy",
+                        en = "Shizuku Binder unavailable; ensure the Shizuku service is running",
+                    ),
+                )
             }
             val svc = IShizukuService.Stub.asInterface(binder)
-                ?: return ShellResult(-1, "无法连接到 IShizukuService")
+                ?: return ShellResult(
+                    -1,
+                    OpalLocalePolicy.pick(vi = "Không thể kết nối IShizukuService", en = "Failed to connect to IShizukuService"),
+                )
             proc = svc.newProcess(arrayOf("/system/bin/sh", "-c", shellCmd), null, "/data/local/tmp")
-                ?: return ShellResult(-1, "Shizuku newProcess 返回 null")
+                ?: return ShellResult(
+                    -1,
+                    OpalLocalePolicy.pick(vi = "Shizuku newProcess trả về null", en = "Shizuku newProcess returned null"),
+                )
 
             pfdIn = proc.outputStream
             pfdOut = proc.inputStream
@@ -288,7 +333,13 @@ object ShizukuBootstrap {
                 closeQuietly(pfdErr)
                 outReader?.join(300)
                 errReader?.join(300)
-                return ShellResult(-1, "Shizuku Shell 执行超时 (${timeoutMs}ms)\n${mergeOutErr(outBuf, errBuf)}")
+                return ShellResult(
+                    -1,
+                    OpalLocalePolicy.pick(
+                        vi = "Shizuku Shell quá thời gian (${timeoutMs}ms)\n${mergeOutErr(outBuf, errBuf)}",
+                        en = "Shizuku shell timed out (${timeoutMs}ms)\n${mergeOutErr(outBuf, errBuf)}",
+                    ),
+                )
             }
 
             outReader?.join(700)
@@ -302,7 +353,10 @@ object ShizukuBootstrap {
             closeQuietly(pfdOut)
             closeQuietly(pfdErr)
             try { proc?.destroy() } catch (_: Throwable) {}
-            return ShellResult(-1, "Shizuku 执行异常: ${t.message}")
+            return ShellResult(
+                -1,
+                OpalLocalePolicy.pick(vi = "Lỗi thực thi Shizuku: ${t.message}", en = "Shizuku execution error: ${t.message}"),
+            )
         }
     }
 

@@ -39,6 +39,7 @@ public final class OpalCastSessionPayloads {
         public final String fullscreenWindowTitle;
         public final String hostTopAppPackage;
         public final String hostTopAppLabel;
+        public final DeviceSpecsCollector.DeviceSpecs specs;
 
         protected DeviceStateBase(
                 String deviceName, int sinkType, int displayMode,
@@ -49,6 +50,23 @@ public final class OpalCastSessionPayloads {
                 List<String> tilingSlots, List<Integer> tilingRatios,
                 String fullscreenWindowTitle,
                 String hostTopAppPackage, String hostTopAppLabel) {
+            this(deviceName, sinkType, displayMode, width, height, dpi, fps, rotation,
+                    bitrateKbps, batteryPct, blackout, audioEnabled, injectStatus,
+                    adaptiveSingleEnabled, defaultSingleWidthDp, activeLayoutMode,
+                    topAppPackage, topAppLabel, tilingSlots, tilingRatios,
+                    fullscreenWindowTitle, hostTopAppPackage, hostTopAppLabel, null);
+        }
+
+        protected DeviceStateBase(
+                String deviceName, int sinkType, int displayMode,
+                int width, int height, int dpi, double fps, int rotation,
+                int bitrateKbps, int batteryPct, boolean blackout, boolean audioEnabled,
+                int injectStatus, boolean adaptiveSingleEnabled, int defaultSingleWidthDp,
+                String activeLayoutMode, String topAppPackage, String topAppLabel,
+                List<String> tilingSlots, List<Integer> tilingRatios,
+                String fullscreenWindowTitle,
+                String hostTopAppPackage, String hostTopAppLabel,
+                DeviceSpecsCollector.DeviceSpecs specs) {
             this.deviceName = (deviceName != null) ? deviceName : "Android";
             this.sinkType = sinkType;
             this.displayMode = displayMode;
@@ -89,6 +107,7 @@ public final class OpalCastSessionPayloads {
             this.fullscreenWindowTitle = (fullscreenWindowTitle != null) ? fullscreenWindowTitle : "";
             this.hostTopAppPackage = (hostTopAppPackage != null) ? hostTopAppPackage : "";
             this.hostTopAppLabel = (hostTopAppLabel != null) ? hostTopAppLabel : "";
+            this.specs = specs;
         }
     }
 
@@ -101,7 +120,7 @@ public final class OpalCastSessionPayloads {
         for (Integer ratio : s.tilingRatios) {
             ratiosArr.add(ratio != null ? ratio : 0);
         }
-        String json = new SimpleJson.ObjectBuilder()
+        SimpleJson.ObjectBuilder builder = new SimpleJson.ObjectBuilder()
                 .put("deviceName", s.deviceName)
                 .put("sinkType", s.sinkType)
                 .put("displayMode", s.displayMode)
@@ -124,8 +143,11 @@ public final class OpalCastSessionPayloads {
                 .put("hostTopAppPackage", s.hostTopAppPackage)
                 .put("hostTopAppLabel", s.hostTopAppLabel)
                 .putRaw("tilingSlots", slotsArr.build())
-                .putRaw("tilingRatios", ratiosArr.build())
-                .build();
+                .putRaw("tilingRatios", ratiosArr.build());
+        if (s.specs != null) {
+            builder.putRaw("specs", s.specs.toJsonObjectString());
+        }
+        String json = builder.build();
         return json.getBytes(StandardCharsets.UTF_8);
     }
 

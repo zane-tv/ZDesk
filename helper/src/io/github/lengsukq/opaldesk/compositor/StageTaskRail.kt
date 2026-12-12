@@ -40,6 +40,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.prefs.TaskLayoutPresetStore
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
@@ -53,8 +54,8 @@ internal fun StageTaskRail(ui: WorkspaceUiState, scene: CompositorScene, connect
     railRightInsetDp: Float, autoHideRail: Boolean, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val language by AppPrefs.languagePrefFlow.collectAsState()
-    val zh = io.github.lengsukq.opaldesk.settings.isDexSettingsZh(language)
-    fun label(zhText: String, en: String) = if (zh) zhText else en
+    val activeTag = remember(language) { OpalLocalePolicy.currentEffectiveTag(ctx) }
+    fun label(vi: String, en: String) = OpalLocalePolicy.pick(activeTag, vi = vi, en = en)
     var menuAnchor by remember { mutableStateOf(Offset.Zero) }
     var draggingId by remember { mutableStateOf<Int?>(null) }
     var dragPosition by remember { mutableStateOf(Offset.Zero) }
@@ -219,7 +220,7 @@ internal fun StageTaskRail(ui: WorkspaceUiState, scene: CompositorScene, connect
                 .onGloballyPositioned { if (!collapsed) ui.stage.dropTargets[StageTaskGroups.NEW_GROUP_TARGET] = it.boundsInRoot() }
                 .clip(RoundedCornerShape(11.dp))
                 .background(if (ui.stage.hoverId == StageTaskGroups.NEW_GROUP_TARGET) OpalPalette.ChipActiveFill else OpalPalette.GlassSurface)
-                .semantics { contentDescription = label("新建任务组", "New task group") }
+                .semantics { contentDescription = label("Nhóm tác vụ mới", "New task group") }
                 .pointerHoverIcon(PointerIcon.Hand)
                 .onTapOrContextAction(onPrimaryTap = {
                     ui.openStageAppPicker(newGroup = true)
@@ -274,7 +275,7 @@ internal fun StageTaskRail(ui: WorkspaceUiState, scene: CompositorScene, connect
                     val saved = TaskLayoutPresetStore.saveCurrentScene(ctx, scene.copy(windows = members.map { win ->
                         if (win.windowId in state.hiddenByStage) win.copy(state = BridgeProtocol.WinState.LIVE) else win
                     }), { pkg, userId -> ui.allApps.firstOrNull { it.pkg == pkg && it.userId == userId }?.label ?: pkg }, editingGroup.name)
-                    Toast.makeText(ctx, if (saved != null) label("已保存任务布局", "Layout saved") else label("没有可保存的窗口", "No windows to save"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, if (saved != null) label("Đã lưu bố cục tác vụ", "Layout saved") else label("Không có cửa sổ để lưu", "No windows to save"), Toast.LENGTH_SHORT).show()
                     ui.stage.menuGroupId = null
                 },
                 onDismiss = { ui.stage.menuGroupId = null },

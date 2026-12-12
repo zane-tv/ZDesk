@@ -35,7 +35,7 @@ import io.github.lengsukq.opaldesk.ui.QuickSlotSwitcherStrip
 import io.github.lengsukq.opaldesk.ui.liquidGlassSurface
 
 /**
- * Expandable Liquid Glass workspace utility drawer inside Mission Control (调度中心):
+ * Expandable Liquid Glass workspace utility drawer inside Mission Control:
  * restores the streamlined Control Center window tools requested by users in one accessible place:
  * config profile slots, split-screen tiling presets, DPI/IME/Shortcuts, Guide, Console, and Exit DeX.
  */

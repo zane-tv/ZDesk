@@ -184,24 +184,24 @@ pub fn format_tray_tooltip(
         device_name.trim()
     };
     match locale {
-        Locale::ZhCn => {
+        Locale::Vi => {
             if !connected {
-                return "OpalDesk · 待机".to_string();
+                return "ZDesk · Chờ".to_string();
             }
-            let mut parts = vec![format!("OpalDesk · 已连 {peer}")];
+            let mut parts = vec![format!("ZDesk · Đã kết nối {peer}")];
             if call_active {
-                parts.push("通话中".to_string());
+                parts.push("Đang gọi".to_string());
             }
             if unread_count > 0 {
-                parts.push(format!("{unread_count} 条未读通知"));
+                parts.push(format!("{unread_count} thông báo chưa đọc"));
             }
             parts.join(" | ")
         }
         Locale::En => {
             if !connected {
-                return "OpalDesk · Idle".to_string();
+                return "ZDesk · Idle".to_string();
             }
-            let mut parts = vec![format!("OpalDesk · Connected {peer}")];
+            let mut parts = vec![format!("ZDesk · Connected {peer}")];
             if call_active {
                 parts.push("In Call".to_string());
             }
@@ -224,20 +224,20 @@ mod tests {
             "A &lt;B&gt; &amp; &quot;C&quot; &apos;D&apos;"
         );
         assert_eq!(
-            format_tray_tooltip(Locale::ZhCn, false, "", 0, false),
-            "OpalDesk · 待机"
+            format_tray_tooltip(Locale::Vi, false, "", 0, false),
+            "ZDesk · Chờ"
         );
         assert_eq!(
-            format_tray_tooltip(Locale::ZhCn, true, "Xiaomi 15", 3, true),
-            "OpalDesk · 已连 Xiaomi 15 | 通话中 | 3 条未读通知"
+            format_tray_tooltip(Locale::Vi, true, "Xiaomi 15", 3, true),
+            "ZDesk · Đã kết nối Xiaomi 15 | Đang gọi | 3 thông báo chưa đọc"
         );
         assert_eq!(
             format_tray_tooltip(Locale::En, false, "", 0, false),
-            "OpalDesk · Idle"
+            "ZDesk · Idle"
         );
         assert_eq!(
             format_tray_tooltip(Locale::En, true, "Xiaomi 15", 3, true),
-            "OpalDesk · Connected Xiaomi 15 | In Call | 3 unread"
+            "ZDesk · Connected Xiaomi 15 | In Call | 3 unread"
         );
     }
 }

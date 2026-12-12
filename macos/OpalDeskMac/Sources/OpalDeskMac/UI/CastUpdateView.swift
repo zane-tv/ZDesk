@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import OpalDeskCore
 import SwiftUI
 
 private struct CastMacRelease: Sendable {
@@ -146,7 +147,6 @@ private final class CastUpdateRedirectGuard: NSObject, URLSessionTaskDelegate, @
 }
 
 struct CastUpdateView: View {
-    @Environment(\.locale) private var locale
     @State private var release: CastMacRelease?
     @State private var status = ""
     @State private var busy = false
@@ -157,14 +157,9 @@ struct CastUpdateView: View {
     private var current: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
     }
-    private func t(_ vi: String, _ zh: String, _ en: String) -> String {
-        if locale.identifier.lowercased().hasPrefix("vi") { return vi }
-        if locale.identifier.lowercased().hasPrefix("zh") { return zh }
-        return en
-    }
 
     var body: some View {
-        OpalSettingsGroup(title: t("Cập nhật phần mềm", "软件更新", "Software update")) {
+        OpalSettingsGroup(title: OpalL10n.text("update.group_title")) {
             VStack(alignment: .leading, spacing: OpalSpacing.md) {
                 HStack(spacing: OpalSpacing.md) {
                     OpalIconBadge(
@@ -189,10 +184,10 @@ struct CastUpdateView: View {
                     if busy {
                         if let percent { ProgressView(value: Double(percent), total: 100).frame(width: 75) }
                         else { ProgressView().controlSize(.small) }
-                        Button(t("Hủy", "取消", "Cancel")) { work?.cancel() }
+                        Button(OpalL10n.text("common.cancel")) { work?.cancel() }
                             .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
                     } else {
-                        Button(t("Kiểm tra cập nhật", "检查更新", "Check for updates")) { check() }
+                        Button(OpalL10n.text("update.check_btn")) { check() }
                             .buttonStyle(OpalLiquidButtonStyle(variant: .prominent, size: .small, isPill: true))
                     }
                 }
@@ -207,7 +202,7 @@ struct CastUpdateView: View {
                                 color: OpalFluidPalette.brandCyan
                             )
                             Spacer()
-                            Button(t("Tải bản cập nhật", "下载更新", "Download update")) { download(release) }
+                            Button(OpalL10n.text("update.download_btn")) { download(release) }
                                 .buttonStyle(OpalLiquidButtonStyle(variant: .emerald, size: .small, isPill: true))
                                 .disabled(busy)
                         }
@@ -230,7 +225,7 @@ struct CastUpdateView: View {
                 if let downloaded {
                     HStack {
                         Spacer()
-                        Button(t("Mở trong Finder", "在 Finder 中查看", "Show in Finder")) {
+                        Button(OpalL10n.text("update.show_finder")) {
                             NSWorkspace.shared.activateFileViewerSelecting([downloaded])
                         }
                         .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
@@ -245,14 +240,16 @@ struct CastUpdateView: View {
     private func check() {
         busy = true
         release = nil
-        status = t("Đang kiểm tra…", "正在检查…", "Checking…")
+        status = OpalL10n.text("update.checking")
         work = Task {
             defer { busy = false; work = nil }
             do {
                 release = try await CastMacUpdate.latest(current: current)
-                status = release == nil ? t("Chưa có phiên bản ổn định mới hơn.", "未找到适用的新稳定版本。", "No newer compatible stable release.") : ""
+                status = release == nil ? OpalL10n.text("update.up_to_date") : ""
             } catch {
-                status = Task.isCancelled ? t("Đã hủy", "已取消", "Cancelled") : t("Kiểm tra thất bại: ", "检查失败：", "Check failed: ") + error.localizedDescription
+                status = Task.isCancelled
+                    ? OpalL10n.text("update.cancelled")
+                    : OpalL10n.format("update.check_failed_fmt", error.localizedDescription)
             }
         }
     }
@@ -261,16 +258,18 @@ struct CastUpdateView: View {
         busy = true
         percent = 0
         downloaded = nil
-        status = t("Đang tải xuống và xác minh…", "正在下载并校验…", "Downloading and verifying…")
+        status = OpalL10n.text("update.downloading")
         work = Task {
             defer { busy = false; work = nil; percent = nil }
             do {
                 downloaded = try await CastMacUpdate.download(release) { value in
                     await MainActor.run { percent = value }
                 }
-                status = t("Đã xác minh thành công. Giải nén ZIP, thoát ZDesk rồi thay thế ứng dụng.", "校验通过。请解压 ZIP，退出 ZDesk 后替换应用。", "Verified. Extract the ZIP and replace ZDesk after quitting.")
+                status = OpalL10n.text("update.verified")
             } catch {
-                status = Task.isCancelled ? t("Đã hủy", "已取消", "Cancelled") : t("Tải thất bại: ", "下载失败：", "Download failed: ") + error.localizedDescription
+                status = Task.isCancelled
+                    ? OpalL10n.text("update.cancelled")
+                    : OpalL10n.format("update.download_failed_fmt", error.localizedDescription)
             }
         }
     }

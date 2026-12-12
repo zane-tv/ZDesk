@@ -14,21 +14,21 @@ public enum AxmlParserError: Error, LocalizedError, Sendable, Equatable {
     public var errorDescription: String? {
         switch self {
         case .emptyData:
-            return "AndroidManifest.xml 内容为空"
+            return "AndroidManifest.xml is empty"
         case let .inputTooLarge(byteCount, limit):
-            return "AndroidManifest.xml 体积过大（\(byteCount) 字节，上限 \(limit) 字节）"
+            return "AndroidManifest.xml is too large (\(byteCount) bytes, limit \(limit) bytes)"
         case let .invalidHeader(magic):
-            return String(format: "无效的 AXML 文件头（0x%04X）", magic)
+            return String(format: "Invalid AXML header (0x%04X)", magic)
         case let .truncatedChunk(offset):
-            return "AXML 数据在偏移 \(offset) 处被截断"
+            return "AXML data truncated at offset \(offset)"
         case let .invalidChunkSize(size, offset):
-            return "AXML Chunk 长度异常（size=\(size), offset=\(offset)）"
+            return "Invalid AXML chunk size (size=\(size), offset=\(offset))"
         case let .tooManyStrings(count, limit):
-            return "AXML 字符串池条目过多（\(count)，上限 \(limit)）"
+            return "Too many AXML string pool entries (\(count), limit \(limit))"
         case let .tooManyChunks(limit):
-            return "AXML Chunk 数量超出上限（\(limit)）"
+            return "AXML chunk count exceeds limit (\(limit))"
         case .missingManifestElement:
-            return "AndroidManifest.xml 缺少 <manifest> 根节点"
+            return "AndroidManifest.xml is missing <manifest> root element"
         }
     }
 }

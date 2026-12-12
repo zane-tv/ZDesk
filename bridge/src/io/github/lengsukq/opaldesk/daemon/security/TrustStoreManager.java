@@ -101,7 +101,7 @@ public final class TrustStoreManager {
 
         public static TokenVerifyResult rateLimited(long retryAfterMs) {
             long sec = Math.max(1L, (retryAfterMs + 999L) / 1000L);
-            return new TokenVerifyResult(STATUS_RATE_LIMITED, "请求过于频繁，请 " + sec + " 秒后重试");
+            return new TokenVerifyResult(STATUS_RATE_LIMITED, "Too many requests; please retry in " + sec + "s");
         }
     }
 
@@ -202,7 +202,7 @@ public final class TrustStoreManager {
     }
 
     /**
-     * Persists permanent trust for {@code rawClientId} after explicit host consent ("永久允许")
+     * Persists permanent trust for {@code rawClientId} after explicit host consent ("Allow permanently")
      * and returns a fresh 64-char hex authToken (only its SHA-256 hash is stored on disk).
      */
     public String grantPermanentTrust(String rawClientId, String rawClientName, String peerRateLimitKey) {

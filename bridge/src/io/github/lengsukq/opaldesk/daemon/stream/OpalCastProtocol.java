@@ -372,10 +372,22 @@ public final class OpalCastProtocol {
                 String activeLayoutMode, String topAppPackage, String topAppLabel,
                 List<String> tilingSlots, List<Integer> tilingRatios, String fullscreenWindowTitle,
                 String hostTopAppPackage, String hostTopAppLabel) {
+            this(deviceName, sinkType, displayMode, width, height, dpi, fps, rotation, bitrateKbps, batteryPct,
+                    blackout, audioEnabled, injectStatus, adaptiveSingleEnabled, defaultSingleWidthDp,
+                    activeLayoutMode, topAppPackage, topAppLabel, tilingSlots, tilingRatios, fullscreenWindowTitle,
+                    hostTopAppPackage, hostTopAppLabel, null);
+        }
+        public DeviceState(String deviceName, int sinkType, int displayMode, int width, int height, int dpi,
+                double fps, int rotation, int bitrateKbps, int batteryPct, boolean blackout, boolean audioEnabled,
+                int injectStatus, boolean adaptiveSingleEnabled, int defaultSingleWidthDp,
+                String activeLayoutMode, String topAppPackage, String topAppLabel,
+                List<String> tilingSlots, List<Integer> tilingRatios, String fullscreenWindowTitle,
+                String hostTopAppPackage, String hostTopAppLabel,
+                DeviceSpecsCollector.DeviceSpecs specs) {
             super(deviceName, sinkType, displayMode, width, height, dpi, fps, rotation, bitrateKbps, batteryPct,
                     blackout, audioEnabled, injectStatus, adaptiveSingleEnabled, defaultSingleWidthDp,
                     activeLayoutMode, topAppPackage, topAppLabel, tilingSlots, tilingRatios, fullscreenWindowTitle,
-                    hostTopAppPackage, hostTopAppLabel);
+                    hostTopAppPackage, hostTopAppLabel, specs);
         }
     }
 

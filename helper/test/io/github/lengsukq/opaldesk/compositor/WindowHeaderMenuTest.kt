@@ -25,6 +25,12 @@ class WindowHeaderMenuTest {
     }
 
     @Test fun narrowWindowsMoveDpiIntoMenu() {
+        assertEquals(22f, io.github.lengsukq.opaldesk.protocol.CompositorGeometry.HEADER_HEIGHT_DP, 0.0001f)
+        assertEquals(5f, WindowHeaderPolicy.HORIZONTAL_PADDING_DP, 0.0001f)
+        assertEquals(2.5f, WindowHeaderPolicy.ITEM_SPACING_DP, 0.0001f)
+        assertEquals(16f, WindowHeaderCommand.CLOSE.widthDp, 0.0001f)
+        assertEquals(18f, WindowHeaderCommand.BACK.widthDp, 0.0001f)
+        assertEquals(22f, WindowHeaderCommand.DPI.widthDp, 0.0001f)
         assertFalse(WindowHeaderPolicy.showInlineDpi(299f))
         assertTrue(WindowHeaderPolicy.showInlineDpi(300f))
         assertTrue(WindowHeaderPolicy.showInlineDpi(540f))

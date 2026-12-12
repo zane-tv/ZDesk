@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalGlyphIcon
@@ -154,7 +155,7 @@ fun WeatherWidgetContent(
                 OpalGlassCard(modifier = Modifier.padding(12.dp).widthIn(max = 440.dp).fillMaxWidth()
                     .heightIn(max = (maxHeight - 24.dp).coerceIn(1.dp, 450.dp)).pointerInput(Unit) { detectTapGestures {} },
                     fillColor = OpalPalette.GlassPopover.copy(alpha = 1f), contentPadding = PaddingValues(14.dp)) {
-                    OpalText(if (isZh) "选择天气城市" else "Choose weather city", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    OpalText(OpalLocalePolicy.pick(ctx, vi = "Chọn thành phố thời tiết", en = "Choose weather city"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     WeatherCityPickerOverlay(
                 isZh = isZh,
@@ -191,6 +192,8 @@ private fun WeatherMainView(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val conditionText = WidgetWeatherRepository.describeWeatherCode(snapshot.weatherCode, isZh)
     val isCompact = sizeClass == WidgetSizeClass.COMPACT
@@ -252,11 +255,7 @@ private fun WeatherMainView(
                             .padding(horizontal = 8.dp, vertical = 3.5.dp),
                     ) {
                         OpalText(
-                            text = if (showDaily) {
-                                if (isZh) "4天" else "4D"
-                            } else {
-                                if (isZh) "逐时" else "4H"
-                            },
+                            text = if (showDaily) tr("4 ngày", "4D") else tr("4 giờ", "4H"),
                             color = accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -269,7 +268,7 @@ private fun WeatherMainView(
                     size = 26.dp,
                     accent = accent,
                     active = snapshot.isLoading,
-                    contentDescription = if (isZh) "刷新天气" else "Refresh weather",
+                    contentDescription = tr("Làm mới thời tiết", "Refresh weather"),
                 ) { tint ->
                     WidgetGlyphIcon(WidgetGlyph.RESET, tint = tint, size = 12.dp)
                 }
@@ -279,7 +278,13 @@ private fun WeatherMainView(
         if (snapshot.isPlaceholder) {
             Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 OpalText("—°$unit", fontSize = 28.sp, color = colors.textPrimary)
-                OpalText(if (snapshot.isLoading) (if (isZh) "正在更新天气…" else "Updating weather…") else (if (isZh) "天气不可用，点击刷新" else "Weather unavailable · Retry"), color = colors.textSecondary, fontSize = 11.sp, maxLines = 2)
+                OpalText(
+                    if (snapshot.isLoading) tr("Đang cập nhật thời tiết…", "Updating weather…")
+                    else tr("Chưa có thời tiết · Thử lại", "Weather unavailable · Retry"),
+                    color = colors.textSecondary,
+                    fontSize = 11.sp,
+                    maxLines = 2,
+                )
             }
             return@Column
         }
@@ -310,9 +315,9 @@ private fun WeatherMainView(
                     }
                     OpalText(
                         text = if (snapshot.isLoading) {
-                            if (isZh) "更新中…" else "Updating…"
+                            tr("Đang cập nhật…", "Updating…")
                         } else {
-                            if (snapshot.failed) (if (isZh) "$conditionText · 缓存" else "$conditionText · Cached") else conditionText
+                            if (snapshot.failed) tr("$conditionText · Đã lưu", "$conditionText · Cached") else conditionText
                         },
                         color = colors.textSecondary,
                         fontSize = if (isCompact) 10.5.sp else 12.sp,
@@ -328,22 +333,22 @@ private fun WeatherMainView(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     WeatherMetricCapsule(
-                        label = if (isZh) "高/低" else "H/L",
+                        label = tr("C/T", "H/L"),
                         value = "${snapshot.highC}° / ${snapshot.lowC}°",
                         accent = accent,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         WeatherMetricCapsule(
-                            label = if (isZh) "体感" else "Feels",
+                            label = tr("Cảm giác", "Feels"),
                             value = "${snapshot.apparentTempC}°",
                         )
                         WeatherMetricCapsule(
-                            label = if (isZh) "湿度" else "Hum",
+                            label = tr("Độ ẩm", "Hum"),
                             value = "${snapshot.humidityPercent}%",
                         )
                         if (isExpanded) {
                             WeatherMetricCapsule(
-                                label = if (isZh) "风速" else "Wind",
+                                label = tr("Gió", "Wind"),
                                 value = "${snapshot.windKmh}km/h",
                             )
                         }
@@ -359,12 +364,12 @@ private fun WeatherMainView(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 WeatherMetricCapsule(
-                    label = "H/L",
+                    label = tr("C/T", "H/L"),
                     value = "${snapshot.highC}°/${snapshot.lowC}°",
                     accent = accent,
                 )
                 WeatherMetricCapsule(
-                    label = if (isZh) "湿" else "H",
+                    label = tr("Ẩm", "H"),
                     value = "${snapshot.humidityPercent}%",
                 )
             }
@@ -528,11 +533,13 @@ private fun WeatherCityPickerOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<WeatherCityOption>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
-    val popular = remember(isZh) { WidgetWeatherRepository.popularCities(isZh) }
+    val popular = remember(ctx) { WidgetWeatherRepository.popularCities(isZh) }
 
     LaunchedEffect(query, isZh) {
         val q = query.trim()
@@ -560,7 +567,7 @@ private fun WeatherCityPickerOverlay(
             OpalTextInput(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = if (isZh) "搜索城市…" else "Search city…",
+                placeholder = tr("Tìm thành phố…", "Search city…"),
                 modifier = Modifier.weight(1f),
             )
             Box(
@@ -578,8 +585,8 @@ private fun WeatherCityPickerOverlay(
 
         if (query.trim().isEmpty()) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OpalText(if (isZh) "跟随全局" else "Shared city", modifier = Modifier.clip(CircleShape).clickable(onClick = onUseGlobal).padding(6.dp), fontSize = 11.sp, color = accent)
-                OpalText(if (isZh) "IP 自动定位" else "Auto (IP)", modifier = Modifier.clip(CircleShape).clickable(onClick = onAutomatic).padding(6.dp), fontSize = 11.sp, color = accent)
+                OpalText(tr("Thành phố chung", "Shared city"), modifier = Modifier.clip(CircleShape).clickable(onClick = onUseGlobal).padding(6.dp), fontSize = 11.sp, color = accent)
+                OpalText(tr("Tự động (IP)", "Auto (IP)"), modifier = Modifier.clip(CircleShape).clickable(onClick = onAutomatic).padding(6.dp), fontSize = 11.sp, color = accent)
                 OpalText(if (fahrenheit) "°F → °C" else "°C → °F", modifier = Modifier.clip(CircleShape).clickable(onClick = onToggleUnit).padding(6.dp), fontSize = 11.sp, color = accent)
             }
             Row(
@@ -622,14 +629,14 @@ private fun WeatherCityPickerOverlay(
             ) {
                 when {
                     searching -> OpalText(
-                        text = if (isZh) "正在搜索城市…" else "Searching cities…",
+                        text = tr("Đang tìm thành phố…", "Searching cities…"),
                         color = colors.textMuted,
                         fontSize = 11.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     )
                     results.isEmpty() -> OpalText(
-                        text = if (isZh) "未找到匹配城市" else "No matching cities",
+                        text = tr("Không tìm thấy thành phố", "No matching cities"),
                         color = colors.textMuted,
                         fontSize = 11.sp,
                         textAlign = TextAlign.Center,

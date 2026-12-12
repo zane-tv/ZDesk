@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -60,7 +61,8 @@ internal class PeerMicCapturer(
         } catch (t: Throwable) {
             OpalLogStore.w(TAG, "AudioRecord build failed", t)
             running.set(false)
-            onError("无法初始化本地麦克风：${t.message ?: t.javaClass.simpleName}")
+            val detail = t.message ?: t.javaClass.simpleName
+            onError(OpalLocalePolicy.pick(vi = "Không thể khởi tạo micro cục bộ: $detail", en = "Unable to initialize local microphone: $detail"))
             return false
         }
 
@@ -68,7 +70,7 @@ internal class PeerMicCapturer(
             OpalLogStore.w(TAG, "AudioRecord state not initialized: state=${rec.state}")
             try { rec.release() } catch (_: Throwable) {}
             running.set(false)
-            onError("本地麦克风初始化失败，请检查录音权限")
+            onError(OpalLocalePolicy.pick(vi = "Khởi tạo micro cục bộ thất bại, hãy kiểm tra quyền ghi âm", en = "Local microphone initialization failed; check recording permission"))
             return false
         }
 
@@ -89,7 +91,8 @@ internal class PeerMicCapturer(
             try { rec.release() } catch (_: Throwable) {}
             recorder = null
             running.set(false)
-            onError("启动本地麦克风失败：${t.message ?: t.javaClass.simpleName}")
+            val detail = t.message ?: t.javaClass.simpleName
+            onError(OpalLocalePolicy.pick(vi = "Không thể khởi chạy micro cục bộ: $detail", en = "Failed to start local microphone: $detail"))
             false
         }
     }
@@ -123,7 +126,7 @@ internal class PeerMicCapturer(
                 consecutiveErrors++
                 if (consecutiveErrors >= 5) {
                     OpalLogStore.w(TAG, "Mic capture stopped after consecutive errors: err=$n")
-                    onError("麦克风采集异常 (err=$n)")
+                    onError(OpalLocalePolicy.pick(vi = "Lỗi thu âm micro (err=$n)", en = "Microphone capture error (err=$n)"))
                     break
                 }
                 continue

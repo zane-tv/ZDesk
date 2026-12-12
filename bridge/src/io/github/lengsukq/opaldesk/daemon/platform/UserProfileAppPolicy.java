@@ -142,15 +142,15 @@ public final class UserProfileAppPolicy {
                 || n.contains("multiapp")
                 || n.contains("twin")
                 || n.contains("parallel")
-                || n.contains("分身")
-                || n.contains("双开")
-                || n.contains("多开")) {
+                || n.contains("nhân bản")
+                || n.contains("nhan ban")
+                || n.contains("nhân đôi")) {
             return PROFILE_CLONE;
         }
-        if (n.contains("work") || n.contains("工作")) {
+        if (n.contains("work") || n.contains("công việc") || n.contains("cong viec")) {
             return PROFILE_WORK;
         }
-        if (n.contains("private") || n.contains("隐私")) {
+        if (n.contains("private") || n.contains("riêng tư") || n.contains("rieng tu")) {
             return PROFILE_PRIVATE;
         }
         return PROFILE_SECONDARY;

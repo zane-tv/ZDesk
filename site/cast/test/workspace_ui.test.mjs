@@ -47,7 +47,7 @@ test('native transfer dialogs and per-device windows retain local navigation', (
 test('device and setting search matches all terms without case sensitivity', () => {
   assert.equal(matchesWorkspaceQuery('Galaxy S25 · 192.168.1.2', 's25 galaxy'), true);
   assert.equal(matchesWorkspaceQuery('Galaxy S25', 'pixel'), false);
-  assert.equal(matchesWorkspaceQuery('任意设备', '  '), true);
+  assert.equal(matchesWorkspaceQuery('Thiết bị bất kỳ', '  '), true);
 });
 test('only full SHA-256 fingerprints qualify as device identity', () => {
   assert.equal(verifiedWorkspaceFingerprint('AB:'.repeat(31) + 'AB'), 'ab'.repeat(32));

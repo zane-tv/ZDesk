@@ -8,18 +8,33 @@ import SwiftUI
 struct OpalHandoffCard: View {
     let appLabel: String
     let packageName: String
+    var iconBase64: String? = nil
     var isCompact: Bool = false
     let onContinue: () -> Void
 
     var body: some View {
+        let iconSize: CGFloat = isCompact ? 30 : 36
+        let iconRadius: CGFloat = isCompact ? 9 : 11
+        let iconShape = RoundedRectangle(cornerRadius: iconRadius, style: .continuous)
+
         HStack(spacing: isCompact ? OpalSpacing.sm : OpalSpacing.md) {
-            OpalIconBadge(
-                systemName: "iphone.and.arrow.forward",
-                tint: .accentColor,
-                size: isCompact ? 30 : 36,
-                iconSize: isCompact ? 13 : 16,
-                cornerRadius: isCompact ? 9 : 11
-            )
+            if let decodedIcon = OpalAppIconCache.shared.image(forBase64: iconBase64, cacheKey: packageName) {
+                Image(nsImage: decodedIcon)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: iconSize, height: iconSize)
+                    .clipShape(iconShape)
+                    .overlay(iconShape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.6))
+            } else {
+                OpalIconBadge(
+                    systemName: "iphone.and.arrow.forward",
+                    tint: .accentColor,
+                    size: iconSize,
+                    iconSize: isCompact ? 13 : 16,
+                    cornerRadius: iconRadius
+                )
+            }
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(OpalL10n.format("handoff.using_fmt", appLabel))
@@ -35,6 +50,7 @@ struct OpalHandoffCard: View {
 
             Button(isCompact ? OpalL10n.text("handoff.continue_short") : OpalL10n.text("handoff.continue_full"), action: onContinue)
                 .buttonStyle(OpalLiquidButtonStyle(variant: .prominent, size: isCompact ? .mini : .small, isPill: true))
+                .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, isCompact ? 10 : OpalSpacing.md)
         .padding(.vertical, isCompact ? 8 : 10)
@@ -270,6 +286,7 @@ struct OpalQuickDialPopoverView: View {
                 Text(OpalL10n.format("call.dialer.title_fmt", deviceName))
                     .font(.system(size: 12.5, weight: .semibold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.88)
             }
 
             HStack(spacing: OpalSpacing.xs) {
@@ -325,7 +342,7 @@ struct OpalQuickDialPopoverView: View {
             .disabled(sanitizedNumber.isEmpty)
         }
         .padding(OpalSpacing.lg)
-        .frame(width: 268)
+        .frame(width: 304)
     }
 
     private var sanitizedNumber: String {

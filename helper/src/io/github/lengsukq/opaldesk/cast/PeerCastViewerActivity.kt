@@ -171,7 +171,13 @@ class PeerCastViewerActivity : ComponentActivity() {
             selfLanIp = remoteSt.lanIp,
         )
         if (!check.allowed || !OpalPeerCastMutex.beginReceiving(host, port, label, MUTEX_TAG)) {
-            Toast.makeText(this, check.reason.ifBlank { "当前不可建立反向投屏" }, Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                check.reason.ifBlank {
+                    OpalLocalePolicy.pick(this, vi = "Hiện không thể nhận luồng phát", en = "Unable to start receiving cast right now")
+                },
+                Toast.LENGTH_LONG,
+            ).show()
             finish()
             return
         }
@@ -361,9 +367,9 @@ class PeerCastViewerActivity : ComponentActivity() {
                             }
                             displayMode = nextMode
                             statusText = if (nextMode == OpalCastPeerClient.DISPLAY_MODE_MIRROR) {
-                                "正在切换为主屏镜像…"
+                                OpalLocalePolicy.pick(this@PeerCastViewerActivity, vi = "Đang chuyển sang phản chiếu màn hình chính…", en = "Switching to main screen mirror…")
                             } else {
-                                "正在切换回 DeX 桌面…"
+                                OpalLocalePolicy.pick(this@PeerCastViewerActivity, vi = "Đang chuyển về Bàn làm việc ZDesk…", en = "Switching back to ZDesk desktop…")
                             }
                             client?.sendSystemAction(OpalCastPeerClient.SYS_TOGGLE_DISPLAY_MODE, nextMode)
                         },
@@ -417,7 +423,7 @@ class PeerCastViewerActivity : ComponentActivity() {
         displayMode = initialDisplayMode
         remoteBlackout = false
         errorText = ""
-        statusText = "正在建立 TLS 加密连接…"
+        statusText = OpalLocalePolicy.pick(this, vi = "Đang thiết lập kết nối mã hóa TLS…", en = "Establishing encrypted TLS connection…")
 
         val usbForward = io.github.lengsukq.opaldesk.net.UsbAdbForwardRoutes.isRoute(targetHost)
         val boundNet = if (!usbForward && usbAdbFingerprint.isEmpty() && AppPrefs.isUsbTetherCastEnabled(this)) {
@@ -453,7 +459,11 @@ class PeerCastViewerActivity : ComponentActivity() {
             listener = object : OpalCastPeerClient.Listener {
                 override fun onWaitingForApproval() {
                     runOnUiThread {
-                        statusText = "等待对方设备点击「允许」…"
+                        statusText = OpalLocalePolicy.pick(
+                            this@PeerCastViewerActivity,
+                            vi = "Đang chờ thiết bị kia nhấn \"Cho phép\"…",
+                            en = "Waiting for peer to tap \"Allow\"…",
+                        )
                     }
                 }
 
@@ -475,7 +485,11 @@ class PeerCastViewerActivity : ComponentActivity() {
                         this@PeerCastViewerActivity.peerName = peerName.ifBlank { targetLabel }
                         connected = true
                         errorText = ""
-                        statusText = "已连接 · 等待画面关键帧"
+                        statusText = OpalLocalePolicy.pick(
+                            this@PeerCastViewerActivity,
+                            vi = "Đã kết nối · Đang chờ khung hình chính",
+                            en = "Connected · Waiting for video keyframe",
+                        )
                     }
                 }
 
@@ -561,7 +575,11 @@ class PeerCastViewerActivity : ComponentActivity() {
                     runOnUiThread {
                         this@PeerCastViewerActivity.displayMode = displayMode
                         if (connected) {
-                            val modePrefix = if (displayMode == OpalCastPeerClient.DISPLAY_MODE_MIRROR) "镜像 · " else ""
+                            val modePrefix = if (displayMode == OpalCastPeerClient.DISPLAY_MODE_MIRROR) {
+                                OpalLocalePolicy.pick(this@PeerCastViewerActivity, vi = "Phản chiếu · ", en = "Mirror · ")
+                            } else {
+                                ""
+                            }
                             statusText = "${modePrefix}${videoW}×${videoH} @ ${videoFps}Hz"
                         }
                     }
@@ -572,7 +590,11 @@ class PeerCastViewerActivity : ComponentActivity() {
                         videoW = width.coerceAtLeast(2)
                         videoH = height.coerceAtLeast(2)
                         videoFps = fps
-                        val modePrefix = if (displayMode == OpalCastPeerClient.DISPLAY_MODE_MIRROR) "镜像 · " else ""
+                        val modePrefix = if (displayMode == OpalCastPeerClient.DISPLAY_MODE_MIRROR) {
+                            OpalLocalePolicy.pick(this@PeerCastViewerActivity, vi = "Phản chiếu · ", en = "Mirror · ")
+                        } else {
+                            ""
+                        }
                         statusText = "${modePrefix}${videoW}×${videoH} @ ${videoFps}Hz"
                     }
                 }
@@ -616,7 +638,15 @@ class PeerCastViewerActivity : ComponentActivity() {
     private fun popOutMirrorToFloating() {
         if (usbAdbFingerprint.isNotEmpty()) return
         if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "请先授予 OpalDesk 悬浮窗权限，授权后再点击「悬浮小窗」", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                OpalLocalePolicy.pick(
+                    this,
+                    vi = "Hãy cấp quyền hiển thị trên ứng dụng khác cho ZDesk rồi nhấn lại \"Cửa sổ nổi\"",
+                    en = "Grant ZDesk overlay permission first, then tap \"Floating Window\" again",
+                ),
+                Toast.LENGTH_LONG,
+            ).show()
             try {
                 val permIntent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -642,7 +672,15 @@ class PeerCastViewerActivity : ComponentActivity() {
         if (ok) {
             finish()
         } else {
-            Toast.makeText(this, "无法启动主屏镜像悬浮窗，请检查悬浮窗权限", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                OpalLocalePolicy.pick(
+                    this,
+                    vi = "Không thể mở cửa sổ nổi phản chiếu; hãy kiểm tra quyền hiển thị trên ứng dụng khác",
+                    en = "Unable to launch mirror floating window; check overlay permission",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
             startPeerSession()
         }
     }
@@ -660,7 +698,11 @@ class PeerCastViewerActivity : ComponentActivity() {
 
     private fun toggleRemoteMic() {
         if (!connected) {
-            Toast.makeText(this, "请等待投屏连接完成后再开启麦克风", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                OpalLocalePolicy.pick(this, vi = "Hãy chờ kết nối hoàn tất trước khi bật micro", en = "Wait for the cast connection before enabling microphone"),
+                Toast.LENGTH_SHORT,
+            ).show()
             return
         }
         if (micEnabled) {
@@ -715,7 +757,11 @@ class PeerCastViewerActivity : ComponentActivity() {
 
     private fun toggleRemoteCamera() {
         if (!connected) {
-            Toast.makeText(this, "请等待投屏连接完成后再开启摄像头映射", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                OpalLocalePolicy.pick(this, vi = "Hãy chờ kết nối hoàn tất trước khi bật ánh xạ camera", en = "Wait for the cast connection before enabling camera uplink"),
+                Toast.LENGTH_SHORT,
+            ).show()
             return
         }
         if (cameraEnabled) {

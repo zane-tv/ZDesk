@@ -27,8 +27,8 @@ internal fun DesktopScaleSettings(isZh: Boolean) {
     val target = LocalSettingSearchTarget.current
     LaunchedEffect(target) {
         when (target?.title) {
-            "外接桌面界面缩放", "External UI Scale", "Tỉ lệ giao diện màn hình rời" -> showExternal = true
-            "本机桌面界面缩放", "Local UI Scale", "Tỉ lệ giao diện màn hình máy" -> showExternal = false
+            "External UI Scale", "Tỉ lệ giao diện màn hình rời" -> showExternal = true
+            "Local UI Scale", "Tỉ lệ giao diện màn hình máy" -> showExternal = false
         }
     }
     val active = if (showExternal) external else config.localUiScale
@@ -36,12 +36,12 @@ internal fun DesktopScaleSettings(isZh: Boolean) {
     val glass = OpalPalette.GlassSurface
     val preset by AppPrefs.wallpaperPresetFlow.collectAsState()
     val dark = OpalPalette.isDark
-    DexSettingsGroupCard(title = dexCopy(isZh, "Tỉ lệ giao diện Bàn làm việc", "桌面界面缩放", "Desktop UI scale"),
-        subtitle = dexCopy(isZh, "Chỉ chỉnh kích cỡ khung giao diện; DPI ứng dụng và độ phân giải xuất được chỉnh riêng", "仅调节桌面界面大小；应用 DPI 与输出分辨率独立设置", "Adjust desktop chrome separately from app DPI and output resolution")) {
-        OpalSegmentedRow(options = when {
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx) -> listOf("Màn hình máy", "Màn hình rời")
-            isZh -> listOf("本机桌面", "外接桌面")
-            else -> listOf("Local", "External")
+    DexSettingsGroupCard(title = dexCopy("Tỉ lệ giao diện Bàn làm việc", "Desktop UI scale"),
+        subtitle = dexCopy("Chỉ chỉnh kích cỡ khung giao diện; DPI ứng dụng và độ phân giải xuất được chỉnh riêng", "Adjust desktop chrome separately from app DPI and output resolution")) {
+        OpalSegmentedRow(options = if (io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx)) {
+            listOf("Màn hình máy", "Màn hình rời")
+        } else {
+            listOf("Local", "External")
         }, selectedIndex = if (showExternal) 1 else 0, onSelect = { showExternal = it == 1 })
         Box(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(14.dp))) {
             WallpaperPreview(preset, dark)
@@ -66,7 +66,7 @@ internal fun DesktopScaleSettings(isZh: Boolean) {
                 }
             }
         }
-        OpalText(text = if (showExternal) dexCopy(isZh, "Tỉ lệ giao diện màn hình rời", "外接桌面界面缩放", "External UI Scale") else dexCopy(isZh, "Tỉ lệ giao diện màn hình máy", "本机桌面界面缩放", "Local UI Scale"), fontSize = 13.sp)
+        OpalText(text = if (showExternal) dexCopy("Tỉ lệ giao diện màn hình rời", "External UI Scale") else dexCopy("Tỉ lệ giao diện màn hình máy", "Local UI Scale"), fontSize = 13.sp)
         key(showExternal) {
             OpalNumericControl(
                 value = active,

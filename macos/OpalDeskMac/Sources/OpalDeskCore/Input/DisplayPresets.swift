@@ -50,11 +50,11 @@ public enum DisplayResolutionPreset: String, Sendable, CaseIterable, Identifiabl
 
     public var title: String {
         switch self {
-        case .matchWindow: return OpalL10n.pick(vi: "Tự khớp cửa sổ", zh: "自适应窗口", en: "Match Window")
+        case .matchWindow: return OpalL10n.text("display.preset.match_window")
         case .fhd1080p: return "1080p (1920×1080)"
         case .qhd2K: return "2K (2560×1440)"
-        case .ultrawide21x9: return OpalL10n.pick(vi: "21:9 Siêu rộng (2560×1080)", zh: "21:9 带鱼屏 (2560×1080)", en: "21:9 Ultrawide (2560×1080)")
-        case .portrait: return OpalL10n.pick(vi: "Màn dọc (1080×1920)", zh: "竖屏 (1080×1920)", en: "Portrait (1080×1920)")
+        case .ultrawide21x9: return OpalL10n.text("display.preset.ultrawide_21x9")
+        case .portrait: return OpalL10n.text("display.preset.portrait")
         }
     }
 
@@ -79,9 +79,9 @@ public enum PopoutAspectPreset: String, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
-        case .phone: return OpalL10n.pick(vi: "Điện thoại", zh: "手机", en: "Phone")
-        case .foldable: return OpalL10n.pick(vi: "Gập", zh: "折叠", en: "Foldable")
-        case .tablet: return OpalL10n.pick(vi: "Máy tính bảng", zh: "平板", en: "Tablet")
+        case .phone: return OpalL10n.text("popout.aspect.phone")
+        case .foldable: return OpalL10n.text("popout.aspect.foldable")
+        case .tablet: return OpalL10n.text("popout.aspect.tablet")
         }
     }
 

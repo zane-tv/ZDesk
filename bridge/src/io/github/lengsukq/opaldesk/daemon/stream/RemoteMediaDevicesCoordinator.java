@@ -391,18 +391,18 @@ final class RemoteMediaDevicesCoordinator {
                     stopRemoteMicUnderOpLock(false);
                 }
                 server.sendMicState(sessionId, new OpalCastProtocol.MicStateMsg(
-                        false, config.isRemoteMicEnabled(), msg.sampleRate, msg.channels, "远端麦克风已关闭"));
+                        false, config.isRemoteMicEnabled(), msg.sampleRate, msg.channels, "Remote microphone disabled"));
                 return;
             }
             if (!config.isRemoteMicEnabled()) {
                 server.sendMicState(sessionId, new OpalCastProtocol.MicStateMsg(
                         false, false, msg.sampleRate, msg.channels,
-                        "主机端未开启远端麦克风（可在主应用设置或控制中心开启）"));
+                        "Remote microphone is disabled on host (enable in ZDesk Settings or Control Center)"));
                 return;
             }
             if (!OpalCastProtocol.MIC_CODEC_PCM16.equalsIgnoreCase(msg.codec)) {
                 server.sendMicState(sessionId, new OpalCastProtocol.MicStateMsg(
-                        false, false, msg.sampleRate, msg.channels, "不支持的麦克风音频格式：" + msg.codec));
+                        false, false, msg.sampleRate, msg.channels, "Unsupported microphone audio codec: " + msg.codec));
                 return;
             }
             int prevSid = micOwnerSessionId;
@@ -410,7 +410,7 @@ final class RemoteMediaDevicesCoordinator {
                 stopRemoteMicUnderOpLock(false);
                 server.sendMicState(prevSid, new OpalCastProtocol.MicStateMsg(
                         false, true, OpalCastProtocol.DEFAULT_MIC_SAMPLE_RATE,
-                        OpalCastProtocol.DEFAULT_MIC_CHANNELS, "远端麦克风已被其他会话接管"));
+                        OpalCastProtocol.DEFAULT_MIC_CHANNELS, "Remote microphone was taken over by another session"));
             }
             RemoteMicInjector inj;
             synchronized (micLock) {
@@ -457,7 +457,7 @@ final class RemoteMediaDevicesCoordinator {
             server.sendMicState(prevSid, new OpalCastProtocol.MicStateMsg(
                     false, config.isRemoteMicEnabled(), OpalCastProtocol.DEFAULT_MIC_SAMPLE_RATE,
                     OpalCastProtocol.DEFAULT_MIC_CHANNELS,
-                    config.isRemoteMicEnabled() ? "远端麦克风已关闭" : "主机端已关闭远端麦克风开关"));
+                    config.isRemoteMicEnabled() ? "Remote microphone disabled" : "Host turned off remote microphone"));
         }
     }
 
@@ -469,27 +469,27 @@ final class RemoteMediaDevicesCoordinator {
                 }
                 server.sendCameraState(sessionId, new OpalCastProtocol.CameraStateMsg(
                         false, config.isRemoteCameraEnabled() && config.isRootEnhanced(), !config.isRootEnhanced(),
-                        msg.width, msg.height, msg.fps, "", "远端摄像头映射已关闭"));
+                        msg.width, msg.height, msg.fps, "", "Remote camera bridge disabled"));
                 return;
             }
             if (!config.isRootEnhanced()) {
                 server.sendCameraState(sessionId, new OpalCastProtocol.CameraStateMsg(
                         false, false, true,
                         msg.width, msg.height, msg.fps, "",
-                        "摄像头映射需要 Root 权限（请使用 Root 增强模式启动 OpalDesk 引擎）"));
+                        "Camera bridge requires Root privileges (start the ZDesk engine in Root Enhanced mode)"));
                 return;
             }
             if (!config.isRemoteCameraEnabled()) {
                 server.sendCameraState(sessionId, new OpalCastProtocol.CameraStateMsg(
                         false, false, false,
                         msg.width, msg.height, msg.fps, "",
-                        "主机端未开启 Root 摄像头映射（可在主应用设置或控制中心开启）"));
+                        "Root camera bridge is disabled on host (enable in ZDesk Settings or Control Center)"));
                 return;
             }
             if (!OpalCastProtocol.CAMERA_CODEC_MJPEG.equalsIgnoreCase(msg.codec)) {
                 server.sendCameraState(sessionId, new OpalCastProtocol.CameraStateMsg(
                         false, false, false, msg.width, msg.height, msg.fps, "",
-                        "不支持的摄像头编码格式：" + msg.codec));
+                        "Unsupported camera codec: " + msg.codec));
                 return;
             }
             int prevSid = cameraOwnerSessionId;
@@ -498,7 +498,7 @@ final class RemoteMediaDevicesCoordinator {
                 server.sendCameraState(prevSid, new OpalCastProtocol.CameraStateMsg(
                         false, true, false,
                         OpalCastProtocol.DEFAULT_CAMERA_WIDTH, OpalCastProtocol.DEFAULT_CAMERA_HEIGHT,
-                        OpalCastProtocol.DEFAULT_CAMERA_FPS, "", "远端摄像头映射已被其他会话接管"));
+                        OpalCastProtocol.DEFAULT_CAMERA_FPS, "", "Remote camera bridge was taken over by another session"));
             }
             RootCameraBridge bridge;
             synchronized (cameraLock) {
@@ -595,7 +595,7 @@ final class RemoteMediaDevicesCoordinator {
                     false, config.isRemoteCameraEnabled() && config.isRootEnhanced(), !config.isRootEnhanced(),
                     OpalCastProtocol.DEFAULT_CAMERA_WIDTH, OpalCastProtocol.DEFAULT_CAMERA_HEIGHT,
                     OpalCastProtocol.DEFAULT_CAMERA_FPS, "",
-                    config.isRemoteCameraEnabled() ? "远端摄像头映射已关闭" : "主机端已关闭 Root 摄像头映射开关"));
+                    config.isRemoteCameraEnabled() ? "Remote camera bridge disabled" : "Host turned off Root camera bridge"));
         }
     }
 }

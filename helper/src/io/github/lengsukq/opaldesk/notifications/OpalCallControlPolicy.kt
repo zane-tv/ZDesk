@@ -178,17 +178,15 @@ object CallControlPolicy {
     ): String {
         val combined = "$title $text".lowercase(Locale.ROOT)
         if (hasAnswerAction ||
-            combined.contains("来电") ||
-            combined.contains("呼入") ||
-            combined.contains("响铃") ||
+            combined.contains("cuộc gọi đến") ||
+            combined.contains("đang đổ chuông") ||
             combined.contains("incoming") ||
             combined.contains("ringing")
         ) {
             return STATE_RINGING
         }
-        if (combined.contains("正在拨打") ||
-            combined.contains("拨号") ||
-            combined.contains("呼叫中") ||
+        if (combined.contains("đang gọi") ||
+            combined.contains("quay số") ||
             combined.contains("dialing") ||
             combined.contains("calling")
         ) {

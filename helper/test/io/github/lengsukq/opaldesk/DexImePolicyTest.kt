@@ -98,14 +98,14 @@ class DexImePolicyTest {
         val opts = listOf(
             DexImeOption("com.tencent.wetype/.plugin.hld.WxHldService", "微信输入法", "com.tencent.wetype"),
         )
-        assertEquals("智能自动", DexImeCatalog.displayModeTitle(BridgeProtocol.DexImeDisplayMode.AUTO))
-        assertEquals("始终窗口内", DexImeCatalog.displayModeTitle(BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL))
-        assertEquals("手机屏幕", DexImeCatalog.displayModeTitle(BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST))
-        assertEquals("窗口内原生", DexImeCatalog.effectivePolicyBadge(BridgeProtocol.DisplayImePolicy.LOCAL))
-        assertEquals("回退手机屏", DexImeCatalog.effectivePolicyBadge(BridgeProtocol.DisplayImePolicy.FALLBACK_DISPLAY))
+        assertEquals("Smart Auto", DexImeCatalog.displayModeTitle(BridgeProtocol.DexImeDisplayMode.AUTO))
+        assertEquals("In Window", DexImeCatalog.displayModeTitle(BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL))
+        assertEquals("Phone Screen", DexImeCatalog.displayModeTitle(BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST))
+        assertEquals("In-Window Native", DexImeCatalog.effectivePolicyBadge(BridgeProtocol.DisplayImePolicy.LOCAL))
+        assertEquals("Phone Screen", DexImeCatalog.effectivePolicyBadge(BridgeProtocol.DisplayImePolicy.FALLBACK_DISPLAY))
 
         assertEquals(
-            "始终窗口内 · 锁定 微信输入法",
+            "In Window · Locked 微信输入法",
             DexImeCatalog.formatCompactEntrySubtitle(
                 BridgeProtocol.DexImeDisplayMode.ALWAYS_LOCAL,
                 "com.tencent.wetype/.plugin.hld.WxHldService",
@@ -113,7 +113,7 @@ class DexImePolicyTest {
             ),
         )
         assertEquals(
-            "锁定 微信输入法",
+            "Locked 微信输入法",
             DexImeCatalog.formatCompactEntrySubtitle(
                 BridgeProtocol.DexImeDisplayMode.AUTO,
                 "com.tencent.wetype/.plugin.hld.WxHldService",
@@ -121,7 +121,7 @@ class DexImePolicyTest {
             ),
         )
         assertEquals(
-            "智能自动 · 推荐微信输入法",
+            "Smart Auto · WeType Recommended",
             DexImeCatalog.formatCompactEntrySubtitle(
                 BridgeProtocol.DexImeDisplayMode.AUTO,
                 "",
@@ -129,7 +129,7 @@ class DexImePolicyTest {
             ),
         )
         assertEquals(
-            "手机屏幕 · 自动输入法",
+            "Phone Screen · Auto IME",
             DexImeCatalog.formatCompactEntrySubtitle(
                 BridgeProtocol.DexImeDisplayMode.FALLBACK_HOST,
                 "",

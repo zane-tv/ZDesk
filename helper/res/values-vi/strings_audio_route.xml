@@ -4,12 +4,12 @@
     <string name="settings_force_phone_speaker_sub">Tránh phát qua loa màn hình; giữ tai nghe Bluetooth và có dây hoạt động bình thường</string>
     <string name="settings_force_phone_speaker_toast_on">Đã bật ưu tiên âm thanh trên điện thoại</string>
     <string name="settings_force_phone_speaker_toast_off">Đã khôi phục đầu ra âm thanh mặc định</string>
-    <string name="settings_force_phone_speaker_badge">Ưu tiên âm thanh máy chủ</string>
+    <string name="settings_force_phone_speaker_badge">Ưu tiên loa máy</string>
     <string name="host_audio_policy_title">Đầu ra âm thanh máy chủ</string>
     <string name="host_audio_policy_system">Hệ thống</string>
     <string name="host_audio_policy_speaker">Loa ngoài</string>
-    <string name="host_audio_policy_headsets">Thân thiện tai nghe</string>
-    <string name="host_audio_policy_hint">Loa ngoài giữ hành vi ép phát loa điện thoại. Thân thiện tai nghe ưu tiên thiết bị âm thanh cục bộ thay vì HDMI mà không ép loa ngoài. Mức hỗ trợ tùy ROM.</string>
+    <string name="host_audio_policy_headsets">Theo tai nghe</string>
+    <string name="host_audio_policy_hint">Loa ngoài giữ hành vi ép phát loa điện thoại. Theo tai nghe ưu tiên thiết bị âm thanh cục bộ thay vì HDMI mà không ép loa ngoài. Mức hỗ trợ tùy ROM.</string>
     <string name="wired_stability_compat_title">Tương thích màn hình có dây</string>
     <string name="wired_stability_compat_hint">Dùng cho màn hình có dây kém ổn định. Ưu tiên chế độ Presentation khi được hỗ trợ và bỏ qua đổi độ phân giải tự động khi kết nối. Tắt theo mặc định; kết nối lại để áp dụng.</string>
     <string name="settings_force_phone_speaker_toast_failed">Không thể đổi định tuyến âm thanh trên thiết bị này</string>

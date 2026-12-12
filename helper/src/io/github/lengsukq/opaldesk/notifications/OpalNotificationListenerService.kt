@@ -159,7 +159,7 @@ class OpalNotificationListenerService : NotificationListenerService() {
         val isOngoing = sbn.isOngoing || (notif.flags and Notification.FLAG_ONGOING_EVENT) != 0
         val hasAnswerAction = notif.actions.orEmpty().any { act ->
             val label = act?.title?.toString()?.trim()?.lowercase().orEmpty()
-            label.contains("接听") || label.contains("answer") || label.contains("accept")
+            label.contains("trả lời") || label.contains("chấp nhận") || label.contains("answer") || label.contains("accept")
         }
         OpalCallControlBridge.onCallNotificationUpdated(
             ctx = applicationContext,
@@ -266,7 +266,7 @@ class OpalNotificationListenerService : NotificationListenerService() {
             } ?: continue
             val label = action.title?.toString()?.trim().orEmpty()
                 .ifEmpty { ri.label?.toString()?.trim().orEmpty() }
-                .ifEmpty { "回复" }
+                .ifEmpty { io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(this, vi = "Trả lời", en = "Reply") }
             return ReplyTarget(pendingIntent = pi, remoteInput = ri, label = label)
         }
         return null

@@ -223,6 +223,9 @@ private struct MainWindowRootView: View {
                     model.isShortcutManagerPresented = false
                     model.handleIncomingURL(shortcut.deepLinkURL)
                 },
+                iconBase64Lookup: { appKey, pkg in
+                    model.cachedAppIconBase64(forAppKey: appKey, packageName: pkg)
+                },
                 onClose: {
                     model.isShortcutManagerPresented = false
                 }
@@ -267,7 +270,10 @@ private struct FileBrowserWindowHostView: View {
             quickLookLoadingPath: model.quickLookLoadingPath,
             directOpenMaxMB: model.preferences.fileDirectOpenMaxMB,
             actions: model.makeFileBrowserActions(),
-            devicePicker: AnyView(DeviceFileTargetPicker(model: model))
+            devicePicker: AnyView(DeviceFileTargetPicker(model: model)),
+            appIconBase64ForPackage: { pkg in
+                model.cachedAppIconBase64(forAppKey: pkg, packageName: pkg)
+            }
         )
         .id(model.fileDeviceFingerprint ?? "")
         .modifier(OpalTitleFreeToolbar())

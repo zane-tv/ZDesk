@@ -14,6 +14,7 @@ import io.github.lengsukq.opaldesk.protocol.WindowRect
 import io.github.lengsukq.opaldesk.protocol.WindowTilingLayout
 import kotlin.math.roundToInt
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.prefs.ProfileConfigStore
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
@@ -48,8 +49,8 @@ internal fun StageManagerHost(
     val ctx = LocalContext.current
     val scope = rememberDesktopCommandScope()
     val language by AppPrefs.languagePrefFlow.collectAsState()
-    val zh = io.github.lengsukq.opaldesk.settings.isDexSettingsZh(language)
-    fun label(zhText: String, en: String) = if (zh) zhText else en
+    val activeTag = remember(language) { OpalLocalePolicy.currentEffectiveTag(ctx) }
+    fun label(vi: String, en: String) = OpalLocalePolicy.pick(activeTag, vi = vi, en = en)
     val density = LocalDensity.current
     val state = ui.stage.groups
     val busy = ui.stage.busy
@@ -110,7 +111,7 @@ internal fun StageManagerHost(
                     completeSplit(active.activeId, frames)
                 } else {
                     ui.stage.layoutFailures[active.activeId] = stamp
-                    Toast.makeText(ctx, label("部分窗口未能调整，使用整理布局重试", "Some windows could not fit; retry with a layout preset"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, label("Một số cửa sổ chưa vừa; hãy thử lại bằng bố cục mẫu", "Some windows could not fit; retry with a layout preset"), Toast.LENGTH_SHORT).show()
                 }
             } finally {
                 ui.stage.busy = false
@@ -223,7 +224,7 @@ internal fun StageManagerHost(
                     ui.stage.managedWindows.clear()
                     ui.stage.managedWindows.addAll(outcome.failedRestore)
                     ui.stage.railRevealed = false
-                    if (outcome.failedRestore.isNotEmpty()) Toast.makeText(ctx, label("部分原窗口布局未恢复", "Some original layouts could not be restored"), Toast.LENGTH_SHORT).show()
+                    if (outcome.failedRestore.isNotEmpty()) Toast.makeText(ctx, label("Không thể khôi phục một số bố cục cũ", "Some original layouts could not be restored"), Toast.LENGTH_SHORT).show()
                 }
             } else {
                 ui.stage.ghosts = emptyList()
@@ -233,7 +234,7 @@ internal fun StageManagerHost(
                 ui.stage.pendingSplit = null
                 ui.stage.catalogLaunch = null
                 ui.stage.catalogReturnGroup = null
-                Toast.makeText(ctx, label("任务组切换失败，已尝试恢复窗口", "Group switch failed; window recovery attempted"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, label("Chuyển nhóm thất bại; đã thử khôi phục cửa sổ", "Group switch failed; window recovery attempted"), Toast.LENGTH_SHORT).show()
             }
             if (outcome.ok) afterSuccess() else afterFailure()
             } finally { ui.stage.busy = false }
@@ -246,7 +247,7 @@ internal fun StageManagerHost(
         scope.launch {
             try {
                 restoreStageGroup(ui, groups, area, ::applyStageFrameWithRetry) {
-                    Toast.makeText(ctx, label("部分应用无法恢复，切换任务组后可重试", "Some apps could not be restored; switch groups to retry"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, label("Một số ứng dụng chưa thể khôi phục; chuyển nhóm để thử lại", "Some apps could not be restored; switch groups to retry"), Toast.LENGTH_SHORT).show()
                 }
             } finally { ui.stage.busy = false }
         }
@@ -263,7 +264,7 @@ internal fun StageManagerHost(
         val savedSlot = ui.stage.slotRestore
         if (ui.stageRequested && savedSlot != null) {
             val area = stageWorkArea ?: return@LaunchedEffect
-            val plan = StageSlotPolicy.prepare(savedSlot, BridgeClient.sceneFlow.value, area, current) { label("任务组 $it", "Group $it") }
+            val plan = StageSlotPolicy.prepare(savedSlot, BridgeClient.sceneFlow.value, area, current) { label("Nhóm $it", "Group $it") }
             val oldLayouts = ui.stage.savedLayouts.toMap()
             val oldStamps = ui.stage.layoutStamps.toMap()
             val oldFailures = ui.stage.layoutFailures.toMap()
@@ -302,7 +303,7 @@ internal fun StageManagerHost(
             if (ui.stage.managedWindows.isNotEmpty()) return@LaunchedEffect
         }
         if (ui.stageRequested && current == null) {
-            val initial = StageTaskGroups.startDesktop(scene.windows.map { it.windowId }, scene.focusedWindow?.windowId, scene.visibleWindows.map { it.windowId }.toSet(), scene.windows.associate { it.windowId to it.appKey }) { label("任务组 $it", "Group $it") }
+            val initial = StageTaskGroups.startDesktop(scene.windows.map { it.windowId }, scene.focusedWindow?.windowId, scene.visibleWindows.map { it.windowId }.toSet(), scene.windows.associate { it.windowId to it.appKey }) { label("Nhóm $it", "Group $it") }
             ui.stage.groups = initial
             transition(initial, initial.activeId)
         } else if (!ui.stageRequested && current != null) {
@@ -341,7 +342,7 @@ internal fun StageManagerHost(
                     deferred = group.deferred.filterNot { StageSlotPolicy.key(it) in matchedKeys })
             }
             val prepared = joined.copy(groups = adopted)
-            val next = prepared.reconcileDesktop(existing, visible, scene.focusedWindow?.windowId, scene.windows.associate { it.windowId to it.appKey }) { label("任务组 $it", "Group $it") }
+            val next = prepared.reconcileDesktop(existing, visible, scene.focusedWindow?.windowId, scene.windows.associate { it.windowId to it.appKey }) { label("Nhóm $it", "Group $it") }
             if (next.first.activeId != current.activeId || next.second != current.activeId || next.first.transition(next.second, visible)?.minimize?.isNotEmpty() == true) {
                 transition(next.first, next.second)
             } else {
@@ -396,7 +397,7 @@ internal fun StageManagerHost(
         val windows = snapshot.visibleWindows.filter { it.windowId in active.active.windows && !it.isFullscreen }
         val before = windows.associate { it.windowId to it.frame }
         if (frameRequest != null && !frameRequest.matches(active.activeId, ui.stage.slotRevision, area, active.active.windows, before)) {
-            Toast.makeText(ctx, label("布局已变化，请重试", "Layout changed; try again"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, label("Bố cục đã thay đổi; hãy thử lại", "Layout changed; try again"), Toast.LENGTH_SHORT).show()
             return@LaunchedEffect
         }
         val gap = with(density) { 8.dp.roundToPx() }
@@ -457,7 +458,7 @@ internal fun StageManagerHost(
                 if (splitAssist != null && ui.stage.groups?.activeId == active.activeId && actual.keys == splitAssist.occupied.keys) {
                     ui.stage.splitAssist = StageVacancyPolicy.assist(active.activeId, splitAssist.anchorId, area, actual, splitAssist.vacancies)
                 }
-            } else Toast.makeText(ctx, label("布局调整失败", "Layout adjustment failed"), Toast.LENGTH_SHORT).show()
+            } else Toast.makeText(ctx, label("Điều chỉnh bố cục thất bại", "Layout adjustment failed"), Toast.LENGTH_SHORT).show()
         } finally { ui.stage.linkedPreview = emptyMap(); ui.stage.busy = false }
         }
     }
@@ -487,17 +488,17 @@ internal fun StageManagerHost(
         val requested = catalogDrop.groupId
         val isNew = requested == StageTaskGroups.NEW_GROUP_TARGET
         if (isNew && current.groups.size >= 16) {
-            Toast.makeText(ctx, label("任务组数量已达上限", "Group limit reached"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, label("Đã đạt giới hạn số nhóm", "Group limit reached"), Toast.LENGTH_SHORT).show()
             return@LaunchedEffect
         }
-        val next = if (isNew) current.create(label("任务组 ${current.nextId}", "Group ${current.nextId}")) else current
+        val next = if (isNew) current.create(label("Nhóm ${current.nextId}", "Group ${current.nextId}")) else current
         val targetId = if (isNew) current.nextId else requested
         val target = next.groups.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
         val live = snapshot.windows.firstOrNull { it.windowId in target.windows && it.appKey == appKey }
         val deferred = target.deferred.any { StageSlotPolicy.key(it) == appKey }
         if (live != null || deferred) {
             ui.stage.pendingSplit = null
-            Toast.makeText(ctx, label("该任务组已包含此应用", "This group already contains the app"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, label("Nhóm này đã có ứng dụng này", "This group already contains the app"), Toast.LENGTH_SHORT).show()
             if (targetId != current.activeId) transition(next, targetId, explicit = true, afterSuccess = {
                 live?.let { BridgeClient.sendWindowActionAsync(it.windowId, BridgeProtocol.WinAction.FOCUS) }
             }) else live?.let { BridgeClient.sendWindowActionAsync(it.windowId, BridgeProtocol.WinAction.FOCUS) }
@@ -530,7 +531,7 @@ internal fun StageManagerHost(
                 prior.visibleWindows.filter { it.windowId in current.active.windows && !it.isFullscreen }.associate { it.windowId to it.frame }) }
         if (catalogLaunch.vacancy != null && vacancy == null) {
             ui.stage.pendingSplit = null
-            Toast.makeText(ctx, label("分屏布局已变化，请重新选择", "Split layout changed; choose again"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, label("Bố cục chia đôi đã thay đổi; hãy chọn lại", "Split layout changed; choose again"), Toast.LENGTH_SHORT).show()
             return@LaunchedEffect
         }
         val independent = prior.windows.any { it.appKey == entry.appKey }
@@ -574,7 +575,7 @@ internal fun StageManagerHost(
                         if (assist != null && ui.stage.groups?.activeId == assist.assist.groupId) ui.stage.splitAssist = assist.assist
                         if (previousGroup != null && previousGroup != current.activeId)
                             ui.stage.switchRequest = StageGroupSwitchRequest(previousGroup)
-                        Toast.makeText(ctx, label("应用未能独立打开，已保留原有窗口", "App could not open independently; existing windows kept"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, label("Ứng dụng không thể mở riêng; đã giữ cửa sổ hiện có", "App could not open independently; existing windows kept"), Toast.LENGTH_SHORT).show()
                     }
                 }
                 ui.stage.busy = false
@@ -599,7 +600,7 @@ internal fun StageManagerHost(
                 return@LaunchedEffect
             }
             if (group.deferred.any { StageSlotPolicy.key(it) == appKey }) {
-                Toast.makeText(ctx, label("该任务组已包含此应用", "This group already contains the app"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, label("Nhóm này đã có ứng dụng này", "This group already contains the app"), Toast.LENGTH_SHORT).show()
                 return@LaunchedEffect
             }
             val next = current.moveWindow(running.windowId, target)
@@ -637,17 +638,17 @@ internal fun StageManagerHost(
         if (request.second == StageTaskGroups.NEW_GROUP_TARGET && current.active.windows == setOf(request.first)) {
             val replacement = current.groups.firstOrNull { it.id != current.activeId && it.hasMembers }
             if (replacement != null) transition(current, replacement.id)
-            else if (current.groups.size < 16) transition(current.create(label("任务组 ${current.nextId}", "Group ${current.nextId}")), current.nextId)
+            else if (current.groups.size < 16) transition(current.create(label("Nhóm ${current.nextId}", "Group ${current.nextId}")), current.nextId)
             return@LaunchedEffect
         }
         val targetGroup = current.groups.firstOrNull { it.id == request.second }
         val window = BridgeClient.sceneFlow.value.windows.firstOrNull { it.windowId == request.first }
         if (targetGroup != null && window != null && request.first !in targetGroup.windows &&
             StageCatalogDropPolicy.duplicate(targetGroup, window.appKey, BridgeClient.sceneFlow.value.windows.associate { it.windowId to it.appKey })) {
-            Toast.makeText(ctx, label("目标任务组已包含此应用", "Target group already contains this app"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, label("Nhóm đích đã có ứng dụng này", "Target group already contains this app"), Toast.LENGTH_SHORT).show()
             return@LaunchedEffect
         }
-        val next = if (request.second == StageTaskGroups.NEW_GROUP_TARGET) current.splitWindow(request.first, label("任务组 ${current.nextId}", "Group ${current.nextId}")) else current.moveWindow(request.first, request.second)
+        val next = if (request.second == StageTaskGroups.NEW_GROUP_TARGET) current.splitWindow(request.first, label("Nhóm ${current.nextId}", "Group ${current.nextId}")) else current.moveWindow(request.first, request.second)
         if (next == current && request.second == StageTaskGroups.NEW_GROUP_TARGET) {
             BridgeClient.sendWindowActionAsync(request.first, BridgeProtocol.WinAction.MINIMIZE)
         }
@@ -660,7 +661,7 @@ internal fun StageManagerHost(
         val current = ui.stage.groups ?: return@LaunchedEffect
         val source = current.groups.firstOrNull { it.id == mergeRequest } ?: return@LaunchedEffect
         if (StageCatalogDropPolicy.conflicts(source, current.active, BridgeClient.sceneFlow.value.windows.associate { it.windowId to it.appKey })) {
-            Toast.makeText(ctx, label("任务组存在相同应用，请先移除重复项", "Groups contain the same app; remove duplicates first"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, label("Các nhóm có ứng dụng trùng nhau; hãy gỡ trùng trước", "Groups contain the same app; remove duplicates first"), Toast.LENGTH_SHORT).show()
             return@LaunchedEffect
         }
         transition(current.mergeIntoActive(mergeRequest), current.activeId)

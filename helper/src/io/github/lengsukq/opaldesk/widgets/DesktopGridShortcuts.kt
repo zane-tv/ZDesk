@@ -289,7 +289,6 @@ internal fun DesktopGridShortcutTile(
                     val title = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                         ctx = ctx,
                         vi = "Cài đặt ZDesk",
-                        zh = "ZDesk 设置",
                         en = "ZDesk Settings",
                     )
                     DexSettingsDesktopIconTile(
@@ -421,7 +420,6 @@ private fun DexSettingsDesktopIconTile(
         io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
             ctx = ctx,
             vi = "Cài đặt ZDesk",
-            zh = "ZDesk 设置",
             en = "ZDesk Settings",
         )
     }

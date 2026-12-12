@@ -113,7 +113,7 @@ test('file path helpers normalize, guard /sdcard root, classify & sort folders f
   assert.equal(getParentRemotePath('/sdcard/DCIM/Camera'), '/sdcard/DCIM');
   assert.equal(getParentRemotePath('/sdcard'), '/sdcard');
   assert.deepEqual(buildPathBreadcrumbs('/sdcard/DCIM'), [
-    { label: '手机存储', path: '/sdcard' },
+    { label: 'Phone Storage', path: '/sdcard' },
     { label: 'DCIM', path: '/sdcard/DCIM' },
   ]);
   assert.equal(formatBytes(1536), '1.50 KB');
@@ -293,7 +293,7 @@ test('OpalFileBrowserClient streams uploads via file.slice and handles send fail
   // Mid-upload send failure rejects promptly (does not hang for 60s)
   sent.length = 0;
   failOnSecondFrame = true;
-  await assert.rejects(() => client.uploadFile(streamingFile), /连接已中断/);
+  await assert.rejects(() => client.uploadFile(streamingFile), /Connection interrupted/);
   assert.equal(client.activeUploads.size, 0);
 
   // Pull failure (ok: false) cleans up activePulls cleanly without unhandled rejection

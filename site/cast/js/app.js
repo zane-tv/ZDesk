@@ -1,5 +1,5 @@
 /**
- * OpalDesk Web Cast Receiver & LAN Activation Entry Orchestrator.
+ * ZDesk Web Cast Receiver & LAN Activation Entry Orchestrator.
  * Wires WebCodecs video/audio, input/IME, companion hub, standalone windows,
  * transport/discovery, downlink frame router, stage toolbar UI, and LAN activation.
  */
@@ -243,7 +243,7 @@ class OpalCastWebApp {
     this.recorder = new OpalScreenRecorder({
       getCanvas: () => $('castCanvas'),
       desktop: this.desktop,
-      getLabel: () => (this.sessionRole === SESSION_ROLE_STANDALONE_APP && this.standaloneAppLabel ? this.standaloneAppLabel : 'OpalDesk'),
+      getLabel: () => (this.sessionRole === SESSION_ROLE_STANDALONE_APP && this.standaloneAppLabel ? this.standaloneAppLabel : 'ZDesk'),
       onStateChange: ({ recording, elapsedLabel }) => {
         if ($('tbRecordBtn')) $('tbRecordBtn').classList.toggle('recording', recording);
         if ($('tbRecordLabel')) $('tbRecordLabel').textContent = recording ? t('cast.recordStopLabel', { elapsed: elapsedLabel }) : t('cast.recordLabel');
@@ -508,7 +508,7 @@ class OpalCastWebApp {
       const titleDisplay = profileBadge && !this.standaloneAppLabel.includes(profileBadge)
         ? `${this.standaloneAppLabel} (${profileBadge})`
         : this.standaloneAppLabel;
-      document.title = `OpalDesk · ${titleDisplay}`;
+      document.title = `ZDesk · ${titleDisplay}`;
       const preset = params.get('preset') || '';
       const dpiParam = Number(params.get('dpi') || 0);
       const compatParam = params.get('compat') === '1';

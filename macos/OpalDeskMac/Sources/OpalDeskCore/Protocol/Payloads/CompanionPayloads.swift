@@ -32,7 +32,7 @@ public struct CallStatePayload: Codable, Sendable, Equatable, Hashable {
     public var displayCaller: String {
         if !contactName.isEmpty { return contactName }
         if !number.isEmpty { return number }
-        return "未知来电"
+        return OpalL10n.text("call.unknown_caller")
     }
 
     public init(

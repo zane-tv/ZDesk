@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.update
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.net.URI
 import java.util.Locale
 
@@ -26,27 +27,29 @@ object AppUpdateLogic {
 
     enum class DownloadRoute(
         val index: Int,
-        val label: String,
-        val detail: String,
+        private val labelEn: String,
+        private val labelVi: String,
+        private val detailEn: String,
+        private val detailVi: String,
         val proxyPrefix: String,
         val proxyHost: String,
     ) {
-        DIRECT(0, "直连", "GitHub 官方直连", "", "github.com"),
-        PROXY_1(1, "代理一", "国内加速 · gh-proxy.com", "https://gh-proxy.com/", "gh-proxy.com"),
-        PROXY_2(2, "代理二", "国内加速 · ghfast.top", "https://ghfast.top/", "ghfast.top"),
+        DIRECT(0, "Direct", "Trực tiếp", "Direct GitHub connection", "Kết nối trực tiếp GitHub", "", "github.com"),
+        PROXY_1(1, "Proxy 1", "Proxy 1", "Mirror · gh-proxy.com", "Tăng tốc · gh-proxy.com", "https://gh-proxy.com/", "gh-proxy.com"),
+        PROXY_2(2, "Proxy 2", "Proxy 2", "Mirror · ghfast.top", "Tăng tốc · ghfast.top", "https://ghfast.top/", "ghfast.top"),
         ;
 
-        fun localizedLabel(ctx: android.content.Context? = null): String = when (this) {
-            DIRECT -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Trực tiếp", "直连", "Direct")
-            PROXY_1 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Proxy 1", "代理一", "Proxy 1")
-            PROXY_2 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Proxy 2", "代理二", "Proxy 2")
-        }
+        val label: String
+            get() = OpalLocalePolicy.pick(vi = labelVi, en = labelEn)
 
-        fun localizedDetail(ctx: android.content.Context? = null): String = when (this) {
-            DIRECT -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Kết nối trực tiếp GitHub", "GitHub 官方直连", "Direct GitHub connection")
-            PROXY_1 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tăng tốc · gh-proxy.com", "国内加速 · gh-proxy.com", "Mirror · gh-proxy.com")
-            PROXY_2 -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tăng tốc · ghfast.top", "国内加速 · ghfast.top", "Mirror · ghfast.top")
-        }
+        val detail: String
+            get() = OpalLocalePolicy.pick(vi = detailVi, en = detailEn)
+
+        fun localizedLabel(ctx: android.content.Context? = null): String =
+            OpalLocalePolicy.pick(ctx, vi = labelVi, en = labelEn)
+
+        fun localizedDetail(ctx: android.content.Context? = null): String =
+            OpalLocalePolicy.pick(ctx, vi = detailVi, en = detailEn)
 
         companion object {
             fun fromIndex(index: Int): DownloadRoute =
@@ -200,9 +203,8 @@ object AppUpdateLogic {
             tagName = tag,
             versionName = ver,
             title = "ZDesk $tag",
-            body = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+            body = OpalLocalePolicy.pick(
                 vi = "Nhấn \"Tải và cài đặt\" để cập nhật phiên bản mới, hoặc mở GitHub để xem nhật ký thay đổi.",
-                zh = "点击「下载并安装」获取最新版本，或前往 GitHub 查看完整更新日志。",
                 en = "Tap \"Download & Install\" to get the latest release, or open GitHub for full release notes.",
             ),
             publishedDate = "",
@@ -216,13 +218,13 @@ object AppUpdateLogic {
 
     fun localizedByteSize(bytes: Long, ctx: android.content.Context? = null): String {
         if (bytes <= 0L) {
-            return io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Chưa rõ dung lượng", "未知大小", "Unknown size")
+            return OpalLocalePolicy.pick(ctx, vi = "Chưa rõ dung lượng", en = "Unknown size")
         }
         return formatByteSize(bytes)
     }
 
     fun formatByteSize(bytes: Long): String {
-        if (bytes <= 0L) return "未知大小"
+        if (bytes <= 0L) return OpalLocalePolicy.pick(vi = "Chưa rõ dung lượng", en = "Unknown size")
         val kb = 1024.0
         val mb = kb * 1024.0
         return when {
@@ -233,7 +235,12 @@ object AppUpdateLogic {
     }
 
     fun cleanReleaseNotes(raw: String, maxChars: Int = 1800): String {
-        if (raw.isBlank()) return "包含体验优化与稳定性修复。"
+        if (raw.isBlank()) {
+            return OpalLocalePolicy.pick(
+                vi = "Bao gồm tối ưu trải nghiệm và sửa lỗi ổn định.",
+                en = "Includes experience improvements and stability fixes.",
+            )
+        }
         val cleaned = raw
             .replace("\r\n", "\n")
             .lines()

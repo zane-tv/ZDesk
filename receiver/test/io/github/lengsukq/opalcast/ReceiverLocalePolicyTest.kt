@@ -20,6 +20,11 @@ class ReceiverLocalePolicyTest {
         assertEquals(ReceiverLocalePolicy.LANG_SYSTEM, ReceiverLocalePolicy.normalizeLanguagePref("ja-JP"))
         assertEquals(ReceiverLocalePolicy.LANG_SYSTEM, ReceiverLocalePolicy.normalizeLanguagePref("fr"))
 
+        assertEquals(ReceiverLocalePolicy.LANG_VI, ReceiverLocalePolicy.normalizeLanguagePref("vi"))
+        assertEquals(ReceiverLocalePolicy.LANG_VI, ReceiverLocalePolicy.normalizeLanguagePref("vi-VN"))
+        assertEquals(ReceiverLocalePolicy.LANG_VI, ReceiverLocalePolicy.normalizeLanguagePref("vi_VN"))
+        assertEquals(ReceiverLocalePolicy.LANG_VI, ReceiverLocalePolicy.normalizeLanguagePref(" VI "))
+
         assertEquals(ReceiverLocalePolicy.LANG_ZH_CN, ReceiverLocalePolicy.normalizeLanguagePref("zh"))
         assertEquals(ReceiverLocalePolicy.LANG_ZH_CN, ReceiverLocalePolicy.normalizeLanguagePref("zh-CN"))
         assertEquals(ReceiverLocalePolicy.LANG_ZH_CN, ReceiverLocalePolicy.normalizeLanguagePref("zh_CN"))
@@ -34,6 +39,14 @@ class ReceiverLocalePolicyTest {
     @Test
     fun resolveEffectiveLanguageTagHonorsManualOverrideOverSystemLocale() {
         assertEquals(
+            ReceiverLocalePolicy.LANG_VI,
+            ReceiverLocalePolicy.resolveEffectiveLanguageTag(ReceiverLocalePolicy.LANG_VI, listOf("en-US")),
+        )
+        assertEquals(
+            ReceiverLocalePolicy.LANG_VI,
+            ReceiverLocalePolicy.resolveEffectiveLanguageTag("vi-VN", listOf("zh-CN")),
+        )
+        assertEquals(
             ReceiverLocalePolicy.LANG_ZH_CN,
             ReceiverLocalePolicy.resolveEffectiveLanguageTag(ReceiverLocalePolicy.LANG_ZH_CN, listOf("en-US")),
         )
@@ -43,7 +56,7 @@ class ReceiverLocalePolicyTest {
         )
         assertEquals(
             ReceiverLocalePolicy.LANG_EN,
-            ReceiverLocalePolicy.resolveEffectiveLanguageTag(ReceiverLocalePolicy.LANG_EN, listOf("zh-CN")),
+            ReceiverLocalePolicy.resolveEffectiveLanguageTag(ReceiverLocalePolicy.LANG_EN, listOf("vi-VN", "zh-CN")),
         )
         assertEquals(
             ReceiverLocalePolicy.LANG_EN,
@@ -53,6 +66,17 @@ class ReceiverLocalePolicyTest {
 
     @Test
     fun resolveEffectiveLanguageTagFollowsSystemLocaleWithEnglishFallback() {
+        for (tag in listOf("vi", "vi-VN", "vi_VN", "VI-vn")) {
+            assertEquals(
+                "Expected vi for system tag $tag",
+                ReceiverLocalePolicy.LANG_VI,
+                ReceiverLocalePolicy.resolveEffectiveLanguageTag(ReceiverLocalePolicy.LANG_SYSTEM, listOf(tag)),
+            )
+        }
+        assertEquals(
+            ReceiverLocalePolicy.LANG_VI,
+            ReceiverLocalePolicy.resolveEffectiveLanguageTag(null, listOf("vi-VN", "en-US")),
+        )
         for (tag in listOf("zh", "zh-CN", "zh-Hans", "zh-SG", "zh-TW", "zh-HK", "zh_CN", "ZH-HANT-TW")) {
             assertEquals(
                 "Expected zh-CN for system tag $tag",
@@ -61,8 +85,8 @@ class ReceiverLocalePolicyTest {
             )
         }
         assertEquals(
-            ReceiverLocalePolicy.LANG_ZH_CN,
-            ReceiverLocalePolicy.resolveEffectiveLanguageTag(null, listOf("en-US", "zh-CN")),
+            ReceiverLocalePolicy.LANG_EN,
+            ReceiverLocalePolicy.resolveEffectiveLanguageTag(null, listOf("en-US", "vi-VN", "zh-CN")),
         )
 
         for (tag in listOf("en", "en-US", "en-GB", "ja-JP", "ko-KR", "de-DE", "fr-FR")) {
@@ -80,6 +104,7 @@ class ReceiverLocalePolicyTest {
 
     @Test
     fun toLocaleMapsToCanonicalJavaLocales() {
+        assertEquals(Locale.forLanguageTag("vi"), ReceiverLocalePolicy.toLocale(ReceiverLocalePolicy.LANG_VI))
         assertEquals(Locale.SIMPLIFIED_CHINESE, ReceiverLocalePolicy.toLocale(ReceiverLocalePolicy.LANG_ZH_CN))
         assertEquals(Locale.ENGLISH, ReceiverLocalePolicy.toLocale(ReceiverLocalePolicy.LANG_EN))
         assertEquals(Locale.ENGLISH, ReceiverLocalePolicy.toLocale(ReceiverLocalePolicy.LANG_SYSTEM))
@@ -87,23 +112,42 @@ class ReceiverLocalePolicyTest {
 
     @Test
     fun xmlStringResourcesMaintainFullKeyAndPlaceholderParity() {
-        val enFile = resolveResourceFile("res/values/strings.xml")
-        val zhFile = resolveResourceFile("res/values-zh/strings.xml")
-        assertTrue("Missing English strings.xml at ${enFile.path}", enFile.isFile)
-        assertTrue("Missing Simplified Chinese strings.xml at ${zhFile.path}", zhFile.isFile)
-
-        val enStrings = parseStringsXml(enFile)
-        val zhStrings = parseStringsXml(zhFile)
-
-        assertTrue("English strings.xml should not be empty", enStrings.isNotEmpty())
-        assertEquals("String key sets between values/strings.xml and values-zh/strings.xml must match 100%", enStrings.keys, zhStrings.keys)
-
+        val resourceFiles = listOf("strings.xml", "cast_workspace.xml", "toolbar_drag.xml")
         val placeholderRegex = Regex("""%\d+\$[sd]""")
-        for ((key, enVal) in enStrings) {
-            val zhVal = zhStrings.getValue(key)
-            val enPlaceholders = placeholderRegex.findAll(enVal).map { it.value }.toSet()
-            val zhPlaceholders = placeholderRegex.findAll(zhVal).map { it.value }.toSet()
-            assertEquals("Format placeholders mismatch for key '$key'", enPlaceholders, zhPlaceholders)
+        val cjkRegex = Regex("""[\u4e00-\u9fff]""")
+
+        for (fileName in resourceFiles) {
+            val enFile = resolveResourceFile("res/values/$fileName")
+            val viFile = resolveResourceFile("res/values-vi/$fileName")
+            val zhFile = resolveResourceFile("res/values-zh/$fileName")
+            assertTrue("Missing English $fileName at ${enFile.path}", enFile.isFile)
+            assertTrue("Missing Vietnamese $fileName at ${viFile.path}", viFile.isFile)
+            assertTrue("Missing Simplified Chinese $fileName at ${zhFile.path}", zhFile.isFile)
+
+            val enStrings = parseStringsXml(enFile)
+            val viStrings = parseStringsXml(viFile)
+            val zhStrings = parseStringsXml(zhFile)
+
+            assertTrue("English $fileName should not be empty", enStrings.isNotEmpty())
+            assertEquals("String key sets between values/$fileName and values-vi/$fileName must match 100%", enStrings.keys, viStrings.keys)
+            assertEquals("String key sets between values/$fileName and values-zh/$fileName must match 100%", enStrings.keys, zhStrings.keys)
+
+            for ((key, enVal) in enStrings) {
+                val viVal = viStrings.getValue(key)
+                val zhVal = zhStrings.getValue(key)
+                assertTrue("English value for '$key' in $fileName must not contain CJK", !cjkRegex.containsMatchIn(enVal))
+                assertTrue("Vietnamese value for '$key' in $fileName must not contain CJK", !cjkRegex.containsMatchIn(viVal))
+                val enPlaceholders = placeholderRegex.findAll(enVal).map { it.value }.toSet()
+                val viPlaceholders = placeholderRegex.findAll(viVal).map { it.value }.toSet()
+                val zhPlaceholders = placeholderRegex.findAll(zhVal).map { it.value }.toSet()
+                assertEquals("Vietnamese format placeholders mismatch for key '$key' in $fileName", enPlaceholders, viPlaceholders)
+                assertEquals("Chinese format placeholders mismatch for key '$key' in $fileName", enPlaceholders, zhPlaceholders)
+            }
+            if (fileName == "strings.xml") {
+                assertEquals("ZDesk Cast", enStrings["app_name"])
+                assertEquals("ZDesk Cast", viStrings["app_name"])
+                assertEquals("ZDesk Cast", zhStrings["app_name"])
+            }
         }
     }
 

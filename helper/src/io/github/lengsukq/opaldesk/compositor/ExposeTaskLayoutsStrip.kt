@@ -63,7 +63,7 @@ import io.github.lengsukq.opaldesk.ui.OpalTextInput
 import io.github.lengsukq.opaldesk.ui.liquidGlassSurface
 
 /**
- * Horizontal Liquid Glass Task Layouts strip inside Mission Control (调度中心):
+ * Horizontal Liquid Glass Task Layouts strip inside Mission Control:
  * lets users pin the currently open apps + window bounds as a reusable task workspace preset,
  * and relaunch & rearrange any saved task preset in one tap.
  */

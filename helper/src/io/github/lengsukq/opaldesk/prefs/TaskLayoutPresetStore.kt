@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Saved multi-window task workspace preset captured from Mission Control (调度中心),
+ * Saved multi-window task workspace preset captured from Mission Control,
  * letting users launch and arrange the exact group of apps back into their saved bounds in 1 tap.
  */
 data class SavedTaskLayoutPreset(

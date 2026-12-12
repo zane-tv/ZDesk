@@ -19,17 +19,22 @@ class WebActivationPolicyTest {
 
     @Test
     fun originAllowlistAndReturnUrlSanitization() {
-        assertTrue(WebActivationPolicy.isAllowedOrigin("https://lengsukq.github.io"))
+        assertTrue(WebActivationPolicy.isAllowedOrigin("https://zane-tv.github.io"))
         assertTrue(WebActivationPolicy.isAllowedOrigin("http://localhost:8080"))
         assertTrue(WebActivationPolicy.isAllowedOrigin("http://127.0.0.1:4173"))
 
-        assertFalse(WebActivationPolicy.isAllowedOrigin("http://lengsukq.github.io"))
-        assertFalse(WebActivationPolicy.isAllowedOrigin("https://lengsukq.github.io.attacker.test"))
+        assertFalse(WebActivationPolicy.isAllowedOrigin("https://lengsukq.github.io"))
+        assertFalse(WebActivationPolicy.isAllowedOrigin("http://zane-tv.github.io"))
+        assertFalse(WebActivationPolicy.isAllowedOrigin("https://zane-tv.github.io.attacker.test"))
         assertFalse(WebActivationPolicy.isAllowedOrigin("https://attacker.test"))
         assertFalse(WebActivationPolicy.isAllowedOrigin("null"))
 
         assertEquals(
-            "https://lengsukq.github.io/OpalDesk/cast/?mode=activate",
+            "https://zane-tv.github.io/ZDesk/cast/?mode=activate",
+            WebActivationPolicy.sanitizeReturnUrl("https://zane-tv.github.io/ZDesk/cast/?mode=activate"),
+        )
+        assertEquals(
+            WebActivationPolicy.DEFAULT_WEB_CAST_URL,
             WebActivationPolicy.sanitizeReturnUrl("https://lengsukq.github.io/OpalDesk/cast/?mode=activate"),
         )
         assertEquals(
@@ -52,7 +57,7 @@ class WebActivationPolicyTest {
         )
         val beforeHash = url.substringBefore('#')
         val afterHash = url.substringAfter('#')
-        assertTrue(beforeHash.startsWith("https://lengsukq.github.io/OpalDesk/cast/?"))
+        assertTrue(beforeHash.startsWith("https://zane-tv.github.io/ZDesk/cast/?"))
         assertTrue(beforeHash.contains("mode=activate"))
         assertTrue(beforeHash.contains("host=192.168.31.88"))
         assertFalse("Session code must never leak into query string", beforeHash.contains("482915"))

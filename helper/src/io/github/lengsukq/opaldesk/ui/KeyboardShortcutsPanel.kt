@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.WindowTilingLayout
 
 /**
@@ -82,65 +83,90 @@ sealed interface GlobalShortcutAction {
  * and JVM unit tests.
  */
 object WorkstationShortcutCatalog {
-    val windowShortcuts: List<ShortcutCheatItem> = listOf(
-        ShortcutCheatItem(
-            keys = listOf("Alt", "Space"),
-            title = "全局搜索 Spotlight",
-            subtitle = "亦支持 Ctrl+K · 秒搜窗口、应用、桌面指令与设置",
-            toggleId = WorkstationShortcutId.OPEN_SPOTLIGHT,
-        ),
-        ShortcutCheatItem(
-            keys = listOf("Alt", "Tab"),
-            title = "切换聚焦窗口",
-            subtitle = "在已打开窗口间循环切换",
-            toggleId = WorkstationShortcutId.SWITCH_WINDOW,
-        ),
-        ShortcutCheatItem(
-            keys = listOf("Ctrl", "W"),
-            title = "关闭当前窗口",
-            subtitle = "与浏览器标签或终端冲突时可单独关闭",
-            toggleId = WorkstationShortcutId.CLOSE_WINDOW,
-        ),
-        ShortcutCheatItem(
-            keys = listOf("Alt", "Enter"),
-            title = "全屏 / 还原窗口",
-            subtitle = "切换当前聚焦窗口的真全屏状态",
-            toggleId = WorkstationShortcutId.TOGGLE_FULLSCREEN,
-        ),
-        ShortcutCheatItem(
-            keys = listOf("Esc"),
-            title = "退出窗口全屏",
-            subtitle = "仅在窗口全屏时生效，非全屏直接透传应用",
-            toggleId = WorkstationShortcutId.EXIT_FULLSCREEN_ESC,
-        ),
-    )
+    val windowShortcuts: List<ShortcutCheatItem>
+        get() = listOf(
+            ShortcutCheatItem(
+                keys = listOf("Alt", "Space"),
+                title = OpalLocalePolicy.pick(vi = "Tìm kiếm nhanh Spotlight", en = "Spotlight Search"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Cũng hỗ trợ Ctrl+K · Tìm nhanh cửa sổ, ứng dụng, lệnh & cài đặt",
+                    en = "Also Ctrl+K · Search windows, apps, desktop commands & settings",
+                ),
+                toggleId = WorkstationShortcutId.OPEN_SPOTLIGHT,
+            ),
+            ShortcutCheatItem(
+                keys = listOf("Alt", "Tab"),
+                title = OpalLocalePolicy.pick(vi = "Chuyển cửa sổ tiêu điểm", en = "Switch Focused Window"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Xoay vòng qua các cửa sổ đang mở",
+                    en = "Cycle through open windows",
+                ),
+                toggleId = WorkstationShortcutId.SWITCH_WINDOW,
+            ),
+            ShortcutCheatItem(
+                keys = listOf("Ctrl", "W"),
+                title = OpalLocalePolicy.pick(vi = "Đóng cửa sổ hiện tại", en = "Close Current Window"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Có thể tắt riêng nếu trùng với tab trình duyệt hoặc terminal",
+                    en = "Disable individually if it conflicts with browser tabs or terminals",
+                ),
+                toggleId = WorkstationShortcutId.CLOSE_WINDOW,
+            ),
+            ShortcutCheatItem(
+                keys = listOf("Alt", "Enter"),
+                title = OpalLocalePolicy.pick(vi = "Toàn màn hình / Khôi phục", en = "Fullscreen / Restore"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Bật hoặc tắt chế độ toàn màn hình thật cho cửa sổ hiện tại",
+                    en = "Toggle true fullscreen on the focused window",
+                ),
+                toggleId = WorkstationShortcutId.TOGGLE_FULLSCREEN,
+            ),
+            ShortcutCheatItem(
+                keys = listOf("Esc"),
+                title = OpalLocalePolicy.pick(vi = "Thoát toàn màn hình", en = "Exit Fullscreen"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Chỉ hoạt động khi toàn màn hình; bình thường chuyển thẳng cho ứng dụng",
+                    en = "Active only in fullscreen; passes straight to apps otherwise",
+                ),
+                toggleId = WorkstationShortcutId.EXIT_FULLSCREEN_ESC,
+            ),
+        )
 
-    val tilingShortcuts: List<ShortcutCheatItem> = listOf(
-        ShortcutCheatItem(listOf("Alt", "2"), "左右双分屏", "两列等宽", WorkstationShortcutId.WINDOW_TILING),
-        ShortcutCheatItem(listOf("Alt", "3"), "三列并排", "三列等宽", WorkstationShortcutId.WINDOW_TILING),
-        ShortcutCheatItem(listOf("Alt", "4"), "四列并排", "四列等宽", WorkstationShortcutId.WINDOW_TILING),
-        ShortcutCheatItem(listOf("Alt", "5"), "五列并排", "五列等宽", WorkstationShortcutId.WINDOW_TILING),
-        ShortcutCheatItem(listOf("Alt", "G"), "2×2 四宫格", "四窗网格", WorkstationShortcutId.WINDOW_TILING),
-        ShortcutCheatItem(listOf("Alt", "6"), "3×2 六宫格", "六窗网格", WorkstationShortcutId.WINDOW_TILING),
-        ShortcutCheatItem(listOf("Alt", "8"), "4×2 八宫格", "八窗网格", WorkstationShortcutId.WINDOW_TILING),
-    )
+    val tilingShortcuts: List<ShortcutCheatItem>
+        get() = listOf(
+            ShortcutCheatItem(listOf("Alt", "2"), OpalLocalePolicy.pick(vi = "Chia 2 cột", en = "2-Column Split"), OpalLocalePolicy.pick(vi = "2 cột đều", en = "Two equal columns"), WorkstationShortcutId.WINDOW_TILING),
+            ShortcutCheatItem(listOf("Alt", "3"), OpalLocalePolicy.pick(vi = "Chia 3 cột", en = "3 Columns"), OpalLocalePolicy.pick(vi = "3 cột đều", en = "Three equal columns"), WorkstationShortcutId.WINDOW_TILING),
+            ShortcutCheatItem(listOf("Alt", "4"), OpalLocalePolicy.pick(vi = "Chia 4 cột", en = "4 Columns"), OpalLocalePolicy.pick(vi = "4 cột đều", en = "Four equal columns"), WorkstationShortcutId.WINDOW_TILING),
+            ShortcutCheatItem(listOf("Alt", "5"), OpalLocalePolicy.pick(vi = "Chia 5 cột", en = "5 Columns"), OpalLocalePolicy.pick(vi = "5 cột đều", en = "Five equal columns"), WorkstationShortcutId.WINDOW_TILING),
+            ShortcutCheatItem(listOf("Alt", "G"), OpalLocalePolicy.pick(vi = "Lưới 2×2", en = "2×2 Grid"), OpalLocalePolicy.pick(vi = "4 cửa sổ", en = "Four-window grid"), WorkstationShortcutId.WINDOW_TILING),
+            ShortcutCheatItem(listOf("Alt", "6"), OpalLocalePolicy.pick(vi = "Lưới 3×2", en = "3×2 Grid"), OpalLocalePolicy.pick(vi = "6 cửa sổ", en = "Six-window grid"), WorkstationShortcutId.WINDOW_TILING),
+            ShortcutCheatItem(listOf("Alt", "8"), OpalLocalePolicy.pick(vi = "Lưới 4×2", en = "4×2 Grid"), OpalLocalePolicy.pick(vi = "8 cửa sổ", en = "Eight-window grid"), WorkstationShortcutId.WINDOW_TILING),
+        )
 
-    val passthroughShortcuts: List<ShortcutCheatItem> = listOf(
-        ShortcutCheatItem(
-            keys = listOf("Shift", "Space"),
-            title = "切换中英文 / 输入法",
-            subtitle = "亦支持 Ctrl+Space 与键盘地球键，直达当前窗口",
-        ),
-        ShortcutCheatItem(
-            keys = listOf("Ctrl", "C / V / A"),
-            title = "复制 / 粘贴 / 全选",
-            subtitle = "始终直接透传给当前应用，不受快捷键开关影响",
-        ),
-    )
+    val passthroughShortcuts: List<ShortcutCheatItem>
+        get() = listOf(
+            ShortcutCheatItem(
+                keys = listOf("Shift", "Space"),
+                title = OpalLocalePolicy.pick(vi = "Đổi bộ gõ / ngôn ngữ", en = "Switch Input Method"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Cũng hỗ trợ Ctrl+Space và phím Quả cầu, chuyển thẳng vào cửa sổ",
+                    en = "Also supports Ctrl+Space and Globe key directly in the active window",
+                ),
+            ),
+            ShortcutCheatItem(
+                keys = listOf("Ctrl", "C / V / A"),
+                title = OpalLocalePolicy.pick(vi = "Chép / Dán / Chọn tất cả", en = "Copy / Paste / Select All"),
+                subtitle = OpalLocalePolicy.pick(
+                    vi = "Luôn chuyển thẳng cho ứng dụng hiện tại, không bị ảnh hưởng bởi công tắc phím tắt",
+                    en = "Always passed straight to the focused app regardless of shortcut toggles",
+                ),
+            ),
+        )
 
-    val allShortcuts: List<ShortcutCheatItem> = windowShortcuts + tilingShortcuts + passthroughShortcuts
+    val allShortcuts: List<ShortcutCheatItem>
+        get() = windowShortcuts + tilingShortcuts + passthroughShortcuts
 
-    val totalGlobalShortcutCount: Int = windowShortcuts.size + tilingShortcuts.size
+    val totalGlobalShortcutCount: Int = 12
 
     fun countActiveGlobalShortcuts(globalEnabled: Boolean, disabledIds: Set<String>): Int {
         if (!globalEnabled) return 0
@@ -161,18 +187,27 @@ object WorkstationShortcutCatalog {
     fun formatCompactStatus(globalEnabled: Boolean, disabledIds: Set<String>): String {
         val active = countActiveGlobalShortcuts(globalEnabled, disabledIds)
         return when {
-            !globalEnabled || active == 0 -> "已关闭"
-            active == totalGlobalShortcutCount -> "已开启 · ${totalGlobalShortcutCount}项"
-            else -> "已开启 · $active/${totalGlobalShortcutCount}项"
+            !globalEnabled || active == 0 -> OpalLocalePolicy.pick(vi = "Đã tắt", en = "Off")
+            active == totalGlobalShortcutCount -> OpalLocalePolicy.pick(vi = "Đang bật · $totalGlobalShortcutCount mục", en = "On · $totalGlobalShortcutCount")
+            else -> OpalLocalePolicy.pick(vi = "Đang bật · $active/$totalGlobalShortcutCount", en = "On · $active/$totalGlobalShortcutCount")
         }
     }
 
     fun formatDetailSubtitle(globalEnabled: Boolean, disabledIds: Set<String>): String {
         val active = countActiveGlobalShortcuts(globalEnabled, disabledIds)
         return when {
-            !globalEnabled || active == 0 -> "已关闭 · 组合键直接透传给当前应用"
-            active == totalGlobalShortcutCount -> "全部 $totalGlobalShortcutCount 项生效 · 查看列表或按需关闭"
-            else -> "已启用 $active/$totalGlobalShortcutCount 项 · 点击查看与调整"
+            !globalEnabled || active == 0 -> OpalLocalePolicy.pick(
+                vi = "Đã tắt · Tổ hợp phím chuyển thẳng cho ứng dụng hiện tại",
+                en = "Off · Key combos pass straight through to the active app",
+            )
+            active == totalGlobalShortcutCount -> OpalLocalePolicy.pick(
+                vi = "Đang bật đủ $totalGlobalShortcutCount mục · Xem danh sách hoặc tắt riêng",
+                en = "All $totalGlobalShortcutCount active · View list or toggle individually",
+            )
+            else -> OpalLocalePolicy.pick(
+                vi = "Đang bật $active/$totalGlobalShortcutCount mục · Chạm để xem và điều chỉnh",
+                en = "$active/$totalGlobalShortcutCount active · Tap to view & customize",
+            )
         }
     }
 
@@ -364,7 +399,7 @@ fun DexKeyboardShortcutsPopover(
 }
 
 /**
- * Inner content for [OpalCollapsibleSectionCard] in Tab 1 ("显示与外设") without nested outer glass cards.
+ * Inner content for [OpalCollapsibleSectionCard] in Tab 1 ("Display & Peripherals") without nested outer glass cards.
  */
 @Composable
 fun ConsoleKeyboardShortcutsSectionContent() {
@@ -413,8 +448,8 @@ fun ConsoleKeyboardShortcutsSectionContent() {
 }
 
 /**
- * Console Settings card under "显示与外设 → 键鼠与壁纸" allowing users to discover all
- * OpalDesk keyboard shortcuts and toggle them globally or individually before entering DeX.
+ * Console Settings card under "Display & Peripherals -> Keyboard, Mouse & Wallpaper" allowing users to discover all
+ * ZDesk keyboard shortcuts and toggle them globally or individually before entering desktop mode.
  */
 @Composable
 fun ConsoleKeyboardShortcutsCard(
@@ -453,8 +488,12 @@ fun ConsoleKeyboardShortcutsCard(
 
         Spacer(Modifier.height(8.dp))
         OpalSwitchRow(
-            title = "启用桌面全局快捷键",
-            subtitle = "关闭后，Alt+Tab / Ctrl+W / Alt+Enter / 分屏等组合键全部原样透传给当前应用",
+            title = OpalLocalePolicy.pick(ctx, vi = "Bật phím tắt toàn cục Bàn làm việc", en = "Enable Global Desktop Shortcuts"),
+            subtitle = OpalLocalePolicy.pick(
+                ctx,
+                vi = "Khi tắt, Alt+Tab / Ctrl+W / Alt+Enter / chia cửa sổ được chuyển thẳng cho ứng dụng hiện tại",
+                en = "When off, Alt+Tab / Ctrl+W / Alt+Enter / tiling combos pass straight through to the active app",
+            ),
             checked = globalEnabled,
             onCheckedChange = { AppPrefs.setGlobalShortcutsEnabled(ctx, it) },
         )
@@ -478,7 +517,11 @@ fun ConsoleKeyboardShortcutsCard(
                 modifier = Modifier.weight(1f),
             ) {
                 OpalText(
-                    text = if (expanded) "收起快捷键列表" else "查看全部快捷键与单独开关",
+                    text = if (expanded) {
+                        OpalLocalePolicy.pick(ctx, vi = "Thu gọn danh sách phím tắt", en = "Collapse shortcut list")
+                    } else {
+                        OpalLocalePolicy.pick(ctx, vi = "Xem tất cả phím tắt & công tắc riêng", en = "View all shortcuts & individual toggles")
+                    },
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.AccentBlue,
@@ -490,7 +533,7 @@ fun ConsoleKeyboardShortcutsCard(
             ) {
                 if (customized && expanded) {
                     OpalText(
-                        text = "恢复默认",
+                        text = OpalLocalePolicy.pick(ctx, vi = "Khôi phục mặc định", en = "Reset Defaults"),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = OpalPalette.AccentBlue,
@@ -502,7 +545,11 @@ fun ConsoleKeyboardShortcutsCard(
                     )
                 }
                 OpalText(
-                    text = if (expanded) "收起 ▴" else "展开 ▾",
+                    text = if (expanded) {
+                        OpalLocalePolicy.pick(ctx, vi = "Thu gọn ▴", en = "Hide ▴")
+                    } else {
+                        OpalLocalePolicy.pick(ctx, vi = "Mở rộng ▾", en = "Expand ▾")
+                    },
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,
                     color = OpalPalette.TextSecondary,

@@ -153,7 +153,7 @@ public enum UsbTetherRouteParser {
             return nil
         }
         let name = (json["deviceName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return name.isEmpty ? "Android 设备" : name
+        return name.isEmpty ? OpalL10n.text("discovery.android_device") : name
     }
 }
 

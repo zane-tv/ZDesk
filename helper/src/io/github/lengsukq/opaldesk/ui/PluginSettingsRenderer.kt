@@ -24,6 +24,7 @@ import io.github.lengsukq.opaldesk.readOfficialPluginSettings
 import io.github.lengsukq.opaldesk.changeOfficialPluginSetting
 import io.github.lengsukq.opaldesk.cast.OpalPeerCastMutex
 import io.github.lengsukq.opaldesk.net.Ipv6PairingLink
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -35,17 +36,19 @@ import kotlin.math.roundToInt
 private val panelRenderers: Map<String, @Composable (Boolean, Boolean, Map<String,String>) -> Unit> = mapOf(
     "moonlight.streaming" to { connected, zh, values -> MoonlightSharingSection(connected, zh, values["show_diagnostics"] != "false") },
     "ipv6.public_access" to { connected, zh, _ -> PublicIpv6PluginPanel(connected, zh) },
-    "ipv6.ddns" to { _, zh, _ ->
+    "ipv6.ddns" to { _, _, _ ->
+        val ctx = LocalContext.current
         val remote by BridgeClient.remoteStatusFlow.collectAsState()
         if (remote.isPublicIpv6Enabled && LocalView.current.display?.displayId == Display.DEFAULT_DISPLAY)
-            DdnsSettingsCard(LocalContext.current, remote)
-        else OpalText(text = if (zh) "请先在手机主屏开启公网远程控制。" else "Enable public access on the phone first.",
+            DdnsSettingsCard(ctx, remote)
+        else OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Hãy bật truy cập từ xa công khai trên điện thoại trước.", en = "Enable public access on the phone first."),
             fontSize = 12.sp, color = OpalPalette.TextMuted)
     },
 )
 
 @Composable
 internal fun RegisteredPluginSettings(id: String, version: Long, bundled: Boolean, connected: Boolean, isZh: Boolean) {
+    val ctx = LocalContext.current
     val onPhone = LocalView.current.display?.displayId == Display.DEFAULT_DISPLAY
     val scope = rememberCoroutineScope()
     var saving by remember(id,version,connected) { mutableStateOf(false) }
@@ -61,16 +64,16 @@ internal fun RegisteredPluginSettings(id: String, version: Long, bundled: Boolea
         loading = false
     }
     if (loading) {
-        OpalText(text = if (isZh) "正在读取插件配置…" else "Loading plugin settings…", fontSize = 12.sp)
+        OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Đang tải cài đặt tiện ích…", en = "Loading plugin settings…"), fontSize = 12.sp)
         return
     }
     val registered = options
     if (registered == null) {
-        OpalText(text = if (isZh) "插件配置暂不可用" else "Plugin settings unavailable", fontSize = 12.sp)
-        OpalButton(label = if (isZh) "重试" else "Retry", compact = true, filled = false, onClick = { retry++ })
+        OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Cài đặt tiện ích chưa khả dụng", en = "Plugin settings unavailable"), fontSize = 12.sp)
+        OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "Thử lại", en = "Retry"), compact = true, filled = false, onClick = { retry++ })
         return
     }
-    if (registered.isEmpty()) OpalText(text = if (isZh) "暂无额外配置" else "No extra settings", fontSize = 12.sp)
+    if (registered.isEmpty()) OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Không có cài đặt bổ sung", en = "No extra settings"), fontSize = 12.sp)
     val values = registered.associate { it.id to it.value }
     fun change(option: PluginSettingOption, value: String) {
         if (!connected || !onPhone || saving || (option.kind != "ACTION" && option.value == value)) return
@@ -81,9 +84,9 @@ internal fun RegisteredPluginSettings(id: String, version: Long, bundled: Boolea
                 val result = withContext(Dispatchers.IO) { BridgeClient.changeOfficialPluginSetting(id, version, option.id, value) }
                 val latest = withContext(Dispatchers.IO) { BridgeClient.readOfficialPluginSettings(id, version) }
                 options = latest
-                message = if (result.isEmpty() && latest != null) "" else if (isZh) "配置未能确认，请重新读取。" else "Setting not confirmed; reload settings."
+                message = if (result.isEmpty() && latest != null) "" else OpalLocalePolicy.pick(ctx, vi = "Chưa xác nhận cấu hình; hãy tải lại cài đặt.", en = "Setting not confirmed; reload settings.")
             } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { message = if (isZh) "保存失败" else "Save failed" }
+            catch (e: Exception) { message = OpalLocalePolicy.pick(ctx, vi = "Lưu thất bại", en = "Save failed") }
             finally { saving = false }
         }
     }
@@ -96,39 +99,40 @@ internal fun RegisteredPluginSettings(id: String, version: Long, bundled: Boolea
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (!onPhone) OpalText(text = if (isZh) "配置修改请在手机主屏完成。" else "Change settings on the phone.", fontSize = 11.5.sp, color = OpalPalette.AccentAmber)
+        if (!onPhone) OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Hãy thay đổi cài đặt trên màn hình điện thoại.", en = "Change settings on the phone."), fontSize = 11.5.sp, color = OpalPalette.AccentAmber)
         registered.forEach { option ->
             key(option.id) {
                 if (option.kind == "HOST_PANEL") {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OpalText(text = option.title(isZh), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
-                        if (option.description(isZh).isNotBlank()) {
-                            OpalText(text = option.description(isZh), fontSize = 11.5.sp, color = OpalPalette.TextMuted)
+                        OpalText(text = option.title(false), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                        if (option.description(false).isNotBlank()) {
+                            OpalText(text = option.description(false), fontSize = 11.5.sp, color = OpalPalette.TextMuted)
                         }
                     }
                     val renderer = panelRenderers["$id.${option.id}"]
                     if (renderer != null) renderer(connected, isZh, values)
-                    else OpalText(text = if (isZh) "当前版本不支持此设置" else "Unsupported setting", fontSize = 11.5.sp, color = OpalPalette.TextMuted)
+                    else OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Cài đặt không được hỗ trợ", en = "Unsupported setting"), fontSize = 11.5.sp, color = OpalPalette.TextMuted)
                 } else GenericPluginOption(option, isZh, connected && onPhone && !saving) { change(option, it) }
             }
         }
-        if (saving) OpalText(text = if (isZh) "正在保存…" else "Saving…", fontSize = 11.5.sp, color = OpalPalette.AccentBlue)
+        if (saving) OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Đang lưu…", en = "Saving…"), fontSize = 11.5.sp, color = OpalPalette.AccentBlue)
         if (message.isNotBlank()) OpalText(text = message, fontSize = 12.sp, color = OpalPalette.TextSecondary)
     }
 }
 
 @Composable
 private fun GenericPluginOption(option: PluginSettingOption, zh: Boolean, enabled: Boolean, onChange: (String) -> Unit) {
+    val ctx = LocalContext.current
     if (option.kind == "SWITCH") {
-        OpalSwitchRow(option.title(zh), option.description(zh), option.value == "true",
+        OpalSwitchRow(option.title(false), option.description(false), option.value == "true",
             { onChange(it.toString()) }, enabled = enabled)
         return
     }
-    OpalText(text = option.title(zh), fontSize = if (option.kind == "SECTION") 15.sp else 13.sp)
-    if (option.description(zh).isNotBlank()) OpalText(text = option.description(zh), fontSize = 11.sp, color = OpalPalette.TextMuted)
+    OpalText(text = option.title(false), fontSize = if (option.kind == "SECTION") 15.sp else 13.sp)
+    if (option.description(false).isNotBlank()) OpalText(text = option.description(false), fontSize = 11.sp, color = OpalPalette.TextMuted)
     when (option.kind) {
         "SELECT" -> OpalSegmentedRow(
-            options = option.choices.map { if (zh) it.zh else it.en },
+            options = option.choices.map { it.en },
             selectedIndex = option.choices.indexOfFirst { it.value == option.value },
             onSelect = { index -> if (enabled) option.choices.getOrNull(index)?.let { onChange(it.value) } },
             disabledIndices = if (enabled) emptySet() else option.choices.indices.toSet(),
@@ -145,18 +149,18 @@ private fun GenericPluginOption(option: PluginSettingOption, zh: Boolean, enable
             var draft by remember(option.value) { mutableStateOf(option.value) }
             if (enabled) {
                 OpalTextInput(value = draft, onValueChange = { draft = it.filterNot(Char::isISOControl).take(option.max) },
-                    placeholder = option.title(zh), modifier = Modifier.fillMaxWidth())
-                OpalButton(label = if (zh) "应用" else "Apply", compact = true, enabled = draft != option.value,
+                    placeholder = option.title(false), modifier = Modifier.fillMaxWidth())
+                OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "Áp dụng", en = "Apply"), compact = true, enabled = draft != option.value,
                     onClick = { onChange(draft) })
             } else OpalText(text = option.value, fontSize = 12.sp)
         }
         "ACTION" -> {
             var confirm by remember { mutableStateOf(false) }
-            if (!confirm) OpalButton(label = option.title(zh), compact = true, filled = false, enabled = enabled,
+            if (!confirm) OpalButton(label = option.title(false), compact = true, filled = false, enabled = enabled,
                 onClick = { confirm = true })
             else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OpalButton(label = if (zh) "取消" else "Cancel", compact = true, filled = false, onClick = { confirm = false })
-                OpalButton(label = if (zh) "确认恢复" else "Confirm reset", compact = true, enabled = enabled,
+                OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "Hủy", en = "Cancel"), compact = true, filled = false, onClick = { confirm = false })
+                OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "Xác nhận đặt lại", en = "Confirm reset"), compact = true, enabled = enabled,
                     onClick = { confirm = false; onChange("") })
             }
         }
@@ -175,7 +179,7 @@ private fun PublicIpv6PluginPanel(connected: Boolean, isZh: Boolean) {
     OpalSwitchRow(
         title = stringResource(R.string.interconnect_public_ipv6_title),
         subtitle = if (remote.isLanShareActive) stringResource(R.string.interconnect_public_ipv6_hint)
-            else if (isZh) "请先开启局域网投屏共享" else "Enable LAN sharing first",
+            else OpalLocalePolicy.pick(ctx, vi = "Hãy bật chia sẻ mạng LAN trước", en = "Enable LAN sharing first"),
         checked = remote.isPublicIpv6Enabled,
         enabled = allowed && !busy,
         onCheckedChange = { enable ->
@@ -185,7 +189,7 @@ private fun PublicIpv6PluginPanel(connected: Boolean, isZh: Boolean) {
                 if (enable) BridgeProtocol.TlsBindScope.PUBLIC_IPV6 else BridgeProtocol.TlsBindScope.ALL) { busy = false }
         },
     )
-    if (!onPhone) OpalText(text = if (isZh) "请在手机主屏配置公网访问。" else "Configure public access on the phone.",
+    if (!onPhone) OpalText(text = OpalLocalePolicy.pick(ctx, vi = "Hãy cấu hình truy cập công khai trên điện thoại.", en = "Configure public access on the phone."),
         fontSize = 11.sp, color = OpalPalette.TextMuted)
     if (remote.isPublicIpv6Enabled && onPhone) {
         if (remote.publicIpv6Address.isNotBlank()) {

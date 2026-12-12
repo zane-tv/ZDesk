@@ -4,12 +4,71 @@ import Foundation
 import os
 
 /// Real-time low-latency audio decoder and playback engine backed by `AVAudioEngine` + `AVAudioConverter`.
-/// Decodes Android OpalCast AAC-LC (48kHz stereo) or PCM-16 audio streams with mute support
-/// and bounded jitter-buffer overflow protection.
+/// Decodes Android OpalCast AAC-LC (48kHz stereo) or PCM-16 audio streams with jitter pre-buffering,
+/// mute support, and bounded overflow protection.
 public final class AudioStreamPlayer: @unchecked Sendable {
-    private static let maxScheduledBuffers = 8
+    static let maxScheduledBuffers = 24
+    static let prebufferPackets = 4
+    static let prebufferFlushDelayMs = 90
     private static let aacFramesPerPacket: AVAudioFrameCount = 1024
     private static let minimumSampleRate: UInt32 = 8000
+
+    /// Queue-confined jitter pre-buffer state machine (also unit-tested directly without audio hardware).
+    struct JitterPrebuffer<Item> {
+        enum EnqueueResult {
+            case buffered(shouldArmFlushTimer: Bool)
+            case scheduleNow([Item], shouldCancelFlushTimer: Bool)
+        }
+
+        let targetPackets: Int
+        private(set) var isPriming: Bool = true
+        private(set) var buffered: [Item] = []
+
+        init(targetPackets: Int = AudioStreamPlayer.prebufferPackets) {
+            self.targetPackets = max(1, targetPackets)
+            self.buffered.reserveCapacity(self.targetPackets)
+        }
+
+        var bufferedCount: Int { buffered.count }
+
+        mutating func resetToPriming() {
+            buffered.removeAll(keepingCapacity: true)
+            isPriming = true
+        }
+
+        /// Transitions from steady-state playback back into priming after an underrun/drain.
+        /// Returns `true` when transitioning out of active playback so the caller can pause `playerNode`.
+        @discardableResult
+        mutating func enterPrimingOnDrain() -> Bool {
+            guard !isPriming else { return false }
+            buffered.removeAll(keepingCapacity: true)
+            isPriming = true
+            return true
+        }
+
+        mutating func push(_ item: Item) -> EnqueueResult {
+            if !isPriming {
+                return .scheduleNow([item], shouldCancelFlushTimer: false)
+            }
+            let wasEmpty = buffered.isEmpty
+            buffered.append(item)
+            if buffered.count >= targetPackets {
+                let flushed = buffered
+                buffered.removeAll(keepingCapacity: true)
+                isPriming = false
+                return .scheduleNow(flushed, shouldCancelFlushTimer: true)
+            }
+            return .buffered(shouldArmFlushTimer: wasEmpty)
+        }
+
+        mutating func flushOnTimeout() -> [Item] {
+            guard isPriming, !buffered.isEmpty else { return [] }
+            let flushed = buffered
+            buffered.removeAll(keepingCapacity: true)
+            isPriming = false
+            return flushed
+        }
+    }
 
     private struct AtomicMetrics: Sendable {
         var isMuted: Bool = false
@@ -31,6 +90,9 @@ public final class AudioStreamPlayer: @unchecked Sendable {
     private var outputFormat: AVAudioFormat?
     private var converter: AVAudioConverter?
     private var configChangeObserver: NSObjectProtocol?
+    private var prebuffer = JitterPrebuffer<AVAudioPCMBuffer>()
+    private var prebufferFlushWorkItem: DispatchWorkItem?
+    private var primingEpoch: UInt64 = 0
 
     public init() {
         engine.attach(playerNode)
@@ -52,7 +114,9 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         }
         // Never dispatch synchronously onto `audioQueue` in `deinit`: if the last strong
         // reference drops inside an `audioQueue` block, `audioQueue.sync` would deadlock.
-        // At `deinit`, no other reference can touch `engine` or `playerNode`.
+        // At `deinit`, no other reference can touch `engine`, `playerNode`, or the flush timer.
+        prebufferFlushWorkItem?.cancel()
+        prebufferFlushWorkItem = nil
         playerNode.stop()
         if engine.isRunning {
             engine.stop()
@@ -67,7 +131,14 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         metrics.withLock { $0.isMuted = muted }
         audioQueue.async { [weak self] in
             guard let self else { return }
-            self.playerNode.volume = muted ? 0.0 : 1.0
+            let currentlyMuted = self.metrics.withLock { $0.isMuted }
+            self.playerNode.volume = currentlyMuted ? 0.0 : 1.0
+            if currentlyMuted {
+                self.cancelPrebufferFlushTimerOnQueue()
+                if self.prebuffer.isPriming {
+                    self.prebuffer.resetToPriming()
+                }
+            }
         }
     }
 
@@ -87,6 +158,45 @@ public final class AudioStreamPlayer: @unchecked Sendable {
     public func stop() {
         audioQueue.async { [weak self] in
             self?.stopOnQueue()
+        }
+    }
+
+    struct DebugSnapshot: Sendable {
+        let isConfigured: Bool
+        let isPriming: Bool
+        let isPlayerPlaying: Bool
+        let primedCount: Int
+        let pendingCount: Int
+        let decodedPackets: UInt64
+        let droppedPackets: UInt64
+        let hasFlushTimer: Bool
+    }
+
+    func debugSnapshot() -> DebugSnapshot {
+        audioQueue.sync {
+            let m = metrics.withLock { $0 }
+            return DebugSnapshot(
+                isConfigured: isConfigured,
+                isPriming: prebuffer.isPriming,
+                isPlayerPlaying: playerNode.isPlaying,
+                primedCount: prebuffer.bufferedCount,
+                pendingCount: m.pendingBufferCount,
+                decodedPackets: m.decodedPackets,
+                droppedPackets: m.droppedPackets,
+                hasFlushTimer: prebufferFlushWorkItem != nil
+            )
+        }
+    }
+
+    func simulateRouteChangeForTesting() {
+        audioQueue.async { [weak self] in
+            self?.handleConfigurationChangeOnQueue()
+        }
+    }
+
+    func simulateExternalEngineStopForTesting() {
+        audioQueue.sync {
+            engine.stop()
         }
     }
 
@@ -258,8 +368,60 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         return outputBuffer
     }
 
+    private func cancelPrebufferFlushTimerOnQueue() {
+        primingEpoch &+= 1
+        prebufferFlushWorkItem?.cancel()
+        prebufferFlushWorkItem = nil
+    }
+
+    private func resetPrebufferOnQueue() {
+        cancelPrebufferFlushTimerOnQueue()
+        prebuffer.resetToPriming()
+    }
+
+    private func armPrebufferFlushTimerOnQueue() {
+        guard prebufferFlushWorkItem == nil else { return }
+        primingEpoch &+= 1
+        let epoch = primingEpoch
+        let item = DispatchWorkItem { [weak self] in
+            self?.handlePrebufferFlushTimeoutOnQueue(epoch: epoch)
+        }
+        prebufferFlushWorkItem = item
+        audioQueue.asyncAfter(deadline: .now() + .milliseconds(Self.prebufferFlushDelayMs), execute: item)
+    }
+
+    private func handlePrebufferFlushTimeoutOnQueue(epoch: UInt64) {
+        guard epoch == primingEpoch else { return }
+        prebufferFlushWorkItem = nil
+        guard isConfigured else { return }
+        if metrics.withLock({ $0.isMuted }) {
+            prebuffer.resetToPriming()
+            return
+        }
+        let buffers = prebuffer.flushOnTimeout()
+        guard !buffers.isEmpty else { return }
+        if !scheduleBuffersOnQueue(buffers) {
+            resetPrebufferOnQueue()
+        }
+    }
+
+    private func handlePlaybackDrainedOnQueue(generation: UInt64) {
+        guard isConfigured else { return }
+        let trulyDrained = metrics.withLock { s in
+            s.playbackGeneration == generation && s.pendingBufferCount == 0
+        }
+        guard trulyDrained else { return }
+        if prebuffer.enterPrimingOnDrain() {
+            cancelPrebufferFlushTimerOnQueue()
+            if playerNode.isPlaying {
+                playerNode.pause()
+            }
+        }
+    }
+
     private func stopOnQueue() {
         invalidateScheduledBuffers()
+        resetPrebufferOnQueue()
         playerNode.stop()
         if engine.isRunning {
             engine.stop()
@@ -315,7 +477,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
                 OpalDeskLog.warn("audio", "Audio engine stopped during startup")
                 return
             }
-            playerNode.play()
+            // Remain in priming state until `prebufferPackets` arrive (or short-blip timer flushes).
         } catch {
             OpalDeskLog.error("audio", "Failed to start AVAudioEngine during configure: \(error.localizedDescription)")
             isConfigured = false
@@ -326,8 +488,9 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         inputFormat = pipeline.inputFormat
         outputFormat = pipeline.outputFormat
         converter = pipeline.converter
+        resetPrebufferOnQueue()
         isConfigured = true
-        OpalDeskLog.info("audio", "Playback initialized")
+        OpalDeskLog.info("audio", "Playback initialized (jitter pre-buffer: \(Self.prebufferPackets) packets)")
     }
 
     private func handleConfigurationChangeOnQueue() {
@@ -339,6 +502,7 @@ public final class AudioStreamPlayer: @unchecked Sendable {
         OpalDeskLog.info("audio", "Playback audio route changed; reconnecting output graph")
 
         invalidateScheduledBuffers()
+        resetPrebufferOnQueue()
         playerNode.stop()
         if engine.isRunning {
             engine.stop()
@@ -358,11 +522,69 @@ public final class AudioStreamPlayer: @unchecked Sendable {
             engine.prepare()
             try engine.start()
             guard engine.isRunning else { isConfigured = false; return }
-            playerNode.play()
+            // Remain in priming state until `prebufferPackets` arrive (or short-blip timer flushes).
         } catch {
             isConfigured = false
             OpalDeskLog.error("audio", "Failed to restart AVAudioEngine after audio route change: \(error.localizedDescription)")
         }
+    }
+
+    @discardableResult
+    private func scheduleBuffersOnQueue(_ buffers: [AVAudioPCMBuffer]) -> Bool {
+        guard !buffers.isEmpty else { return true }
+
+        if !engine.isRunning {
+            // CoreAudio leaves `playerNode.isPlaying == true` after an external `engine.stop()`,
+            // which would otherwise skip `playerNode.play()` and stall newly scheduled buffers.
+            invalidateScheduledBuffers()
+            playerNode.stop()
+            guard hasUsableOutput() else { return false }
+            do {
+                engine.prepare()
+                try engine.start()
+            } catch {
+                OpalDeskLog.audio.error("Failed to restart AVAudioEngine for playback: \(error.localizedDescription, privacy: .public)")
+                return false
+            }
+        }
+        guard engine.isRunning else {
+            invalidateScheduledBuffers()
+            playerNode.stop()
+            return false
+        }
+
+        let bufferCount = buffers.count
+        let generation = metrics.withLock { s -> UInt64 in
+            s.pendingBufferCount += bufferCount
+            s.decodedPackets += UInt64(bufferCount)
+            return s.playbackGeneration
+        }
+
+        for pcmBuffer in buffers {
+            playerNode.scheduleBuffer(pcmBuffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                guard let self else { return }
+                let drained = self.metrics.withLock { s -> Bool in
+                    guard s.playbackGeneration == generation else { return false }
+                    s.pendingBufferCount = max(0, s.pendingBufferCount - 1)
+                    return s.pendingBufferCount == 0
+                }
+                if drained {
+                    self.audioQueue.async { [weak self] in
+                        self?.handlePlaybackDrainedOnQueue(generation: generation)
+                    }
+                }
+            }
+        }
+
+        guard engine.isRunning else {
+            invalidateScheduledBuffers()
+            playerNode.stop()
+            return false
+        }
+        if !playerNode.isPlaying {
+            playerNode.play()
+        }
+        return true
     }
 
     private func decodeAndScheduleOnQueue(_ payload: Data) {
@@ -375,15 +597,26 @@ public final class AudioStreamPlayer: @unchecked Sendable {
             return
         }
 
-        let (pending, muted) = metrics.withLock { ($0.pendingBufferCount, $0.isMuted) }
-
         // Short-circuit before AAC/PCM decode when muted so we avoid wasted CPU work.
-        if muted {
+        if metrics.withLock({ $0.isMuted }) {
             return
         }
 
+        // If CoreAudio stopped the engine externally before the route-change notification ran,
+        // invalidate stale in-flight buffers, stop the node, and re-enter priming before checking
+        // the overflow cap so leaked pending counts cannot block recovery.
+        if !engine.isRunning {
+            invalidateScheduledBuffers()
+            playerNode.stop()
+            if prebuffer.enterPrimingOnDrain() {
+                cancelPrebufferFlushTimerOnQueue()
+            }
+        }
+
+        let pending = metrics.withLock { $0.pendingBufferCount }
+
         // Overflow guard: drop excess packets when queue builds up so audio stays synced with live video.
-        if pending >= Self.maxScheduledBuffers {
+        if pending + prebuffer.bufferedCount >= Self.maxScheduledBuffers {
             metrics.withLock { $0.droppedPackets += 1 }
             return
         }
@@ -398,31 +631,32 @@ public final class AudioStreamPlayer: @unchecked Sendable {
             return
         }
 
-        if !engine.isRunning {
-            guard hasUsableOutput() else { return }
-            do {
-                try engine.start()
-            } catch {
-                OpalDeskLog.audio.error("Failed to restart AVAudioEngine for playback: \(error.localizedDescription, privacy: .public)")
-                return
+        // If hardware playback drained to 0 before the async `.dataPlayedBack` callback ran on
+        // `audioQueue`, pause and enter priming now so a post-stall burst rebuilds the jitter cushion.
+        let currentPending = metrics.withLock { $0.pendingBufferCount }
+        if !prebuffer.isPriming && currentPending == 0 {
+            if prebuffer.enterPrimingOnDrain() {
+                cancelPrebufferFlushTimerOnQueue()
+                if playerNode.isPlaying {
+                    playerNode.pause()
+                }
             }
         }
-        guard engine.isRunning else { return }
-        if !playerNode.isPlaying {
-            playerNode.play()
-        }
 
-        let generation = metrics.withLock { s in
-            s.pendingBufferCount += 1
-            s.decodedPackets += 1
-            return s.playbackGeneration
-        }
-
-        playerNode.scheduleBuffer(pcmBuffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
-            self?.metrics.withLock { s in
-                guard s.playbackGeneration == generation else { return }
-                s.pendingBufferCount = max(0, s.pendingBufferCount - 1)
+        switch prebuffer.push(pcmBuffer) {
+        case .buffered(let shouldArmFlushTimer):
+            if shouldArmFlushTimer {
+                armPrebufferFlushTimerOnQueue()
+            }
+        case .scheduleNow(let buffers, let shouldCancelFlushTimer):
+            if shouldCancelFlushTimer {
+                cancelPrebufferFlushTimerOnQueue()
+            }
+            if !scheduleBuffersOnQueue(buffers) {
+                resetPrebufferOnQueue()
             }
         }
     }
 }
+
+extension AudioStreamPlayer.JitterPrebuffer.EnqueueResult: Equatable where Item: Equatable {}

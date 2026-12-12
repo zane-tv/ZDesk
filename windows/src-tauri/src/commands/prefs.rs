@@ -130,10 +130,10 @@ pub fn export_diagnostic_report(
         .or_else(|_| app.path().document_dir())
         .or_else(|_| app.path().app_log_dir())
         .unwrap_or_else(|_| std::env::temp_dir());
-    fs::create_dir_all(&out_dir).map_err(|e| format!("创建导出目录失败: {e}"))?;
+    fs::create_dir_all(&out_dir).map_err(|e| format!("Failed to create export directory: {e}"))?;
     let file_name = format!("opaldesk_desktop_diag_{}.txt", logs::format_now_filestamp());
     let out_path = out_dir.join(file_name);
-    fs::write(&out_path, content.as_bytes()).map_err(|e| format!("写入诊断日志文件失败: {e}"))?;
+    fs::write(&out_path, content.as_bytes()).map_err(|e| format!("Failed to write diagnostic log file: {e}"))?;
     let path_str = out_path.to_string_lossy().into_owned();
     state
         .log_store

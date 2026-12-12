@@ -1,6 +1,6 @@
 /**
  * Stage toolbar, popovers, remote mic/camera/blackout/audio/fullscreen controls,
- * keyboard shortcuts, and recent devices bar for OpalDesk Web Cast.
+ * keyboard shortcuts, and recent devices bar for ZDesk Web Cast.
  */
 
 import { DEFAULT_CAMERA_FPS, DEFAULT_CAMERA_HEIGHT, DEFAULT_CAMERA_WIDTH } from './camera_capturer.js';
@@ -142,7 +142,7 @@ export function bindStageAndGlobalEvents(app) {
     try {
       const label = app.sessionRole === SESSION_ROLE_STANDALONE_APP && app.standaloneAppLabel
         ? app.standaloneAppLabel
-        : 'OpalDesk';
+        : 'ZDesk';
       const res = await captureCanvasScreenshot($('castCanvas'), { desktop: app.desktop, label });
       const clipSuffix = res.copiedToClipboard ? t('cast.screenshotClipboardSuffix') : '';
       if (res.savedPath && app.desktop.enabled) {

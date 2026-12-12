@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
 import io.github.lengsukq.opaldesk.protocol.WindowRect
 import io.github.lengsukq.opaldesk.ui.*
@@ -90,7 +91,6 @@ private fun StageVacancyPicker(slot: WindowRect, apps: List<InstalledAppEntry>, 
     onSearch: (String) -> Unit, onDismiss: () -> Unit, onSelect: (InstalledAppEntry) -> Unit) {
     val density = LocalDensity.current
     val ctx = LocalContext.current
-    val zh = ctx.resources.configuration.locales[0].language == "zh"
     val width = with(density) { slot.width.toDp() }
     val height = with(density) { slot.height.toDp() }
     val compact = width < 240.dp || height < 220.dp
@@ -103,12 +103,12 @@ private fun StageVacancyPicker(slot: WindowRect, apps: List<InstalledAppEntry>, 
         verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                OpalText(if (zh) "选择应用" else "Choose app", fontWeight = FontWeight.SemiBold, fontSize = if (compact) 12.sp else 15.sp, maxLines = 1)
-                if (!compact) OpalText(if (zh) "加入当前任务组" else "Add to this stage", color = OpalPalette.TextSecondary, fontSize = 11.sp)
+                OpalText(OpalLocalePolicy.pick(ctx, vi = "Chọn ứng dụng", en = "Choose app"), fontWeight = FontWeight.SemiBold, fontSize = if (compact) 12.sp else 15.sp, maxLines = 1)
+                if (!compact) OpalText(OpalLocalePolicy.pick(ctx, vi = "Thêm vào nhóm này", en = "Add to this stage"), color = OpalPalette.TextSecondary, fontSize = 11.sp)
             }
             OpalGlyphButton(ChromeGlyph.CLOSE, size = if (compact) 22.dp else 26.dp, onClick = onDismiss)
         }
-        if (height >= 160.dp) OpalTextInput(value = search, onValueChange = onSearch, placeholder = if (zh) "搜索应用" else "Search apps", modifier = Modifier.fillMaxWidth())
+        if (height >= 160.dp) OpalTextInput(value = search, onValueChange = onSearch, placeholder = OpalLocalePolicy.pick(ctx, vi = "Tìm ứng dụng", en = "Search apps"), modifier = Modifier.fillMaxWidth())
         val gridState = rememberLazyGridState()
         LazyVerticalGrid(columns = GridCells.Adaptive(if (compact) 52.dp else 82.dp),
             state = gridState, modifier = Modifier.weight(1f).desktopMouseWheel(gridState),
@@ -127,7 +127,7 @@ private fun StageVacancyPicker(slot: WindowRect, apps: List<InstalledAppEntry>, 
                 }
             }
         }
-        if (apps.isEmpty() && !compact) OpalText(if (zh) "没有匹配的应用" else "No matching apps", color = OpalPalette.TextSecondary, fontSize = 11.sp)
+        if (apps.isEmpty() && !compact) OpalText(OpalLocalePolicy.pick(ctx, vi = "Không có ứng dụng khớp", en = "No matching apps"), color = OpalPalette.TextSecondary, fontSize = 11.sp)
     }
 }
 

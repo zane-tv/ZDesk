@@ -43,8 +43,10 @@ class DesktopWidgetModelsTest {
             assertEquals(type, spec.type)
             assertTrue("titleZh blank for $type", spec.titleZh.isNotBlank())
             assertTrue("titleEn blank for $type", spec.titleEn.isNotBlank())
+            assertTrue("titleVi blank for $type", spec.titleVi.isNotBlank())
             assertTrue("subtitleZh blank for $type", spec.subtitleZh.isNotBlank())
             assertTrue("subtitleEn blank for $type", spec.subtitleEn.isNotBlank())
+            assertTrue("subtitleVi blank for $type", spec.subtitleVi.isNotBlank())
 
             assertTrue("minColSpan < 1 for $type", spec.minColSpan >= 1)
             assertTrue("minRowSpan < 1 for $type", spec.minRowSpan >= 1)
@@ -126,22 +128,25 @@ class DesktopWidgetModelsTest {
         assertEquals(DesktopWidgetCategory.INFO, weather.category)
         assertEquals(4, weather.defaultColSpan)
         assertEquals(2, weather.defaultRowSpan)
-        assertEquals("实况天气", weather.titleZh)
+        assertEquals("Live Weather", weather.titleZh)
         assertEquals("Live Weather", weather.titleEn)
+        assertEquals("Thời tiết trực tiếp", weather.titleVi)
 
         val monitor = DesktopWidgetCatalog.specOf(DesktopWidgetType.SYSTEM_MONITOR)
         assertEquals(DesktopWidgetCategory.SYSTEM, monitor.category)
         assertEquals(4, monitor.defaultColSpan)
         assertEquals(2, monitor.defaultRowSpan)
-        assertEquals("性能仪表盘", monitor.titleZh)
+        assertEquals("System Monitor", monitor.titleZh)
         assertEquals("System Monitor", monitor.titleEn)
+        assertEquals("Giám sát hệ thống", monitor.titleVi)
 
         val calendar = DesktopWidgetCatalog.specOf(DesktopWidgetType.CALENDAR_MONTH)
         assertEquals(DesktopWidgetCategory.TIME, calendar.category)
         assertEquals(3, calendar.defaultColSpan)
         assertEquals(3, calendar.defaultRowSpan)
-        assertEquals("极简月历", calendar.titleZh)
+        assertEquals("Calendar", calendar.titleZh)
         assertEquals("Calendar", calendar.titleEn)
+        assertEquals("Lịch tháng", calendar.titleVi)
 
         val tiles = DesktopWidgetCatalog.specOf(DesktopWidgetType.QUICK_ACTION_TILES)
         assertEquals(DesktopWidgetCategory.SYSTEM, tiles.category)
@@ -151,8 +156,9 @@ class DesktopWidgetModelsTest {
         assertEquals(2, tiles.minRowSpan)
         assertEquals(4, tiles.maxColSpan)
         assertEquals(3, tiles.maxRowSpan)
-        assertEquals("快捷方格磁贴", tiles.titleZh)
+        assertEquals("Quick Tiles", tiles.titleZh)
         assertEquals("Quick Tiles", tiles.titleEn)
+        assertEquals("Ô thao tác nhanh", tiles.titleVi)
     }
 
     @Test
@@ -337,6 +343,12 @@ class DesktopWidgetModelsTest {
         assertEquals("123456", extractOtpCode("123456 is your Google security code"))
         assertEquals("9876", extractOtpCode("Use OTP: 9876 to sign in"))
         assertEquals("44556677", extractOtpCode("Your one-time passcode is 44556677"))
+
+        // Vietnamese OTPs (accented & ASCII)
+        assertEquals("482910", extractOtpCode("Mã xác nhận của bạn là 482910, có hiệu lực trong 5 phút."))
+        assertEquals("9041", extractOtpCode("Ma xac thuc: 9041. Khong chia se cho bat ky ai."))
+        assertEquals("123456", extractOtpCode("123456 là mã xác thực của bạn"))
+        assertEquals("654321", extractOtpCode("Mã OTP đăng nhập: 654321"))
 
         // Irrelevant numbers should not trigger false positives
         assertNull(extractOtpCode(""))

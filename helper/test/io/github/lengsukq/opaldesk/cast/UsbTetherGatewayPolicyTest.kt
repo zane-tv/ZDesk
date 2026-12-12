@@ -82,7 +82,7 @@ class UsbTetherGatewayPolicyTest {
 
     @Test
     fun formatsUsbTetherChannelLabelCorrectly() {
-        assertEquals("USB 网络共享直连", RemoteStreamStatus(sinkType = 6).channelLabel)
-        assertEquals("Wi-Fi TLS 直连", RemoteStreamStatus(sinkType = 3).channelLabel)
+        assertEquals("USB Tethering Direct", RemoteStreamStatus(sinkType = 6).channelLabel)
+        assertEquals("Wi-Fi TLS Direct", RemoteStreamStatus(sinkType = 3).channelLabel)
     }
 }

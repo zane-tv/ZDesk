@@ -83,19 +83,22 @@ internal fun ControlCenterWindowsTab(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OpalText(
                 text = stringResource(R.string.taskbar_cc_tiling_label),
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextSecondary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             OpalText(
                 text = stringResource(if (showMoreTiling) R.string.common_collapse else R.string.taskbar_cc_more_tiling),
                 fontSize = 11.sp,
                 color = OpalPalette.AccentBlue,
                 fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(OpalPalette.ChipActiveFill)
@@ -262,13 +265,15 @@ internal fun ControlCenterDisplayTab(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OpalText(
                 text = stringResource(R.string.taskbar_cc_res_fps),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextPrimary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             Box(
                 modifier = Modifier
@@ -522,13 +527,15 @@ internal fun ControlCenterDesktopTab(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OpalText(
                 text = stringResource(R.string.taskbar_cc_bars_title),
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextPrimary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             if (!isDefaultDock) {
                 Box(
@@ -543,6 +550,7 @@ internal fun ControlCenterDesktopTab(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = OpalPalette.AccentBlue,
+                        maxLines = 1,
                     )
                 }
             }
@@ -570,13 +578,15 @@ internal fun ControlCenterDesktopTab(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OpalText(
                     text = stringResource(R.string.dock_edge_label),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (canChangePos) OpalPalette.TextSecondary else OpalPalette.TextMuted,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
                 )
                 if (!canChangePos) {
                     OpalStatusBadge(
@@ -728,19 +738,22 @@ internal fun ControlCenterDesktopTab(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OpalText(
                 text = stringResource(R.string.taskbar_cc_wallpaper),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextSecondary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             OpalText(
                 text = stringResource(R.string.taskbar_cc_pick_gallery),
                 fontSize = 11.sp,
                 color = OpalPalette.AccentBlue,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .clickable(onClick = onPickCustomWallpaper)

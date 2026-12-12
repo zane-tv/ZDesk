@@ -283,7 +283,7 @@ pub fn run() {
             log_store.info(
                 "App",
                 &format!(
-                    "OpalCast Windows v{} initialized ({}/{}) mica={}",
+                    "ZDesk Windows v{} initialized ({}/{}) mica={}",
                     env!("CARGO_PKG_VERSION"),
                     std::env::consts::OS,
                     std::env::consts::ARCH,
@@ -402,7 +402,7 @@ pub fn run() {
             commands::device::trigger_ble_hotspot,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building OpalDesk Tauri application");
+        .expect("error while building ZDesk Tauri application");
 
     app.run(|app_handle, event| {
         if let tauri::RunEvent::Exit = event {

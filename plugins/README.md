@@ -1,58 +1,40 @@
-# OpalDesk 官方插件
+# ZDesk Official Plugins
 
-插件源码与 OpalDesk 共用一个仓库，但正式模式下独立编译、下载、验证和加载。
-用户不需要安装第二个 APK，也不需要在手机上编译源码。
+Plugin sources live alongside ZDesk in this repository, but in official release mode they are compiled, downloaded, signature-verified, and loaded independently. Users do not need to install a second APK or compile anything on their phone.
 
-开发者请先阅读 [官方插件注册与开发指南](REGISTRATION.md)，其中包含 SDK 契约、设置项声明、专用面板注册及新增插件 ID 的完整步骤。
+Developers should read [Official Plugin Registration & Development Guide](REGISTRATION.md) first for SDK contracts, settings declarations, host panel registration, and steps to add new plugin IDs.
 
-## 目录与运行边界
+## Directory & Runtime Boundaries
 
-- `plugins/moonlight/src/`：HTTP/HTTPS、配对与信任管理、RTSP/SDP、mDNS 注册、专属媒体会话、音视频封包与传输、输入协议、Concentus 回退编码及 SDK 入口。
-- `plugins/ipv6/src/`：公网 IPv6 地址发现、连接策略和 SDK 实现入口。
-- `plugins/ipv6/helper/src/`：Cloudflare、阿里云 DNS、DNSPod、DuckDNS 的服务商协议及请求签名。
-- `shared/plugins/src/`：Daemon 与 Helper 共用的签名验证、包解析及 DDNS 插件接口。
-- `bridge/.../plugin/sdk/`：宿主接口（Host API 1）。
-- `bridge/native/`：Moonlight ENet、Opus、FEC 原生构建源。
+- `plugins/moonlight/src/`: HTTP/HTTPS server, pairing and trust management, RTSP/SDP, mDNS advertisement, dedicated media sessions, A/V packetization and transport, input protocol, Concentus fallback encoder, and SDK entry point.
+- `plugins/ipv6/src/`: Public IPv6 address discovery, connection policy, and SDK entry point.
+- `plugins/ipv6/helper/src/`: DDNS provider protocols and request signing for Cloudflare, Alibaba Cloud DNS, DNSPod, and DuckDNS.
+- `shared/plugins/src/`: Signature verification, package parser, and DDNS plugin interfaces shared by Daemon and Helper.
+- `bridge/.../plugin/sdk/`: Host SDK interfaces (`Host API 1`).
+- `bridge/native/`: Native build sources for Moonlight ENet, Opus, and FEC.
 
-正式构建不包含上述插件实现类及 Moonlight 原生库；预览模式可以内置实现。
-核心保留桌面资源、编码表面、输入、TLS 鉴权及硬性安全限制。
-Moonlight 核心保留宿主租约、硬件与输入适配、JNI 绑定、FEC Java 回退、
-协议 DTO、安全的 LAN 地址检查及轻量启停调度；专属协议与 Concentus 在插件内。
-IPv6 的 DDNS 服务商代码也在插件中，由 Helper 按需加载同一个签名包，
-独立使用构建时固定的公钥验签并校验当前安装版本。包的 IPC 传输上限为
-256 KiB，只允许读取已提交的 IPv6 版本；不接受调用者提供的文件路径。
-凭据存储、配置校验、限定服务商的 HTTPS 传输和配对安全校验仍在宿主。
-凭据不会传给 Daemon。插件未安装、公网未启用或正在更新卸载时，
-DDNS 不启动更新任务，退出活跃状态后释放插件实例及网络回调。
+Official release builds exclude the plugin implementation classes above and Moonlight's native libraries; preview builds may bundle them inline. The core keeps desktop resources, encoder surfaces, input routing, TLS authentication, and hard security limits. Moonlight's core keeps host leases, hardware/input adapters, JNI bindings, Java FEC fallback, protocol DTOs, safe LAN address checks, and lightweight lifecycle scheduling, while proprietary protocol handling and Concentus remain inside the plugin.
 
-## 独立构建
+IPv6 DDNS provider logic also lives in the IPv6 plugin and is loaded on demand by `:helper` from the same signed package, independently verified against the build-time pinned public key and current installed version. IPC payload transfer is capped at 256 KiB and reads only the committed installed IPv6 version (never caller-supplied file paths). Credential storage, configuration validation, provider-scoped HTTPS transport, and pairing security checks remain in the host — credentials are never forwarded to the daemon. When the plugin is uninstalled, public access is disabled, or an update/uninstall is in progress, DDNS update tasks do not run and active plugin instances/network callbacks are released.
+
+## Standalone Builds
 
 ```bash
 bash scripts/verify-android.sh :bridge:stageMoonlightPluginPayload :bridge:stageIpv6PluginPayload
 ```
 
-产物：
+Outputs:
 - `bridge/build/plugins/moonlight/plugin.dex`
 - `bridge/build/plugins/moonlight/libopal_enet.so`
 - `bridge/build/plugins/ipv6/plugin.dex`
 
-`.oplugin` 是 OpalDesk 自定义签名代码容器，不是 APK 或 Android 应用包。
-下载后由 Daemon 验证，再通过 InMemoryDexClassLoader 加载固定 SDK 入口。
-Moonlight 和 IPv6 公网实现运行于 Daemon，IPv6 的 DDNS 实现运行于 Helper。
-签名插件属于官方受信任代码，并不是第三方插件沙箱。
+`.oplugin` is a custom signed code container (not an Android APK). After download, the daemon verifies its signature and loads the fixed SDK entry class via `InMemoryDexClassLoader`. Moonlight and IPv6 public access run in the daemon, while IPv6 DDNS runs in `:helper`. Signed official plugins are trusted first-party code, not an untrusted third-party sandbox.
 
-## 签名格式
+## Package & Signature Format
 
-外层 OPL1 包含：magic、长度前缀 ASCII ID、int64 版本、int32 Host API、
-长度前缀 ASCII ABI、int64 载荷长度、长度前缀 SHA-256、uint16 签名长度、
-DER 签名和载荷。所有整数为大端序。
+The outer `OPL1` envelope contains: magic bytes, length-prefixed ASCII ID, `int64` version, `int32` Host API, length-prefixed ASCII ABI, `int64` payload length, length-prefixed SHA-256 hex digest, `uint16` signature length, DER signature, and payload. All integers are big-endian.
 
-签名为 SHA256withECDSA，覆盖以 LF 分隔并结尾的 ASCII 字段：
-`OpalDeskPlugin/1`、ID、版本、API、ABI、长度、SHA-256。
-插件载荷使用 OPC2：四字节 magic、int32 DEX 长度、int32 native 长度，
-然后依次为 DEX（最大 2 MiB）和可选 ARM64 ELF（最大 4 MiB）。
-IPv6 必须为零 native 长度；Moonlight 必须包含 DEX 和 native。
-宿主公钥在构建时固定；包和目录索引不能提供信任密钥。
+Signatures use `SHA256withECDSA` over LF-delimited and LF-terminated ASCII fields: `OpalDeskPlugin/1`, ID, version, API, ABI, payload length, and SHA-256. The inner payload uses `OPC2`: 4-byte magic, `int32` DEX length, `int32` native length, followed by DEX (max 2 MiB) and optional ARM64 ELF binary (max 4 MiB). IPv6 must carry zero native bytes; Moonlight must carry both DEX and native code. The host public key is pinned at build time; packages and manifests can never supply trust keys.
 
 ```bash
 python3 scripts/package-official-plugin.py \
@@ -69,79 +51,41 @@ python3 scripts/package-official-plugin.py \
   --output dist/opaldesk-ipv6.oplugin
 ```
 
-不要提交私钥。安装只接受经过身份认证的 Helper 提供的只读文件描述符，
-并校验索引、包签名、摘要、兼容性和固定类入口。安装完成不等于启用服务。
-Moonlight 原生库加载后，更新与卸载前必须重启引擎；IPv6 更新前需要关闭公网连接。
-IPv6 卸载只关闭公网连接，不关闭局域网监听。
+Never commit private keys. Installation accepts only read-only file descriptors from an authenticated `:helper` process and verifies manifest alignment, ECDSA signature, SHA-256 digest, API/ABI compatibility, and fixed entry classes. Installing a plugin does not automatically start its service. Once Moonlight's native library is loaded, restart the engine before updating or uninstalling; disable public access before updating IPv6. Uninstalling IPv6 disables only public IPv6 access and leaves standard LAN listeners untouched.
 
-## 插件页面与设置注册
+## Plugin Center & Settings Registration
 
-手机控制台提供独立的「插件」页面，DeX 设置提供「插件中心」分类。
-安装、更新、卸载与配置入口统一收口，不在显示、互联页面重复维护。
-Helper 的 `OfficialPluginCatalog` 集中登记官方插件 ID、展示名称、固定发布渠道、
-下载大小限制、版本状态及会话变更约束；页面、下载器和更新检查复用该目录。
+The Phone Console exposes a dedicated **Plugins** screen and DeX Settings exposes a **Plugin Center** category, consolidating installation, updates, removal, and configuration in one place. Helper's `OfficialPluginCatalog` registers official plugin IDs, display names, pinned release channels, download size caps, version state, and session constraints for shared use across UI, downloader, and update checks.
 
-插件实现通过 SDK 的 `settings()` 返回 `PluginSettings` 声明：
-每个 Option 包含稳定 ID、类型、中英文标题及说明。支持 INFO（说明）、
-SECTION（分组标题）、HOST_PANEL（宿主面板）、SWITCH（开关）、SELECT（选项）、
-SLIDER（整数范围及步长）、INPUT（非敏感文本）、ACTION（恢复默认设置）。
-面板由宿主按 `pluginId.optionId` 注册渲染器。通用组件无需注册专用渲染器。
-Moonlight 注册 streaming 及详细诊断开关；IPv6 注册 public_access、ddns、
-待配对数量上限及邀请有效期。IPv6 参数在下次开启公网访问时应用，
-不会突破宿主 TLS 安全上限。
-宿主校验数量、字段长度、重复 ID 和跨插件面板权限，不接受任意类名或 UI 代码。
-安装前验证声明，已安装插件按需读取配置描述，未安装插件不会执行代码或注册面板。
-插件卸载/更新清除声明缓存；公网与配对操作仍遵守原有权限及手机主屏限制。
+Plugins declare settings via SDK `settings()` returning `PluginSettings`: each `Option` carries a stable ID, kind, localized titles and descriptions. Supported kinds are `INFO`, `SECTION`, `HOST_PANEL`, `SWITCH`, `SELECT`, `SLIDER` (integer range + step), `INPUT` (non-sensitive text), and `ACTION` (reset to defaults). Host panels register renderers by `pluginId.optionId`; generic controls require no dedicated host renderer. Moonlight registers `streaming` and verbose diagnostics; IPv6 registers `public_access`, `ddns`, pending pairing cap, and invite lifetime (applied on next public access start without exceeding host TLS security ceilings). The host validates option counts, string lengths, duplicate IDs, and panel permissions — never accepting arbitrary class names or dynamic UI code. Declarations are verified before install and evicted on uninstall/update.
 
-通用配置由 Daemon 按插件 ID 分文件、原子持久化；正式/预览配置隔离。
-读写绑定已安装版本，校验设置类型及取值。未知字段不生效，失效取值回退默认，
-配置在卸载及重装后保留，可通过恢复默认清除。恢复默认不修改配对信任、DDNS 凭据。
-INPUT 不用于保存密码或 Token；ACTION 当前只允许宿主执行恢复默认，
-不接受任意命令。新增官方插件仍须在宿主登记其受信任 ID、装载适配及需要的
-专用面板渲染器，通用页面无需新增导航分支。
+Generic settings are persisted atomically per plugin ID by the daemon with strict official/preview isolation. Reads and writes bind to the installed version and validate types/bounds; unknown fields are ignored and invalid values fall back to defaults. Settings persist across uninstall/reinstall and can be cleared via Reset to Defaults without erasing paired device trusts or DDNS credentials. `INPUT` must never store passwords or tokens; `ACTION` currently permits only host-executed reset.
 
-## 版本与更新
+## Versioning & Updates
 
-每个插件独立使用 MAJOR.MINOR.PATCH，版本编码为
-`MAJOR * 1000000 + MINOR * 1000 + PATCH`，各段 0–999。
-Host API 1 与插件业务版本独立。不同内容不能复用同一版本号。
-这是首个正式插件 SDK 版本，不支持此前开发测试格式，也不提供迁移层。
+Each plugin uses independent `MAJOR.MINOR.PATCH` versioning encoded as `MAJOR * 1000000 + MINOR * 1000 + PATCH` (0–999 per segment), decoupled from `Host API 1`. Distinct contents must never reuse a version number.
 
-每次打包生成完整 `.oplugin` 与对应 `.oplugin.manifest`（签名头）。
-插件中心自动或手动检查轻量索引，显示当前版本、最新版本及更新状态；
-安装时再次验证索引与实际包一致。独立持久化版本/摘要记录及待安装事务，
-支持安全修复、中断恢复、防降级和拒绝同版本不同内容。
+Packaging emits both the full `.oplugin` archive and a lightweight `.oplugin.manifest` signed header. Plugin Center checks manifests automatically or on demand to display installed vs. latest versions and re-verifies manifest-to-package equality on install. Persistent version/digest ledgers and pending install transactions enforce downgrade protection, atomic recovery, and rejection of modified payloads carrying an identical version.
 
-## 发布流程
+## Release Workflow
 
-使用 GitHub Actions `plugins-release.yml` 选择插件及版本后独立构建。
-设置 Repository Variable `OPALDESK_PLUGIN_PUBLIC_KEY`（Base64 DER EC 公钥）
-和 Secret `OPALDESK_PLUGIN_SIGNING_KEY`（对应 PEM 私钥）。
-正式构建要求 `officialPluginMode=official` 和有效公钥，
-不允许同时内置 Moonlight 原生库。预览构建使用 preview 模式。
+Trigger GitHub Actions workflow `.github/workflows/plugins-release.yml` to build a chosen plugin and version independently. Configure Repository Variable `OPALDESK_PLUGIN_PUBLIC_KEY` (Base64 DER EC public key) and Secret `OPALDESK_PLUGIN_SIGNING_KEY` (matching PEM private key). Official release builds require `officialPluginMode=official` and a valid public key, and forbid bundling Moonlight's native library inline. Preview builds use `preview` mode.
 
-| 插件 | 固定 Release tag | 资产 |
+| Plugin | Pinned Release Tag | Assets |
 | --- | --- | --- |
-| Moonlight | plugins-moonlight | opaldesk-moonlight.oplugin 及 .manifest |
-| IPv6 | plugins-ipv6 | opaldesk-ipv6.oplugin 及 .manifest |
+| Moonlight | `plugins-moonlight` | `opaldesk-moonlight.oplugin` & `.manifest` |
+| IPv6 | `plugins-ipv6` | `opaldesk-ipv6.oplugin` & `.manifest` |
 
-先发布包再发布与其对应的 manifest。独立插件 release 不应成为主 APK 最新版本。
-工作流仅生成待审核产物，不自动公开发布。
+Always upload the `.oplugin` package before its matching `.manifest`. Independent plugin tags must never become the main host APK's latest release. The workflow produces reviewable artifacts and does not auto-publish publicly.
 
-主 APK 正式发布前会运行 `scripts/verify-published-plugins.sh`：通过实际公开下载地址
-获取两个包及签名头，并使用宿主构建公钥验证签名、摘要、SDK/ABI 和核心代码隔离。
-缺失资产、未公开的 Release、签名不匹配或包内容不兼容都会阻止主 APK 发版。
+Prior to publishing a production host APK, `scripts/verify-published-plugins.sh` fetches both public packages and manifests from their live download URLs and verifies ECDSA signatures, digests, SDK/ABI compatibility, and core class isolation against the host's pinned build public key.
 
-## 验证
+## Verification
 
 ```bash
 bash scripts/verify-official-plugin-build.sh
-# 仅验证 Daemon、独立 DEX、签名与核心类隔离（不构建 Helper）
+# Verify daemon, standalone DEXs, signatures, and core isolation only (skip Helper build)
 bash scripts/verify-official-plugin-build.sh --bridge-only
 ```
 
-使用临时测试密钥验证正式构建、签名头/包一致性、两个 DEX 的实际类定义，
-以及正式 daemon JAR 与 Helper APK 中不包含插件实现类、Concentus 或 Moonlight 原生库。
-该脚本会生成测试公钥绑定的本地 Debug APK，不可作为正式发布包。
-仍须进行 Android 真机动态加载、Moonlight 端到端互操作、IPv6 公网访问、
-更新/卸载及主线投屏性能回归后才能发布。
+This script uses ephemeral test keys to validate official builds, manifest/package parity, DEX class definitions, and exclusion of plugin classes, Concentus, and Moonlight native libraries from the official daemon JAR and host APK. Debug APKs generated with ephemeral test keys are strictly for local verification and must never be released. Full real-device validation (dynamic loading, Moonlight end-to-end streaming, IPv6 public access, update/uninstall flows, and casting regression checks) is required before public release.

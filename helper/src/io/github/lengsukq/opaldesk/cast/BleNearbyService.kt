@@ -34,6 +34,7 @@ import io.github.lengsukq.opaldesk.BridgeClient
 import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.RemoteStreamStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -107,7 +108,12 @@ object BleNearbyService {
                 bleExec.execute {
                     synchronized(lock) {
                         stopBleHardwareLocked()
-                        updateRuntimeStateLocked(appCtx, advertising = false, gattRunning = false, msg = "蓝牙已关闭")
+                        updateRuntimeStateLocked(
+                            appCtx,
+                            advertising = false,
+                            gattRunning = false,
+                            msg = OpalLocalePolicy.pick(appCtx, vi = "Bluetooth đã tắt", en = "Bluetooth is off"),
+                        )
                     }
                 }
             }
@@ -220,12 +226,22 @@ object BleNearbyService {
             }
             if (!isBleSupported(appCtx)) {
                 stopBleHardwareLocked()
-                updateRuntimeStateLocked(appCtx, advertising = false, gattRunning = false, msg = "设备不支持低功耗蓝牙")
+                updateRuntimeStateLocked(
+                    appCtx,
+                    advertising = false,
+                    gattRunning = false,
+                    msg = OpalLocalePolicy.pick(appCtx, vi = "Thiết bị không hỗ trợ BLE", en = "Device does not support BLE"),
+                )
                 return
             }
             if (!hasRequiredPermissions(appCtx)) {
                 stopBleHardwareLocked()
-                updateRuntimeStateLocked(appCtx, advertising = false, gattRunning = false, msg = "缺少蓝牙广播与连接权限")
+                updateRuntimeStateLocked(
+                    appCtx,
+                    advertising = false,
+                    gattRunning = false,
+                    msg = OpalLocalePolicy.pick(appCtx, vi = "Thiếu quyền phát và kết nối Bluetooth", en = "Missing Bluetooth advertise and connect permissions"),
+                )
                 return
             }
             registerBtStateReceiverLocked(appCtx)
@@ -233,13 +249,23 @@ object BleNearbyService {
             val adapter = bm?.adapter
             if (adapter == null || !adapter.isEnabled) {
                 stopBleHardwareLocked()
-                updateRuntimeStateLocked(appCtx, advertising = false, gattRunning = false, msg = "请先开启系统蓝牙")
+                updateRuntimeStateLocked(
+                    appCtx,
+                    advertising = false,
+                    gattRunning = false,
+                    msg = OpalLocalePolicy.pick(appCtx, vi = "Vui lòng bật Bluetooth hệ thống trước", en = "Turn on system Bluetooth first"),
+                )
                 return
             }
             val leAdv = runCatching { adapter.bluetoothLeAdvertiser }.getOrNull()
             if (leAdv == null) {
                 stopBleHardwareLocked()
-                updateRuntimeStateLocked(appCtx, advertising = false, gattRunning = false, msg = "硬件不支持 BLE 外设广播")
+                updateRuntimeStateLocked(
+                    appCtx,
+                    advertising = false,
+                    gattRunning = false,
+                    msg = OpalLocalePolicy.pick(appCtx, vi = "Phần cứng không hỗ trợ phát quảng bá BLE", en = "Hardware does not support BLE peripheral advertising"),
+                )
                 return
             }
             if (gattServer == null) {
@@ -254,7 +280,7 @@ object BleNearbyService {
                     appCtx,
                     advertising = activeAdvertiseCallback != null,
                     gattRunning = gattServer != null,
-                    msg = "广播中",
+                    msg = OpalLocalePolicy.pick(appCtx, vi = "Đang phát quảng bá", en = "Advertising"),
                 )
             }
         }
@@ -509,13 +535,13 @@ object BleNearbyService {
         val responseJson = if (cmd == null) {
             BleHotspotCommandParser.buildResponseJson(
                 status = BleHotspotCommandParser.STATUS_ERROR,
-                message = "无效的蓝牙热点指令格式",
+                message = OpalLocalePolicy.pick(appCtx, vi = "Định dạng lệnh điểm phát Bluetooth không hợp lệ", en = "Invalid BLE hotspot command format"),
             )
         } else if (!nonceStore.consumeAndVerify(deviceAddr, cmd.nonceHex)) {
             OpalLogStore.w(TAG, "Rejected BLE hotspot trigger: invalid or expired nonce ($deviceAddr)")
             BleHotspotCommandParser.buildResponseJson(
                 status = BleHotspotCommandParser.STATUS_UNAUTHORIZED,
-                message = "挑战随机数无效或已过期，请重试",
+                message = OpalLocalePolicy.pick(appCtx, vi = "Mã thử thách không hợp lệ hoặc đã hết hạn, vui lòng thử lại", en = "Challenge nonce is invalid or expired; please retry"),
             )
         } else {
             val res = BridgeClient.triggerHotspotSync(cmd.clientId, cmd.nonceHex, cmd.hmacHex)
@@ -580,10 +606,14 @@ object BleNearbyService {
         val nm = appCtx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         val ch = NotificationChannel(
             HOTSPOT_NOTIF_CHANNEL_ID,
-            "蓝牙一键个人热点提醒",
+            OpalLocalePolicy.pick(appCtx, vi = "Nhắc bật Điểm phát Bluetooth", en = "BLE Instant Hotspot Alerts"),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "当附近已信任的 Mac 通过蓝牙请求开启个人热点时提醒您一键打开热点开关"
+            description = OpalLocalePolicy.pick(
+                appCtx,
+                vi = "Thông báo mở nhanh Điểm phát cá nhân khi máy Mac tin cậy ở gần yêu cầu qua Bluetooth",
+                en = "Notifies you to enable Personal Hotspot in one tap when a trusted nearby Mac requests it over Bluetooth",
+            )
             enableVibration(true)
         }
         nm.createNotificationChannel(ch)
@@ -596,8 +626,8 @@ object BleNearbyService {
         )
         val notif = Notification.Builder(appCtx, HOTSPOT_NOTIF_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_opaldesk)
-            .setContentTitle("收到 Mac 一键热点请求")
-            .setContentText("点击打开个人热点设置，开启后 Mac 将自动连接")
+            .setContentTitle(OpalLocalePolicy.pick(appCtx, vi = "Yêu cầu Điểm phát từ Mac", en = "Mac Instant Hotspot Request"))
+            .setContentText(OpalLocalePolicy.pick(appCtx, vi = "Chạm để mở cài đặt Điểm phát cá nhân; Mac sẽ tự kết nối khi bật", en = "Tap to open Hotspot settings; your Mac will connect automatically once enabled"))
             .setCategory(Notification.CATEGORY_RECOMMENDATION)
             .setContentIntent(pi)
             .setAutoCancel(true)
@@ -642,7 +672,7 @@ object BleNearbyService {
                         appCtx,
                         advertising = true,
                         gattRunning = gattServer != null,
-                        msg = "近场蓝牙广播中",
+                        msg = OpalLocalePolicy.pick(appCtx, vi = "Đang phát Bluetooth lân cận", en = "BLE Nearby advertising"),
                     )
                 }
                 OpalLogStore.i(TAG, "BLE Nearby advertising started")
@@ -656,7 +686,7 @@ object BleNearbyService {
                         appCtx,
                         advertising = false,
                         gattRunning = gattServer != null,
-                        msg = "BLE 广播启动失败 (code=$errorCode)",
+                        msg = OpalLocalePolicy.pick(appCtx, vi = "Lỗi phát quảng bá BLE (mã=$errorCode)", en = "BLE advertising failed (code=$errorCode)"),
                     )
                 }
                 OpalLogStore.w(TAG, "BLE Nearby advertising failed code=$errorCode")
@@ -677,7 +707,7 @@ object BleNearbyService {
                 appCtx,
                 advertising = false,
                 gattRunning = gattServer != null,
-                msg = "无法启动 BLE 广播",
+                msg = OpalLocalePolicy.pick(appCtx, vi = "Không thể bắt đầu phát quảng bá BLE", en = "Unable to start BLE advertising"),
             )
         }
     }

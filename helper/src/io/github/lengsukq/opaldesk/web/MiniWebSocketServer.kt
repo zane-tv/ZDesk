@@ -172,7 +172,7 @@ class MiniWebSocketServer(
             }
         }
         running.set(false)
-        throw IOException("无法绑定局域网激活端口: ${lastErr?.message}", lastErr)
+        throw IOException("Failed to bind LAN activation port: ${lastErr?.message}", lastErr)
     }
 
     fun broadcastAuthenticated(jsonText: String) {
@@ -479,9 +479,9 @@ class MiniWebSocketServer(
         val origin = runCatching {
             val u = URI.create(safeReturnUrl)
             "${u.scheme}://${u.host}${if (u.port > 0) ":${u.port}" else ""}"
-        }.getOrDefault("https://lengsukq.github.io")
+        }.getOrDefault("https://zane-tv.github.io")
         val jsOrigin = jsStr(origin)
-        return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpalDesk 局域网激活证书已信任</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0b101b;color:#f4f7ff}.card{max-width:420px;margin:20px;padding:28px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);text-align:center}.ok{font-size:36px;margin-bottom:8px}h1{margin:0 0 8px;font-size:20px}p{margin:6px 0;color:#b8c4dc;font-size:13.5px;line-height:1.55}.fp{font-family:ui-monospace,monospace;font-size:12px;color:#7dd3fc}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:999px;background:#0071e3;color:#fff;text-decoration:none;font-weight:600;font-size:14px}</style></head><body><div class="card"><div class="ok">✓</div><h1>已信任 $dev 的激活服务证书</h1><p>正在返回 OpalDesk Web 激活向导…</p><p class="fp">指纹: $fp</p><a href="$href">立即返回 Web 激活页</a></div><script>(function(){try{if(window.opener){window.opener.postMessage({type:'opaldesk-tls-trusted',role:'activate',port:$boundPort},$jsOrigin);setTimeout(function(){window.close();},450);return;}}catch(_){}setTimeout(function(){location.replace($jsRet);},550);})();</script></body></html>"""
+        return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZDesk LAN Activation Certificate Trusted</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0b101b;color:#f4f7ff}.card{max-width:420px;margin:20px;padding:28px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);text-align:center}.ok{font-size:36px;margin-bottom:8px}h1{margin:0 0 8px;font-size:20px}p{margin:6px 0;color:#b8c4dc;font-size:13.5px;line-height:1.55}.fp{font-family:ui-monospace,monospace;font-size:12px;color:#7dd3fc}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:999px;background:#0071e3;color:#fff;text-decoration:none;font-weight:600;font-size:14px}</style></head><body><div class="card"><div class="ok">✓</div><h1>Trusted activation certificate for $dev</h1><p>Returning to ZDesk Web Activation Wizard…</p><p class="fp">Fingerprint: $fp</p><a href="$href">Return to Web Activation</a></div><script>(function(){try{if(window.opener){window.opener.postMessage({type:'opaldesk-tls-trusted',role:'activate',port:$boundPort},$jsOrigin);setTimeout(function(){window.close();},450);return;}}catch(_){}setTimeout(function(){location.replace($jsRet);},550);})();</script></body></html>"""
     }
 
     private fun escapeHtml(s: String): String = buildString(s.length + 12) {

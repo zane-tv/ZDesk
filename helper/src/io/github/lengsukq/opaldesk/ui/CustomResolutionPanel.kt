@@ -385,7 +385,7 @@ fun OutputResolutionSectionContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val sep = if (OpalLocalePolicy.currentEffectiveTag(ctx).startsWith("zh", ignoreCase = true)) "：" else ": "
+                val sep = ": "
                 val statusLine = when {
                     extDisplay != null -> {
                         val prefix = stringResource(if (extDisplay.isWirelessDisplay) R.string.res_prefix_wireless_tv else R.string.res_prefix_wired_ext)

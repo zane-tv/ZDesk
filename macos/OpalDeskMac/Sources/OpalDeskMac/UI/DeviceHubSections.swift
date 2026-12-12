@@ -12,6 +12,7 @@ extension DeviceHubView {
             || !model.hostTopApp.isEmpty
             || (model.mediaState?.active == true)
             || model.callState.isActive
+            || model.activeDeviceSpecs != nil
     }
 
     var companionOnlineCardSection: some View {
@@ -19,7 +20,7 @@ extension DeviceHubView {
             HStack(alignment: .center, spacing: OpalSpacing.md) {
                 OpalIconBadge(
                     systemName: "iphone.radiowaves.left.and.right",
-                    tint: model.companionState.isConnected ? .green : .orange,
+                    tint: (model.companionState.isConnected || model.isAuthenticated) ? .green : .orange,
                     size: 40,
                     iconSize: 18,
                     cornerRadius: 12
@@ -30,8 +31,8 @@ extension DeviceHubView {
                         Text(companionTitleText)
                             .font(.headline)
                         StatusBadgeView(
-                            text: model.companionState.isConnected ? OpalL10n.text("hub.companion.online") : OpalL10n.text("common.connecting"),
-                            color: model.companionState.isConnected ? .green : .orange
+                            text: (model.companionState.isConnected || model.isAuthenticated) ? OpalL10n.text("hub.companion.online") : OpalL10n.text("common.connecting"),
+                            color: (model.companionState.isConnected || model.isAuthenticated) ? .green : .orange
                         )
                         if !model.remoteNotifications.isEmpty {
                             StatusBadgeView(text: OpalL10n.format("hub.companion.notifications_fmt", model.remoteNotifications.count), color: .blue)
@@ -58,12 +59,13 @@ extension DeviceHubView {
                 }
             }
 
-            HStack(spacing: OpalSpacing.sm) {
+            OpalWrapHStack(horizontalSpacing: OpalSpacing.sm, verticalSpacing: OpalSpacing.xs) {
                 if model.isAnyChannelConnected {
                     Button {
                         isQuickDialPopoverShown.toggle()
                     } label: {
                         Label(OpalL10n.text("hub.companion.quick_dial"), systemImage: "phone.badge.waveform.fill")
+                            .lineLimit(1)
                     }
                     .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
                     .popover(isPresented: $isQuickDialPopoverShown, arrowEdge: .bottom) {
@@ -78,6 +80,7 @@ extension DeviceHubView {
                     openFileBrowserWindow()
                 } label: {
                     Label(OpalL10n.text("hub.companion.files"), systemImage: "folder")
+                        .lineLimit(1)
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
 
@@ -87,10 +90,24 @@ extension DeviceHubView {
                     model.presentApkFileChooser(targetWindow: .main)
                 } label: {
                     Label(OpalL10n.text("hub.companion.install_apk"), systemImage: "shippingbox")
+                        .lineLimit(1)
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+            }
 
-                Spacer(minLength: 0)
+            if let specs = model.activeDeviceSpecs {
+                let state = model.activeDeviceStateForSpecs
+                let liveFps = model.videoMetrics.currentFPS > 0
+                    ? Int(model.videoMetrics.currentFPS.rounded())
+                    : Int(state.fps.rounded())
+                DeviceHardwareSpecsCard(
+                    specs: specs,
+                    deviceState: state,
+                    isCasting: model.isAuthenticated,
+                    streamWidth: model.currentVideoWidth,
+                    streamHeight: model.currentVideoHeight,
+                    streamFps: liveFps
+                )
             }
 
             if model.callState.isActive {
@@ -103,6 +120,10 @@ extension DeviceHubView {
                 OpalHandoffCard(
                     appLabel: model.hostTopApp.displayLabel,
                     packageName: model.hostTopApp.packageName,
+                    iconBase64: model.cachedAppIconBase64(
+                        forAppKey: model.hostTopApp.packageName,
+                        packageName: model.hostTopApp.packageName
+                    ),
                     isCompact: false
                 ) {
                     model.handoffHostTopApp()
@@ -375,6 +396,7 @@ extension DeviceHubView {
             OpalAppMonogram(
                 label: entry.displayLabel,
                 packageKey: entry.appKey,
+                iconBase64: model.cachedAppIconBase64(forAppKey: entry.appKey, packageName: entry.appPackage),
                 size: 38,
                 cornerRadius: 11,
                 showActiveIndicator: isRunning
@@ -496,6 +518,82 @@ extension DeviceHubView {
                     model.removePopoutHistoryEntry(entry)
                 }
             }
+        }
+    }
+}
+
+/// Lightweight horizontal wrapping layout so action pill rows never overflow or clip on narrower columns.
+private struct OpalWrapHStack: Layout {
+    var horizontalSpacing: CGFloat = 8
+    var verticalSpacing: CGFloat = 6
+
+    private func clampedChildSize(_ subview: LayoutSubview, maxWidth: CGFloat) -> CGSize {
+        let natural = subview.sizeThatFits(.unspecified)
+        if maxWidth.isFinite && natural.width > maxWidth {
+            return subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+        }
+        return natural
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let finiteLimit = (proposal.width.map { $0.isFinite ? max(0, $0) : .infinity }) ?? .infinity
+        var rowWidth: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var totalWidth: CGFloat = 0
+        var totalHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = clampedChildSize(subview, maxWidth: finiteLimit)
+            if rowWidth > 0 && rowWidth + horizontalSpacing + size.width > finiteLimit {
+                totalWidth = max(totalWidth, rowWidth)
+                totalHeight += rowHeight + verticalSpacing
+                rowWidth = size.width
+                rowHeight = size.height
+            } else {
+                rowWidth = rowWidth == 0 ? size.width : rowWidth + horizontalSpacing + size.width
+                rowHeight = max(rowHeight, size.height)
+            }
+        }
+        totalWidth = max(totalWidth, rowWidth)
+        totalHeight += rowHeight
+        let resolvedWidth = finiteLimit.isFinite ? max(totalWidth, finiteLimit) : totalWidth
+        return CGSize(width: resolvedWidth, height: totalHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxWidth = max(0, bounds.width)
+        var rows: [[(LayoutSubview, CGSize)]] = []
+        var currentRow: [(LayoutSubview, CGSize)] = []
+        var currentWidth: CGFloat = 0
+
+        for subview in subviews {
+            let size = clampedChildSize(subview, maxWidth: maxWidth)
+            if !currentRow.isEmpty && currentWidth + horizontalSpacing + size.width > maxWidth {
+                rows.append(currentRow)
+                currentRow = [(subview, size)]
+                currentWidth = size.width
+            } else {
+                currentRow.append((subview, size))
+                currentWidth = currentRow.count == 1 ? size.width : currentWidth + horizontalSpacing + size.width
+            }
+        }
+        if !currentRow.isEmpty {
+            rows.append(currentRow)
+        }
+
+        var y = bounds.minY
+        for row in rows {
+            let rowHeight = row.reduce(CGFloat(0)) { max($0, $1.1.height) }
+            var x = bounds.minX
+            for (subview, size) in row {
+                let yOffset = (rowHeight - size.height) * 0.5
+                subview.place(
+                    at: CGPoint(x: x, y: y + yOffset),
+                    proposal: ProposedViewSize(width: min(size.width, maxWidth), height: size.height)
+                )
+                x += size.width + horizontalSpacing
+            }
+            y += rowHeight + verticalSpacing
         }
     }
 }

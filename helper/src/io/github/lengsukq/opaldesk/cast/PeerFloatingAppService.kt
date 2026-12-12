@@ -24,6 +24,7 @@ import io.github.lengsukq.opaldesk.BridgeClient
 import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -291,7 +292,11 @@ class PeerFloatingAppService : Service() {
     }
 
     private fun connectRemoteSession() {
-        updateOverlayStatus("正在连接 $peerLabel…", dotColor = 0xFFF59E0B.toInt(), showRetry = false)
+        updateOverlayStatus(
+            OpalLocalePolicy.pick(this, vi = "Đang kết nối $peerLabel…", en = "Connecting to $peerLabel…"),
+            dotColor = 0xFFF59E0B.toInt(),
+            showRetry = false,
+        )
         val pendingHandover = handoverToken
         handoverToken = "" // single-use in memory only
         val (peerClient, wifiLock) = createAndStartFloatingPeerClient(
@@ -310,18 +315,27 @@ class PeerFloatingAppService : Service() {
             activeSurface = activeSurface,
             callbacks = FloatingSessionCallbacks(
                 onWaitingForApproval = {
-                    updateOverlayStatus("等待对方设备点击允许…", dotColor = 0xFFF59E0B.toInt(), showRetry = false)
+                    updateOverlayStatus(
+                        OpalLocalePolicy.pick(this@PeerFloatingAppService, vi = "Đang chờ thiết bị kia chấp nhận…", en = "Waiting for peer approval…"),
+                        dotColor = 0xFFF59E0B.toInt(),
+                        showRetry = false,
+                    )
                 },
                 onAuthenticated = { peerName, _, _ ->
                     peerLabel = peerName.ifBlank { peerLabel }
                     if (isMirrorMode) {
-                        appLabel = "$peerLabel · 主屏镜像"
+                        val mirrorTag = OpalLocalePolicy.pick(this@PeerFloatingAppService, vi = "Phản chiếu", en = "Screen Mirror")
+                        appLabel = "$peerLabel · $mirrorTag"
                         titleTextView?.text = peerLabel
                     }
                     _activeFlow.value = ActiveFloatingInfo(
                         host, port, peerLabel, appPackage, appLabel, isMirror = isMirrorMode,
                     )
-                    val startHint = if (isMirrorMode) "正在镜像 $peerLabel 主屏…" else "正在启动 $appLabel…"
+                    val startHint = if (isMirrorMode) {
+                        OpalLocalePolicy.pick(this@PeerFloatingAppService, vi = "Đang phản chiếu $peerLabel…", en = "Mirroring $peerLabel…")
+                    } else {
+                        OpalLocalePolicy.pick(this@PeerFloatingAppService, vi = "Đang mở $appLabel…", en = "Launching $appLabel…")
+                    }
                     updateOverlayStatus(startHint, dotColor = 0xFF10B981.toInt(), showRetry = false)
                 },
                 onRemoteBlackoutChanged = { blackout ->
@@ -376,7 +390,11 @@ class PeerFloatingAppService : Service() {
                         return@FloatingSessionCallbacks
                     }
                     if (overlayBanner?.visibility != View.VISIBLE || overlayRetryBtn?.visibility != View.VISIBLE) {
-                        updateOverlayStatus(reason.ifBlank { "连接已断开" }, dotColor = 0xFFEF4444.toInt(), showRetry = true)
+                        updateOverlayStatus(
+                            reason.ifBlank { OpalLocalePolicy.pick(this@PeerFloatingAppService, vi = "Đã ngắt kết nối", en = "Disconnected") },
+                            dotColor = 0xFFEF4444.toInt(),
+                            showRetry = true,
+                        )
                     }
                 },
             ),
@@ -565,7 +583,11 @@ class PeerFloatingAppService : Service() {
             )
         } catch (t: Throwable) {
             OpalLogStore.e(TAG, "Failed to attach floating overlay", t)
-            Toast.makeText(this, "无法创建悬浮窗：${t.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                OpalLocalePolicy.pick(this, vi = "Không thể tạo cửa sổ nổi: ${t.message}", en = "Unable to create floating window: ${t.message}"),
+                Toast.LENGTH_SHORT,
+            ).show()
             stopSelf()
         }
     }

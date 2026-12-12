@@ -408,12 +408,12 @@ private fun PresentationStandbyScreen(
             ) {
                 OpalStatusBadge(
                     label = "$badgePrefix · ${monitorSummary.ifBlank {
-                        OpalLocalePolicy.pick(ctx, "Màn hình rời đang chạy", "外接屏运行中", "External display active")
+                        OpalLocalePolicy.pick(ctx, vi = "Màn hình rời đang chạy", en = "External display active")
                     }}",
                     color = OpalPalette.AccentEmerald,
                 )
                 OpalText(
-                    text = OpalLocalePolicy.pick(ctx, "Bàn làm việc màn hình rời đang hoạt động", "外接屏桌面运行中", "External Desktop Active"),
+                    text = OpalLocalePolicy.pick(ctx, vi = "Bàn làm việc màn hình rời đang hoạt động", en = "External Desktop Active"),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextPrimary,
@@ -421,9 +421,8 @@ private fun PresentationStandbyScreen(
                 OpalText(
                     text = OpalLocalePolicy.pick(
                         ctx,
-                        "Chế độ tự mở Bàn di chuột đang tắt. Bạn có thể dùng chuột/bàn phím rời hoặc bấm nút bên dưới để mở Bàn di chuột bất kỳ lúc nào.",
-                        "已关闭自动打开手机触控板，可直接使用外接键鼠操作，或随时点击下方按钮手动开启触控板。",
-                        "Auto-open Phone Trackpad is off. Use your external mouse/keyboard or tap below to open the Trackpad anytime.",
+                        vi = "Chế độ tự mở Bàn di chuột đang tắt. Bạn có thể dùng chuột/bàn phím rời hoặc bấm nút bên dưới để mở Bàn di chuột bất kỳ lúc nào.",
+                        en = "Auto-open Phone Trackpad is off. Use your external mouse/keyboard or tap below to open the Trackpad anytime.",
                     ),
                     fontSize = 13.sp,
                     color = OpalPalette.TextSecondary,
@@ -433,21 +432,21 @@ private fun PresentationStandbyScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     OpalButton(
-                        label = OpalLocalePolicy.pick(ctx, "Bàn di chuột", "打开触控板", "Trackpad"),
+                        label = OpalLocalePolicy.pick(ctx, vi = "Bàn di chuột", en = "Trackpad"),
                         filled = true,
                         compact = true,
                         modifier = Modifier.weight(1f),
                         onClick = onOpenTrackpad,
                     )
                     OpalButton(
-                        label = OpalLocalePolicy.pick(ctx, "Điều khiển", "返回控制台", "Console"),
+                        label = OpalLocalePolicy.pick(ctx, vi = "Điều khiển", en = "Console"),
                         filled = false,
                         compact = true,
                         modifier = Modifier.weight(1f),
                         onClick = onOpenConsole,
                     )
                     OpalButton(
-                        label = OpalLocalePolicy.pick(ctx, "Thoát", "退出投屏", "Exit"),
+                        label = OpalLocalePolicy.pick(ctx, vi = "Thoát", en = "Exit"),
                         filled = false,
                         compact = true,
                         accent = OpalPalette.AccentDanger,

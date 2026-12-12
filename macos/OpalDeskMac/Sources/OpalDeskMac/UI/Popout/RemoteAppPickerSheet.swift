@@ -103,10 +103,12 @@ public struct RemoteAppPickerSheet: View {
                         Label(OpalL10n.text("picker.shortcuts_btn"), systemImage: "sparkles.rectangle.stack")
                     }
                     .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+                    .fixedSize(horizontal: true, vertical: false)
                     .help(OpalL10n.text("picker.shortcuts_help"))
 
                     Button(OpalL10n.text("common.close"), action: onDismiss)
                         .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+                        .fixedSize(horizontal: true, vertical: false)
                         .keyboardShortcut(.cancelAction)
                 }
             }
@@ -128,6 +130,7 @@ public struct RemoteAppPickerSheet: View {
                     Label(sortByUsage ? OpalL10n.text("picker.sort.usage") : OpalL10n.text("picker.sort.name"), systemImage: sortByUsage ? "flame.fill" : "textformat.abc")
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: sortByUsage ? .prominent : .secondary, size: .small, isPill: true))
+                .fixedSize(horizontal: true, vertical: false)
 
                 OpalGlassIconButton(
                     systemName: "arrow.clockwise",
@@ -143,7 +146,7 @@ public struct RemoteAppPickerSheet: View {
             bodyList
         }
         .padding(OpalSpacing.xl)
-        .opalModalSheetChrome(width: 580, height: 620)
+        .opalModalSheetChrome(width: 640, height: 640)
         .onAppear {
             DispatchQueue.main.async {
                 isSearchFocused = true
@@ -186,8 +189,20 @@ public struct RemoteAppPickerSheet: View {
     }
 
     private func activeControllerPill(_ ctrl: PopoutAppController) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(Color.green).frame(width: 6, height: 6)
+        let iconB64 = model.cachedAppIconBase64(forAppKey: ctrl.appKey, packageName: ctrl.appPackage)
+        return HStack(spacing: 5) {
+            if let img = OpalAppIconCache.shared.image(forBase64: iconB64, cacheKey: ctrl.appKey) {
+                let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+                Image(nsImage: img)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 16, height: 16)
+                    .clipShape(shape)
+                    .overlay(shape.strokeBorder(Color.green.opacity(0.45), lineWidth: 0.6))
+            } else {
+                Circle().fill(Color.green).frame(width: 6, height: 6)
+            }
             Text(ctrl.appLabel)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
@@ -244,7 +259,8 @@ public struct RemoteAppPickerSheet: View {
     }
 
     private func historyEntryPill(_ entry: PopoutHistoryEntry) -> some View {
-        Button {
+        let iconB64 = model.cachedAppIconBase64(forAppKey: entry.appKey, packageName: entry.appPackage)
+        return Button {
             model.requestPopoutLaunch(
                 pkg: entry.appPackage,
                 cls: entry.appActivity,
@@ -255,6 +271,16 @@ public struct RemoteAppPickerSheet: View {
             )
         } label: {
             HStack(spacing: 5) {
+                if let img = OpalAppIconCache.shared.image(forBase64: iconB64, cacheKey: entry.appKey) {
+                    let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    Image(nsImage: img)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 16, height: 16)
+                        .clipShape(shape)
+                        .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+                }
                 if entry.pinnedOnTop {
                     Image(systemName: "pin.fill")
                         .font(.system(size: 9))
@@ -356,6 +382,8 @@ public struct RemoteAppPickerSheet: View {
             OpalAppMonogram(
                 label: app.displayLabel,
                 packageKey: app.appKey,
+                iconBase64: (app.iconBase64?.isEmpty == false ? app.iconBase64 : nil)
+                    ?? model.cachedAppIconBase64(forAppKey: app.appKey, packageName: app.pkg),
                 size: 36,
                 cornerRadius: 10,
                 showActiveIndicator: isOpen
@@ -427,6 +455,7 @@ public struct RemoteAppPickerSheet: View {
                     onDismiss()
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+                .fixedSize(horizontal: true, vertical: false)
             }
 
             Button(isOpen ? OpalL10n.text("picker.window_open") : (isLimitHit ? OpalL10n.format("picker.limit_fmt", maxCount, maxCount) : OpalL10n.text("hub.row.standalone_window"))) {
@@ -440,6 +469,7 @@ public struct RemoteAppPickerSheet: View {
                 )
             }
             .buttonStyle(OpalLiquidButtonStyle(variant: isOpen ? .emerald : .prominent, size: .small, isPill: true))
+            .fixedSize(horizontal: true, vertical: false)
             .disabled(isLimitHit)
         }
         .padding(.horizontal, OpalSpacing.md)

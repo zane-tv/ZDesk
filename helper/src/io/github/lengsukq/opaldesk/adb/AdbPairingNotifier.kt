@@ -12,6 +12,7 @@ import android.os.Build
 import io.github.lengsukq.opaldesk.AdbBootstrap
 import io.github.lengsukq.opaldesk.AdbPairingReceiver
 import io.github.lengsukq.opaldesk.MainActivity
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 
 /**
  * Manages the inline RemoteInput notification allowing users to submit the 6-digit Wireless Debugging
@@ -33,15 +34,25 @@ internal object AdbPairingNotifier {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         val channel = NotificationChannel(
             PAIR_CHANNEL_ID,
-            "无线调试快速配对",
+            OpalLocalePolicy.pick(ctx, vi = "Ghép nối nhanh Gỡ lỗi không dây", en = "Quick Wireless Debugging Pairing"),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "在系统配对码弹窗上方直接输入6位配对码完成激活"
+            description = OpalLocalePolicy.pick(
+                ctx,
+                vi = "Nhập trực tiếp mã ghép nối 6 chữ số từ thanh thông báo để kích hoạt",
+                en = "Enter the 6-digit pairing code directly from the notification shade",
+            )
         }
         nm.createNotificationChannel(channel)
 
         val remoteInput = RemoteInput.Builder(KEY_PAIR_INPUT)
-            .setLabel("输入6位配对码（或 配对码:端口）")
+            .setLabel(
+                OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Nhập mã 6 số (hoặc mã:cổng)",
+                    en = "Enter 6-digit code (or code:port)",
+                ),
+            )
             .build()
         val replyIntent = Intent(ctx, AdbPairingReceiver::class.java).apply { action = ACTION_PAIR_REPLY }
         val mutFlag = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
@@ -53,7 +64,7 @@ internal object AdbPairingNotifier {
         )
         val replyAction = Notification.Action.Builder(
             Icon.createWithResource(ctx, android.R.drawable.ic_menu_send),
-            "输入配对码",
+            OpalLocalePolicy.pick(ctx, vi = "Nhập mã ghép nối", en = "Enter Pairing Code"),
             replyPi,
         ).addRemoteInput(remoteInput).build()
 
@@ -69,15 +80,21 @@ internal object AdbPairingNotifier {
 
         val body = when {
             !statusText.isNullOrEmpty() -> statusText
-            discoveryState.pairingPort > 0 ->
-                "已发现配对端口 ${discoveryState.pairingPort}，下拉后点「输入配对码」填6位数字即可"
-            else ->
-                "打开系统「使用配对码配对设备」后，点下方「输入配对码」直接输入（格式: 配对码 或 配对码:端口）"
+            discoveryState.pairingPort > 0 -> OpalLocalePolicy.pick(
+                ctx,
+                vi = "Đã phát hiện cổng ghép nối ${discoveryState.pairingPort}. Kéo xuống và nhấn \"Nhập mã ghép nối\" để nhập 6 chữ số",
+                en = "Found pairing port ${discoveryState.pairingPort}. Expand and tap \"Enter Pairing Code\" to enter the 6-digit code",
+            )
+            else -> OpalLocalePolicy.pick(
+                ctx,
+                vi = "Mở \"Ghép nối thiết bị bằng mã\" trong hệ thống, rồi nhấn \"Nhập mã ghép nối\" bên dưới (dạng: mã hoặc mã:cổng)",
+                en = "Open system \"Pair device with pairing code\", then tap \"Enter Pairing Code\" below (format: code or code:port)",
+            )
         }
 
         val notif = Notification.Builder(ctx, PAIR_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("OpalDesk 无线调试配对助手")
+            .setContentTitle(OpalLocalePolicy.pick(ctx, vi = "Trợ lý ghép nối Gỡ lỗi không dây ZDesk", en = "ZDesk Wireless Debugging Pairing Helper"))
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setContentIntent(openPi)

@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalPalette
 import io.github.lengsukq.opaldesk.ui.OpalText
@@ -166,7 +167,7 @@ fun SystemMonitorWidgetContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 WidgetGlassBadge(
-                    text = if (isZh) "性能仪表" else "System",
+                    text = OpalLocalePolicy.pick(ctx, vi = "Hệ thống", en = "System"),
                     accent = ramColor,
                     dotColor = colors.accentEmerald,
                 )
@@ -202,7 +203,7 @@ fun SystemMonitorWidgetContent(
                 LiquidArcGauge(
                     progress = sample.ramPercent,
                     valueText = "${(sample.ramPercent * 100f).roundToInt()}%",
-                    label = if (isZh) "内存" else "RAM",
+                    label = "RAM",
                     sublabel = if (!isCompact && sample.ramTotalGb > 0f) {
                         String.format(Locale.US, "%.1f/%.0fG", sample.ramUsedGb, sample.ramTotalGb)
                     } else {
@@ -214,7 +215,7 @@ fun SystemMonitorWidgetContent(
                 LiquidArcGauge(
                     progress = sample.storagePercent,
                     valueText = "${(sample.storagePercent * 100f).roundToInt()}%",
-                    label = if (isZh) "存储" else "Disk",
+                    label = OpalLocalePolicy.pick(ctx, vi = "Bộ nhớ", en = "Disk"),
                     sublabel = if (!isCompact && sample.storageTotalGb > 0f) {
                         String.format(Locale.US, "%.0f/%.0fG", sample.storageUsedGb, sample.storageTotalGb)
                     } else {
@@ -228,7 +229,7 @@ fun SystemMonitorWidgetContent(
                     LiquidArcGauge(
                         progress = tempNorm,
                         valueText = String.format(Locale.US, "%.0f°", sample.batteryTempC),
-                        label = if (isZh) "电池温度" else "Temp",
+                        label = OpalLocalePolicy.pick(ctx, vi = "Nhiệt độ", en = "Temp"),
                         sublabel = "${sample.batteryLevel}%",
                         accent = tempColor,
                         gaugeSize = gaugeSize,
@@ -488,6 +489,8 @@ fun CalendarWidgetContent(
     isZh: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
     val colors = LocalOpalColors.current
     val accent = Color(0xFF5E5CE6)
     var todayCal by remember { mutableStateOf(Calendar.getInstance()) }
@@ -518,7 +521,7 @@ fun CalendarWidgetContent(
     val displayMonth = displayCal.get(Calendar.MONTH)
     val isCurrentMonth = displayYear == todayYear && displayMonth == todayMonth
 
-    val mondayFirst = instance.options().optBoolean("mondayFirst",isZh)
+    val mondayFirst = instance.options().optBoolean("mondayFirst", isVi)
     val cells = remember(displayYear, displayMonth, mondayFirst, todayYear, todayMonth, todayDay) {
         buildMonthGridCells(
             year = displayYear,
@@ -529,13 +532,13 @@ fun CalendarWidgetContent(
             todayDay = todayDay,
         )
     }
-    val weekHeaders = remember(isZh, mondayFirst) {
-        val headers = if (isZh) listOf("一","二","三","四","五","六","日") else listOf("M","T","W","T","F","S","S")
+    val weekHeaders = remember(isVi, mondayFirst) {
+        val headers = if (isVi) listOf("T2","T3","T4","T5","T6","T7","CN") else listOf("M","T","W","T","F","S","S")
         if (mondayFirst) headers else listOf(headers.last()) + headers.dropLast(1)
     }
-    val monthTitle = remember(displayYear, displayMonth, isZh) {
-        if (isZh) {
-            "${displayYear}年 ${displayMonth + 1}月"
+    val monthTitle = remember(displayYear, displayMonth, isVi) {
+        if (isVi) {
+            "Thg ${displayMonth + 1} $displayYear"
         } else {
             val names = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
             "${names[displayMonth.coerceIn(0, 11)]} $displayYear"
@@ -590,7 +593,7 @@ fun CalendarWidgetContent(
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                     ) {
                         OpalText(
-                            text = if (isZh) "今天" else "Today",
+                            text = OpalLocalePolicy.pick(ctx, vi = "Hôm nay", en = "Today"),
                             color = if (!isCurrentMonth) accent else colors.textSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -605,7 +608,7 @@ fun CalendarWidgetContent(
             // Weekday header row
             Row(modifier = Modifier.fillMaxWidth()) {
                 weekHeaders.forEachIndexed { idx, dayName ->
-                    val isWeekendCol = if (isZh) idx >= 5 else (idx == 0 || idx == 6)
+                    val isWeekendCol = if (mondayFirst) idx >= 5 else (idx == 0 || idx == 6)
                     OpalText(
                         text = dayName,
                         color = if (isWeekendCol) accent.copy(alpha = 0.85f) else colors.textMuted,

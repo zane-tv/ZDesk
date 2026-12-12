@@ -137,9 +137,15 @@ internal fun ConsoleInterconnectCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OpalText(text = stringResource(R.string.interconnect_title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+            OpalText(
+                text = stringResource(R.string.interconnect_title),
+                fontSize = 15.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
             when {
                 remote.connected -> OpalStatusBadge(label = remote.localizedChannelLabel(ctx), color = OpalPalette.AccentEmerald)
                 peerRole.isReceiving -> OpalStatusBadge(label = stringResource(R.string.dash_tile_receiving_badge), color = OpalPalette.AccentBlue)
@@ -446,7 +452,7 @@ private fun CastBitrateSelectorRow() {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             OpalText(
-                text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tốc độ bit video", "视频码率", "Video Bitrate"),
+                text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Tốc độ bit video", en = "Video Bitrate"),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -466,7 +472,7 @@ private fun CastBitrateSelectorRow() {
             AppPrefs.CAST_BITRATE_PRESETS_KBPS.forEach { kbps ->
                 val active = selectedKbps == kbps
                 val label = if (kbps == 0) {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự động", "自动", "Auto")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Tự động", en = "Auto")
                 } else {
                     "${kbps / 1000}M"
                 }

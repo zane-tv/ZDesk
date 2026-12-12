@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.diagnostics
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.time.LocalDate
 
 /**
@@ -21,7 +22,10 @@ data class FeedbackQuotaSnapshot(
     val remaining: Int get() = (maxDaily - usedToday).coerceAtLeast(0)
     val isExhausted: Boolean get() = remaining <= 0
 
-    fun remainingLabel(): String = "今日剩余 $remaining/$maxDaily 次"
+    fun remainingLabel(): String = OpalLocalePolicy.pick(
+        vi = "Còn lại hôm nay: $remaining/$maxDaily lượt",
+        en = "$remaining/$maxDaily remaining today",
+    )
 }
 
 /**
@@ -36,7 +40,7 @@ class FeedbackRateLimiter(
 ) {
     companion object {
         const val MAX_DAILY_REPORTS = 5
-        const val LIMIT_REACHED_MESSAGE = "今日反馈与日志上传次数已达上限（5/5），请明天再试"
+        const val LIMIT_REACHED_MESSAGE = "Daily feedback and log upload limit reached (5/5). Please try again tomorrow."
     }
 
     fun installationId(): String = storage.getOrCreateInstallationId()
@@ -75,12 +79,14 @@ class FeedbackRateLimiter(
         )
     }
 
-    fun limitReachedMessage(): String =
-        if (maxDailyReports == MAX_DAILY_REPORTS) {
+    fun limitReachedMessage(): String = OpalLocalePolicy.pick(
+        vi = "Đã đạt giới hạn gửi phản hồi & nhật ký hôm nay ($maxDailyReports/$maxDailyReports). Vui lòng thử lại vào ngày mai.",
+        en = if (maxDailyReports == MAX_DAILY_REPORTS) {
             LIMIT_REACHED_MESSAGE
         } else {
-            "今日反馈与日志上传次数已达上限（$maxDailyReports/$maxDailyReports），请明天再试"
-        }
+            "Daily feedback and log upload limit reached ($maxDailyReports/$maxDailyReports). Please try again tomorrow."
+        },
+    )
 }
 
 /**

@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.diagnostics
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -47,11 +48,21 @@ object FeedbackStatusClient {
             allowLocalhostForTests = allowLocalhostForTests,
         )
         if (cleanBase.isEmpty()) {
-            return FeedbackBatchSyncResult.Failure("当前构建未配置合法的 HTTPS 状态同步地址")
+            return FeedbackBatchSyncResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Bản dựng này chưa cấu hình địa chỉ HTTPS đồng bộ trạng thái hợp lệ",
+                    en = "This build does not configure a valid HTTPS status sync URL",
+                ),
+            )
         }
         val cleanInstall = installationId.trim()
         if (cleanInstall.isEmpty()) {
-            return FeedbackBatchSyncResult.Failure("缺少设备安装标识，暂无法查询")
+            return FeedbackBatchSyncResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Thiếu mã cài đặt thiết bị, chưa thể tra cứu",
+                    en = "Missing device installation ID; cannot query status",
+                ),
+            )
         }
         val normalizedIds = eventIds.asSequence()
             .map { FeedbackHistoryLogic.normalizeEventId(it) }
@@ -71,7 +82,12 @@ object FeedbackStatusClient {
             append(URLEncoder.encode(normalizedIds.joinToString(","), StandardCharsets.UTF_8.name()))
         }
         if (!FeedbackHistoryLogic.isAllowedEndpointUrl(queryUrl, allowLocalhostForTests)) {
-            return FeedbackBatchSyncResult.Failure("状态查询地址安全校验未通过")
+            return FeedbackBatchSyncResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Địa chỉ tra cứu trạng thái không vượt qua kiểm tra bảo mật",
+                    en = "Status query URL failed security validation",
+                ),
+            )
         }
 
         return executeGet(
@@ -84,11 +100,20 @@ object FeedbackStatusClient {
                     if (parsed != null) {
                         FeedbackBatchSyncResult.Success(parsed.items, parsed.generatedAt)
                     } else {
-                        FeedbackBatchSyncResult.Failure("状态服务返回格式异常", code)
+                        FeedbackBatchSyncResult.Failure(
+                            OpalLocalePolicy.pick(vi = "Định dạng phản hồi dịch vụ trạng thái bất thường", en = "Malformed status service response"),
+                            code,
+                        )
                     }
                 }
-                code == 429 -> FeedbackBatchSyncResult.Failure("状态查询过于频繁，请稍后再试", code)
-                else -> FeedbackBatchSyncResult.Failure("状态服务响应异常（HTTP $code）", code)
+                code == 429 -> FeedbackBatchSyncResult.Failure(
+                    OpalLocalePolicy.pick(vi = "Tra cứu quá thường xuyên, vui lòng thử lại sau", en = "Too many status queries; please retry later"),
+                    code,
+                )
+                else -> FeedbackBatchSyncResult.Failure(
+                    OpalLocalePolicy.pick(vi = "Dịch vụ trạng thái phản hồi lỗi (HTTP $code)", en = "Status service error (HTTP $code)"),
+                    code,
+                )
             }
         }
     }
@@ -104,15 +129,24 @@ object FeedbackStatusClient {
             allowLocalhostForTests = allowLocalhostForTests,
         )
         if (cleanBase.isEmpty()) {
-            return FeedbackLookupSyncResult.Failure("当前构建未配置合法的 HTTPS 状态查询地址")
+            return FeedbackLookupSyncResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Bản dựng này chưa cấu hình địa chỉ HTTPS tra cứu trạng thái hợp lệ",
+                    en = "This build does not configure a valid HTTPS status lookup URL",
+                ),
+            )
         }
         val code = FeedbackHistoryLogic.normalizeShortCode(rawCode)
         if (code.isEmpty()) {
-            return FeedbackLookupSyncResult.Failure("请输入 8 位反馈码（如 A1B2C3D4）")
+            return FeedbackLookupSyncResult.Failure(
+                OpalLocalePolicy.pick(vi = "Vui lòng nhập mã phản hồi 8 ký tự (ví dụ A1B2C3D4)", en = "Please enter an 8-character feedback code (e.g. A1B2C3D4)"),
+            )
         }
         val queryUrl = "$cleanBase/v1/feedback/lookup?code=${URLEncoder.encode(code, StandardCharsets.UTF_8.name())}"
         if (!FeedbackHistoryLogic.isAllowedEndpointUrl(queryUrl, allowLocalhostForTests)) {
-            return FeedbackLookupSyncResult.Failure("状态查询地址安全校验未通过")
+            return FeedbackLookupSyncResult.Failure(
+                OpalLocalePolicy.pick(vi = "Địa chỉ tra cứu trạng thái không vượt qua kiểm tra bảo mật", en = "Status query URL failed security validation"),
+            )
         }
 
         return executeGet(
@@ -124,13 +158,22 @@ object FeedbackStatusClient {
                 httpCode in 200..299 -> {
                     val parsed = FeedbackStatusParser.parseLookupJson(body)
                     when {
-                        parsed == null -> FeedbackLookupSyncResult.Failure("查询接口返回格式异常", httpCode)
+                        parsed == null -> FeedbackLookupSyncResult.Failure(
+                            OpalLocalePolicy.pick(vi = "Định dạng phản hồi tra cứu bất thường", en = "Malformed lookup response"),
+                            httpCode,
+                        )
                         parsed.found && parsed.item != null -> FeedbackLookupSyncResult.Found(parsed.item)
                         else -> FeedbackLookupSyncResult.NotFound
                     }
                 }
-                httpCode == 429 -> FeedbackLookupSyncResult.Failure("查询过于频繁，请稍后再试", httpCode)
-                else -> FeedbackLookupSyncResult.Failure("查询服务响应异常（HTTP $httpCode）", httpCode)
+                httpCode == 429 -> FeedbackLookupSyncResult.Failure(
+                    OpalLocalePolicy.pick(vi = "Tra cứu quá thường xuyên, vui lòng thử lại sau", en = "Too many queries; please retry later"),
+                    httpCode,
+                )
+                else -> FeedbackLookupSyncResult.Failure(
+                    OpalLocalePolicy.pick(vi = "Dịch vụ tra cứu phản hồi lỗi (HTTP $httpCode)", en = "Lookup service error (HTTP $httpCode)"),
+                    httpCode,
+                )
             }
         }
     }
@@ -149,10 +192,10 @@ object FeedbackStatusClient {
             onResponse(code, body)
         } catch (e: IOException) {
             val detail = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
-            onFailure("网络请求失败（$detail）")
+            onFailure(OpalLocalePolicy.pick(vi = "Yêu cầu mạng thất bại ($detail)", en = "Network request failed ($detail)"))
         } catch (t: Throwable) {
             val detail = t.message?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName
-            onFailure("状态查询异常（$detail）")
+            onFailure(OpalLocalePolicy.pick(vi = "Lỗi tra cứu trạng thái ($detail)", en = "Status query error ($detail)"))
         } finally {
             conn?.disconnect()
         }

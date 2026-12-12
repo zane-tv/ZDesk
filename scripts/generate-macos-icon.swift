@@ -76,14 +76,21 @@ func roundedPath(_ rect: CGRect, radius: CGFloat) -> CGPath {
     NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).cgPath
 }
 
-func resolveMasterImageURL() -> URL {
+func resolveAssetURL(_ relativePath: String) -> URL {
     let scriptURL = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
     let repoRoot = scriptURL.deletingLastPathComponent().deletingLastPathComponent()
-    return repoRoot.appendingPathComponent("site/assets/zdesk-icon-master.png")
+    return repoRoot.appendingPathComponent(relativePath)
+}
+
+func loadOptionalCGImage(at relativePath: String) -> CGImage? {
+    let url = resolveAssetURL(relativePath)
+    guard let nsImage = NSImage(contentsOf: url) else { return nil }
+    var rect = CGRect(origin: .zero, size: nsImage.size)
+    return nsImage.cgImage(forProposedRect: &rect, context: nil, hints: nil)
 }
 
 func loadMasterCGImage() throws -> CGImage {
-    let url = resolveMasterImageURL()
+    let url = resolveAssetURL("site/assets/zdesk-icon-master.png")
     guard let nsImage = NSImage(contentsOf: url) else {
         throw IconGeneratorError.masterImageMissing(path: url.path)
     }
@@ -385,7 +392,7 @@ func run() throws {
 
     if args.count == 3 && args[1] == "--android" {
         let resDir = URL(fileURLWithPath: args[2], isDirectory: true)
-        let fg = makeForegroundCutout(from: master)
+        let fg = loadOptionalCGImage(at: "site/assets/zdesk-icon-foreground.png") ?? makeForegroundCutout(from: master)
         for spec in androidLegacySpecs {
             let dir = resDir.appendingPathComponent(spec.dir, isDirectory: true)
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)

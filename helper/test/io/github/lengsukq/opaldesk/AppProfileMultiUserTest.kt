@@ -54,8 +54,11 @@ class AppProfileMultiUserTest {
         val sorted = AppLauncherSorter.filterAndSort(items, "", sortByUsage = true, locale = Locale.US)
         assertEquals(listOf("com.tencent.mm", "com.tencent.mm#u999", "com.slack#u10"), sorted.map { it.appKey })
 
-        val cloneOnly = AppLauncherSorter.filterAndSort(items, "分身", sortByUsage = false, locale = Locale.CHINA)
+        val cloneOnly = AppLauncherSorter.filterAndSort(items, "clone", sortByUsage = false, locale = Locale.US)
         assertEquals(listOf("com.tencent.mm#u999"), cloneOnly.map { it.appKey })
+
+        val cloneVi = AppLauncherSorter.filterAndSort(items, "nhân bản", sortByUsage = false, locale = Locale.forLanguageTag("vi"))
+        assertEquals(listOf("com.tencent.mm#u999"), cloneVi.map { it.appKey })
 
         val workOnly = AppLauncherSorter.filterAndSort(items, "work", sortByUsage = false, locale = Locale.US)
         assertEquals(listOf("com.slack#u10"), workOnly.map { it.appKey })

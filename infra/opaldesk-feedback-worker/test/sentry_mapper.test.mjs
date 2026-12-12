@@ -26,16 +26,16 @@ test("parseMaintainerComments prefers newest fixed directive and public reply", 
   const comments = [
     {
       dateCreated: "2026-11-25T10:00:00Z",
-      text: "[fixed:1.0.15]\n[reply] 临时测试备注",
+      text: "[fixed:1.0.15]\n[reply] Temporary test note",
     },
     {
       dateCreated: "2026-11-26T10:00:00Z",
-      text: "内部排查记录\n[fixed:v1.0.16]\n[reply] 已修复外接屏拖动黑屏，请升级到 v1.0.16 验证",
+      text: "Internal investigation note\n[fixed:v1.0.16]\n[reply] Fixed black screen when dragging on external display; please upgrade to v1.0.16 to verify",
     },
   ];
   const parsed = parseMaintainerComments(comments);
   assert.equal(parsed.fixedVersion, "1.0.16");
-  assert.equal(parsed.replyNote, "已修复外接屏拖动黑屏，请升级到 v1.0.16 验证");
+  assert.equal(parsed.replyNote, "Fixed black screen when dragging on external display; please upgrade to v1.0.16 to verify");
 });
 
 test("mapSentryIssueToStatus maps open, ignored, inNextRelease, inRelease, and comment override", () => {
@@ -57,22 +57,22 @@ test("mapSentryIssueToStatus maps open, ignored, inNextRelease, inRelease, and c
   const byComment = mapSentryIssueToStatus(
     {
       status: "resolved",
-      title: "[User Report] 外接屏拖动黑屏",
+      title: "[User Report] Black screen when dragging on external display",
       statusDetails: {},
     },
-    [{ dateCreated: "2026-11-26T12:05:00Z", text: "[fixed:1.0.18]\n[public] 修复了 UHID 坐标映射" }],
+    [{ dateCreated: "2026-11-26T12:05:00Z", text: "[fixed:1.0.18]\n[public] Fixed UHID coordinate mapping" }],
   );
   assert.equal(byComment.status, FeedbackStatus.FIXED_IN_VERSION);
   assert.equal(byComment.fixedVersion, "1.0.18");
-  assert.equal(byComment.replyNote, "修复了 UHID 坐标映射");
-  assert.equal(byComment.summary, "外接屏拖动黑屏");
+  assert.equal(byComment.replyNote, "Fixed UHID coordinate mapping");
+  assert.equal(byComment.summary, "Black screen when dragging on external display");
 
   const anonSummary = mapSentryIssueToStatus({
     status: "unresolved",
     title: "[User Report] Manual diagnostic log from alice",
     statusDetails: {},
   });
-  assert.equal(anonSummary.summary, "手动诊断日志上报");
+  assert.equal(anonSummary.summary, "Manual diagnostic log report");
 
   const releases = [
     { version: "io.github.lengsukq.opaldesk@1.0.15+10015", dateCreated: "2026-11-25T15:41:15Z" },
@@ -206,7 +206,7 @@ test("worker routes verify ownership, lookup fallback, and envelope proxy", asyn
     }
     if (u.endsWith("/issues/7868/comments/")) {
       return new Response(JSON.stringify([
-        { dateCreated: "2026-11-26T05:10:00Z", text: "[reply] 已在 v1.0.16 修复" },
+        { dateCreated: "2026-11-26T05:10:00Z", text: "[reply] Fixed in v1.0.16" },
       ]), { status: 200 });
     }
     if (u.includes("/issues/?query=feedback_code%3A11111111")) {
@@ -243,7 +243,7 @@ test("worker routes verify ownership, lookup fallback, and envelope proxy", asyn
   assert.equal(statusJson.items[foreignEvent], undefined);
   assert.equal(statusJson.items[ownedEvent].status, FeedbackStatus.FIXED_IN_VERSION);
   assert.equal(statusJson.items[ownedEvent].fixedVersion, "1.0.16");
-  assert.equal(statusJson.items[ownedEvent].replyNote, "已在 v1.0.16 修复");
+  assert.equal(statusJson.items[ownedEvent].replyNote, "Fixed in v1.0.16");
 
   const lookupResp = await worker.fetch(
     new Request("https://feedback.example.invalid/v1/feedback/lookup?code=11111111"),
@@ -271,16 +271,16 @@ test("feature requests map kind=feature, strip [Feature Request] prefix, and pro
   const featureIssue = {
     id: "9001",
     status: "resolved",
-    title: "[Feature Request] 支持 Dock 自动隐藏",
+    title: "[Feature Request] Support Dock auto-hide",
     statusDetails: { inNextRelease: true },
     tags: [{ key: "feedback_kind", value: "feature" }],
   };
   assert.equal(extractFeedbackKind(featureIssue), FeedbackKind.FEATURE);
-  const mapped = mapSentryIssueToStatus(featureIssue, [{ dateCreated: "2026-11-26T17:00:00Z", text: "[reply] 已排期下版上线" }]);
+  const mapped = mapSentryIssueToStatus(featureIssue, [{ dateCreated: "2026-11-26T17:00:00Z", text: "[reply] Scheduled for next release" }]);
   assert.equal(mapped.kind, FeedbackKind.FEATURE);
   assert.equal(mapped.status, FeedbackStatus.FIXED_PENDING_RELEASE);
-  assert.equal(mapped.summary, "支持 Dock 自动隐藏");
-  assert.equal(mapped.replyNote, "已排期下版上线");
+  assert.equal(mapped.summary, "Support Dock auto-hide");
+  assert.equal(mapped.replyNote, "Scheduled for next release");
 
   const anonFeature = mapSentryIssueToStatus({
     status: "unresolved",
@@ -288,7 +288,7 @@ test("feature requests map kind=feature, strip [Feature Request] prefix, and pro
     statusDetails: {},
   });
   assert.equal(anonFeature.kind, FeedbackKind.FEATURE);
-  assert.equal(anonFeature.summary, "功能建议");
+  assert.equal(anonFeature.summary, "Feature request");
 
   const env = {
     SENTRY_AUTH_TOKEN: "test-token",
@@ -316,7 +316,7 @@ test("feature requests map kind=feature, strip [Feature Request] prefix, and pro
       return new Response(JSON.stringify(featureIssue), { status: 200 });
     }
     if (u.endsWith("/issues/9001/comments/")) {
-      return new Response(JSON.stringify([{ dateCreated: "2026-11-26T17:00:00Z", text: "[reply] 已排期下版上线" }]), { status: 200 });
+      return new Response(JSON.stringify([{ dateCreated: "2026-11-26T17:00:00Z", text: "[reply] Scheduled for next release" }]), { status: 200 });
     }
     if (u.includes("/issues/?query=feedback_code%3A22222222")) {
       return new Response(JSON.stringify([featureIssue]), { status: 200 });
@@ -332,7 +332,7 @@ test("feature requests map kind=feature, strip [Feature Request] prefix, and pro
   assert.equal(batchResp.status, 200);
   const batchJson = await batchResp.json();
   assert.equal(batchJson.items[featEvent].kind, FeedbackKind.FEATURE);
-  assert.equal(batchJson.items[featEvent].summary, "支持 Dock 自动隐藏");
+  assert.equal(batchJson.items[featEvent].summary, "Support Dock auto-hide");
 
   const lookupResp = await worker.fetch(
     new Request("https://feedback.example.invalid/v1/feedback/lookup?code=22222222"),

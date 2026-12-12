@@ -43,6 +43,7 @@ public struct FavoritePopoutAppItem: Identifiable, Sendable, Equatable {
     public let profileType: String
     public let deviceKey: String
     public let deviceName: String
+    public let iconBase64: String?
 
     public var appKey: String {
         RemoteAppInfo.formatAppKey(pkg: pkg, userId: userId)
@@ -59,7 +60,8 @@ public struct FavoritePopoutAppItem: Identifiable, Sendable, Equatable {
         userId: Int = 0,
         profileType: String = "",
         deviceKey: String,
-        deviceName: String = ""
+        deviceName: String = "",
+        iconBase64: String? = nil
     ) {
         let normalizedUid = max(0, userId)
         self.pkg = pkg
@@ -69,6 +71,7 @@ public struct FavoritePopoutAppItem: Identifiable, Sendable, Equatable {
         self.profileType = RemoteAppInfo.normalizeProfileType(profileType, userId: normalizedUid)
         self.deviceKey = deviceKey
         self.deviceName = deviceName
+        self.iconBase64 = iconBase64
     }
 }
 
@@ -149,6 +152,85 @@ extension AppModel {
     public func clearPopoutHistory() {
         popoutHistoryStore.clearAll()
         popoutHistory = []
+    }
+
+    // MARK: - Remote App Icon Cache
+
+    /// Ingests Base64-encoded PNG icons from any received `0x15 APP_LIST` payload into a
+    /// bounded observable dictionary keyed by `appKey` (and `pkg` fallback) with FIFO eviction
+    /// so newly connected devices and newly installed apps always refresh icons.
+    public func ingestAppIcons(from apps: [RemoteAppInfo]) {
+        guard !apps.isEmpty else { return }
+        let maxEntries = 600
+        var updated = appIconBase64ByKey
+        var order = appIconKeyOrder
+        var changed = false
+
+        func record(_ key: String, _ icon: String) {
+            let isNewKey = updated[key] == nil
+            if updated[key] != icon {
+                updated[key] = icon
+                changed = true
+            }
+            if isNewKey {
+                order.append(key)
+            }
+        }
+
+        for app in apps {
+            guard let icon = app.iconBase64, !icon.isEmpty else { continue }
+            let appKey = app.appKey
+            record(appKey, icon)
+            if app.pkg != appKey && (app.userId == 0 || updated[app.pkg] == nil) {
+                record(app.pkg, icon)
+            }
+        }
+
+        if updated.count > maxEntries {
+            var removeIdx = 0
+            while updated.count > maxEntries && removeIdx < order.count {
+                let oldestKey = order[removeIdx]
+                removeIdx += 1
+                if updated.removeValue(forKey: oldestKey) != nil {
+                    changed = true
+                }
+            }
+            if removeIdx > 0 {
+                order.removeFirst(min(removeIdx, order.count))
+            }
+        }
+
+        appIconKeyOrder = order
+        if changed {
+            appIconBase64ByKey = updated
+        }
+    }
+
+    /// Returns the cached Base64 PNG icon for an app key (or package fallback), if known.
+    public func cachedAppIconBase64(forAppKey appKey: String, packageName: String? = nil) -> String? {
+        if let exact = appIconBase64ByKey[appKey], !exact.isEmpty {
+            return exact
+        }
+        let pkg = packageName ?? RemoteAppInfo.parseAppKey(appKey).pkg
+        if !pkg.isEmpty, let fallback = appIconBase64ByKey[pkg], !fallback.isEmpty {
+            return fallback
+        }
+        if let match = cachedDesktopApps.first(where: { $0.appKey == appKey && !($0.iconBase64 ?? "").isEmpty })
+            ?? cachedCompanionApps.first(where: { $0.appKey == appKey && !($0.iconBase64 ?? "").isEmpty })
+            ?? cachedDesktopApps.first(where: { $0.pkg == pkg && !($0.iconBase64 ?? "").isEmpty })
+            ?? cachedCompanionApps.first(where: { $0.pkg == pkg && !($0.iconBase64 ?? "").isEmpty })
+        {
+            return match.iconBase64
+        }
+        return nil
+    }
+
+    /// Decodes the cached Base64 PNG icon into raw PNG `Data` (used when building `.app` shortcuts).
+    public func cachedAppIconPNGData(forAppKey appKey: String, packageName: String? = nil) -> Data? {
+        guard let b64 = cachedAppIconBase64(forAppKey: appKey, packageName: packageName) else {
+            return nil
+        }
+        return Data(base64Encoded: b64, options: .ignoreUnknownCharacters)
     }
 
     // MARK: - Favorite App Pinning & Per-App Popout Preferences
@@ -283,6 +365,12 @@ extension AppModel {
             let cls = catalogMatch?.cls ?? historyMatch?.appActivity ?? ""
             let profileType = catalogMatch?.profileType ?? historyMatch?.appProfileType ?? ""
             let devName = historyMatch?.deviceName ?? (isAnyChannelConnected ? activeChannelDeviceName : "")
+            let iconBase64: String? = {
+                if let direct = catalogMatch?.iconBase64, !direct.isEmpty {
+                    return direct
+                }
+                return cachedAppIconBase64(forAppKey: item.pkg, packageName: parsed.pkg)
+            }()
             return FavoritePopoutAppItem(
                 pkg: parsed.pkg,
                 cls: cls,
@@ -290,7 +378,8 @@ extension AppModel {
                 userId: parsed.userId,
                 profileType: profileType,
                 deviceKey: item.deviceKey,
-                deviceName: devName
+                deviceName: devName,
+                iconBase64: iconBase64
             )
         }
     }

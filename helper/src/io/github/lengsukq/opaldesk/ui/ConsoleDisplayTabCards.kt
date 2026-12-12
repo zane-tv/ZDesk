@@ -223,15 +223,22 @@ internal fun ConsolePerAppDpiCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OpalText(text = stringResource(R.string.display_dpi_global_label), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+            OpalText(
+                text = stringResource(R.string.display_dpi_global_label),
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
             OpalText(
                 text = if (isCustomGlobal) "$draftGlobalDpi DPI" else stringResource(R.string.display_dpi_auto),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 color = OpalPalette.AccentBlue,
+                maxLines = 1,
             )
         }
         Spacer(Modifier.height(6.dp))

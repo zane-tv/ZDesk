@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpalDesk 3D Procedural Geometry, Textures & Hardware/Window Scene Builder
+   ZDesk 3D Procedural Geometry, Textures & Hardware/Window Scene Builder
    ========================================================================== */
 
 import { POOL_SLOTS, WAFER_SPECS } from './scene_data.js';
@@ -82,11 +82,13 @@ export function makeSoftShadowTexture(THREE) {
   return new THREE.CanvasTexture(c);
 }
 
-export function makeWaferTexture(THREE, spec, isLight) {
+export function makeWaferTexture(THREE, spec, isLight, lang = 'en') {
   const c = document.createElement('canvas');
   c.width = 1600;
   c.height = 320;
   const g = c.getContext('2d');
+  const titleText = lang === 'vi' ? (spec.titleVi || spec.titleEn) : (spec.titleEn || spec.title);
+  const subText = lang === 'vi' ? (spec.subVi || spec.subEn) : (spec.subEn || spec.sub);
 
   const bg = g.createLinearGradient(0, 0, 1600, 320);
   if (isLight) {
@@ -130,12 +132,12 @@ export function makeWaferTexture(THREE, spec, isLight) {
   g.fillText(spec.pill, pillX + 27, 79);
 
   g.fillStyle = isLight ? '#11151E' : '#F8FAFC';
-  g.font = '700 54px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
-  g.fillText(spec.title, 68, 178);
+  g.font = '700 54px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif';
+  g.fillText(titleText, 68, 178);
 
   g.fillStyle = isLight ? '#475569' : '#B4C0D3';
-  g.font = '500 32px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
-  g.fillText(spec.sub, 68, 252);
+  g.font = '500 32px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif';
+  g.fillText(subText, 68, 252);
 
   const tex = new THREE.CanvasTexture(c);
   if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
@@ -266,7 +268,10 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
     envMapIntensity: 1.35
   });
   const tabletBody = new THREE.Mesh(bodyGeo, metalChassisMat);
-  tabletBody.userData = { label: 'Xiaomi Pad 8 Pro · 3040×1904 · device reference' };
+  tabletBody.userData = {
+    labelEn: 'Xiaomi Pad 8 Pro · 3040×1904 · Device Reference',
+    labelVi: 'Xiaomi Pad 8 Pro · 3040×1904 · Thiết bị minh họa'
+  };
   raycastTargets.push(tabletBody);
   tabletRig.add(tabletBody);
 
@@ -284,7 +289,10 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const tabletScreenMat = new THREE.MeshBasicMaterial({ map: state.theme === 'pure-frost' ? SHOTS.dexLight : SHOTS.dexDark });
   const tabletScreen = new THREE.Mesh(makeRoundedPlaneGeo(THREE, scrW, scrH, 0.13), tabletScreenMat);
   tabletScreen.position.z = tabDepth * 0.5 + 0.039;
-  tabletScreen.userData = { label: 'OpalDesk · Compositor layout illustration' };
+  tabletScreen.userData = {
+    labelEn: 'ZDesk · Compositor Layout Illustration',
+    labelVi: 'ZDesk · Minh họa không gian kết xuất đa cửa sổ'
+  };
   raycastTargets.push(tabletScreen);
   tabletRig.add(tabletScreen);
 
@@ -296,7 +304,7 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   tabShadow.position.set(0, -1.94, 0);
   tabletRig.add(tabShadow);
 
-  function makeCroppedWindowPlane(w, h, r, tex, u0, v0, u1, v1, label) {
+  function makeCroppedWindowPlane(w, h, r, tex, u0, v0, u1, v1, labelEn, labelVi = labelEn) {
     const geo = makeRoundedPlaneGeo(THREE, w, h, r);
     const uv = geo.attributes.uv;
     for (let i = 0; i < uv.count; i++) {
@@ -328,7 +336,7 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
 
     const screenMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0 });
     const plane = new THREE.Mesh(geo, screenMat);
-    plane.userData = { label };
+    plane.userData = { labelEn, labelVi };
     raycastTargets.push(plane);
     grp.add(plane);
 
@@ -343,7 +351,8 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const layerClock = makeCroppedWindowPlane(
     scrW * (0.495 - 0.006), scrH * (0.955 - 0.10), 0.095, SHOTS.dexLight,
     0.006, 0.10, 0.495, 0.955,
-    'OpalWin-1 · 世界时钟 · 独立 VirtualDisplay #1'
+    'ZDesk Window 1 · World Clock · Dedicated VirtualDisplay #1',
+    'ZDesk Cửa sổ 1 · Đồng hồ thế giới · VirtualDisplay #1 độc lập'
   );
   layerClock.grp.position.set(-scrW * 0.248, 0.06, 0.08);
   tabletRig.add(layerClock.grp);
@@ -351,7 +360,8 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const layerCalc = makeCroppedWindowPlane(
     scrW * (0.994 - 0.504), scrH * (0.955 - 0.10), 0.095, SHOTS.dexLight,
     0.504, 0.10, 0.994, 0.955,
-    'OpalWin-2 · 科学计算器 · 独立 VirtualDisplay #2'
+    'ZDesk Window 2 · Scientific Calculator · Dedicated VirtualDisplay #2',
+    'ZDesk Cửa sổ 2 · Máy tính khoa học · VirtualDisplay #2 độc lập'
   );
   layerCalc.grp.position.set(scrW * 0.248, 0.06, 0.08);
   tabletRig.add(layerCalc.grp);
@@ -359,7 +369,8 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const layerCtrl = makeCroppedWindowPlane(
     scrW * (0.992 - 0.652), scrH * (0.96 - 0.03), 0.105, SHOTS.dexCtrlDark,
     0.652, 0.03, 0.992, 0.96,
-    'Control Center · Display modes / DPI / split layouts'
+    'Control Center · Display modes / DPI / split layouts',
+    'Trung tâm điều khiển · Tần số quét / DPI / Chia cửa sổ'
   );
   layerCtrl.grp.position.set(scrW * 0.31, 0.01, 0.12);
   tabletRig.add(layerCtrl.grp);
@@ -367,7 +378,10 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const dockMat = new THREE.MeshBasicMaterial({ map: makeDockTexture(THREE, state.theme === 'pure-frost'), transparent: true, opacity: 0 });
   const layerDock = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 0.40), dockMat);
   layerDock.position.set(0, -scrH * 0.44, 0.14);
-  layerDock.userData = { label: 'Floating Liquid Glass Dock · ClipOp.Difference 外扩散阴影' };
+  layerDock.userData = {
+    labelEn: 'Floating Liquid Glass Dock · Outer Soft Shadow',
+    labelVi: 'Thanh Dock kính mờ nổi · Đổ bóng tỏa mềm'
+  };
   raycastTargets.push(layerDock);
   tabletRig.add(layerDock);
 
@@ -398,7 +412,10 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
     envMapIntensity: 1.4
   });
   const phoneBody = new THREE.Mesh(phGeo, titaniumMat);
-  phoneBody.userData = { label: 'Xiaomi 14 Pro · 1440×3200 · 精密触控板与投屏源' };
+  phoneBody.userData = {
+    labelEn: 'Xiaomi 14 Pro · 1440×3200 · Precision Trackpad & Cast Source',
+    labelVi: 'Xiaomi 14 Pro · 1440×3200 · Bàn di chuột chính xác & Nguồn phát'
+  };
   raycastTargets.push(phoneBody);
   phoneRig.add(phoneBody);
 
@@ -409,7 +426,10 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const phScreenMat = new THREE.MeshBasicMaterial({ map: SHOTS.phoneTrackpad });
   const phScreen = new THREE.Mesh(makeRoundedPlaneGeo(THREE, phScrW, phScrH, 0.13), phScreenMat);
   phScreen.position.z = phDepth * 0.5 + 0.034;
-  phScreen.userData = { label: 'Xiaomi 14 Pro · Trackpad layout illustration' };
+  phScreen.userData = {
+    labelEn: 'Xiaomi 14 Pro · Trackpad Layout Illustration',
+    labelVi: 'Xiaomi 14 Pro · Minh họa bàn di chuột chính xác'
+  };
   raycastTargets.push(phScreen);
   phoneRig.add(phScreen);
 
@@ -420,11 +440,12 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const floatAppCard = makeCroppedWindowPlane(
     fltW, fltH, 0.10, SHOTS.castFloat,
     fltU0, fltV0, fltU1, fltV1,
-    '独立应用悬浮小窗 · 来自 Xiaomi 14 Pro · 1:1 宿主 DPI'
+    'Standalone Floating App · From Xiaomi 14 Pro · 1:1 Host DPI',
+    'Cửa sổ ứng dụng nổi độc lập · Từ Xiaomi 14 Pro · 1:1 Host DPI'
   );
   root.add(floatAppCard.grp);
 
-  /* 3. External 2K / OpalCast macOS Monitor */
+  /* 3. External 2K / ZDesk macOS Monitor */
   const macRig = new THREE.Group();
   root.add(macRig);
   const macScrH = 2.28;
@@ -442,7 +463,10 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const macScreenMat = new THREE.MeshBasicMaterial({ map: SHOTS.dexDark, transparent: true, opacity: 0 });
   const macScreen = new THREE.Mesh(makeRoundedPlaneGeo(THREE, macScrW, macScrH, 0.10), macScreenMat);
   macScreen.position.z = 0.072;
-  macScreen.userData = { label: 'OpalCast macOS (Swift 6) · External display example' };
+  macScreen.userData = {
+    labelEn: 'ZDesk macOS (Swift 6) · External Display Example',
+    labelVi: 'ZDesk macOS (Swift 6) · Minh họa màn hình ngoài'
+  };
   raycastTargets.push(macScreen);
   macRig.add(macScreen);
   const standMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22, transparent: true, opacity: 0 });
@@ -460,7 +484,7 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
   const poolCardW = poolCardH * TAB_IMG_ASPECT;
   const poolCards = POOL_SLOTS.map((slot, idx) => {
     const tex = SHOTS[slot.shot] || SHOTS.dexLight;
-    const card = makeCroppedWindowPlane(poolCardW, poolCardH, 0.10, tex, 0, 0, 1, 1, slot.zh);
+    const card = makeCroppedWindowPlane(poolCardW, poolCardH, 0.10, tex, 0, 0, 1, 1, slot.en, slot.vi);
     card.plane.userData = { kind: 'pool', slot, index: idx };
 
     const frostMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0 });
@@ -499,10 +523,14 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
     });
     grp.add(new THREE.Mesh(waferGeo, slabMat));
 
-    const topTexLight = makeWaferTexture(THREE, spec, true);
-    const topTexDark = makeWaferTexture(THREE, spec, false);
+    const topTexLightEn = makeWaferTexture(THREE, spec, true, 'en');
+    const topTexDarkEn = makeWaferTexture(THREE, spec, false, 'en');
+    const topTexLightVi = makeWaferTexture(THREE, spec, true, 'vi');
+    const topTexDarkVi = makeWaferTexture(THREE, spec, false, 'vi');
+    const isLightNow = state.theme === 'pure-frost';
+    const isViNow = state.lang === 'vi';
     const topMat = new THREE.MeshBasicMaterial({
-      map: state.theme === 'pure-frost' ? topTexLight : topTexDark,
+      map: isLightNow ? (isViNow ? topTexLightVi : topTexLightEn) : (isViNow ? topTexDarkVi : topTexDarkEn),
       transparent: true,
       opacity: 0
     });
@@ -522,7 +550,7 @@ export function buildStageEntities(THREE, { scene, renderer, state, themeBlend }
 
     grp.position.set(0, spec.y, spec.z);
     waferGroup.add(grp);
-    return { grp, slabMat, topMat, rimMat, topTexLight, topTexDark, spec, idx };
+    return { grp, slabMat, topMat, rimMat, topTexLightEn, topTexDarkEn, topTexLightVi, topTexDarkVi, spec, idx };
   });
 
   const pillarMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 });

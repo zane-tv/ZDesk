@@ -194,7 +194,7 @@ fun MacControlCenterPopover(
     val infoCardShape = OpalShapes.card
     Column(
         modifier = modifier
-            .widthIn(max = 404.dp)
+            .widthIn(max = 420.dp)
             .fillMaxWidth()
             .heightIn(max = maxHeight.coerceAtMost(596.dp))
             .liquidGlassSurface(
@@ -212,13 +212,20 @@ fun MacControlCenterPopover(
                 .fillMaxWidth()
                 .padding(horizontal = 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                OpalText(text = stringResource(R.string.taskbar_cc_title), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                OpalText(
+                    text = stringResource(R.string.taskbar_cc_title),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -428,14 +435,14 @@ fun MacControlCenterPopover(
                 filled = false,
                 accent = OpalPalette.AccentBlue,
                 onClick = { onOpenDexSettings(resolveDexSettingsCategoryForControlTab(selectedTab)) },
-                modifier = Modifier.weight(1.05f),
+                modifier = Modifier.weight(1.10f),
             )
             OpalButton(
                 label = stringResource(R.string.taskbar_cc_console),
                 compact = true,
                 filled = false,
                 onClick = onOpenConsole,
-                modifier = Modifier.weight(0.95f),
+                modifier = Modifier.weight(1.05f),
             )
             OpalButton(
                 label = stringResource(R.string.taskbar_cc_exit_dex),
@@ -443,7 +450,7 @@ fun MacControlCenterPopover(
                 filled = false,
                 accent = OpalPalette.AccentDanger,
                 onClick = onExitDesktop,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(0.85f),
             )
         }
     }

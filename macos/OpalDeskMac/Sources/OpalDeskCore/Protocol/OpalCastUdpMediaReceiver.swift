@@ -342,9 +342,19 @@ public final class OpalCastUdpMediaReceiver: @unchecked Sendable {
 
     deinit { stop() }
 
+    static func makeUdpParameters() -> NWParameters {
+        let parameters = NWParameters.udp
+        parameters.serviceClass = .interactiveVideo
+        return parameters
+    }
+
     public func start() {
         guard let nwPort = NWEndpoint.Port(rawValue: port) else { return }
-        let connection = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .udp)
+        let connection = NWConnection(
+            host: NWEndpoint.Host(host),
+            port: nwPort,
+            using: Self.makeUdpParameters()
+        )
         state.withLock { $0.isStopped = false; $0.connection = connection }
         connection.stateUpdateHandler = { [weak self] newState in
             guard let self else { return }

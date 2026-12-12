@@ -84,11 +84,11 @@ data class WindowHeaderMenuRequest(
 )
 
 internal enum class WindowHeaderCommand(val id: String, val labelRes: Int, val icon: WindowMenuIcon, val widthDp: Float) {
-    CLOSE(BarComponentId.CLOSE, R.string.window_action_close, WindowMenuIcon.CLOSE, 22f),
-    MINIMIZE(BarComponentId.MINIMIZE, R.string.window_action_minimize, WindowMenuIcon.MINIMIZE, 22f),
-    FULLSCREEN(BarComponentId.FULLSCREEN, R.string.taskbar_fullscreen, WindowMenuIcon.MAXIMIZE, 22f),
-    BACK(BarComponentId.BACK, R.string.window_header_back, WindowMenuIcon.BACK, 24f),
-    DPI(BarComponentId.DPI, R.string.taskbar_ctx_custom_dpi, WindowMenuIcon.DPI, 28f);
+    CLOSE(BarComponentId.CLOSE, R.string.window_action_close, WindowMenuIcon.CLOSE, 16f),
+    MINIMIZE(BarComponentId.MINIMIZE, R.string.window_action_minimize, WindowMenuIcon.MINIMIZE, 16f),
+    FULLSCREEN(BarComponentId.FULLSCREEN, R.string.taskbar_fullscreen, WindowMenuIcon.MAXIMIZE, 16f),
+    BACK(BarComponentId.BACK, R.string.window_header_back, WindowMenuIcon.BACK, 18f),
+    DPI(BarComponentId.DPI, R.string.taskbar_ctx_custom_dpi, WindowMenuIcon.DPI, 22f);
 }
 
 internal data class WindowHeaderLayoutPlan(
@@ -102,11 +102,11 @@ internal data class WindowHeaderLayoutPlan(
 }
 
 internal object WindowHeaderPolicy {
-    const val HORIZONTAL_PADDING_DP = 10f
+    const val HORIZONTAL_PADDING_DP = 5f
     private const val DRAG_RESERVE_DP = 18f
-    private const val ITEM_SPACING_DP = 4f
-    private const val MORE_WIDTH_DP = 26f
-    private const val ICON_WIDTH_DP = 16f
+    const val ITEM_SPACING_DP = 2.5f
+    private const val MORE_WIDTH_DP = 18f
+    private const val ICON_WIDTH_DP = 13f
     private const val MIN_TITLE_WIDTH_DP = 32f
 
     fun showInlineDpi(widthDp: Float): Boolean = widthDp >= 300f
@@ -169,22 +169,22 @@ internal fun HeaderMoreButton(
     val fill by animateColorAsState(if (hovered) OpalPalette.ChipFill else Color.Transparent, tween(120), label = "moreHover")
     Box(
         modifier = Modifier
-            .size(26.dp)
+            .size(18.dp)
             .onGloballyPositioned { coords ->
                 anchor = coords.positionInRoot() + Offset(coords.size.width / 2f, coords.size.height.toFloat())
             }
-            .clip(RoundedCornerShape(7.dp))
+            .clip(RoundedCornerShape(4.5.dp))
             .background(fill)
             .hoverable(interaction)
             .semantics { contentDescription = description }
             .desktopMotionClick { onOpen(anchor) },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(17.dp)) {
-            drawCircle(tint, radius = size.minDimension * 0.43f, style = Stroke(1.05.dp.toPx()))
+        Canvas(Modifier.size(13.dp)) {
+            drawCircle(tint, radius = size.minDimension * 0.43f, style = Stroke(0.9.dp.toPx()))
             for (index in -1..1) {
-                drawCircle(tint, radius = 0.85.dp.toPx(),
-                    center = Offset(size.width / 2 + index * 3.5.dp.toPx(), size.height / 2))
+                drawCircle(tint, radius = 0.7.dp.toPx(),
+                    center = Offset(size.width / 2 + index * 2.6.dp.toPx(), size.height / 2))
             }
         }
     }

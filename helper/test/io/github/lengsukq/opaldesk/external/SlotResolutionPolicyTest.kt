@@ -165,7 +165,8 @@ class SlotResolutionPolicyTest {
             ),
         )
         assertEquals(SlotResolutionAction.ApplyNative1To1(2048, 1536), action)
-        assertEquals("1:1 原生", SlotResolutionPolicy.formatSlotResolutionBadge(slot1To1, isZh = true))
+        assertEquals("1:1 Native", SlotResolutionPolicy.formatSlotResolutionBadge(slot1To1, isZh = true))
+        assertEquals("Gốc 1:1", SlotResolutionPolicy.formatSlotResolutionBadge(slot1To1, isZh = false, languageTag = "vi"))
 
         val slotCustom = WorkspaceProfileConfig(
             id = 2,
@@ -174,6 +175,7 @@ class SlotResolutionPolicyTest {
             customResolution = CustomResolutionSpec(2880, 1800, 120),
         )
         assertEquals("2880×1800@120Hz", SlotResolutionPolicy.formatSlotResolutionBadge(slotCustom, isZh = true))
-        assertEquals("本机原生", SlotResolutionPolicy.formatSlotResolutionBadge(WorkspaceProfileConfig(id = 0, name = "本机桌面"), isZh = true))
+        assertEquals("Native", SlotResolutionPolicy.formatSlotResolutionBadge(WorkspaceProfileConfig(id = 0, name = "Local Desktop"), isZh = true))
+        assertEquals("Gốc của máy", SlotResolutionPolicy.formatSlotResolutionBadge(WorkspaceProfileConfig(id = 0, name = "Local Desktop"), isZh = false, languageTag = "vi"))
     }
 }

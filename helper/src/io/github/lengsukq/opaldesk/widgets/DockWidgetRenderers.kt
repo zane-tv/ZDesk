@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lengsukq.opaldesk.notifications.OpalMediaSessionMonitor
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalPalette
 import io.github.lengsukq.opaldesk.ui.OpalText
@@ -278,7 +279,7 @@ fun DockWidgetsStripHost(
 }
 
 /**
- * Live miniature Dock backdrop preview used inside the Widget Store "Dock 专属" tab.
+ * Live miniature Dock backdrop preview used inside the Widget Store "Dock" tab.
  */
 @Composable
 fun DockWidgetStorePreview(
@@ -287,11 +288,12 @@ fun DockWidgetStorePreview(
     modifier: Modifier = Modifier,
     optionIndex: Int = 0,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     val sampleTelemetry = remember { DockTelemetrySnapshot.previewSample() }
-    val sampleWeather = remember(isZh) {
+    val sampleWeather = remember(ctx) {
         WeatherSnapshot(
-            cityName = if (isZh) "上海" else "Shanghai",
+            cityName = OpalLocalePolicy.pick(ctx, vi = "Hà Nội", en = "San Francisco"),
             temperatureC = 23,
             apparentTempC = 22,
             highC = 26,
@@ -347,7 +349,7 @@ fun DockWidgetStorePreview(
                 height = 44.dp,
                 telemetry = sampleTelemetry,
                 weather = sampleWeather,
-                mediaTitle = if (isZh) "晴天 · 周杰伦" else "Midnight City",
+                mediaTitle = OpalLocalePolicy.pick(ctx, vi = "Nắng ấm xa dần", en = "Midnight City"),
                 mediaPlaying = true,
                 mediaArtworkBase64 = "",
                 isZh = isZh,
@@ -619,7 +621,10 @@ private fun BatteryChargeCapsuleBody(
     showStatus: Boolean,
     isZh: Boolean,
 ) {
-    val chargeStatus = if (t.batteryPercent < 0) "—" else if (t.isCharging) (if (isZh) "充电" else "Charge") else (if (isZh) "放电" else "Discharge")
+    val ctx = LocalContext.current
+    val chargeStatus = if (t.batteryPercent < 0) "—"
+        else if (t.isCharging) OpalLocalePolicy.pick(ctx, vi = "Đang sạc", en = "Charge")
+        else OpalLocalePolicy.pick(ctx, vi = "Đang xả", en = "Discharge")
     val ringColor = when {
         t.isCharging -> OpalPalette.AccentEmerald
         t.batteryPercent <= 15 -> OpalPalette.AccentDanger
@@ -860,7 +865,8 @@ private fun TimeWeatherCapsuleBody(
         in 95..99 -> "⛈"
         else -> "☀"
     }
-    val dateLabel = if (isZh) t.dateShortZh else t.dateShortEn
+    val ctx = LocalContext.current
+    val dateLabel = OpalLocalePolicy.pick(ctx, vi = t.dateShortVi, en = t.dateShortEn)
     if (vertical) {
         Column(
             modifier = Modifier.fillMaxSize(),

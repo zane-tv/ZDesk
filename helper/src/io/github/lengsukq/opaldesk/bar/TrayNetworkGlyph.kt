@@ -16,7 +16,7 @@ import io.github.lengsukq.opaldesk.ui.OpalPalette
 internal fun TrayNetworkGlyph(tray: SystemTrayInfo) {
     if (!tray.wifiConnected && !tray.ethernetConnected && !tray.wifiEnabled) return
     val color = OpalPalette.TextPrimary
-    Canvas(Modifier.size(15.dp)) {
+    Canvas(Modifier.size(13.dp)) {
         val w = size.width
         val h = size.height
         val sw = 1.3.dp.toPx()

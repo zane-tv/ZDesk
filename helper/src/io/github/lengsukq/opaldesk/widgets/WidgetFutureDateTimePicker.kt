@@ -16,9 +16,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.*
 import java.time.*
 import java.time.format.DateTimeFormatter
@@ -36,10 +38,15 @@ internal object WidgetFutureTimePolicy {
         now.plusSeconds(60L - Math.floorMod(now.epochSecond, 60L)).atZone(zone).withNano(0)
 }
 
-internal fun formatWidgetDeadline(ms: Long, isZh: Boolean): String =
-    Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(
-        DateTimeFormatter.ofPattern(if (isZh) "M月d日 HH:mm" else "MMM d, HH:mm", if (isZh) Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH)
+internal fun formatWidgetDeadline(ms: Long, isZh: Boolean): String {
+    val isVi = OpalLocalePolicy.isVietnamese()
+    return Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(
+        DateTimeFormatter.ofPattern(
+            if (isVi) "dd/MM HH:mm" else "MMM d, HH:mm",
+            if (isVi) Locale.forLanguageTag("vi") else Locale.ENGLISH,
+        )
     )
+}
 
 /** In-tree modal: safe on an external Presentation display; no native window is spawned. */
 @Composable
@@ -50,7 +57,9 @@ internal fun WidgetFutureDateTimePicker(
     onConfirm: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    fun tr(zh: String, en: String) = if (isZh) zh else en
+    val ctx = LocalContext.current
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val zone = remember { ZoneId.systemDefault() }
     val initial = remember(initialMs) {
         val now = Instant.now()
@@ -85,18 +94,18 @@ internal fun WidgetFutureDateTimePicker(
                     .heightIn(max = (maxHeight - 24.dp).coerceAtLeast(1.dp)).pointerInput(Unit) { detectTapGestures {} },
                 cornerRadius = 20.dp, fillColor = OpalPalette.GlassPopover.copy(alpha = 1f), contentPadding = PaddingValues(14.dp),
             ) {
-                OpalText(tr("选择日期和时间", "Choose date and time"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                OpalText(tr("只能选择未来时间", "Only future times are available"), fontSize = 11.sp, color = OpalPalette.TextSecondary)
+                OpalText(tr("Chọn ngày và giờ", "Choose date and time"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                OpalText(tr("Chỉ có thể chọn thời điểm trong tương lai", "Only future times are available"), fontSize = 11.sp, color = OpalPalette.TextSecondary)
                 Column(Modifier.weight(1f, fill = false).desktopVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         OpalButton(label = "‹", compact = true, filled = false, enabled = month > YearMonth.from(today), onClick = { month = month.minusMonths(1) })
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            OpalText(month.format(DateTimeFormatter.ofPattern(tr("yyyy年M月", "MMM yyyy"), if (isZh) Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH)), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            OpalText(month.format(DateTimeFormatter.ofPattern(if (isVi) "'Thg' M yyyy" else "MMM yyyy", if (isVi) Locale.forLanguageTag("vi") else Locale.ENGLISH)), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         }
                         OpalButton(label = "›", compact = true, filled = false, onClick = { month = month.plusMonths(1) })
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        (if (isZh) listOf("一","二","三","四","五","六","日") else listOf("M","T","W","T","F","S","S")).forEach { d ->
+                        (if (isVi) listOf("T2","T3","T4","T5","T6","T7","CN") else listOf("M","T","W","T","F","S","S")).forEach { d ->
                             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { OpalText(d, color = OpalPalette.TextSecondary, fontSize = 10.sp) }
                         }
                     }
@@ -121,11 +130,11 @@ internal fun WidgetFutureDateTimePicker(
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OpalButton(label = tr("今天", "Today"), compact = true, filled = false,
+                        OpalButton(label = tr("Hôm nay", "Today"), compact = true, filled = false,
                             enabled = WidgetFutureTimePolicy.nextMinute(now, zone).toLocalDate() == today, onClick = { selectDate(today) }, modifier = Modifier.weight(1f))
-                        OpalButton(label = tr("明天", "Tomorrow"), compact = true, filled = false, onClick = { selectDate(today.plusDays(1)) }, modifier = Modifier.weight(1f))
+                        OpalButton(label = tr("Ngày mai", "Tomorrow"), compact = true, filled = false, onClick = { selectDate(today.plusDays(1)) }, modifier = Modifier.weight(1f))
                     }
-                    OpalText(tr("小时", "Hour") + " · " + "%02d".format(hour), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    OpalText(tr("Giờ", "Hour") + " · " + "%02d".format(hour), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     val hoursState = rememberLazyListState(initialFirstVisibleItemIndex = hour)
                     LaunchedEffect(date, hour) { if (hoursState.layoutInfo.visibleItemsInfo.none { it.index == hour }) hoursState.scrollToItem(hour) }
                     LazyRow(state = hoursState, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -134,17 +143,17 @@ internal fun WidgetFutureDateTimePicker(
                             if (minute !in validity[h]) minute = validity[h].first()
                         }) }
                     }
-                    OpalText(tr("分钟", "Minute") + " · " + "%02d".format(minute), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    OpalText(tr("Phút", "Minute") + " · " + "%02d".format(minute), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     val minutesState = rememberLazyListState(initialFirstVisibleItemIndex = minute)
                     LaunchedEffect(date, hour, minute) { if (minutesState.layoutInfo.visibleItemsInfo.none { it.index == minute }) minutesState.scrollToItem(minute) }
                     LazyRow(state = minutesState, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(60) { m -> OpalButton(label = "%02d".format(m), compact = true, filled = minute == m, enabled = m in validity[hour], onClick = { minute = m }) }
                     }
                 }
-                OpalText(chosen?.let { formatWidgetDeadline(it.toEpochMilli(), isZh) } ?: tr("请选择未来时间", "Select a future time"), fontSize = 12.sp, color = if (chosen != null) OpalPalette.AccentBlue else OpalPalette.AccentDanger)
+                OpalText(chosen?.let { formatWidgetDeadline(it.toEpochMilli(), isZh) } ?: tr("Hãy chọn thời điểm trong tương lai", "Select a future time"), fontSize = 12.sp, color = if (chosen != null) OpalPalette.AccentBlue else OpalPalette.AccentDanger)
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OpalButton(label = tr("取消", "Cancel"), compact = true, filled = false, onClick = onDismiss, modifier = Modifier.weight(1f))
-                    OpalButton(label = tr("确定", "Confirm"), compact = true, enabled = chosen != null, onClick = {
+                    OpalButton(label = tr("Hủy", "Cancel"), compact = true, filled = false, onClick = onDismiss, modifier = Modifier.weight(1f))
+                    OpalButton(label = tr("Xác nhận", "Confirm"), compact = true, enabled = chosen != null, onClick = {
                         WidgetFutureTimePolicy.futureMinute(date, hour, minute, Instant.now(), zone)?.let { onConfirm(it.toEpochMilli()); onDismiss() }
                     }, modifier = Modifier.weight(1f))
                 }

@@ -223,17 +223,17 @@ pub fn build_diagnostic_report(
     generated_at: &str,
 ) -> String {
     let mut out = String::with_capacity(4096);
-    out.push_str("=== OpalCast Windows 诊断日志报告 ===\n");
-    out.push_str(&format!("生成时间: {generated_at}\n"));
-    out.push_str(&format!("应用版本: v{app_version}\n"));
-    out.push_str(&format!("设备信息: {device_summary}\n"));
+    out.push_str("=== ZDesk Windows Diagnostic Log Report ===\n");
+    out.push_str(&format!("Generated: {generated_at}\n"));
+    out.push_str(&format!("App Version: v{app_version}\n"));
+    out.push_str(&format!("Device Info: {device_summary}\n"));
     if !context_summary.trim().is_empty() {
-        out.push_str(&format!("运行状态: {}\n", context_summary.trim()));
+        out.push_str(&format!("Runtime Status: {}\n", context_summary.trim()));
     }
     out.push('\n');
-    out.push_str(&format!("=== 客户端日志 ({} 条) ===\n", entries.len()));
+    out.push_str(&format!("=== Client Logs ({} entries) ===\n", entries.len()));
     if entries.is_empty() {
-        out.push_str("(无记录)\n");
+        out.push_str("(no entries)\n");
     } else {
         for e in entries {
             out.push_str(&e.format_line());
@@ -259,9 +259,9 @@ pub fn build_sanitized_report_text(
     let clean_user = reporter_name.trim();
     let clean_desc = problem_description.trim();
     let header = format!(
-        "=== 用户反馈信息 ===\n用户名: {}\n问题描述: {}\n\n",
-        if clean_user.is_empty() { "(未填写)" } else { clean_user },
-        if clean_desc.is_empty() { "(未填写)" } else { clean_desc },
+        "=== User Feedback ===\nReporter: {}\nDescription: {}\n\n",
+        if clean_user.is_empty() { "(not provided)" } else { clean_user },
+        if clean_desc.is_empty() { "(not provided)" } else { clean_desc },
     );
     sanitize_text(&(header + &base))
 }

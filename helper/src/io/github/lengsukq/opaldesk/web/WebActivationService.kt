@@ -20,6 +20,7 @@ import io.github.lengsukq.opaldesk.adb.AdbProcessRunner
 import io.github.lengsukq.opaldesk.adb.ShizukuBootstrap
 import io.github.lengsukq.opaldesk.cast.OpalPeerDiscovery
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Opt-in, short-lived (5 min auto-expire) foreground service that exposes a TLS + WebSocket
- * LAN activation bridge (`:19879`) for the GitHub Pages Web Receiver (`https://lengsukq.github.io/OpalDesk/cast/`).
+ * LAN activation bridge (`:19879`) for the GitHub Pages Web Receiver (`https://zane-tv.github.io/ZDesk/cast/`).
  *
  * Security invariants:
  * - OFF by default; starts only on explicit user action and auto-stops after timeout or activation handover.
@@ -83,7 +84,11 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
                 _stateFlow.value = _stateFlow.value.copy(
                     running = false,
                     lastError = true,
-                    lastMessage = "Android 17 需要先授予「本地网络」权限，才能接收局域网浏览器连接。",
+                    lastMessage = OpalLocalePolicy.pick(
+                        appCtx,
+                        vi = "Android 17 cần cấp quyền \"Mạng cục bộ\" trước khi nhận kết nối trình duyệt trong mạng LAN.",
+                        en = "Android 17 requires Local Network permission before accepting LAN browser connections.",
+                    ),
                 )
                 return
             }
@@ -156,7 +161,13 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForegroundBanner("正在启动 Web 局域网激活服务…")
+        startForegroundBanner(
+            OpalLocalePolicy.pick(
+                this,
+                vi = "Đang khởi động dịch vụ kích hoạt Web LAN…",
+                en = "Starting Web LAN activation service…",
+            ),
+        )
         if (server == null) {
             startActivationServerAsync()
         } else {
@@ -206,7 +217,11 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
                     connectedPeers = 0,
                     expiresAtMs = expiresAt,
                     busy = false,
-                    lastMessage = "局域网激活服务已就绪，请用电脑/平板浏览器扫码或输入地址连接",
+                    lastMessage = OpalLocalePolicy.pick(
+                        applicationContext,
+                        vi = "Dịch vụ kích hoạt LAN đã sẵn sàng. Quét mã QR hoặc mở địa chỉ trên trình duyệt máy tính/máy tính bảng",
+                        en = "LAN activation service is ready. Scan the QR code or open the address in a PC/tablet browser",
+                    ),
                     lastError = false,
                     pairingPort = ds.pairingPort,
                     connectPort = ds.connectPort,
@@ -214,7 +229,13 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
 
                 mainHandler.post {
                     AdbBootstrap.ensureDiscoveryStarted(applicationContext)
-                    startForegroundBanner("地址 $lanIp:$port · 访问码 $code（5 分钟后自动关闭）")
+                    startForegroundBanner(
+                        OpalLocalePolicy.pick(
+                            applicationContext,
+                            vi = "Địa chỉ $lanIp:$port · Mã $code (tự tắt sau 5 phút)",
+                            en = "Address $lanIp:$port · Code $code (auto-stops in 5 min)",
+                        ),
+                    )
                     resetAutoExpireTimer()
                     mainHandler.removeCallbacks(discoveryPollRunnable)
                     mainHandler.postDelayed(discoveryPollRunnable, 500L)
@@ -224,7 +245,11 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
                 OpalLogStore.e(TAG, "Failed to start WebActivationService", t)
                 _stateFlow.value = State(
                     running = false,
-                    lastMessage = "启动局域网激活服务失败: ${t.message}",
+                    lastMessage = OpalLocalePolicy.pick(
+                        applicationContext,
+                        vi = "Khởi động dịch vụ kích hoạt LAN thất bại: ${t.message}",
+                        en = "Failed to start LAN activation service: ${t.message}",
+                    ),
                     lastError = true,
                 )
                 mainHandler.post { stopSelf() }
@@ -258,7 +283,7 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
 
     override fun onClientTextMessage(client: MiniWebSocketServer.WsClient, text: String) {
         val obj = runCatching { JSONObject(text) }.getOrNull() ?: run {
-            sendError(client, "无效的 JSON 消息格式")
+            sendError(client, OpalLocalePolicy.pick(applicationContext, vi = "Định dạng JSON không hợp lệ", en = "Invalid JSON message format"))
             return
         }
         val type = obj.optString("type", "").trim()
@@ -267,7 +292,7 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
             return
         }
         if (!client.authenticated) {
-            sendError(client, "尚未通过 6 位会话访问码认证")
+            sendError(client, OpalLocalePolicy.pick(applicationContext, vi = "Chưa xác thực mã phiên 6 chữ số", en = "6-digit session code not authenticated yet"))
             return
         }
 
@@ -278,7 +303,7 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
             "pair_and_start" -> handlePairAndStart(client, obj)
             "direct_connect" -> handleDirectConnect(client, obj)
             "shizuku_activate" -> handleShizukuActivate(client, obj)
-            else -> sendError(client, "不支持的操作类型: $type")
+            else -> sendError(client, OpalLocalePolicy.pick(applicationContext, vi = "Thao tác không được hỗ trợ: $type", en = "Unsupported action type: $type"))
         }
     }
 
@@ -287,12 +312,22 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         if (res.rotated) {
             _stateFlow.value = _stateFlow.value.copy(
                 sessionCode = res.newCode,
-                lastMessage = "检测到多次错误访问码，已自动刷新新访问码",
+                lastMessage = OpalLocalePolicy.pick(
+                    applicationContext,
+                    vi = "Phát hiện nhiều lần nhập sai mã, đã tự động làm mới mã mới",
+                    en = "Too many invalid codes; generated a new session code",
+                ),
                 lastError = true,
             )
             val st = _stateFlow.value
             mainHandler.post {
-                startForegroundBanner("地址 ${st.lanIp}:${st.port} · 新访问码 ${res.newCode}")
+                startForegroundBanner(
+                    OpalLocalePolicy.pick(
+                        applicationContext,
+                        vi = "Địa chỉ ${st.lanIp}:${st.port} · Mã mới ${res.newCode}",
+                        en = "Address ${st.lanIp}:${st.port} · New code ${res.newCode}",
+                    ),
+                )
             }
         }
         val reply = JSONObject().apply {
@@ -305,7 +340,14 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         if (res.ok) {
             client.authenticated = true
             client.sendText(buildStateJson())
-            updateUiStatus("浏览器 (${client.peerIp}) 已连接，等待激活操作", isError = false)
+            updateUiStatus(
+                OpalLocalePolicy.pick(
+                    applicationContext,
+                    vi = "Trình duyệt (${client.peerIp}) đã kết nối, đang chờ thao tác kích hoạt",
+                    en = "Browser (${client.peerIp}) connected; waiting for activation action",
+                ),
+                isError = false,
+            )
         }
     }
 
@@ -317,15 +359,29 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         val autoEnableCast = obj.optBoolean("autoEnableCast", true)
 
         if (!WebActivationPolicy.isValidPort(pairPort)) {
-            sendError(client, "配对端口无效（需为 1–65535），请确认手机已打开「无线调试 → 使用配对码配对设备」")
+            sendError(
+                client,
+                OpalLocalePolicy.pick(
+                    applicationContext,
+                    vi = "Cổng ghép nối không hợp lệ (1–65535). Hãy mở \"Gỡ lỗi không dây → Ghép nối bằng mã\" trên điện thoại",
+                    en = "Invalid pairing port (1–65535). Ensure Wireless Debugging → Pair with pairing code is open on the phone",
+                ),
+            )
             return
         }
         if (!WebActivationPolicy.isValidSixDigitCode(pairCode)) {
-            sendError(client, "请输入手机屏幕上显示的 6 位无线调试配对码")
+            sendError(
+                client,
+                OpalLocalePolicy.pick(
+                    applicationContext,
+                    vi = "Vui lòng nhập mã ghép nối Gỡ lỗi không dây 6 chữ số trên điện thoại",
+                    en = "Please enter the 6-digit Wireless Debugging pairing code shown on the phone",
+                ),
+            )
             return
         }
         if (!activationBusy.compareAndSet(false, true)) {
-            sendError(client, "正在执行激活任务，请稍候")
+            sendError(client, OpalLocalePolicy.pick(applicationContext, vi = "Đang thực hiện tác vụ kích hoạt, vui lòng đợi", en = "An activation task is already running; please wait"))
             return
         }
         _stateFlow.value = _stateFlow.value.copy(busy = true)
@@ -348,11 +404,18 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         val autoEnableCast = obj.optBoolean("autoEnableCast", true)
 
         if (!WebActivationPolicy.isValidPort(connectPort)) {
-            sendError(client, "连接端口无效，请确认手机无线调试已开启并填写主页显示的端口")
+            sendError(
+                client,
+                OpalLocalePolicy.pick(
+                    applicationContext,
+                    vi = "Cổng kết nối không hợp lệ. Hãy bật Gỡ lỗi không dây và nhập cổng hiển thị trên trang chính",
+                    en = "Invalid connection port. Enable Wireless Debugging and enter the port shown on its main page",
+                ),
+            )
             return
         }
         if (!activationBusy.compareAndSet(false, true)) {
-            sendError(client, "正在执行激活任务，请稍候")
+            sendError(client, OpalLocalePolicy.pick(applicationContext, vi = "Đang thực hiện tác vụ kích hoạt, vui lòng đợi", en = "An activation task is already running; please wait"))
             return
         }
         _stateFlow.value = _stateFlow.value.copy(busy = true)
@@ -368,11 +431,18 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
     private fun handleShizukuActivate(client: MiniWebSocketServer.WsClient, obj: JSONObject) {
         val autoEnableCast = obj.optBoolean("autoEnableCast", true)
         if (!ShizukuBootstrap.isReadyAndGranted()) {
-            sendError(client, "Shizuku 未运行或尚未在手机端授权 OpalDesk")
+            sendError(
+                client,
+                OpalLocalePolicy.pick(
+                    applicationContext,
+                    vi = "Shizuku chưa chạy hoặc chưa cấp quyền cho ZDesk trên điện thoại",
+                    en = "Shizuku is not running or ZDesk has not been authorized on the phone",
+                ),
+            )
             return
         }
         if (!activationBusy.compareAndSet(false, true)) {
-            sendError(client, "正在执行激活任务，请稍候")
+            sendError(client, OpalLocalePolicy.pick(applicationContext, vi = "Đang thực hiện tác vụ kích hoạt, vui lòng đợi", en = "An activation task is already running; please wait"))
             return
         }
         _stateFlow.value = _stateFlow.value.copy(busy = true)
@@ -420,7 +490,14 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         broadcastJson(
             JSONObject().apply {
                 put("type", "progress")
-                put("message", "引擎已激活！正在自动开启无线投屏服务 (:19878)…")
+                put(
+                    "message",
+                    OpalLocalePolicy.pick(
+                        applicationContext,
+                        vi = "Động cơ đã kích hoạt! Đang tự động bật dịch vụ truyền không dây (:19878)…",
+                        en = "Engine activated! Starting wireless cast service (:19878)…",
+                    ),
+                )
             },
         )
         BridgeClient.setWifiStreamEnabledAsync(true, WebActivationPolicy.DEFAULT_CAST_PORT) {
@@ -435,7 +512,22 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
                     put("host", lanIp)
                     put("castPort", castPort)
                     put("shortCertFp", remote.shortCertFingerprint)
-                    put("message", if (remote.wifiEnabled) "无线投屏服务已就绪，即将切入 Web 投屏端" else "引擎已激活，请在手机端手动打开无线共享")
+                    put(
+                        "message",
+                        if (remote.wifiEnabled) {
+                            OpalLocalePolicy.pick(
+                                applicationContext,
+                                vi = "Dịch vụ truyền không dây đã sẵn sàng, đang chuyển sang Web Cast",
+                                en = "Wireless cast is ready; switching to Web Cast",
+                            )
+                        } else {
+                            OpalLocalePolicy.pick(
+                                applicationContext,
+                                vi = "Động cơ đã kích hoạt; hãy bật chia sẻ không dây thủ công trên điện thoại",
+                                en = "Engine activated; please enable wireless sharing manually on the phone",
+                            )
+                        },
+                    )
                 },
             )
             if (remote.wifiEnabled && !autoStopScheduled) {
@@ -504,10 +596,14 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         nm?.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Web 局域网激活服务",
+                OpalLocalePolicy.pick(this, vi = "Dịch vụ kích hoạt Web LAN", en = "Web LAN Activation Service"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "临时运行局域网激活桥接服务（5 分钟自动关闭）"
+                description = OpalLocalePolicy.pick(
+                    this@WebActivationService,
+                    vi = "Cầu kích hoạt mạng LAN tạm thời (tự tắt sau 5 phút)",
+                    en = "Temporary LAN activation bridge (auto-stops after 5 minutes)",
+                )
             },
         )
         val openPi = PendingIntent.getActivity(
@@ -526,11 +622,23 @@ class WebActivationService : Service(), MiniWebSocketServer.Listener {
         )
         val notif = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_opaldesk)
-            .setContentTitle("OpalDesk Web 局域网激活运行中")
+            .setContentTitle(
+                OpalLocalePolicy.pick(
+                    this,
+                    vi = "Kích hoạt ZDesk qua Web LAN đang chạy",
+                    en = "ZDesk Web LAN Activation Running",
+                ),
+            )
             .setContentText(contentText)
             .setContentIntent(openPi)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "停止服务", stopPi).build())
+            .addAction(
+                Notification.Action.Builder(
+                    null,
+                    OpalLocalePolicy.pick(this, vi = "Dừng dịch vụ", en = "Stop Service"),
+                    stopPi,
+                ).build(),
+            )
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)

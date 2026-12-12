@@ -1,14 +1,14 @@
-# AGENTS.md — OpalDesk Universal Compositor Architecture & Collaboration Guide
+# AGENTS.md — ZDesk Universal Compositor Architecture & Collaboration Guide
 
 ## 1. Architectural Philosophy (v1.0.0 Universal Compositor Rewrite)
 
-OpalDesk (`io.github.lengsukq.opaldesk`) is a **100% OEM-agnostic, Rootless-First Wayland-Style Multi-Window Compositor** for Android 11–17 (`minSdk = 30`, `targetSdk = 37`).
+ZDesk (`io.github.lengsukq.opaldesk`) is a **100% OEM-agnostic, Rootless-First Wayland-Style Multi-Window Compositor** for Android 11–17 (`minSdk = 30`, `targetSdk = 37`).
 
 ### Core Invariants (Non-Negotiable)
 1. **Zero OEM / Freeform Hacks**:
    - Never invoke `WINDOWING_MODE_FREEFORM (5)`, `WINDOWING_MODE_MULTI_WINDOW (6)`, `ITaskOrganizer`, MIUI/HyperOS hidden APIs (`com.miui.*`, AppOps `10021`), or `SYSTEM_ALERT_WINDOW` split-brain floating headers.
    - Every managed app runs in standard AOSP **`WINDOWING_MODE_FULLSCREEN (1)`** inside its own dedicated, pooled `VirtualDisplay` (`OpalWin-<id>`).
-2. **Unified 120fps Client GPU Composition ("皮肉合一")**:
+2. **Unified 120fps Client GPU Composition (Single-Node Chrome + Content)**:
    - Each window's title bar chrome, rounded squircle corners, shadow, 8-way resize handles, and live `TextureView` (`GL_TEXTURE_EXTERNAL_OES`) live inside a **single Compose `RenderNode`**.
    - Translating (dragging) a window mutates only client GPU matrix offsets (**zero Binder calls and zero `VirtualDisplay.resize()` calls** during pure movement).
 3. **Rootless-First (`uid=2000` `u:r:shell:s0`) + Strictly Optional (~5%) Root Enhancements**:

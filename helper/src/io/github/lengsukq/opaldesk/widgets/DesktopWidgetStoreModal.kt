@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lengsukq.opaldesk.prefs.DockCustomizationStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalButton
@@ -94,9 +95,9 @@ fun DesktopWidgetStoreModal(
         val q = query.trim().lowercase(Locale.ROOT)
         if (q.isEmpty()) DockWidgetType.entries
         else DockWidgetType.entries.filter {
-            it.titleZh.lowercase(Locale.ROOT).contains(q) ||
+            it.titleVi.lowercase(Locale.ROOT).contains(q) ||
                 it.titleEn.lowercase(Locale.ROOT).contains(q) ||
-                it.subtitleZh.lowercase(Locale.ROOT).contains(q) ||
+                it.subtitleVi.lowercase(Locale.ROOT).contains(q) ||
                 it.subtitleEn.lowercase(Locale.ROOT).contains(q)
         }
     }
@@ -117,9 +118,9 @@ fun DesktopWidgetStoreModal(
             base
         } else {
             base.filter { spec ->
-                spec.titleZh.lowercase(Locale.ROOT).contains(q) ||
+                spec.titleVi.lowercase(Locale.ROOT).contains(q) ||
                     spec.titleEn.lowercase(Locale.ROOT).contains(q) ||
-                    spec.subtitleZh.lowercase(Locale.ROOT).contains(q) ||
+                    spec.subtitleVi.lowercase(Locale.ROOT).contains(q) ||
                     spec.subtitleEn.lowercase(Locale.ROOT).contains(q)
             }
         }
@@ -169,13 +170,13 @@ fun DesktopWidgetStoreModal(
                 OpalTextInput(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = if (isZh) "搜索组件名称或功能…" else "Search widgets…",
+                    placeholder = OpalLocalePolicy.pick(ctx, vi = "Tìm tên hoặc chức năng tiện ích…", en = "Search widgets…"),
                     modifier = Modifier.weight(1f),
                 )
 
                 if (query.isNotEmpty()) {
                     OpalButton(
-                        label = if (isZh) "清空" else "Clear",
+                        label = OpalLocalePolicy.pick(ctx, vi = "Xóa", en = "Clear"),
                         onClick = { query = "" },
                         filled = false,
                         compact = true,
@@ -238,7 +239,7 @@ fun DesktopWidgetStoreModal(
                             contentAlignment = Alignment.Center,
                         ) {
                             OpalText(
-                                text = if (isZh) "没有找到匹配的桌面组件" else "No matching widgets found",
+                                text = OpalLocalePolicy.pick(ctx, vi = "Không tìm thấy tiện ích phù hợp", en = "No matching widgets found"),
                                 color = OpalPalette.TextMuted,
                                 fontSize = 13.5.sp,
                             )
@@ -297,13 +298,21 @@ private fun NativeWidgetStoreSection(query: String, isZh: Boolean, onDismiss: ()
         providers = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SystemWidgetHost.catalog(ctx) }
     }
     val entries = providers
-    OpalText(if (isZh) "从已安装的 Android 应用添加小组件。首次添加可能需要系统授权或应用配置。" else "Add widgets from installed Android apps. The first addition may require system permission or setup.", fontSize = 12.sp, color = OpalPalette.TextSecondary)
+    OpalText(
+        OpalLocalePolicy.pick(
+            ctx,
+            vi = "Thêm tiện ích từ các ứng dụng Android đã cài. Lần thêm đầu có thể cần cấp quyền hoặc cấu hình.",
+            en = "Add widgets from installed Android apps. The first addition may require system permission or setup.",
+        ),
+        fontSize = 12.sp,
+        color = OpalPalette.TextSecondary,
+    )
     if (entries == null) {
-        OpalText(if (isZh) "正在加载小组件…" else "Loading widgets…", color = OpalPalette.TextMuted)
+        OpalText(OpalLocalePolicy.pick(ctx, vi = "Đang tải tiện ích…", en = "Loading widgets…"), color = OpalPalette.TextMuted)
         return
     }
     val filtered = entries.filter { it.label.contains(query.trim(), true) || it.appLabel.contains(query.trim(), true) || it.component.packageName.contains(query.trim(), true) }
-    if (filtered.isEmpty()) OpalText(if (isZh) "没有找到可用的小组件" else "No matching widgets", color = OpalPalette.TextMuted)
+    if (filtered.isEmpty()) OpalText(OpalLocalePolicy.pick(ctx, vi = "Không tìm thấy tiện ích phù hợp", en = "No matching widgets"), color = OpalPalette.TextMuted)
     filtered.forEach { entry ->
         var preview by remember(entry.component, widgetRevision) { mutableStateOf<android.graphics.Bitmap?>(null) }
         androidx.compose.runtime.LaunchedEffect(entry.component, widgetRevision) {
@@ -316,7 +325,7 @@ private fun NativeWidgetStoreSection(query: String, isZh: Boolean, onDismiss: ()
                 OpalText(entry.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 OpalText(entry.appLabel + " · ${entry.widthDp}×${entry.heightDp} dp", fontSize = 11.sp, color = OpalPalette.TextSecondary, maxLines = 1)
             }
-            OpalButton(label = if (isZh) "+ 添加" else "+ Add", compact = true, onClick = {
+            OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "+ Thêm", en = "+ Add"), compact = true, onClick = {
                 if (SystemWidgetPickerActivity.open(ctx, entry.component)) onDismiss()
             })
         }
@@ -330,6 +339,7 @@ private fun StoreHeaderBar(
     onEnterEditMode: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val ctx = LocalContext.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -351,23 +361,23 @@ private fun StoreHeaderBar(
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             OpalText(
-                text = if (isZh) "桌面组件商店" else "Desktop Widget Store",
+                text = OpalLocalePolicy.pick(ctx, vi = "Kho tiện ích Bàn làm việc", en = "Desktop Widget Store"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = OpalPalette.TextPrimary,
             )
             OpalText(
-                text = if (isZh) {
-                    "液态毛玻璃组件 · 当前桌面已添加 $installedCount 个组件"
-                } else {
-                    "Liquid glass widgets · $installedCount active on desktop"
-                },
+                text = OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Tiện ích kính lỏng · Đang bật $installedCount tiện ích trên Bàn làm việc",
+                    en = "Liquid glass widgets · $installedCount active on desktop",
+                ),
                 fontSize = 12.sp,
                 color = OpalPalette.TextSecondary,
             )
         }
         OpalButton(
-            label = if (isZh) "排版编辑" else "Edit Layout",
+            label = OpalLocalePolicy.pick(ctx, vi = "Sửa bố cục", en = "Edit Layout"),
             onClick = onEnterEditMode,
             filled = false,
             compact = true,
@@ -394,16 +404,17 @@ private fun StoreCategoryStrip(
     installedCount: Int,
     onSelectTab: (StoreFilterTab) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val tabs = listOf(
-        StoreFilterTab.ALL to (if (isZh) "全部" else "All"),
-        StoreFilterTab.NATIVE to (if (isZh) "应用小组件" else "App widgets"),
-        StoreFilterTab.DOCK to (if (isZh) "Dock 专属 ($dockActiveCount)" else "Dock ($dockActiveCount)"),
-        StoreFilterTab.MEDIA to (if (isZh) "媒体" else "Media"),
-        StoreFilterTab.TIME to (if (isZh) "时间" else "Time"),
-        StoreFilterTab.SYSTEM to (if (isZh) "系统" else "System"),
-        StoreFilterTab.INFO to (if (isZh) "资讯" else "Info"),
-        StoreFilterTab.PRODUCTIVITY to (if (isZh) "效率" else "Productivity"),
-        StoreFilterTab.INSTALLED to (if (isZh) "已添加管理 ($installedCount)" else "Installed ($installedCount)"),
+        StoreFilterTab.ALL to OpalLocalePolicy.pick(ctx, vi = "Tất cả", en = "All"),
+        StoreFilterTab.NATIVE to OpalLocalePolicy.pick(ctx, vi = "Tiện ích ứng dụng", en = "App widgets"),
+        StoreFilterTab.DOCK to OpalLocalePolicy.pick(ctx, vi = "Riêng cho Dock ($dockActiveCount)", en = "Dock ($dockActiveCount)"),
+        StoreFilterTab.MEDIA to OpalLocalePolicy.pick(ctx, vi = "Phương tiện", en = "Media"),
+        StoreFilterTab.TIME to OpalLocalePolicy.pick(ctx, vi = "Thời gian", en = "Time"),
+        StoreFilterTab.SYSTEM to OpalLocalePolicy.pick(ctx, vi = "Hệ thống", en = "System"),
+        StoreFilterTab.INFO to OpalLocalePolicy.pick(ctx, vi = "Thông tin", en = "Info"),
+        StoreFilterTab.PRODUCTIVITY to OpalLocalePolicy.pick(ctx, vi = "Hiệu suất", en = "Productivity"),
+        StoreFilterTab.INSTALLED to OpalLocalePolicy.pick(ctx, vi = "Đã thêm ($installedCount)", en = "Installed ($installedCount)"),
     )
     Row(
         modifier = Modifier
@@ -445,6 +456,8 @@ private fun StoreWidgetCard(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
     val colors = LocalOpalColors.current
     val accent = Color(spec.accentColorHex)
     val shape = RoundedCornerShape(22.dp)
@@ -471,18 +484,20 @@ private fun StoreWidgetCard(
             WidgetBadgeIcon(type = spec.type, accent = accent)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 OpalText(
-                    text = if (isZh) spec.titleZh else spec.titleEn,
+                    text = OpalLocalePolicy.pick(ctx, vi = spec.titleVi, en = spec.titleEn),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = OpalPalette.TextPrimary,
                     maxLines = 1,
                 )
-                OpalText(
-                    text = if (isZh) spec.titleEn else spec.titleZh,
-                    fontSize = 10.5.sp,
-                    color = OpalPalette.TextMuted,
-                    maxLines = 1,
-                )
+                if (isVi) {
+                    OpalText(
+                        text = spec.titleEn,
+                        fontSize = 10.5.sp,
+                        color = OpalPalette.TextMuted,
+                        maxLines = 1,
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (installedCount > 0) {
@@ -494,7 +509,7 @@ private fun StoreWidgetCard(
                             .padding(horizontal = 7.dp, vertical = 3.dp),
                     ) {
                         OpalText(
-                            text = if (isZh) "已添加 $installedCount" else "Added $installedCount",
+                            text = OpalLocalePolicy.pick(ctx, vi = "Đã thêm $installedCount", en = "Added $installedCount"),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = OpalPalette.AccentEmerald,
@@ -523,7 +538,7 @@ private fun StoreWidgetCard(
         WidgetMiniPreview(type = spec.type, accent = accent)
 
         OpalText(
-            text = if (isZh) spec.subtitleZh else spec.subtitleEn,
+            text = OpalLocalePolicy.pick(ctx, vi = spec.subtitleVi, en = spec.subtitleEn),
             fontSize = 12.sp,
             lineHeight = 16.5.sp,
             color = OpalPalette.TextSecondary,
@@ -541,11 +556,10 @@ private fun StoreWidgetCard(
                 color = OpalPalette.TextMuted,
             )
             OpalButton(
-                label = when {
-                    !canAdd && isZh -> "已在桌面"
-                    !canAdd -> "On Desktop"
-                    isZh -> "+ 添加到桌面"
-                    else -> "+ Add to Desktop"
+                label = if (!canAdd) {
+                    OpalLocalePolicy.pick(ctx, vi = "Đã trên màn hình", en = "On Desktop")
+                } else {
+                    OpalLocalePolicy.pick(ctx, vi = "+ Thêm vào màn hình", en = "+ Add to Desktop")
                 },
                 onClick = onAdd,
                 accent = accent,
@@ -566,6 +580,7 @@ private fun InstalledWidgetsSection(
     onBrowseStore: () -> Unit,
     onEnterEditMode: () -> Unit,
 ) {
+    val ctx = LocalContext.current
     val colors = LocalOpalColors.current
     Row(
         modifier = Modifier
@@ -578,14 +593,18 @@ private fun InstalledWidgetsSection(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         OpalText(
-            text = if (isZh) "桌面共有 ${instances.size} 个运行中的组件" else "${instances.size} active widgets on desktop",
+            text = OpalLocalePolicy.pick(
+                ctx,
+                vi = "Đang có ${instances.size} tiện ích trên Bàn làm việc",
+                en = "${instances.size} active widgets on desktop",
+            ),
             fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             color = OpalPalette.TextPrimary,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OpalButton(
-                label = if (isZh) "清空组件" else "Clear All",
+                label = OpalLocalePolicy.pick(ctx, vi = "Xóa tất cả", en = "Clear All"),
                 onClick = onResetDefaults,
                 accent = OpalPalette.AccentAmber,
                 filled = false,
@@ -593,7 +612,7 @@ private fun InstalledWidgetsSection(
                 compact = true,
             )
             OpalButton(
-                label = if (isZh) "进入桌面编辑" else "Edit on Desktop",
+                label = OpalLocalePolicy.pick(ctx, vi = "Chỉnh sửa trên màn hình", en = "Edit on Desktop"),
                 onClick = onEnterEditMode,
                 accent = OpalPalette.AccentBlue,
                 filled = true,
@@ -611,12 +630,16 @@ private fun InstalledWidgetsSection(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OpalText(
-                text = if (isZh) "桌面上还没有任何组件，可从组件商店按需添加" else "No widgets on desktop yet. Add widgets from the store.",
+                text = OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Chưa có tiện ích nào trên Bàn làm việc. Hãy thêm từ Kho tiện ích.",
+                    en = "No widgets on desktop yet. Add widgets from the store.",
+                ),
                 fontSize = 14.sp,
                 color = OpalPalette.TextMuted,
             )
             OpalButton(
-                label = if (isZh) "+ 组件商店" else "+ Widget Store",
+                label = OpalLocalePolicy.pick(ctx, vi = "+ Kho tiện ích", en = "+ Widget Store"),
                 onClick = onBrowseStore,
                 accent = OpalPalette.AccentCyan,
                 filled = true,
@@ -629,6 +652,7 @@ private fun InstalledWidgetsSection(
     instances.forEach { item ->
         val spec = DesktopWidgetCatalog.specOf(item)
         val accent = Color(spec.accentColorHex)
+        val specTitle = OpalLocalePolicy.pick(ctx, vi = spec.titleVi, en = spec.titleEn)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -643,26 +667,26 @@ private fun InstalledWidgetsSection(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 OpalText(
                     text = if (item.type == DesktopWidgetType.SYSTEM_APP_WIDGET)
-                        item.options().optString("providerLabel").ifBlank { if (isZh) spec.titleZh else spec.titleEn }
-                        else if (isZh) spec.titleZh else spec.titleEn,
+                        item.options().optString("providerLabel").ifBlank { specTitle }
+                        else specTitle,
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextPrimary,
                     maxLines = 1,
                 )
                 OpalText(
-                    text = if (isZh) {
-                        "位置 (${item.col + 1}, ${item.row + 1}) · 尺寸 ${item.colSpan}×${item.rowSpan}"
-                    } else {
-                        "Grid (${item.col + 1}, ${item.row + 1}) · Size ${item.colSpan}×${item.rowSpan}"
-                    },
+                    text = OpalLocalePolicy.pick(
+                        ctx,
+                        vi = "Vị trí (${item.col + 1}, ${item.row + 1}) · Cỡ ${item.colSpan}×${item.rowSpan}",
+                        en = "Grid (${item.col + 1}, ${item.row + 1}) · Size ${item.colSpan}×${item.rowSpan}",
+                    ),
                     fontSize = 11.5.sp,
                     color = OpalPalette.TextSecondary,
                     maxLines = 1,
                 )
             }
             OpalButton(
-                label = if (isZh) "移除" else "Remove",
+                label = OpalLocalePolicy.pick(ctx, vi = "Gỡ bỏ", en = "Remove"),
                 onClick = { onRemoveWidget(item.id) },
                 accent = OpalPalette.AccentDanger,
                 filled = false,

@@ -329,7 +329,7 @@ fun DesktopNotificationCenterPopover(
     val shape = OpalShapes.panel
     Column(
         modifier = modifier
-            .widthIn(min = 290.dp, max = 360.dp)
+            .widthIn(min = 300.dp, max = 380.dp)
             .heightIn(max = maxHeight)
             .liquidGlassSurface(
                 shape = shape,
@@ -344,13 +344,20 @@ fun DesktopNotificationCenterPopover(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                OpalText(text = stringResource(R.string.notif_center_title), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                OpalText(
+                    text = stringResource(R.string.notif_center_title),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 if (notifications.isNotEmpty()) {
                     OpalStatusBadge(label = "${notifications.size}", color = OpalPalette.AccentBlue)
                 }
@@ -378,6 +385,7 @@ fun DesktopNotificationCenterPopover(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         color = if (doNotDisturb) OpalPalette.AccentAmber else OpalPalette.TextSecondary,
+                        maxLines = 1,
                     )
                 }
                 if (notifications.any { it.clearable }) {
@@ -393,6 +401,7 @@ fun DesktopNotificationCenterPopover(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = OpalPalette.TextSecondary,
+                            maxLines = 1,
                         )
                     }
                 }

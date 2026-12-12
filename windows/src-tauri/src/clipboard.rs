@@ -15,7 +15,7 @@ pub fn write_clipboard_text(text: &str) -> Result<bool, String> {
         return Ok(false);
     }
     if text.len() > MAX_CLIPBOARD_TEXT_BYTES {
-        return Err("剪贴板文本超过大小限制".to_string());
+        return Err("Clipboard text exceeds maximum size limit".to_string());
     }
 
     #[cfg(target_os = "windows")]
@@ -32,7 +32,7 @@ pub fn write_clipboard_text(text: &str) -> Result<bool, String> {
 
 pub fn write_clipboard_png(png_bytes: &[u8]) -> Result<bool, String> {
     if !is_valid_png_payload(png_bytes) {
-        return Err("无效的 PNG 剪贴板数据".to_string());
+        return Err("Invalid PNG clipboard payload".to_string());
     }
 
     #[cfg(target_os = "windows")]
@@ -87,7 +87,7 @@ mod win32_clipboard {
                     std::thread::sleep(OPEN_RETRY_DELAY);
                 }
             }
-            Err("无法打开 Windows 剪贴板（可能正被其他应用占用）".to_string())
+            Err("Unable to open Windows clipboard (it may be locked by another app)".to_string())
         }
     }
 
@@ -102,18 +102,18 @@ mod win32_clipboard {
     fn set_clipboard_raw(format_id: u32, bytes: &[u8]) -> Result<(), String> {
         let _guard = ClipboardGuard::open()?;
         if unsafe { EmptyClipboard() } == 0 {
-            return Err("清空 Windows 剪贴板失败".to_string());
+            return Err("Failed to clear Windows clipboard".to_string());
         }
         let h_mem = unsafe { GlobalAlloc(GMEM_MOVEABLE, bytes.len()) };
         if h_mem.is_null() {
-            return Err("分配剪贴板内存失败".to_string());
+            return Err("Failed to allocate clipboard memory".to_string());
         }
         let ptr = unsafe { GlobalLock(h_mem) } as *mut u8;
         if ptr.is_null() {
             unsafe {
                 let _ = GlobalFree(h_mem);
             }
-            return Err("锁定剪贴板内存失败".to_string());
+            return Err("Failed to lock clipboard memory".to_string());
         }
         unsafe {
             std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
@@ -124,7 +124,7 @@ mod win32_clipboard {
             unsafe {
                 let _ = GlobalFree(h_mem);
             }
-            return Err("写入 Windows 剪贴板失败".to_string());
+            return Err("Failed to write to Windows clipboard".to_string());
         }
         Ok(())
     }
@@ -143,7 +143,7 @@ mod win32_clipboard {
             .collect();
         let fmt_id = unsafe { RegisterClipboardFormatW(fmt_name.as_ptr()) };
         if fmt_id == 0 {
-            return Err("注册 PNG 剪贴板格式失败".to_string());
+            return Err("Failed to register PNG clipboard format".to_string());
         }
         set_clipboard_raw(fmt_id, png_bytes)
     }

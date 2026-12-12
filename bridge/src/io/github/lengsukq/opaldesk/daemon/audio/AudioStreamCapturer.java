@@ -440,7 +440,7 @@ public final class AudioStreamCapturer {
 
             int minBuf = AudioRecord.getMinBufferSize(
                     SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-            int bufSize = Math.max(Math.max(minBuf, 8_192) * 2, 16_384);
+            int bufSize = Math.max(Math.max(minBuf, 8_192) * 4, 32_768);
             AudioRecord rec = buildSplitSinkRecord(policy, mix, mixFmt, bufSize);
             if (rec == null || rec.getState() != AudioRecord.STATE_INITIALIZED) {
                 if (rec != null) {
@@ -564,10 +564,7 @@ public final class AudioStreamCapturer {
     private AudioRecord createRemoteSubmixAudioRecord() {
         int minBuf = AudioRecord.getMinBufferSize(
                 SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-        if (minBuf <= 0) {
-            minBuf = 8192;
-        }
-        int bufSize = Math.max(minBuf * 2, 16_384);
+        int bufSize = Math.max(Math.max(minBuf, 8_192) * 4, 32_768);
         AudioFormat af = new AudioFormat.Builder()
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setSampleRate(SAMPLE_RATE)
@@ -678,6 +675,8 @@ public final class AudioStreamCapturer {
     }
 
     private void captureLoop(AudioRecord rec, MediaCodec enc) {
+        try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO); }
+        catch (RuntimeException | LinkageError ignored) {}
         // 1024 stereo 16-bit PCM samples per AAC-LC frame = 4096 bytes (~21.3 ms)
         final int chunkBytes = 1024 * CHANNELS * 2;
         byte[] pcm = new byte[chunkBytes];
@@ -739,6 +738,8 @@ public final class AudioStreamCapturer {
     }
 
     private void drainLoop(MediaCodec enc) {
+        try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO); }
+        catch (RuntimeException | LinkageError ignored) {}
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         boolean configSent = false;
 

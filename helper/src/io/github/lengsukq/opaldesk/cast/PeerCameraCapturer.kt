@@ -19,6 +19,7 @@ import android.os.SystemClock
 import android.view.Surface
 import android.view.WindowManager
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -108,14 +109,14 @@ internal class PeerCameraCapturer(
         val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
         if (manager == null) {
             stopLocked()
-            onError("无法获取系统 CameraManager 服务")
+            onError(OpalLocalePolicy.pick(context, vi = "Không thể truy cập dịch vụ CameraManager hệ thống", en = "Unable to access system CameraManager service"))
             return false
         }
 
         val cameraId = selectCameraId(manager, currentFacing)
         if (cameraId == null) {
             stopLocked()
-            onError("未检测到可用的本机摄像头")
+            onError(OpalLocalePolicy.pick(context, vi = "Không tìm thấy camera khả dụng trên máy", en = "No available local camera detected"))
             return false
         }
         val chars = try {
@@ -189,7 +190,7 @@ internal class PeerCameraCapturer(
                             return
                         }
                         stop()
-                        onError("本机摄像头连接已断开")
+                        onError(OpalLocalePolicy.pick(context, vi = "Camera cục bộ đã ngắt kết nối", en = "Local camera disconnected"))
                     }
 
                     override fun onError(camera: CameraDevice, error: Int) {
@@ -200,7 +201,7 @@ internal class PeerCameraCapturer(
                         }
                         OpalLogStore.w(TAG, "CameraDevice.onError code=$error")
                         stop()
-                        onError("打开本机摄像头失败 (code=$error)")
+                        onError(OpalLocalePolicy.pick(context, vi = "Không thể mở camera cục bộ (mã=$error)", en = "Failed to open local camera (code=$error)"))
                     }
                 },
                 handler,
@@ -209,7 +210,8 @@ internal class PeerCameraCapturer(
         } catch (t: Throwable) {
             OpalLogStore.w(TAG, "openCamera failed", t)
             stopLocked()
-            onError("启动本机摄像头失败：${t.message ?: t.javaClass.simpleName}")
+            val detail = t.message ?: t.javaClass.simpleName
+            onError(OpalLocalePolicy.pick(context, vi = "Không thể khởi chạy camera cục bộ: $detail", en = "Failed to start local camera: $detail"))
             false
         }
     }
@@ -243,7 +245,7 @@ internal class PeerCameraCapturer(
                             } catch (t: Throwable) {
                                 OpalLogStore.w(TAG, "setRepeatingRequest failed", t)
                                 stopLocked()
-                                onError("摄像头预览流启动失败")
+                                onError(OpalLocalePolicy.pick(context, vi = "Không thể khởi chạy luồng xem trước camera", en = "Failed to start camera preview stream"))
                             }
                         }
                     }
@@ -252,7 +254,7 @@ internal class PeerCameraCapturer(
                         if (openGen.get() != gen) return
                         OpalLogStore.w(TAG, "CameraCaptureSession onConfigureFailed")
                         stop()
-                        onError("摄像头会话配置失败")
+                        onError(OpalLocalePolicy.pick(context, vi = "Không thể cấu hình phiên camera", en = "Camera session configuration failed"))
                     }
                 },
                 handler,
@@ -260,7 +262,8 @@ internal class PeerCameraCapturer(
         } catch (t: Throwable) {
             if (openGen.get() != gen) return
             stopLocked()
-            onError("创建摄像头会话失败：${t.message ?: t.javaClass.simpleName}")
+            val detail = t.message ?: t.javaClass.simpleName
+            onError(OpalLocalePolicy.pick(context, vi = "Không thể tạo phiên camera: $detail", en = "Failed to create camera session: $detail"))
         }
     }
 

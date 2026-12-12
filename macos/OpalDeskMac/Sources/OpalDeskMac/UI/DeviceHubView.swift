@@ -463,6 +463,8 @@ public struct DeviceHubView: View {
                 Text(OpalL10n.text("hub.status.default_mode_title"))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(OpalFluidPalette.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.88)
 
                 OpalSegmentedControl(
                     selection: Binding(
@@ -475,7 +477,9 @@ public struct DeviceHubView: View {
                     options: [
                         OpalSegmentOption(value: OpalCastDisplayMode.dex, label: OpalL10n.text("hub.mode.dex"), icon: "macwindow"),
                         OpalSegmentOption(value: OpalCastDisplayMode.mirror, label: OpalL10n.text("hub.mode.mirror"), icon: "iphone"),
-                    ]
+                    ],
+                    compact: true,
+                    fillsWidth: true
                 )
 
                 Divider()
@@ -499,7 +503,7 @@ public struct DeviceHubView: View {
                 }
             }
             .padding(14)
-            .frame(width: 280)
+            .frame(width: 332)
         }
     }
 
@@ -558,6 +562,20 @@ public struct DeviceHubView: View {
                     Label(OpalL10n.text("hub.companion.files"), systemImage: "folder")
                 }
                 .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .regular, isPill: true))
+            }
+            if let specs = model.activeDeviceSpecs {
+                let state = model.activeDeviceStateForSpecs
+                let liveFps = model.videoMetrics.currentFPS > 0
+                    ? Int(model.videoMetrics.currentFPS.rounded())
+                    : Int(state.fps.rounded())
+                DeviceHardwareSpecsCard(
+                    specs: specs,
+                    deviceState: state,
+                    isCasting: model.isAuthenticated,
+                    streamWidth: model.currentVideoWidth,
+                    streamHeight: model.currentVideoHeight,
+                    streamFps: liveFps
+                )
             }
             standaloneHistorySectionForSelection(selection)
         }

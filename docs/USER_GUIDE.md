@@ -1,196 +1,211 @@
-# OpalDesk 使用指南
+[Tiếng Việt](./USER_GUIDE.vi.md) | **English**
 
-适用于当前仓库源码版本 **1.0.31**（2026-12-03）。GitHub Releases 中可下载的版本以已发布条目为准；源码版本与已发布安装包可能不同。
+# ZDesk User Guide
 
-- [下载 Android 主机端、OpalCast 与桌面客户端](https://github.com/lengsukq/OpalDesk/releases/latest)
-- [Web 接收端与局域网激活中心](https://lengsukq.github.io/OpalDesk/cast/)
-- [更新日志](../CHANGELOG.md)
+Applies to the current repository source release (**1.0.37**). Available downloadable builds are governed by published entries on GitHub Releases; repository source versions may run ahead of published installers.
 
-## 1. 先确认设备与连接方式
+- [Download ZDesk Android Host, macOS, Windows & Android Receiver](https://github.com/zane-tv/ZDesk/releases/latest)
+- [Web Cast Receiver & LAN Activation Center](https://zane-tv.github.io/ZDesk/cast/)
+- [Changelog](../CHANGELOG.md)
 
-- **OpalDesk Android 核心主机（被控端）**：Android 11–17。主机端负责工作站、窗口、显示器和投屏发送。
-- **OpalCast Android 控制端**：Android 5.0 及以上。适合备用手机、平板或电视盒；接收时不需要在该设备上激活 OpalDesk 守护进程。
-- **OpalCast macOS 控制端**：macOS 14 及以上。
-- **OpalCast Windows 控制端**：Windows 10/11 x64，需要 Microsoft Edge WebView2 Runtime。
-- **OpalCast Web 控制端**：使用现代浏览器；可用视频/音频编解码器由浏览器和设备决定。
+---
 
-有线外接显示器需要手机/平板支持 DisplayPort Alt Mode，并且扩展坞、线材和显示器支持对应的显示模式。无线显示和多屏输入能力也会因厂商系统而不同。
+## 1. Devices & Connection Methods
 
-**下载选择：** 被控手机安装 `OpalDesk_v<版本>.apk`；控制手机安装 `OpalCast_v<版本>.apk`。电脑控制端选择 OpalCast macOS/Windows 或 Web。
+- **ZDesk Android Core Host (controlled device)**: Android 11–17 (API 30–37). Handles the desktop workstation, window compositor, external displays, and casting host.
+- **ZDesk Android Receiver (`OpalCast`)**: Android 5.0 and above. Ideal for secondary phones, tablets, or TV boxes; does not require activating the ZDesk daemon on the receiving device.
+- **ZDesk macOS Client (`ZDesk.app`)**: macOS 14 and above (Apple Silicon / Intel). Native Swift 6 app with USB ADB and LAN mDNS discovery, real Android app icons, and Finder WebDAV mount.
+- **ZDesk Windows Client**: Windows 10/11 x64, requires Microsoft Edge WebView2 Runtime.
+- **ZDesk Web Cast**: Modern Chromium/WebCodecs browsers; available video/audio codecs depend on the browser and hardware.
 
-## 2. 安装与首次打开
+Wired external displays require a phone or tablet that supports **USB-C DisplayPort Alt Mode**, along with a video-capable cable, hub/dock, and monitor. Wireless display and multi-screen input capabilities vary by OEM ROM.
 
-1. 从 Releases 下载 OpalDesk Android 主机 APK，安装并打开。
-2. 接受系统按需显示的通知和局域网权限提示。局域网权限用于设备发现与连接。
-3. 在控制台打开激活入口，按第 3 节选择一种方式启动引擎。
-4. 首次启动后进入桌面工作站。按应用启动器打开应用，在窗口标题栏、菜单、Dock 或任务视图中管理窗口。
-5. 设备重启后，shell 守护进程通常需要再次启动。使用 Shizuku/Sui 自动启动的配置受其自身生命周期和系统省电影响。
+**Choosing the right package:** Install `ZDesk_v<version>.apk` on the Android host phone; install `OpalCast_v<version>.apk` on an Android receiving device. On desktop computers, use `ZDesk.app` (macOS), the Windows installer, or [Web Cast](https://zane-tv.github.io/ZDesk/cast/).
 
-主机端核心窗口不使用无障碍服务。悬浮窗、通知读取、麦克风、摄像头、蓝牙和通话相关权限只用于各自的可选功能。
+---
 
-## 3. 激活引擎
+## 2. Installation & First Launch
 
-任选一种激活方式。建议优先选择设备内 Wireless Debugging 或已经配置好的 Shizuku/Sui。
+1. Download the ZDesk Android Host APK from [GitHub Releases](https://github.com/zane-tv/ZDesk/releases), install it, and launch the app.
+2. Grant notification and local-network permissions when prompted. Local-network access is used for mDNS discovery and LAN pairing.
+3. Open the activation panel from the Console and start the engine using any method in Section 3.
+4. Once activated, enter the Desktop Workstation. Launch apps from the App Drawer and manage windows via title bars, window menus, Dock, or Mission Control / Overview.
+5. After rebooting your phone, the shell daemon typically needs to be started again. Auto-start via Shizuku/Sui depends on Shizuku's lifecycle and system battery optimization rules.
 
-### 3.1 设备内 Wireless Debugging
+The core host window engine does **not** use Accessibility Services. Overlay, notification access, microphone, camera, Bluetooth, and phone permissions are requested only when you enable those specific optional features.
 
-1. 打开 Android 系统的开发者选项，启用“无线调试”。
-2. 选择“使用配对码配对设备”，保持系统配对页面打开。
-3. 回到 OpalDesk 的激活界面，刷新配对状态；如果系统通知提供配对码回复入口，可直接在通知中输入 6 位配对码。也可以按界面提示输入配对端口与配对码。
-4. 等待 OpalDesk 完成配对、校验 daemon 并报告引擎已连接。
+---
 
-Wireless Debugging 的配对端口可能变化；输入当前系统显示的端口和配对码。配对完成不等于守护进程已经启动，仍需等待 App 的激活结果。
+## 3. Activating the Engine
+
+Choose any activation method below. Built-in Wireless Debugging or an existing Shizuku/Sui setup is recommended.
+
+### 3.1 Built-in Wireless Debugging (No PC Required)
+
+1. Open Android **Developer Options** and enable **Wireless Debugging**.
+2. Tap **Pair device with pairing code** and keep the pairing dialog open.
+3. Return to ZDesk's activation screen (or reply directly from the pairing notification if shown) and enter the 6-digit pairing code and pairing port.
+4. Wait for ZDesk to finish pairing, verify the daemon, and report that the engine is connected.
+
+The Wireless Debugging port changes each session — always enter the current port and code displayed by Android. Completing pairing does not guarantee daemon startup; wait until the app confirms the engine is connected.
 
 ### 3.2 Shizuku / Sui
 
-1. 先按 Shizuku/Sui 自身说明启动服务。
-2. 在 OpalDesk 激活界面选择 Shizuku/Sui 并授权。
-3. 等待签名校验和守护进程启动结果。
+1. Start Shizuku or Sui according to its own instructions.
+2. Select **Shizuku / Sui** in ZDesk's activation panel and grant authorization.
+3. Wait for APK signature verification and daemon startup to complete.
 
-### 3.3 电脑 ADB
+### 3.3 PC ADB
 
-1. 在电脑上安装 Android Platform Tools，并通过 USB 或已配对的无线 ADB 连接设备。
-2. 在 OpalDesk 的 ADB 激活选项中复制当前命令，在电脑终端执行；开发者也可以使用仓库内的部署脚本。
-3. 如果要检查服务状态或查看日志，使用同一台电脑的 ADB 连接。
+1. Install Android Platform Tools on your computer and connect your phone via USB or paired wireless ADB.
+2. Copy the activation command from ZDesk's ADB activation panel (or push and run `start_opaldesk.sh`) in your terminal:
+   ```bash
+   adb push start_opaldesk.sh /data/local/tmp/start_opaldesk.sh
+   adb shell sh /data/local/tmp/start_opaldesk.sh
+   ```
+3. To inspect service status or logs, use the same ADB connection.
 
-### 3.4 可选 Root
+### 3.4 Optional Root
 
-Root 只是另一种启动方式，不是运行工作站的必要条件。若通过 Root 启动，OpalDesk 守护进程会在注册 Binder 或打开控制 Socket 前尝试降权到 Android shell 身份。可选的 Root 增强项只用于设置列出的系统兼容选项；启用前请先阅读 App 中的说明。
+Root is strictly an optional launch channel and is never required. When launched via Root (`su`), the ZDesk daemon drops privileges fail-closed to Android `shell` (`uid=2000`) before registering Binder IPC or opening control sockets. Optional Root enhancements only toggle documented Android compatibility flags; review the in-app descriptions before enabling them.
 
-## 4. 使用本机桌面工作站
+---
 
-- 从 OpalDesk 控制台选择进入工作站；连接外接显示器时，使用外接桌面入口或按屏幕提示进入。
-- 使用应用启动器打开窗口。前置窗口可拖动、缩放、最大化、吸附或最小化；窗口菜单和任务视图提供更多操作。
-- 在 Mission Control/任务视图中查看窗口、切换任务、保存当前任务布局，之后可以恢复已保存的布局。
-- 桌面小组件、Dock、菜单栏、主题、壁纸及全局显示密度可在工作站控制中心或 DeX 设置界面调整。
-- 应用使用统一自动布局策略，无需选择手机、平板或桌面显示模式。可自由调整窗口大小；从标题栏百分比按钮或窗口菜单进入应用显示设置，独立调整文字和控件大小，松手即应用并记忆配置。
-- 应用是否随窗口大小切换单双栏布局取决于应用及系统。若拉伸后布局未刷新，可选择窗口菜单「重新加载应用」，或关闭后重新打开。遇到排版异常时，可先恢复该应用默认显示设置。
-- 键盘快捷键列表可从桌面帮助/快捷键面板查看。快捷键与桌面布局会随设备键盘和系统保留键而异。
+## 4. Using the On-Device Desktop Workstation
 
-窗口移动主要更新客户端画布中的窗口几何。拖动期间不会为了每个移动帧都调整 VirtualDisplay；改变窗口尺寸时，应用在尺寸提交后会收到相应的显示尺寸变化。
+- Open the workstation from the ZDesk Console. When an external monitor is connected, use the **External Desktop** entry or follow the on-screen prompt.
+- Launch apps from the App Drawer. Active windows can be dragged, resized from any edge/corner, maximized, edge-snapped, or minimized; additional actions live in the window menu and Task Overview.
+- Use **Mission Control / Overview** to inspect open windows, switch tasks, and save or restore workspace layouts across 5 independent profile slots.
+- Customize desktop widgets, Dock style (including Floating Orb mode), menu bar, Obsidian-Sapphire Liquid Glass themes, wallpapers, and global display density from Control Center or **DeX Settings**.
+- Apps follow a unified automatic layout policy without requiring manual phone/tablet/desktop presets. Resize windows freely, and use the titlebar percentage control or window menu to tune per-app scaling independently (changes apply on release and are remembered automatically).
+- Whether an app dynamically switches between single-pane and multi-pane layouts depends on the app and Android version. If layout changes do not refresh immediately after resizing, choose **Reload App** from the window menu or reopen the window. If rendering looks off, reset that app's display scaling to default.
+- Open the in-desktop shortcut reference to view keyboard shortcuts (actual bindings vary by physical keyboard and OEM reserved keys).
 
-### 当前开发版：窗口外观与截图
+Dragging a window updates client canvas geometry directly without calling `VirtualDisplay.resize()` on every frame; the underlying display dimensions update once you finish resizing.
 
-在 DeX 设置的主题中心打开「窗口动效与玻璃」。拖动时实时预览，松开自动保存；动画速度和关闭收缩幅度作用于之后的窗口操作，可使用页面预览按钮观察效果。系统关闭动画或低内存模式会限制相关效果。玻璃通透度会根据主题与文字对比度进行保护，不保证所有背景都达到同样的透明程度，也不会给视频画面增加实时模糊。Dock 材质另有独立选项。
+### Window Glass, Motion & Region Screenshots
 
-控制中心提供区域截图入口，选择区域后确认保存，取消不保存。显示器名片与随手计数器分别用于查看显示信息和快速记录计数。
+Open **Window Motion & Glass** in DeX Settings → Themes. Sliders preview live and save automatically on release; animation speed and close-shrink scale apply to subsequent window operations (with a built-in preview button). System animation-off or low-memory modes restrict visual effects. Glass translucency adapts automatically to theme and text-contrast guards and never blurs live video surfaces. Dock material is configured separately.
 
-## 5. 使用 USB-C / HDMI 外接显示器
+Control Center includes a **Region Screenshot** tool: drag to select a region and confirm to save, or cancel without writing a file. Display Info Card and Quick Counter widgets provide at-a-glance display telemetry and quick tallying.
 
-1. 确认 Android 设备支持 USB-C DisplayPort Alt Mode，连接可传视频的线材、扩展坞和显示器。
-2. 在 OpalDesk 控制台检查显示器状态，并打开外接桌面入口。
-3. 在显示设置中选择可用分辨率、方向与刷新率。列表由设备和显示器提供，不保证所有数值组合都能使用。
-4. 如出现反复断连、焦点异常或窗口坐标问题，先更新系统并重新连接；再按需启用“有线显示稳定兼容模式”。该模式需要重新插拔显示器后生效。
-5. 使用完毕后按界面退出外接桌面，再断开扩展坞。
+---
 
-不支持有线视频输出的设备仍可使用无线显示或普通本机工作站，但无线能力由 ROM 决定。
+## 5. Using a USB-C / HDMI External Monitor
 
-## 6. 手机、平板与电脑之间投屏
+1. Verify your Android device supports **USB-C DisplayPort Alt Mode** and connect a video-capable cable, dock, and monitor.
+2. Check external display detection in the ZDesk Console and launch **External Desktop**.
+3. Choose an available resolution, orientation, and refresh rate in Display Settings. Available modes are reported by your device and monitor; not all combinations are guaranteed on every hardware pair.
+4. If you encounter repeated disconnects, focus loss, or misaligned coordinates, update your OS and reconnect first; if issues persist, enable **Wired Display Stability Compatibility Mode** (reconnect the monitor for the setting to take effect).
+5. Exit External Desktop via the on-screen control before unplugging your dock.
 
-### 6.1 Android 到 Android
+Devices without wired video output can still use the on-device workstation, Phone Trackpad, or wireless casting.
 
-1. 两台设备连接到同一局域网，在被控设备打开 OpalDesk 的互联页面。
-2. 在控制设备安装并打开 OpalCast；若该设备也需要核心工作站，可使用 OpalDesk 内置接收能力。
-3. 从发送设备选择桌面投屏或单应用窗口。若设备发现没有自动出现，使用界面提供的手动地址连接方式。
-4. 按接收设备上的提示确认首次配对/信任，再选择画质或音频等可用设置。
-5. 需要软键盘输入时，先点击接收画面中的输入区域；输入法行为受主机、接收端和目标应用影响。
+---
 
-USB 共享网络直连仅适用于界面明确提供该入口的配置，按 Beta 功能看待。
+## 6. Cross-Device Casting (Phone, Tablet & Computer)
 
-### 6.2 macOS、Windows 与 Web
+### 6.1 Android to Android
 
-- macOS：下载并打开 Releases 中的 macOS 客户端，选择已发现的 Android 主机或配置 USB ADB 连接。首次局域网连接时检查并确认设备指纹。
-- Windows：下载 Windows 安装包，按客户端中的设备发现或 USB 引导连接。系统防火墙可能需要允许局域网通信。
-- Web：在 Chrome、Edge 或其他兼容浏览器打开 [Web Cast 接收端](https://lengsukq.github.io/OpalDesk/cast/)，连接同一局域网内的主机。浏览器需要支持当前协商的视频/音频格式；HEVC 等格式支持可能因设备不同而缺失。
-- Web 局域网激活：在手机 OpalDesk 激活界面启动临时 Web 激活服务，按页面指引打开 Android Wireless Debugging 配对页，再扫描二维码或访问页面并输入配对码。临时服务会自动关闭；必须让手机和浏览器能通过同一局域网互通。
+1. Connect both devices to the same LAN and open ZDesk's **Connect / Cast** tab on the host device.
+2. Install and open the Android Receiver (`OpalCast`) on the controlling device (or use ZDesk's built-in receiver if that device also runs ZDesk).
+3. Select **Desktop Cast** or a single standalone app window. If automatic mDNS discovery does not appear, enter the host address manually.
+4. Verify and accept the first-time pairing fingerprint on the receiver, then tune quality and audio options as desired.
+5. To type with a soft keyboard, tap an input field inside the stream; IME behavior depends on host, receiver, and target app settings.
 
-无线连接使用配对/信任流程保护会话。首次连接时核对 App 所显示的设备身份，不要确认不认识的设备。
+USB tethering direct links are available only on configurations explicitly offering that option and should be treated as Beta.
 
-### 6.3 当前开发版：多设备后台连接
+### 6.2 macOS, Windows & Web
 
-- 在 OpalCast 选择设备后进入设备详情，再选择投屏、文件或其他设备工具。后台连接与投屏会话分开管理，停止投屏不等于断开所有设备。
-- Android 后台连接在认证后使用完整证书指纹去重；已验证的其他连接路径可用于离线恢复。文件、通知、剪贴板必须与原设备匹配，不能因切换当前投屏设备而改发给另一台。
-- macOS 多选下载会避开其他任务已预留的目标文件名，单个文件覆盖须经保存对话框确认；目标文件被占用或变化时可能提示失败，而不是直接覆盖。
-- Android 大文件下载在连续 120 秒没有进度时结束本次尝试，正常传输不受 15 分钟总时长限制；网络故障或无进度超时后可以保留断点，重新连接原设备并确认原文件未改变后重试。无效断点或本地写入失败可能需要重新下载。
+- **macOS (`ZDesk.app`)**: Download `ZDesk_v<version>-macos.zip` from [GitHub Releases](https://github.com/zane-tv/ZDesk/releases), open `ZDesk.app`, and connect to a discovered LAN host or via USB ADB. Verify the device TLS certificate fingerprint on first LAN connection.
+- **Windows**: Download the Windows installer from Releases and connect via mDNS discovery or USB ADB guidance. Ensure Windows Firewall permits local network communication.
+- **Web**: Open [ZDesk Web Cast](https://zane-tv.github.io/ZDesk/cast/) in Chrome, Edge, or another WebCodecs-capable browser on the same LAN. Supported video/audio codecs (such as H.264 vs. HEVC) depend on the browser and hardware.
+- **Web LAN Activation**: Start the temporary Web Activation server from ZDesk's activation screen, open Android's Wireless Debugging pairing screen, scan the QR code or open the LAN URL in a browser, and submit the pairing code. The temporary server stops automatically once finished.
 
-### 6.4 当前开发版：官方插件
+Wireless sessions are protected by TLS and explicit device trust pairing. Always verify the displayed device identity before approving a connection.
 
-手机控制台打开「插件」，也可在 DeX 设置的「插件中心」查看状态。正式模式下 Moonlight（局域网串流）和 IPv6（公网远程控制、配对和 DDNS）由独立签名包提供，未安装时相应扩展不可用；普通局域网投屏不需要安装这两个插件。安装完成后按插件页面开启所需功能，安装不等于开启服务。
+### 6.3 Multi-Device Background Connections
 
-有新插件版本时在插件中心检查更新。Moonlight 已加载原生库时需要重启引擎后才能更新或卸载；IPv6 更新前需关闭公网访问，卸载不会关闭普通局域网连接。部分配置须在手机主屏完成。恢复插件默认设置不清除设备信任或 DDNS 凭据。
+- Select a device in the client hub to open its detail view, then launch casting, File Browser, or other tools. Background management connections are independent of the active video stream — stopping a cast does not disconnect other paired devices.
+- Android background connections deduplicate by full certificate fingerprint after authentication and can fail over across verified routes if a path drops. Files, notifications, and clipboard operations remain strictly bound to their originating device.
+- macOS multi-file downloads reserve destination filenames up front to avoid collisions; single-file overwrites require explicit Save dialog confirmation.
+- Android large-file downloads time out only after 120 seconds of zero progress (no 15-minute total cap) and keep resumable checkpoints across transient drops once the original device reconnects and file integrity matches.
 
-开发预览包可内置插件，不代表正式签名下载已上线；当前两个生产插件尚未发布验收。不要自行安装来源不明的插件包。开发与发布说明见 [官方插件文档](../plugins/README.md)。
+### 6.4 Official Plugins
 
-### 6.5 当前开发版：OpalCast 检查更新
+Open **Plugins** in the Phone Console (or **Plugin Center** in DeX Settings). In official release builds, **Moonlight** (LAN streaming) and **IPv6** (public remote access, pairing, and DDNS) are delivered as independently signed `.oplugin` packages and are not required for standard LAN casting. Installing a plugin does not automatically enable its service.
 
-Android、macOS 和 Windows 接收端可在设置或关于页面手动检查稳定版本。Android 校验 APK 后交给系统安装器；macOS 下载并校验 ZIP 后由用户解压替换应用；Windows 下载对应 x64 安装器。Web 页面不包含原生安装器更新功能。更新不会自动安装或替换正在运行的程序。
+Check for plugin updates inside Plugin Center. Once Moonlight's native library is loaded, restart the engine before updating or uninstalling it; disable public IPv6 access before updating the IPv6 plugin (uninstalling IPv6 does not affect standard LAN casting). Only install official signed plugins. See [Official Plugins Documentation](../plugins/README.md) for architecture and signing details.
 
-## 7. 可选权限
+### 6.5 In-App Update Checks
 
-系统仅在相关功能需要时请求权限，具体名称因 Android 版本而异：
+Android Receiver, macOS, and Windows clients support manual stable-release update checks under Settings / About. Android verifies APK digests and signatures before handing off to the system installer; macOS downloads and verifies the ZIP archive for manual replacement; Windows downloads the verified x64 installer. Web Cast does not include a native installer updater. Updates never silently replace a running app.
 
-| 权限/设置 | 用途 |
+---
+
+## 7. Optional Permissions
+
+Android requests permissions strictly on demand (exact names vary by Android version):
+
+| Permission / Setting | Purpose |
 | --- | --- |
-| 通知 | 显示前台服务状态、激活提示和投屏状态 |
-| 局域网 / Wi-Fi / 附近设备 | mDNS 发现、无线连接或 BLE 附近发现 |
-| 通知访问 | 在桌面同步和管理通知 |
-| 麦克风 / 摄像头 | 用户开启远端麦克风或摄像头回传时 |
-| 悬浮窗 | Android 接收端显示单应用浮动小窗时 |
-| 电话 / 联系人 | 用户启用通话控制桥接时 |
-| Shizuku 授权 | 通过 Shizuku 启动 shell 守护进程 |
+| Notifications | Foreground daemon status, pairing prompts, and casting indicators |
+| Local Network / Wi-Fi / Nearby Devices | mDNS discovery, wireless pairing, and BLE nearby discovery |
+| Notification Access | Mirror and interact with Android notifications on desktop / computer |
+| Microphone / Camera | Optional remote microphone or camera passthrough |
+| Display Over Other Apps | Floating single-app windows on the standalone Android receiver |
+| Phone / Contacts | Optional call-control bridge |
+| Shizuku Authorization | Launching the shell daemon via Shizuku |
 
-拒绝可选权限不会影响不依赖该权限的主机桌面功能。需要某个功能时，可在 Android 设置中重新授予。
+Declining optional permissions never blocks core host desktop functionality. You can grant or revoke any permission later in Android Settings.
 
-## 8. 常见问题
+---
 
-### 引擎显示未连接
+## 8. Troubleshooting
 
-- 检查激活方式是否完成配对并收到启动成功提示。
-- 确认 OpalDesk 未被系统的后台限制立即停止。重新打开 App 并使用激活入口启动。
-- Wireless Debugging 每次配对使用当前显示的端口和配对码；设备重启、无线调试关闭或网络变化后可能要重新配对。
-- 使用 ADB 时先执行 `adb devices` 确认设备处于已授权状态。
+### Engine Shows Disconnected
+- Verify your activation method completed pairing and reported successful startup.
+- Ensure Android battery optimization did not kill ZDesk in the background; reopen ZDesk and re-trigger activation.
+- Wireless Debugging ports rotate across reboots or network changes; pair again using the active port and code.
+- For PC ADB, run `adb devices` first to confirm the device is authorized.
 
-### 应用启动后黑屏、启动失败或无法缩放
+### App Shows Black Screen, Fails to Launch, or Won't Scale
+- Close that app's window and launch it again.
+- Reset the app's display scaling to default in its window menu, and inspect global density / compatibility settings in Console.
+- DRM-protected video apps and certain OEM ROMs restrict secondary display capture or task migration. Test another app to isolate the scope, and include your device model, Android version, ROM, and ZDesk version when reporting issues.
 
-- 关闭该应用的窗口后重新启动。
-- 在应用显示设置中恢复默认缩放，必要时在控制台检查全局显示密度和兼容配置。
-- 部分应用、受保护视频和某些 OEM ROM 会限制副显示器或任务迁移。尝试另一个应用确认问题范围，并将机型、Android 版本、ROM 和 OpalDesk 版本附在反馈中。
+### Wired Monitor Has No Signal or Keeps Reconnecting
+- Confirm the phone supports USB-C DisplayPort Alt Mode and verify cable, dock power delivery, and monitor input source.
+- Try a different resolution/refresh-rate preset exposed by the monitor.
+- Enable **Wired Display Stability Compatibility Mode**, then unplug and reconnect the monitor.
 
-### 有线显示器没有画面或不断重连
+### Mouse or Keyboard Input Not Reaching Target Window
+- Confirm input focus is aimed at the local workstation vs. remote device.
+- Click inside the target window to focus it before typing.
+- Some ROMs restrict cross-display injection or `/dev/uhid`. Try the compatibility input options in settings and note your device model and peripheral type when reporting bugs.
 
-- 确认手机支持 DP Alt Mode，并检查线材、扩展坞供电和显示器输入源。
-- 尝试显示器提供的其他分辨率/刷新率组合。
-- 必要时启用有线显示稳定兼容模式，再拔插显示器使配置生效。
+### No Video or Audio in Web Cast
+- Ensure your browser supports the negotiated codec; switch to **H.264** first to test.
+- Reconnect and confirm the browser permits local network access.
+- Wired USB forwarding requires configuring ADB port forwarding on the connected computer as shown in the Web Cast UI.
 
-### 鼠标或键盘没有转发
+### Log Locations
+Developers can inspect `/data/local/tmp/opaldesk/logs/opaldesk.log` over USB/wireless ADB, or run `./scripts/dev-deploy.sh --skip-build --logs` from the repository root. Use the in-app diagnostics / feedback screen before filing an issue, and redact any sensitive device names, app names, or IP addresses.
 
-- 检查鼠标目标是本机工作站还是远端设备。
-- 确认当前窗口已获得焦点，重新点击目标窗口后再输入。
-- 某些 ROM 限制跨显示器事件或 UHID 设备访问。可尝试界面提供的兼容输入模式，并附上设备型号与输入设备类型反馈。
+---
 
-### Web 端没有视频或音频
+## 9. Release Notes, Known Limits & Daemon Storage
 
-- 确认浏览器与设备支持协商出的编码格式，先尝试 H.264。
-- 重新连接并检查浏览器是否允许页面访问局域网。
-- 有线 USB 转发只能在按界面配置了 ADB forwarding 的电脑上工作。
+Published binaries and platform coverage are governed by the actual assets attached to [GitHub Releases](https://github.com/zane-tv/ZDesk/releases). Review the individual release notes under [`scripts/`](../scripts/v1.0.37-notes.md) and the full [Changelog](../CHANGELOG.md) for version-specific details and OEM compatibility caveats.
 
-### 日志位置
+### Daemon Local Storage Layout
 
-开发者可通过 USB/无线 ADB 查看 `/data/local/tmp/opaldesk/logs/opaldesk.log`，或在仓库根目录运行 `./scripts/dev-deploy.sh --skip-build --logs`。提交问题前可使用 App 内的诊断或反馈入口；请检查并删除日志中可能包含的设备名、应用名和网络地址。
+Runtime files are stored under the shell-owned directory `/data/local/tmp/opaldesk/` (`0700`):
 
-## 9. 版本与已知限制
+- `bin/`: Daemon JAR (`opaldesk.jar`).
+- `config/`: Configuration, TLS certificates, and trusted device records.
+- `logs/`: Active daemon log (bounded around 4 MiB, retaining the latest 256 KiB) and previous session tail (up to 256 KiB).
+- `backup/`: System settings restore records.
+- `cache/`: Installation and startup temporary files (stale startup files older than 24 hours with verified ownership are automatically pruned).
 
-本文标注「当前开发版」的功能来自尚未正式发布的本地候选版本，不能据此判断已安装的正式版本包含全部能力。正式插件签名发布、Windows 原生安装包及多台独立主机并发回归尚待验收。已发布版本以 [GitHub Releases](https://github.com/lengsukq/OpalDesk/releases) 对应平台实际资产为准。
-
-v1.0.31 增加了默认关闭的手写笔/手指和有线显示兼容模式，改进任务启动、显示器生命周期、键鼠焦点与音频恢复。OEM 设备验证仍在进行；部分 OEM ROM 的 Activity 启动异常和 Windows 客户端全屏冻结仍在排查。请参阅 [v1.0.31 更新说明](../scripts/v1.0.31-notes.md) 与 [完整更新日志](../CHANGELOG.md)。
-
-
-### Daemon 本地文件目录
-
-运行数据统一放在 Shell 所有的 `/data/local/tmp/opaldesk/`（0700）下：
-
-- `bin/`：Daemon JAR；`config/`：配置、证书和信任记录。
-- `logs/`：当前日志（运行时按约 4 MiB 检查并保留最近 256 KiB）、上次日志尾部（最多 256 KiB）。
-- `backup/`：系统设置恢复记录；`cache/`：安装和启动临时文件。
-
-首次启动在单实例锁内迁移旧配置，已存在的新配置优先；无法移除的旧文件保留，绝不清空整个 `/data/local/tmp`。超过 24 小时且归属可信、名称明确的启动临时文件会被回收。旧版客户端、Root 相机文件接口和跨权限传输的短期暂存仍保留兼容路径；不建议直接降级后复用旧配置。若卸载，先停止引擎以恢复系统设置。
+First startup migrates legacy files under a single-instance lock without wiping unrelated `/data/local/tmp` entries. Before uninstalling ZDesk, stop the engine cleanly so backed-up system settings are restored.

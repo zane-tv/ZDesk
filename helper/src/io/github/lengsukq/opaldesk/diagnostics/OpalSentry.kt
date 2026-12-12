@@ -9,6 +9,7 @@ import io.github.lengsukq.opaldesk.BuildConfig
 import io.github.lengsukq.opaldesk.cast.PeerFloatingAppService
 import io.github.lengsukq.opaldesk.external.ExternalTrackpadBridge
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
 import io.github.lengsukq.opaldesk.protocol.DaemonStatus
 import io.github.lengsukq.opaldesk.protocol.RemoteStreamStatus
@@ -348,7 +349,10 @@ object OpalSentry {
         if (baseUrl.isEmpty()) {
             dispatchMain(
                 onComplete,
-                FeedbackRefreshOutcome(success = false, message = "当前构建未配置状态查询服务"),
+                FeedbackRefreshOutcome(
+                    success = false,
+                    message = OpalLocalePolicy.pick(appCtx, vi = "Bản dựng này chưa cấu hình dịch vụ tra cứu trạng thái", en = "Status sync service is not configured in this build"),
+                ),
             )
             return
         }
@@ -365,7 +369,10 @@ object OpalSentry {
             }
 
             val isLookupRecord: (FeedbackRecord) -> Boolean = { rec ->
-                rec.fromCodeLookup || rec.summary.startsWith("通过反馈码 #")
+                rec.fromCodeLookup ||
+                    rec.summary.startsWith("Looked up via code #") ||
+                    rec.summary.startsWith("Đã tra cứu qua mã #") ||
+                    rec.summary.startsWith(FeedbackHistoryLogic.LEGACY_LOOKUP_SUMMARY_PREFIX)
             }
             val eventIds = FeedbackHistoryLogic.selectEventIdsForBatchQuery(
                 records.filterNot(isLookupRecord),
@@ -439,7 +446,10 @@ object OpalSentry {
         if (baseUrl.isEmpty()) {
             dispatchMain(
                 onComplete,
-                FeedbackCodeLookupOutcome(success = false, message = "当前构建未配置状态查询服务"),
+                FeedbackCodeLookupOutcome(
+                    success = false,
+                    message = OpalLocalePolicy.pick(appCtx, vi = "Bản dựng này chưa cấu hình dịch vụ tra cứu trạng thái", en = "Status lookup service is not configured in this build"),
+                ),
             )
             return
         }
@@ -459,7 +469,7 @@ object OpalSentry {
                         FeedbackCodeLookupOutcome(
                             success = true,
                             found = false,
-                            message = "未查到该反馈码记录，请检查输入是否正确",
+                            message = OpalLocalePolicy.pick(appCtx, vi = "Không tìm thấy bản ghi cho mã phản hồi này, vui lòng kiểm tra lại", en = "No record found for this feedback code; please double-check it"),
                         ),
                     )
                 }

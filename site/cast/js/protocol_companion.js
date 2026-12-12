@@ -3,6 +3,8 @@
  * Re-exported by `protocol.js` to preserve 100% backward-compatible imports.
  */
 
+import { t } from './i18n.js';
+
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 const EMPTY_U8 = new Uint8Array(0);
@@ -297,7 +299,7 @@ export function decodeCallState(payload) {
     canDial: Boolean(obj.canDial),
     source: String(obj.source || ''),
     isActive: state !== 'idle',
-    displayCaller: contactName || number || '未知来电',
+    displayCaller: contactName || number || t('call.unknownCaller'),
   };
 }
 

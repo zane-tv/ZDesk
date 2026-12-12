@@ -1,9 +1,9 @@
 /**
- * LAN Web Activation UI & client controller for OpalDesk Web Cast.
+ * LAN Web Activation UI & client controller for ZDesk Web Cast.
  */
 
 import { LanActivationClient, probeHttpsHealth } from './activation_client.js';
-import { t } from './i18n.js';
+import { getActiveLocale, t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -193,7 +193,7 @@ export function setActBusy(busy) {
 export function appendActLog(line) {
   if (!line) return;
   const el = $('actLogOutput');
-  const ts = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  const ts = new Date().toLocaleTimeString(getActiveLocale() === 'vi' ? 'vi-VN' : 'en-GB', { hour12: false });
   el.textContent += `[${ts}] ${line}\n`;
   el.scrollTop = el.scrollHeight;
 }

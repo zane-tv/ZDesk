@@ -6,7 +6,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Pure JVM-testable policies for OpalCast (standalone universal 32/64-bit Android 5.0–17
+ * Pure JVM-testable policies for ZDesk Cast (standalone universal 32/64-bit Android 5.0–17
  * Cast Receiver). Zero Android framework runtime dependencies.
  */
 object ReceiverPolicy {
@@ -31,12 +31,12 @@ object ReceiverPolicy {
         return lastModality == MODALITY_TOUCH && msSinceLastTouch in 0L..TOUCH_TAP_FRESH_WINDOW_MS
     }
 
-    const val PROJECT_INTRO_URL = "https://lengsukq.github.io/OpalDesk/"
-    const val PROJECT_GITHUB_URL = "https://github.com/lengsukq/OpalDesk"
-    const val COMMUNITY_QQ_GROUP_NUMBER = "1042317917"
+    const val PROJECT_INTRO_URL = "https://zane-tv.github.io/ZDesk/"
+    const val PROJECT_GITHUB_URL = "https://github.com/zane-tv/ZDesk"
+    const val COMMUNITY_QQ_GROUP_NUMBER = "zane-tv/ZDesk"
 
     fun buildQqGroupDeepLink(groupNumber: String = COMMUNITY_QQ_GROUP_NUMBER): String =
-        "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=${groupNumber.trim()}&card_type=group&source=qrcode"
+        "https://github.com/${groupNumber.trim()}/issues"
 
     const val CODEC_PREF_AUTO = 0
     const val CODEC_PREF_H264 = 1
@@ -77,21 +77,21 @@ object ReceiverPolicy {
         val out = ArrayList<String>(10)
         out.add("u$userId")
         out.add("user $userId")
-        out.add("分身")
-        out.add("多开")
-        out.add("双开")
         out.add("clone")
         out.add("dual")
+        out.add("nhân bản")
+        out.add("nhan ban")
         when (normalizeProfileType(profileType, userId)) {
             PROFILE_WORK -> {
-                out.add("工作")
                 out.add("work")
-                out.add("企业")
+                out.add("enterprise")
+                out.add("công việc")
+                out.add("cong viec")
             }
             PROFILE_PRIVATE -> {
-                out.add("隐私")
-                out.add("私密")
                 out.add("private")
+                out.add("riêng tư")
+                out.add("rieng tu")
             }
         }
         return out
@@ -159,8 +159,8 @@ object ReceiverPolicy {
     }
 
     fun primaryAbiLabel(supportedAbis: Array<String>): String {
-        val info = primaryAbiInfo(supportedAbis) ?: return "未知架构"
-        val bits = if (info.is64Bit) "64位" else "32位"
+        val info = primaryAbiInfo(supportedAbis) ?: return "Unknown ABI"
+        val bits = if (info.is64Bit) "64-bit" else "32-bit"
         return "${info.abi} · $bits"
     }
 

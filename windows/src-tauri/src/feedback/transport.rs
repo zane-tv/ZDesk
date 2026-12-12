@@ -123,7 +123,7 @@ pub fn build_envelope_bytes(dsn: &str, input: EnvelopeInput<'_>) -> Vec<u8> {
             "feedback_kind": input.kind,
             "client_platform": "windows",
             "reporter_name": clean_reporter,
-            "user_description": if clean_desc.is_empty() { "(未填写)" } else { clean_desc.as_str() },
+            "user_description": if clean_desc.is_empty() { "(not provided)" } else { clean_desc.as_str() },
             "logs_attached": has_attachment,
             "client_log_count": if has_attachment { input.client_log_count } else { 0 },
             "log_gzip_bytes": if has_attachment { input.compressed_log_bytes.len() } else { 0 },
@@ -347,17 +347,17 @@ pub(super) async fn fetch_batch_statuses(
         .header("User-Agent", "OpalDesk-Windows-FeedbackClient/1.0")
         .send()
         .await
-        .map_err(|e| format!("网络请求失败（{e}）"))?;
+        .map_err(|e| format!("Network request failed ({e})"))?;
 
     let code = resp.status().as_u16();
     let body = resp.text().await.unwrap_or_default();
     if code == 429 {
-        return Err("状态查询过于频繁，请稍后再试".to_string());
+        return Err("Status queries are too frequent; please try again later".to_string());
     }
     if !(200..=299).contains(&code) {
-        return Err(format!("状态服务响应异常（HTTP {code}）"));
+        return Err(format!("Status service returned an error (HTTP {code})"));
     }
-    parse_batch_status_json(&body).ok_or_else(|| "状态服务返回格式异常".to_string())
+    parse_batch_status_json(&body).ok_or_else(|| "Invalid response format from status service".to_string())
 }
 
 pub(super) async fn lookup_remote_by_code(
@@ -372,18 +372,18 @@ pub(super) async fn lookup_remote_by_code(
         .header("User-Agent", "OpalDesk-Windows-FeedbackClient/1.0")
         .send()
         .await
-        .map_err(|e| format!("网络请求失败（{e}）"))?;
+        .map_err(|e| format!("Network request failed ({e})"))?;
 
     let code = resp.status().as_u16();
     if code == 404 {
         return Ok(None);
     }
     if code == 429 {
-        return Err("查询过于频繁，请稍后再试".to_string());
+        return Err("Lookup requests are too frequent; please try again later".to_string());
     }
     if !(200..=299).contains(&code) {
-        return Err(format!("查询服务响应异常（HTTP {code}）"));
+        return Err(format!("Lookup service returned an error (HTTP {code})"));
     }
     let body = resp.text().await.unwrap_or_default();
-    parse_lookup_json(&body).ok_or_else(|| "查询接口返回格式异常".to_string())
+    parse_lookup_json(&body).ok_or_else(|| "Invalid response format from lookup endpoint".to_string())
 }

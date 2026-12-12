@@ -101,7 +101,7 @@ internal fun buildCastBitrateSelectorRow(
     }
     ReceiverPrefs.BITRATE_PRESETS_KBPS.forEachIndexed { idx, kbps ->
         val selected = (cur == kbps)
-        val label = if (kbps == 0) "自动" else "${kbps / 1000}M"
+        val label = if (kbps == 0) context.getString(R.string.workspace_auto) else "${kbps / 1000}M"
         val chip = TextView(context).apply {
             text = label
             setTextColor(if (selected) pal.inkPrimary else pal.inkSecondary)
@@ -162,8 +162,9 @@ internal fun buildCastLanguageSelectorRow(
     val cur = ReceiverPrefs.getLanguagePref(activity)
     val items = listOf(
         ReceiverLocalePolicy.LANG_SYSTEM to activity.getString(R.string.lang_follow_system),
-        ReceiverLocalePolicy.LANG_ZH_CN to activity.getString(R.string.lang_zh_cn),
+        ReceiverLocalePolicy.LANG_VI to activity.getString(R.string.lang_vi),
         ReceiverLocalePolicy.LANG_EN to activity.getString(R.string.lang_en),
+        ReceiverLocalePolicy.LANG_ZH_CN to activity.getString(R.string.lang_zh_cn),
     )
     return OpalCastTheme.buildSegmentedTrack(activity, pal, items, cur) { pref ->
         if (ReceiverPrefs.getLanguagePref(activity) != pref) {
@@ -185,8 +186,7 @@ internal fun buildCastProjectAboutCard(
         activity.getString(R.string.home_about_subtitle),
     )
 
-    // OpalCast receiver version & in-app update box
-    val chinese = activity.resources.configuration.locale.language == "zh"
+    // ZDesk Cast receiver version & in-app update box
     val updateBox = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         background = OpalCastTheme.roundedDrawable(activity, pal.bgElevated, 14, pal.border, 0.8f)
@@ -222,7 +222,7 @@ internal fun buildCastProjectAboutCard(
     updateBtnRow.addView(
         OpalCastTheme.buildPillButton(
             activity,
-            if (chinese) "检查更新" else "Check for updates",
+            activity.getString(R.string.update_check_btn),
             pal.accent,
             Color.WHITE,
         ) { CastUpdate.check(activity) },
@@ -231,7 +231,7 @@ internal fun buildCastProjectAboutCard(
     updateBtnRow.addView(
         OpalCastTheme.buildPillButton(
             activity,
-            if (chinese) "安装缓存更新" else "Install cached",
+            activity.getString(R.string.update_install_cached_btn),
             pal.chipBg,
             pal.inkSecondary,
             pal.border,
@@ -252,7 +252,7 @@ internal fun buildCastProjectAboutCard(
         },
     )
 
-    // Host sender (OpalDesk) introduction box
+    // Host sender (ZDesk) introduction box
     val hostBox = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         background = OpalCastTheme.roundedDrawable(activity, pal.bgElevated, 14, pal.accentBorder, 0.8f)
@@ -344,7 +344,7 @@ internal fun buildCastProjectAboutCard(
         },
     )
 
-    // QQ community group entry (matching host OpalDesk app)
+    // GitHub community entry (matching host ZDesk app)
     val qqBox = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         background = OpalCastTheme.roundedDrawable(activity, pal.bgElevated, 14, pal.border, 0.8f)
@@ -394,7 +394,7 @@ internal fun buildCastProjectAboutCard(
             sizeDp = 38,
             iconDp = 16,
         ) {
-            copyCastTextToClipboard(activity, "OpalDesk QQ Group", ReceiverPolicy.COMMUNITY_QQ_GROUP_NUMBER)
+            copyCastTextToClipboard(activity, "ZDesk GitHub", ReceiverPolicy.COMMUNITY_QQ_GROUP_NUMBER)
         },
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
     )
@@ -418,7 +418,7 @@ internal fun joinCastCommunityQqGroup(activity: Activity) {
     val groupNo = ReceiverPolicy.COMMUNITY_QQ_GROUP_NUMBER
     runCatching {
         val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        cm?.setPrimaryClip(ClipData.newPlainText("OpalDesk QQ Group", groupNo))
+        cm?.setPrimaryClip(ClipData.newPlainText("ZDesk GitHub", groupNo))
     }
     val uri = Uri.parse(ReceiverPolicy.buildQqGroupDeepLink(groupNo))
     val launched = runCatching {

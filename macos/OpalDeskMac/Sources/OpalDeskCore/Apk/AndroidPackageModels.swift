@@ -47,23 +47,23 @@ public enum AndroidPackageError: Error, LocalizedError, Sendable, Equatable {
     public var errorDescription: String? {
         switch self {
         case let .fileNotFound(path):
-            return "找不到安装包文件：\(path)"
+            return OpalL10n.format("apk.err.file_not_found_fmt", path)
         case let .unsupportedFormat(ext):
-            return "不支持的安装包格式（.\(ext)），仅支持 .apk / .apks / .apkm / .xapk"
+            return OpalL10n.format("apk.err.unsupported_format_fmt", ext)
         case let .invalidZipArchive(reason):
-            return "安装包 ZIP 结构损坏或无效：\(reason)"
+            return OpalL10n.format("apk.err.invalid_zip_fmt", reason)
         case let .unsupportedCompressionMethod(method, entry):
-            return "不支持的 ZIP 压缩方式（method=\(method)）：\(entry)"
+            return OpalL10n.format("apk.err.unsupported_compression_fmt", UInt32(method), entry)
         case let .decompressionFailed(entry, status):
-            return "解压条目失败（\(entry)，zlib=\(status)）"
+            return OpalL10n.format("apk.err.decompression_failed_fmt", entry, status)
         case let .entryTooLarge(entry, limit):
-            return "安装包条目「\(entry)」解压体积超过安全上限（\(limit) 字节），已拒绝读取"
+            return OpalL10n.format("apk.err.entry_too_large_fmt", entry, limit)
         case let .tooManyArchiveEntries(count, limit):
-            return "安装包条目数量过多（\(count)，上限 \(limit)）"
+            return OpalL10n.format("apk.err.too_many_entries_fmt", count, limit)
         case .missingManifest:
-            return "安装包内未找到 AndroidManifest.xml 或可解析的基础 APK"
+            return OpalL10n.text("apk.err.missing_manifest")
         case let .manifestParseFailed(reason):
-            return "解析 AndroidManifest.xml 失败：\(reason)"
+            return OpalL10n.format("apk.err.manifest_parse_fmt", reason)
         }
     }
 }
@@ -115,10 +115,10 @@ public struct AndroidSignatureInfo: Sendable, Equatable {
 
     public var summaryText: String {
         switch (hasV1JarSignature, hasApkSigningBlock) {
-        case (true, true): return "v1 + v2/v3 签名"
-        case (false, true): return "v2/v3 签名"
-        case (true, false): return "v1 JAR 签名"
-        case (false, false): return "未检测到签名"
+        case (true, true): return OpalL10n.text("apk.sig.v1_v2v3")
+        case (false, true): return OpalL10n.text("apk.sig.v2v3")
+        case (true, false): return OpalL10n.text("apk.sig.v1")
+        case (false, false): return OpalL10n.text("apk.sig.unsigned")
         }
     }
 
@@ -133,7 +133,7 @@ public struct AndroidSignatureInfo: Sendable, Equatable {
     }
 }
 
-/// Human-friendly Chinese categories for Android permissions.
+/// Human-friendly localized categories for Android permissions.
 public enum AndroidPermissionCategory: String, Sendable, CaseIterable, Identifiable {
     case camera
     case microphone
@@ -151,17 +151,17 @@ public enum AndroidPermissionCategory: String, Sendable, CaseIterable, Identifia
 
     public var displayName: String {
         switch self {
-        case .camera: return "相机"
-        case .microphone: return "麦克风"
-        case .location: return "位置信息"
-        case .storage: return "存储与媒体"
-        case .contacts: return "通讯录"
-        case .phoneAndSms: return "电话与短信"
-        case .overlayAndSystem: return "悬浮窗与系统设置"
-        case .installAndAccessibility: return "安装应用与敏感控制"
-        case .notifications: return "通知"
-        case .networkAndBluetooth: return "网络与蓝牙"
-        case .other: return "其他权限"
+        case .camera: return OpalL10n.text("apk.perm_cat.camera")
+        case .microphone: return OpalL10n.text("apk.perm_cat.microphone")
+        case .location: return OpalL10n.text("apk.perm_cat.location")
+        case .storage: return OpalL10n.text("apk.perm_cat.storage")
+        case .contacts: return OpalL10n.text("apk.perm_cat.contacts")
+        case .phoneAndSms: return OpalL10n.text("apk.perm_cat.phone_sms")
+        case .overlayAndSystem: return OpalL10n.text("apk.perm_cat.overlay_system")
+        case .installAndAccessibility: return OpalL10n.text("apk.perm_cat.install_accessibility")
+        case .notifications: return OpalL10n.text("apk.perm_cat.notifications")
+        case .networkAndBluetooth: return OpalL10n.text("apk.perm_cat.network_bluetooth")
+        case .other: return OpalL10n.text("apk.perm_cat.other")
         }
     }
 
@@ -245,9 +245,9 @@ public enum AndroidSplitKind: Sendable, Equatable {
         case .base: return "Base"
         case let .abi(abi): return "ABI: \(abi)"
         case let .density(dpi): return "DPI: \(dpi)"
-        case let .language(lang): return "语言: \(lang)"
-        case let .feature(feat): return "模块: \(feat)"
-        case .unknown: return "分包"
+        case let .language(lang): return OpalL10n.format("apk.split.language_fmt", lang)
+        case let .feature(feat): return OpalL10n.format("apk.split.feature_fmt", feat)
+        case .unknown: return OpalL10n.text("apk.split.unknown")
         }
     }
 }

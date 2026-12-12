@@ -33,7 +33,7 @@ test('OpalCast mic protocol config/state/frame roundtrip', () => {
     supported: true,
     sampleRate: 16000,
     channels: 1,
-    message: '远端麦克风已启用',
+    message: 'Remote microphone active',
   }));
   const decStateFrame = decodeFrame(encodeFrame(TYPE_MIC_STATE, 0, 1235n, stateJson));
   assert.deepEqual(decodeMicState(decStateFrame.payload), {
@@ -41,7 +41,7 @@ test('OpalCast mic protocol config/state/frame roundtrip', () => {
     supported: true,
     sampleRate: 16000,
     channels: 1,
-    message: '远端麦克风已启用',
+    message: 'Remote microphone active',
   });
 });
 
@@ -82,7 +82,7 @@ test('OpalCast Root camera protocol config/state/frame roundtrip', () => {
     height: 480,
     fps: 15,
     backend: '',
-    message: '摄像头映射需要 Root 权限',
+    message: 'Camera mapping requires Root access',
     facing: 'back',
   }));
   const decStFrame = decodeFrame(encodeFrame(TYPE_CAMERA_STATE, 0, 2001n, stJson));
@@ -94,7 +94,7 @@ test('OpalCast Root camera protocol config/state/frame roundtrip', () => {
     height: 480,
     fps: 15,
     backend: '',
-    message: '摄像头映射需要 Root 权限',
+    message: 'Camera mapping requires Root access',
     facing: 'back',
   });
 });

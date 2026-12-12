@@ -58,25 +58,25 @@ public enum OpalDeskDeepLink {
         public var errorDescription: String? {
             switch self {
             case let .invalidURL(raw):
-                return "无效的 Deep Link URL：\(raw)"
+                return "Invalid deep link URL: \(raw)"
             case let .unsupportedScheme(scheme):
-                return "不支持的 URL Scheme（\(scheme ?? "空")），预期 \(OpalDeskDeepLink.scheme)://"
+                return "Unsupported URL scheme (\(scheme ?? "empty")); expected \(OpalDeskDeepLink.scheme)://"
             case let .unsupportedHost(host):
-                return "不支持的 Deep Link 动作（\(host ?? "空")）"
+                return "Unsupported deep link action (\(host ?? "empty"))"
             case .missingPackageName:
-                return "Deep Link 缺少必需的 pkg 参数"
+                return "Deep link is missing required pkg parameter"
             case let .invalidPackageName(pkg):
-                return "非法的 Android 包名：\(pkg)"
+                return "Invalid Android package name: \(pkg)"
             case let .invalidActivityClass(cls):
-                return "非法的 Android Activity 类名：\(cls)"
+                return "Invalid Android Activity class name: \(cls)"
             case let .invalidDeviceKey(key):
-                return "非法的设备标识：\(key)"
+                return "Invalid device identifier: \(key)"
             case let .invalidUserId(raw):
-                return "非法的 Android 用户空间 ID：\(raw)"
+                return "Invalid Android user profile ID: \(raw)"
             case let .containsForbiddenControlCharacters(field):
-                return "参数 \(field) 包含非法的控制字符"
+                return "Parameter \(field) contains forbidden control characters"
             case let .valueTooLong(field, maxLength):
-                return "参数 \(field) 长度超过上限（最多 \(maxLength) 个字符）"
+                return "Parameter \(field) exceeds maximum length (\(maxLength) characters)"
             }
         }
     }

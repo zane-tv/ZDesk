@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalGlyphIcon
@@ -102,9 +103,11 @@ fun DesktopHubCarouselWidgetContent(
         pagerState.scrollToPage(base + configuredPage)
     }
 
-    val pageNames = remember(isZh) {
-        if (isZh) {
-            listOf("状态总览", "快捷控制", "正在播放", "通知速览")
+    val ctx = LocalContext.current
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
+    val pageNames = remember(isVi) {
+        if (isVi) {
+            listOf("Tổng quan", "Điều khiển", "Đang phát", "Thông báo")
         } else {
             listOf("Overview", "Controls", "Now Playing", "Alerts & OTP")
         }
@@ -226,7 +229,9 @@ private fun HubOverviewPage(
             delay(1_000L)
         }
     }
-    val locale = if (isZh) Locale.CHINA else Locale.US
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
+    val locale = if (isVi) Locale.forLanguageTag("vi") else Locale.US
     val hoursText = remember(nowMs / 1000L) {
         SimpleDateFormat("HH", Locale.US).format(Date(nowMs))
     }
@@ -239,17 +244,13 @@ private fun HubOverviewPage(
     val amPmText = remember(nowMs / 60_000L) {
         SimpleDateFormat("a", Locale.US).format(Date(nowMs))
     }
-    val dateText = remember(nowMs / 60_000L, isZh) {
-        SimpleDateFormat(if (isZh) "M月d日 · EEEE" else "EEE, MMM d", locale).format(Date(nowMs))
+    val dateText = remember(nowMs / 60_000L, isVi) {
+        SimpleDateFormat(if (isVi) "EEEE, dd/MM" else "EEE, MMM d", locale).format(Date(nowMs))
     }
     val pulse = if (status.isConnected) 0.96f else 0.68f
     val connAccent = if (status.isConnected) colors.accentEmerald else colors.accentAmber
     val connLabel = status.connectionLabel.ifBlank {
-        if (status.isConnected) {
-            if (isZh) "已连接" else "Connected"
-        } else {
-            if (isZh) "离线" else "Offline"
-        }
+        if (status.isConnected) tr("Đã kết nối", "Connected") else tr("Ngoại tuyến", "Offline")
     }
     val batteryColor = when {
         status.isCharging -> colors.accentEmerald
@@ -313,7 +314,7 @@ private fun HubOverviewPage(
                         },
                     )
                     WidgetGlassBadge(
-                        text = if (isZh) "${status.activeWindowCount} 窗口" else "${status.activeWindowCount} Win",
+                        text = tr("${status.activeWindowCount} cửa sổ", "${status.activeWindowCount} Win"),
                     )
                 }
             }
@@ -366,7 +367,7 @@ private fun HubOverviewPage(
             ) {
                 WidgetGlassActionButton(
                     onClick = callbacks.onOpenSpotlight,
-                    label = if (isZh) (if (tightWidth) "搜索" else "Spotlight 搜索") else "Spotlight",
+                    label = if (tightWidth) tr("Tìm", "Spotlight") else tr("Tìm kiếm", "Spotlight"),
                     accent = colors.accentBlue,
                     active = true,
                     circular = false,
@@ -376,7 +377,7 @@ private fun HubOverviewPage(
                 )
                 WidgetGlassActionButton(
                     onClick = callbacks.onOpenWidgetStore,
-                    label = if (isZh) (if (tightWidth) "商店" else "组件商店") else "Store",
+                    label = if (tightWidth) tr("Kho", "Store") else tr("Kho tiện ích", "Store"),
                     accent = colors.accentCyan,
                     circular = false,
                     size = if (tightHeight) 28.dp else 32.dp,
@@ -385,7 +386,7 @@ private fun HubOverviewPage(
                 )
                 WidgetGlassActionButton(
                     onClick = callbacks.onToggleWidgetEditMode,
-                    label = if (isZh) (if (tightWidth) "编辑" else "编辑组件") else "Edit",
+                    label = if (tightWidth) tr("Sửa", "Edit") else tr("Sửa tiện ích", "Edit"),
                     accent = colors.accentEmerald,
                     circular = false,
                     size = if (tightHeight) 28.dp else 32.dp,
@@ -404,6 +405,8 @@ private fun HubQuickControlsPage(
     isCompact: Boolean,
     isZh: Boolean,
 ) {
+    val ctx = LocalContext.current
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     val colors = LocalOpalColors.current
     val spacing = if (isCompact) 7.dp else 9.dp
     Column(
@@ -417,12 +420,8 @@ private fun HubQuickControlsPage(
             horizontalArrangement = Arrangement.spacedBy(spacing),
         ) {
             HubControlTile(
-                label = if (isZh) "手机息屏" else "Screen Off",
-                sublabel = if (status.isPhoneScreenOff) {
-                    if (isZh) "已息屏" else "Off"
-                } else {
-                    if (isZh) "省电开关" else "Display"
-                },
+                label = tr("Tắt màn hình", "Screen Off"),
+                sublabel = if (status.isPhoneScreenOff) tr("Đã tắt", "Off") else tr("Tiết kiệm pin", "Display"),
                 active = status.isPhoneScreenOff,
                 accent = colors.accentCyan,
                 compact = isCompact,
@@ -431,8 +430,8 @@ private fun HubQuickControlsPage(
                 icon = { tint -> OpalGlyphIcon(ChromeGlyph.SCREEN_OFF, tint = tint, size = 17.dp) },
             )
             HubControlTile(
-                label = if (isZh) "虚拟触控板" else "Trackpad",
-                sublabel = if (isZh) "手势光标" else "Touch",
+                label = tr("Bàn di chuột", "Trackpad"),
+                sublabel = tr("Cử chỉ cảm ứng", "Touch"),
                 active = false,
                 accent = colors.accentBlue,
                 compact = isCompact,
@@ -441,12 +440,8 @@ private fun HubQuickControlsPage(
                 icon = { tint -> WidgetGlyphIcon(WidgetGlyph.TRACKPAD, tint = tint, size = 17.dp) },
             )
             HubControlTile(
-                label = if (isZh) "静音" else "Mute",
-                sublabel = if (status.isMuted) {
-                    if (isZh) "已静音" else "Muted"
-                } else {
-                    if (isZh) "媒体音量" else "Audio"
-                },
+                label = tr("Tắt tiếng", "Mute"),
+                sublabel = if (status.isMuted) tr("Đã tắt tiếng", "Muted") else tr("Âm thanh", "Audio"),
                 active = status.isMuted,
                 accent = colors.accentAmber,
                 compact = isCompact,
@@ -468,8 +463,8 @@ private fun HubQuickControlsPage(
             horizontalArrangement = Arrangement.spacedBy(spacing),
         ) {
             HubControlTile(
-                label = if (isZh) "控制中心" else "Control",
-                sublabel = if (isZh) "显示与平铺" else "System",
+                label = tr("Điều khiển", "Control"),
+                sublabel = tr("Hệ thống", "System"),
                 active = false,
                 accent = colors.accentBlue,
                 compact = isCompact,
@@ -478,8 +473,8 @@ private fun HubQuickControlsPage(
                 icon = { tint -> OpalGlyphIcon(ChromeGlyph.CONTROL_CENTER, tint = tint, size = 17.dp) },
             )
             HubControlTile(
-                label = if (isZh) "组件商店" else "Widgets",
-                sublabel = if (isZh) "添加插件" else "Store",
+                label = tr("Tiện ích", "Widgets"),
+                sublabel = tr("Kho tiện ích", "Store"),
                 active = false,
                 accent = Color(0xFFBF5AF2),
                 compact = isCompact,
@@ -488,8 +483,8 @@ private fun HubQuickControlsPage(
                 icon = { tint -> OpalGlyphIcon(ChromeGlyph.APPS_GRID, tint = tint, size = 17.dp) },
             )
             HubControlTile(
-                label = if (isZh) "设置与更多" else "Settings",
-                sublabel = if (isZh) "工作站台" else "Console",
+                label = tr("Cài đặt", "Settings"),
+                sublabel = tr("Bảng điều khiển", "Console"),
                 active = false,
                 accent = colors.accentEmerald,
                 compact = isCompact,

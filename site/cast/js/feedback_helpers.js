@@ -3,7 +3,9 @@
  * Aligned with Android DiagnosticsLogTab / FeedbackTrackingSection & macOS DiagnosticsLogView.
  */
 
-export const QQ_GROUP_NUMBER = '1042317917';
+import { t } from './i18n.js';
+
+export const GITHUB_ISSUES_URL = 'https://github.com/zane-tv/ZDesk/issues';
 export const MAX_DAILY_REPORTS = 5;
 export const MAX_WEB_LOCAL_LOGS = 600;
 
@@ -67,33 +69,49 @@ export function resolveFeedbackBadge(record, currentVersion = '') {
   if (kind === 'feature') {
     switch (status) {
       case 'fixed_pending_release':
-        return { label: '已规划 · 待下版', tone: 'warn', hint: '已纳入迭代计划，敬请期待下个版本' };
+        return { label: t('diag.badgeFeaturePlanned'), tone: 'warn', hint: t('diag.badgeFeaturePlannedHint') };
       case 'fixed_in_version':
         return isNewer
-          ? { label: `已实现 v${fixedVer}`, tone: 'ok', hint: `当前版本 v${curVer}，更新至 v${fixedVer} 即可体验` }
-          : { label: fixedVer ? `已实现 v${fixedVer}` : '已实现', tone: 'ok', hint: '' };
+          ? {
+              label: t('diag.badgeFeatureShippedVer', { ver: fixedVer }),
+              tone: 'ok',
+              hint: t('diag.badgeFeatureShippedHint', { cur: curVer, ver: fixedVer }),
+            }
+          : {
+              label: fixedVer ? t('diag.badgeFeatureShippedVer', { ver: fixedVer }) : t('diag.badgeFeatureShipped'),
+              tone: 'ok',
+              hint: '',
+            };
       case 'resolved':
-        return { label: '已采纳', tone: 'ok', hint: '' };
+        return { label: t('diag.badgeFeatureAccepted'), tone: 'ok', hint: '' };
       case 'ignored':
-        return { label: '暂不考虑', tone: 'muted', hint: '' };
+        return { label: t('diag.badgeFeatureDeclined'), tone: 'muted', hint: '' };
       default:
-        return { label: '评估中', tone: 'info', hint: '' };
+        return { label: t('diag.badgeFeatureReviewing'), tone: 'info', hint: '' };
     }
   }
 
   switch (status) {
     case 'fixed_pending_release':
-      return { label: '已修复 · 待下版发布', tone: 'warn', hint: '修复已合并，将在下个版本发布' };
+      return { label: t('diag.badgeBugPending'), tone: 'warn', hint: t('diag.badgeBugPendingHint') };
     case 'fixed_in_version':
       return isNewer
-        ? { label: `已在 v${fixedVer} 修复`, tone: 'ok', hint: `当前版本 v${curVer}，建议更新至 v${fixedVer}` }
-        : { label: fixedVer ? `已修复 v${fixedVer}` : '已修复', tone: 'ok', hint: '' };
+        ? {
+            label: t('diag.badgeBugFixedInVer', { ver: fixedVer }),
+            tone: 'ok',
+            hint: t('diag.badgeBugFixedHint', { cur: curVer, ver: fixedVer }),
+          }
+        : {
+            label: fixedVer ? t('diag.badgeBugFixedVer', { ver: fixedVer }) : t('diag.badgeBugFixed'),
+            tone: 'ok',
+            hint: '',
+          };
     case 'resolved':
-      return { label: '已处理', tone: 'ok', hint: '' };
+      return { label: t('diag.badgeBugResolved'), tone: 'ok', hint: '' };
     case 'ignored':
-      return { label: '已归档', tone: 'muted', hint: '' };
+      return { label: t('diag.badgeBugArchived'), tone: 'muted', hint: '' };
     default:
-      return { label: '排查中', tone: 'info', hint: '' };
+      return { label: t('diag.badgeBugInvestigating'), tone: 'info', hint: '' };
   }
 }
 
@@ -164,7 +182,7 @@ export function isFeedbackSubmitAllowed({
 
 export function buildWebDiagnosticReport(entries, meta = {}) {
   const lines = [
-    '========== OpalCast Web Client Diagnostic Report ==========',
+    '========== ZDesk Cast Web Client Diagnostic Report ==========',
     `GeneratedAt: ${new Date().toISOString()}`,
     `UserAgent: ${meta.userAgent || (typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown')}`,
     `LogsCaptured: ${Array.isArray(entries) ? entries.length : 0}`,

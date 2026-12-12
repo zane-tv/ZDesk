@@ -9,8 +9,8 @@ public enum FeedbackKind: String, Codable, Sendable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .bug: return "问题反馈"
-        case .feature: return "功能建议"
+        case .bug: return OpalL10n.text("feedback.kind.bug")
+        case .feature: return OpalL10n.text("feedback.kind.feature")
         }
     }
 
@@ -37,19 +37,19 @@ public enum FeedbackResolutionStatus: String, Codable, Sendable, CaseIterable {
     public func displayLabel(for kind: FeedbackKind) -> String {
         if kind == .feature {
             switch self {
-            case .open: return "评估中"
-            case .fixedPendingRelease: return "已规划 · 待下版"
-            case .fixedInVersion: return "已实现"
-            case .resolvedOther: return "已采纳"
-            case .ignored: return "暂不考虑"
+            case .open: return OpalL10n.text("feedback.status.feature.open")
+            case .fixedPendingRelease: return OpalL10n.text("feedback.status.feature.fixed_pending")
+            case .fixedInVersion: return OpalL10n.text("feedback.status.feature.fixed_in_version")
+            case .resolvedOther: return OpalL10n.text("feedback.status.feature.resolved")
+            case .ignored: return OpalL10n.text("feedback.status.feature.ignored")
             }
         }
         switch self {
-        case .open: return "排查中"
-        case .fixedPendingRelease: return "已修复 · 待下版发布"
-        case .fixedInVersion: return "已修复"
-        case .resolvedOther: return "已处理"
-        case .ignored: return "已归档"
+        case .open: return OpalL10n.text("feedback.status.bug.open")
+        case .fixedPendingRelease: return OpalL10n.text("feedback.status.bug.fixed_pending")
+        case .fixedInVersion: return OpalL10n.text("feedback.status.bug.fixed_in_version")
+        case .resolvedOther: return OpalL10n.text("feedback.status.bug.resolved")
+        case .ignored: return OpalL10n.text("feedback.status.bug.ignored")
         }
     }
 
@@ -306,7 +306,12 @@ public enum FeedbackHistoryLogic {
     public static let maxStoredRecords: Int = 50
     public static let maxBatchQueryIds: Int = 20
     public static let autoRefreshIntervalMs: Int64 = 10 * 60 * 1000
-    public static let qqGroupNumber: String = "1042317917"
+    public static let githubRepoUrl: String = "https://github.com/zane-tv/ZDesk"
+    public static let githubIssuesUrl: String = "https://github.com/zane-tv/ZDesk/issues"
+    public static let githubReleasesUrl: String = "https://github.com/zane-tv/ZDesk/releases"
+    public static let communityHandle: String = "zane-tv/ZDesk"
+    /// Backwards-compatible alias pointing to ZDesk GitHub Issues.
+    public static let qqGroupNumber: String = githubIssuesUrl
 
     private static let hexEventIdRegex = try! NSRegularExpression(pattern: "^[0-9a-f]{32}$")
     private static let hexShortCodeRegex = try! NSRegularExpression(pattern: "^[0-9A-F]{8}$")
@@ -337,7 +342,9 @@ public enum FeedbackHistoryLogic {
             .split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first { !$0.isEmpty } ?? ""
-        let fallback = kind == .feature ? "功能建议" : "手动诊断日志上报"
+        let fallback = kind == .feature
+            ? OpalL10n.text("feedback.summary.feature_default")
+            : OpalL10n.text("feedback.summary.bug_default")
         if firstLine.isEmpty { return fallback }
         if firstLine.count > 120 {
             return String(firstLine.prefix(119)).trimmingCharacters(in: .whitespaces) + "…"
@@ -419,7 +426,9 @@ public enum FeedbackHistoryLogic {
         let synthetic = FeedbackRecord(
             eventId: normId.isEmpty ? "code:\(normCode)" : normId,
             shortCode: normCode,
-            summary: remoteItem.summary.isEmpty ? "通过反馈码 #\(normCode) 找回的记录" : remoteItem.summary,
+            summary: remoteItem.summary.isEmpty
+                ? OpalL10n.format("feedback.summary.lookup_fmt", normCode)
+                : remoteItem.summary,
             reportedVersion: remoteItem.reportedVersion,
             createdAtMs: checkedAtMs,
             status: remoteItem.status,
@@ -478,8 +487,11 @@ public enum FeedbackHistoryLogic {
         return origin
     }
 
-    private static func isPlaceholderSummary(_ summary: String) -> Bool {
-        summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || summary.hasPrefix("通过反馈码 #")
+    public static func isPlaceholderSummary(_ summary: String) -> Bool {
+        let trimmed = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return true }
+        return trimmed.hasPrefix("Record retrieved via feedback code #")
+            || trimmed.hasPrefix("Hồ sơ tra cứu qua mã phản hồi #")
     }
 
     private static func mergeRecordWithRemote(

@@ -21,16 +21,19 @@ class DesktopPersonalizationPolicyTest {
     }
 
     @Test fun consolidatedSettingsSearchPointsToTheirSingleDesktopCategory() {
-        val restore = DexSettingsSearchIndex.search("自动恢复桌面布局")
+        val restore = DexSettingsSearchIndex.search("Auto-restore Desktop Layout")
         assertEquals(1, restore.size)
         assertEquals(DexSettingsCategory.APPEARANCE, restore.single().category)
-        assertEquals(DexSettingsCategory.DOCK, DexSettingsSearchIndex.search("显示顶部菜单栏").single().category)
-        assertEquals(DexSettingsCategory.DOCK, DexSettingsSearchIndex.search("显示 Dock 栏").first().category)
-        assertEquals(DexSettingsCategory.DISPLAY_CAST, DexSettingsSearchIndex.search("打开应用自动进入 DeX 模式").single().category)
-        assertTrue(DexSettingsSearchIndex.search("启动时自动恢复布局").isEmpty())
-        assertTrue(DexSettingsSearchIndex.search("连接外接屏自动进入 DeX").isEmpty())
-        assertEquals(DexSettingsCategory.INPUT_IME, DexSettingsSearchIndex.search("原生外设路由").single().category)
-        assertEquals(DexSettingsCategory.INPUT_IME, DexSettingsSearchIndex.search("外接屏导航手势").single().category)
+        assertEquals(DexSettingsCategory.APPEARANCE, DexSettingsSearchIndex.search("Tự khôi phục bố cục Bàn làm việc").single().category)
+        assertEquals(DexSettingsCategory.DOCK, DexSettingsSearchIndex.search("Show Top Menu Bar").single().category)
+        assertEquals(DexSettingsCategory.DOCK, DexSettingsSearchIndex.search("Hiển thị Thanh trạng thái trên").single().category)
+        assertEquals(DexSettingsCategory.DOCK, DexSettingsSearchIndex.search("Show Dock").first().category)
+        assertEquals(DexSettingsCategory.DISPLAY_CAST, DexSettingsSearchIndex.search("Auto-Enter DeX on Launch").single().category)
+        assertEquals(DexSettingsCategory.DISPLAY_CAST, DexSettingsSearchIndex.search("Tự vào Bàn làm việc khi mở ứng dụng").single().category)
+        assertTrue(DexSettingsSearchIndex.search("removed-legacy-layout-entry").isEmpty())
+        assertTrue(DexSettingsSearchIndex.search("removed-legacy-external-dex-entry").isEmpty())
+        assertEquals(DexSettingsCategory.INPUT_IME, DexSettingsSearchIndex.search("Native Peripheral Routing").single().category)
+        assertEquals(DexSettingsCategory.INPUT_IME, DexSettingsSearchIndex.search("External Navigation Gestures").single().category)
     }
 
     @Test fun scaleIsBoundedAndNonFiniteValuesFallBack() {
@@ -40,10 +43,12 @@ class DesktopPersonalizationPolicyTest {
     }
 
     @Test fun settingsSearchFindsActualControlsInBothLanguages() {
-        assertEquals(DexSettingsCategory.WINDOWS, DexSettingsSearchIndex.search("台前调度").first().category)
+        assertEquals(DexSettingsCategory.WINDOWS, DexSettingsSearchIndex.search("Stage Manager").first().category)
+        assertEquals(DexSettingsCategory.WINDOWS, DexSettingsSearchIndex.search("Điều phối tác vụ").first().category)
+        assertEquals(DexSettingsCategory.WINDOWS, DexSettingsSearchIndex.search("dieu phoi tac vu").first().category)
         assertEquals(DexSettingsCategory.THEME, DexSettingsSearchIndex.search("app icon style").first().category)
         assertTrue(DexSettingsSearchIndex.search("DPI").any { it.titleEn == "Window DPI Scale" })
-        assertTrue(DexSettingsSearchIndex.search("无匹配设置 xyz").isEmpty())
+        assertTrue(DexSettingsSearchIndex.search("no matching setting xyz").isEmpty())
     }
 
     @Test fun stageCenterSnapIsBounded() {

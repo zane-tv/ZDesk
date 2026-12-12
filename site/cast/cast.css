@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpalDesk Windows & Web Cast — LightIsle-Inspired iOS Fluid Design System
+   ZDesk Windows & Web Cast — Liquid Glass Fluid Design System
    Two-Layer Material Discipline:
      • Content Layer: Top-lit solid luminous cards + cool specular rim
      • Floating Layer: Translucent Liquid Glass nav, stage pills, popovers & HUD
@@ -1562,7 +1562,7 @@ body.desktop-app .hero-copy p {
 .diag-metric-pill.warn strong { color: var(--amber); }
 .diag-metric-pill.accent strong { color: var(--accent); }
 
-.qq-group-banner {
+.community-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;

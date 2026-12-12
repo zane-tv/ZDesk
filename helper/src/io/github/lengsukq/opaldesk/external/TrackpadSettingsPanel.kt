@@ -31,7 +31,7 @@ internal fun TrackpadTopBar(label: String, summary: String, connected: Boolean, 
     }
     val identity: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier) {
-            OpalText(stringResource(R.string.trackpad_control_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            OpalText(stringResource(R.string.trackpad_control_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             OpalText(if (connected) "$label · $summary" else stringResource(R.string.air_mouse_disconnected),
                 fontSize = 11.sp, maxLines = 1,
                 color = if (connected) OpalPalette.AccentEmerald else OpalPalette.TextSecondary)

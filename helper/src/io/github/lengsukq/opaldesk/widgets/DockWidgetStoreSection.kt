@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalButton
 import io.github.lengsukq.opaldesk.ui.OpalPalette
@@ -48,6 +49,7 @@ internal fun DockExclusiveStoreSection(
     onToggleDockWidget: (DockWidgetType) -> Unit,
     onMoveDockWidget: (Int, Int) -> Unit,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val colors = LocalOpalColors.current
     Column(
         modifier = Modifier
@@ -60,17 +62,21 @@ internal fun DockExclusiveStoreSection(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             OpalText(
-                text = if (isZh) "Dock 智能堆叠小组件（仅占 2 格 · 左右滑动切换）" else "Dock Smart Stack (2-Slot · Swipe to Switch)",
+                text = OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Ngăn xếp thông minh Dock (2 ô · Vuốt để chuyển)",
+                    en = "Dock Smart Stack (2-Slot · Swipe to Switch)",
+                ),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = OpalPalette.TextPrimary,
             )
             OpalText(
-                text = if (isZh) {
-                    "可同时添加多个 Dock 小组件，在 Dock 栏中始终只占 2 个图标位；左右拖动下方胶囊即可排序（已添加 ${activeWidgets.size} 个）"
-                } else {
-                    "Stack multiple widgets inside one 2-icon Dock slot; drag pills below to reorder (${activeWidgets.size} active)"
-                },
+                text = OpalLocalePolicy.pick(
+                    ctx,
+                    vi = "Xếp nhiều tiện ích vào cùng 1 cụm 2 ô trên Dock; kéo các thẻ bên dưới để sắp xếp (đang bật ${activeWidgets.size})",
+                    en = "Stack multiple widgets inside one 2-icon Dock slot; drag pills below to reorder (${activeWidgets.size} active)",
+                ),
                 fontSize = 11.5.sp,
                 color = OpalPalette.TextSecondary,
             )
@@ -106,7 +112,7 @@ internal fun DockExclusiveStoreSection(
             contentAlignment = Alignment.Center,
         ) {
             OpalText(
-                text = if (isZh) "没有找到匹配的 Dock 小组件" else "No matching Dock widgets",
+                text = OpalLocalePolicy.pick(ctx, vi = "Không tìm thấy tiện ích Dock phù hợp", en = "No matching Dock widgets"),
                 color = OpalPalette.TextMuted,
                 fontSize = 13.5.sp,
             )
@@ -287,7 +293,11 @@ private fun DockStoreWidgetCard(
                 )
                 OpalText(
                     text = if (stackIndex != null) {
-                        if (isZh) "堆叠第 ${stackIndex + 1} 位 · ${type.badge(isZh)}" else "Stack #${stackIndex + 1} · ${type.badge(isZh)}"
+                        OpalLocalePolicy.pick(
+                            ctx,
+                            vi = "Ngăn xếp #${stackIndex + 1} · ${type.badge(isZh)}",
+                            en = "Stack #${stackIndex + 1} · ${type.badge(isZh)}",
+                        )
                     } else {
                         "2×1 · ${type.badge(isZh)}"
                     },
@@ -299,9 +309,9 @@ private fun DockStoreWidgetCard(
             }
             OpalButton(
                 label = if (active) {
-                    if (isZh) "移出堆叠" else "Remove"
+                    OpalLocalePolicy.pick(ctx, vi = "Gỡ bỏ", en = "Remove")
                 } else {
-                    if (isZh) "加入堆叠" else "Add"
+                    OpalLocalePolicy.pick(ctx, vi = "Thêm", en = "Add")
                 },
                 onClick = onToggle,
                 accent = if (active) OpalPalette.AccentDanger else accent,

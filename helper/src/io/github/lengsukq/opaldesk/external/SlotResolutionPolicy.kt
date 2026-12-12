@@ -149,19 +149,10 @@ object SlotResolutionPolicy {
         compact: Boolean = false,
         languageTag: String? = null,
     ): String {
-        val effTag = languageTag ?: if (isZh) {
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_ZH_CN
-        } else {
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_EN
-        }
-        val isVi = effTag == io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_VI
-        val zh = effTag == io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_ZH_CN
+        val effTag = languageTag ?: io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag()
+        val isVi = effTag.startsWith("vi", ignoreCase = true)
         if (slot.isLocalOnlySlot) {
-            return when {
-                isVi -> "Gốc của máy"
-                zh -> "本机原生"
-                else -> "Native"
-            }
+            return if (isVi) "Gốc của máy" else "Native"
         }
         val spec = slot.customResolution
         if (slot.autoCustomResolutionEnabled && spec != null) {
@@ -170,24 +161,16 @@ object SlotResolutionPolicy {
             return "${spec.width}×${spec.height}$hzTag$scalingTag"
         }
         if (slot.externalNative1To1) {
-            return when {
-                isVi -> "Gốc 1:1"
-                zh -> "1:1 原生"
-                else -> "1:1 Native"
-            }
+            return if (isVi) "Gốc 1:1" else "1:1 Native"
         }
         if (!compact && spec != null) {
             val hzTag = if (spec.fps > 0) "@${spec.fps}Hz" else ""
-            return when {
-                isVi -> "Tự thích ứng · Mẫu ${spec.width}×${spec.height}$hzTag"
-                zh -> "自适应 · 预设 ${spec.width}×${spec.height}$hzTag"
-                else -> "Adaptive · Saved ${spec.width}×${spec.height}$hzTag"
+            return if (isVi) {
+                "Tự thích ứng · Mẫu ${spec.width}×${spec.height}$hzTag"
+            } else {
+                "Adaptive · Saved ${spec.width}×${spec.height}$hzTag"
             }
         }
-        return when {
-            isVi -> "Tự thích ứng"
-            zh -> "自适应"
-            else -> "Adaptive"
-        }
+        return if (isVi) "Tự thích ứng" else "Adaptive"
     }
 }

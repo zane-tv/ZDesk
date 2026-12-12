@@ -1,8 +1,10 @@
 /**
- * Low-latency browser microphone capturer for OpalCast v1.2 uplink audio.
+ * Low-latency browser microphone capturer for ZDesk Cast v1.2 uplink audio.
  * Captures mono speech with browser AEC/NS/AGC and downsamples to 16 kHz signed 16-bit LE PCM
  * in 20 ms chunks (320 samples = 640 bytes) for minimal jitter and zero codec overhead.
  */
+
+import { t } from './i18n.js';
 
 export const DEFAULT_MIC_SAMPLE_RATE = 16000;
 export const DEFAULT_MIC_CHANNELS = 1;
@@ -83,7 +85,7 @@ export class OpalMicCapturer {
   async start() {
     if (this.running) return true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      this.onError?.('当前浏览器不支持麦克风采集（需通过 HTTPS 或 localhost 访问）');
+      this.onError?.(t('media.errMicUnsupported'));
       return false;
     }
 
@@ -202,8 +204,8 @@ export class OpalMicCapturer {
       if (gen === this.generation) {
         this.stop();
         const msg = err?.name === 'NotAllowedError'
-          ? '麦克风权限被拒绝，请在浏览器地址栏允许麦克风访问'
-          : `无法启动麦克风：${err?.message || err}`;
+          ? t('media.errMicDenied')
+          : t('media.errMicStart', { detail: err?.message || err });
         this.onError?.(msg);
       }
       return false;

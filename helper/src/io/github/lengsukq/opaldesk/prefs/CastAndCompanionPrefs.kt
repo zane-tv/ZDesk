@@ -138,7 +138,7 @@ internal object CastAndCompanionPrefs {
     }
 
     fun formatBitrateLabel(kbps: Int): String =
-        if (kbps <= 0) OpalLocalePolicy.pick(vi = "Tự động", zh = "自动", en = "Auto") else "${kbps / 1000} Mbps"
+        if (kbps <= 0) OpalLocalePolicy.pick(vi = "Tự động", en = "Auto") else "${kbps / 1000} Mbps"
 
     fun getCastBitrateKbps(ctx: Context?): Int {
         AppPrefs.hydrateFlows(ctx)

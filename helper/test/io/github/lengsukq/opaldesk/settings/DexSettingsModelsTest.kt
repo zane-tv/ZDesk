@@ -26,18 +26,18 @@ class DexSettingsModelsTest {
     }
 
     @Test
-    fun filterDexSettingsCategoriesSupportsChineseAndEnglishKeywords() {
+    fun filterDexSettingsCategoriesSupportsVietnameseAndEnglishKeywords() {
         assertEquals(DexSettingsCategory.entries, filterDexSettingsCategories(""))
         assertEquals(DexSettingsCategory.entries, filterDexSettingsCategories("   "))
 
-        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("小白点"))
-        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("悬浮球"))
-        assertEquals(listOf(DexSettingsCategory.DISPLAY_CAST), filterDexSettingsCategories("分辨率"))
-        assertEquals(listOf(DexSettingsCategory.INPUT_IME), filterDexSettingsCategories("输入法"))
-        assertEquals(listOf(DexSettingsCategory.AUDIO), filterDexSettingsCategories("扬声器"))
-        assertEquals(listOf(DexSettingsCategory.APPEARANCE), filterDexSettingsCategories("壁纸"))
-        assertEquals(listOf(DexSettingsCategory.WINDOWS), filterDexSettingsCategories("虚拟屏"))
-        assertEquals(listOf(DexSettingsCategory.SYSTEM_DIAG), filterDexSettingsCategories("守护进程"))
+        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("nút nổi"))
+        assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("nut noi"))
+        assertEquals(listOf(DexSettingsCategory.DISPLAY_CAST), filterDexSettingsCategories("độ phân giải"))
+        assertEquals(listOf(DexSettingsCategory.INPUT_IME), filterDexSettingsCategories("bộ gõ"))
+        assertEquals(listOf(DexSettingsCategory.AUDIO), filterDexSettingsCategories("loa điện thoại"))
+        assertEquals(listOf(DexSettingsCategory.APPEARANCE), filterDexSettingsCategories("hình nền"))
+        assertEquals(listOf(DexSettingsCategory.WINDOWS), filterDexSettingsCategories("màn hình ảo"))
+        assertEquals(listOf(DexSettingsCategory.SYSTEM_DIAG), filterDexSettingsCategories("dịch vụ nền"))
 
         assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("orb"))
         assertEquals(listOf(DexSettingsCategory.DOCK), filterDexSettingsCategories("  DOCK  "))
@@ -55,24 +55,26 @@ class DexSettingsModelsTest {
 
     @Test
     fun aboutCanBeFoundByNameVersionBuildAndRepositoryWithoutOpeningDiagnostics() {
-        listOf("关于", "ABOUT", "软件信息", "源码", "Build number", "github", "OpalDesk").forEach { query ->
+        listOf("Giới thiệu", "ABOUT", "thông tin phần mềm", "mã nguồn", "Build number", "github", "ZDesk").forEach { query ->
             assertEquals(query, listOf(DexSettingsCategory.ABOUT), filterDexSettingsCategories(query))
         }
-        listOf("应用版本", "构建号", "Build number", "github").forEach { query ->
+        listOf("Mã bản dựng", "Build number", "github").forEach { query ->
             assertEquals(query, listOf(DexSettingsCategory.ABOUT), DexSettingsSearchIndex.search(query).map { it.category })
         }
         assertEquals(DexSettingsCategory.ABOUT, DexSettingsSearchIndex.search("Version").first().category)
-        assertEquals(DexSettingsCategory.SYSTEM_DIAG, DexSettingsSearchIndex.search("协议版本").single().category)
+        assertEquals(DexSettingsCategory.ABOUT, DexSettingsSearchIndex.search("Phiên bản").first().category)
+        assertEquals(DexSettingsCategory.SYSTEM_DIAG, DexSettingsSearchIndex.search("Protocol version").single().category)
+        assertEquals(DexSettingsCategory.SYSTEM_DIAG, DexSettingsSearchIndex.search("Phiên bản giao thức").single().category)
     }
 
     @Test
     fun catalogProvidesMetadataForEveryCategory() {
         assertEquals(DexSettingsCategory.entries.toSet(), DexSettingsCatalog.allMeta.map { it.category }.toSet())
         for (category in DexSettingsCategory.entries) {
-            assertTrue(category.displayTitle(isZh = true).isNotBlank())
-            assertTrue(category.displayTitle(isZh = false).isNotBlank())
-            assertTrue(category.displaySubtitle(isZh = true).isNotBlank())
-            assertTrue(category.displaySubtitle(isZh = false).isNotBlank())
+            assertTrue(category.displayTitle(isZh = false, isVi = true).isNotBlank())
+            assertTrue(category.displayTitle(isZh = false, isVi = false).isNotBlank())
+            assertTrue(category.displaySubtitle(isZh = false, isVi = true).isNotBlank())
+            assertTrue(category.displaySubtitle(isZh = false, isVi = false).isNotBlank())
         }
     }
 

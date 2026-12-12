@@ -361,6 +361,7 @@ public final class OpalCastCompositorBridge implements RemoteStreamServer.Sessio
     private final OpalCastDisplayModeCoordinator displayModeCoordinator;
     private final InputBindingEngine inputBindingEngine;
     private final OpalCastInputAdapter inputAdapter;
+    private final DeviceSpecsCollector deviceSpecsCollector;
 
     private volatile Runnable remoteStateChangeListener;
     private volatile Runnable syncRemoteImeCallback;
@@ -393,6 +394,7 @@ public final class OpalCastCompositorBridge implements RemoteStreamServer.Sessio
         this.gameStreamHost = new GameStreamHost(services, config, this::reserveGameStreamDesktop,
                 mediaDevices::collectDexAppUids, this::notifyRemoteStateChanged);
         this.appCatalog = new OpalCastAppCatalogBuilder(services, config, displayDriver);
+        this.deviceSpecsCollector = new DeviceSpecsCollector(services);
         this.fileManager.setAppStorageStatsProvider(
                 RemoteFileManager.createDefaultAppStorageProvider(appCatalog::resolveCachedHostAppLabel));
         this.notificationRelay = new CompanionNotificationRelay(new CompanionNotificationRelay.OutboundSender() {
@@ -1253,13 +1255,16 @@ public final class OpalCastCompositorBridge implements RemoteStreamServer.Sessio
         s.lastPushedFullscreenTitle = fsTitle;
         boolean sessionAudioActive = !s.companion && s.audioRequested
                 && mediaDevices.isAudioActiveForSession(s.sessionId);
+        DeviceSpecsCollector.Snapshot specsSnapshot = deviceSpecsCollector.collectSnapshot();
+        int batteryPct = (specsSnapshot.batteryPct >= 0) ? specsSnapshot.batteryPct : 100;
         OpalCastProtocol.DeviceState state = new OpalCastProtocol.DeviceState(
                 server.getDeviceName(), s.sinkType, s.displayMode, s.width, s.height, s.dpi, s.fps,
-                mirror ? s.mirrorRotation : 0, s.bitrateKbps, 100, services.isHostScreenOff(),
+                mirror ? s.mirrorRotation : 0, s.bitrateKbps, batteryPct, services.isHostScreenOff(),
                 sessionAudioActive, inputRouter.getLastInjectStatus(), false, 0,
                 s.companion ? "COMPANION" : (mirror ? "MIRROR" : "DEX"),
                 "", "", Collections.emptyList(), Collections.emptyList(), fsTitle,
-                appCatalog.getHostTopAppPackage(), appCatalog.getHostTopAppLabel());
+                appCatalog.getHostTopAppPackage(), appCatalog.getHostTopAppLabel(),
+                specsSnapshot.specs);
         server.sendDeviceState(s.sessionId, state);
     }
 }

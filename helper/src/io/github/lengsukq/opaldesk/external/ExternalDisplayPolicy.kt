@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
  */
 /**
  * Pure JVM-testable coordinator tracking auto-projected external displays, explicit user
- * dismissals ("退出外接桌面" / "退出投屏"), and launch generations so async/delayed fallback
+ * dismissals (exit external desktop / exit cast), and launch generations so async/delayed fallback
  * launches never reopen the external desktop after the user exits.
  */
 internal class ExternalAutoLaunchTracker {
@@ -188,7 +188,7 @@ object ExternalDisplayPolicy {
     private val WIRELESS_DISPLAY_KEYWORDS = listOf(
         "wifi", "wi-fi", "wfd", "miracast", "wireless", "smartview", "smart view",
         "cast", "screen share", "screenshare", "chromecast", "airplay", "dlna", "lebo",
-        "bravia", "webos", "tizen", "tv", "电视", "客厅", "卧室", "投影", "无线",
+        "bravia", "webos", "tizen", "tv", "tivi", "projector", "máy chiếu", "phòng khách", "không dây",
     )
 
     fun isInternalOpalDisplayName(name: String?): Boolean {
@@ -262,7 +262,7 @@ object ExternalDisplayPolicy {
         (flags and (FLAG_PRIVATE or FLAG_PRESENTATION)) == FLAG_PRESENTATION
 
     /**
-     * Determines whether a manual "投射" action should force Presentation mode.
+     * Determines whether a manual projection action should force Presentation mode.
      * Never forces Presentation onto displays lacking `FLAG_PRESENTATION`, which would guarantee
      * `InvalidDisplayException` in `WindowManagerService.addWindow()`.
      */
@@ -382,12 +382,12 @@ object ExternalDisplayPolicy {
         actualRefreshHz: Int,
         maxSupportedHz: Int,
         isRemoteCast: Boolean,
-        languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_ZH_CN,
+        languageTag: String = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.currentEffectiveTag(),
     ): String {
         val cleanActual = actualRefreshHz.coerceAtLeast(24)
         val cleanMax = maxSupportedHz.coerceAtLeast(cleanActual)
-        return when (languageTag) {
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_VI -> when {
+        return if (languageTag.startsWith("vi", ignoreCase = true)) {
+            when {
                 isRemoteCast && targetFps <= 0 ->
                     "Tự khớp thiết bị nhận · Đang xuất ${cleanActual}Hz"
                 isRemoteCast ->
@@ -401,7 +401,8 @@ object ExternalDisplayPolicy {
                 else ->
                     "Đã yêu cầu ${targetFps}Hz · Tấm nền ${cleanActual}Hz (tối đa ${cleanMax}Hz)"
             }
-            io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.LANG_EN -> when {
+        } else {
+            when {
                 isRemoteCast && targetFps <= 0 ->
                     "Auto-matched to receiver · Output ${cleanActual}Hz"
                 isRemoteCast ->
@@ -414,20 +415,6 @@ object ExternalDisplayPolicy {
                     "Target ${targetFps}Hz active · Current ${cleanActual}Hz"
                 else ->
                     "Requested ${targetFps}Hz · Panel ${cleanActual}Hz (max ${cleanMax}Hz)"
-            }
-            else -> when {
-                isRemoteCast && targetFps <= 0 ->
-                    "自动匹配投屏端 · 当前输出 ${cleanActual}Hz"
-                isRemoteCast ->
-                    "目标 ${targetFps}Hz · 当前投屏输出 ${cleanActual}Hz"
-                targetFps <= 0 ->
-                    "自动匹配屏幕最高刷新率 · 当前 ${cleanActual}Hz（上限 ${cleanMax}Hz）"
-                targetFps > cleanMax + 2 ->
-                    "当前屏幕最高支持 ${cleanMax}Hz，已按上限 ${cleanActual}Hz 输出"
-                kotlin.math.abs(cleanActual - targetFps) <= 2 ->
-                    "目标 ${targetFps}Hz 已生效 · 当前 ${cleanActual}Hz"
-                else ->
-                    "已请求 ${targetFps}Hz · 当前面板 ${cleanActual}Hz（上限 ${cleanMax}Hz）"
             }
         }
     }

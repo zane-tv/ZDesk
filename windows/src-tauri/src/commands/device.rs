@@ -103,7 +103,7 @@ pub fn set_custom_adb_path(
         state
             .log_store
             .warn("Prefs", &format!("Failed to persist custom ADB path: {err}"));
-        return Err(format!("ADB 路径已临时生效，但持久化保存失败: {err}"));
+        return Err(format!("ADB path applied temporarily, but failed to persist: {err}"));
     }
     let summary = match status.custom_adb_path.as_deref() {
         Some(p) => format!("Saved custom ADB path: {p} (available={})", status.available),

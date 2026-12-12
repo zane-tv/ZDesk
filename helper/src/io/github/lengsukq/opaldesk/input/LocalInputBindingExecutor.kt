@@ -5,6 +5,7 @@ import android.view.MotionEvent
 import io.github.lengsukq.opaldesk.BridgeClient
 import io.github.lengsukq.opaldesk.compositor.applyWindowTilingLayout
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.CompositorGeometry
 import io.github.lengsukq.opaldesk.protocol.CompositorWindow
@@ -26,13 +27,17 @@ object LocalInputBindingExecutor {
     fun recordRecentCapturedEvent(ev: CapturedInputEvent, source: String = "") {
         if (!ev.isValid) return
         val sourceLabel = when (source) {
-            "daemon_cast" -> "远程投屏"
-            "local_mouse" -> "本机鼠标"
-            "local_key" -> "本机键盘"
+            "daemon_cast" -> OpalLocalePolicy.pick(vi = "Truyền từ xa", en = "Remote Cast")
+            "local_mouse" -> OpalLocalePolicy.pick(vi = "Chuột máy", en = "Local Mouse")
+            "local_key" -> OpalLocalePolicy.pick(vi = "Bàn phím máy", en = "Local Keyboard")
             else -> ""
         }
-        val prefix = if (sourceLabel.isNotEmpty()) "已记录 ($sourceLabel)" else "已记录"
-        _recentEventSummary.value = "$prefix：${ev.displayLabel} (${ev.hexCode})"
+        val prefix = if (sourceLabel.isNotEmpty()) {
+            OpalLocalePolicy.pick(vi = "Đã ghi ($sourceLabel)", en = "Captured ($sourceLabel)")
+        } else {
+            OpalLocalePolicy.pick(vi = "Đã ghi", en = "Captured")
+        }
+        _recentEventSummary.value = "$prefix: ${ev.displayLabel} (${ev.hexCode})"
     }
 
     fun recordRecentMatchedEvent(
@@ -43,7 +48,9 @@ object LocalInputBindingExecutor {
     ) {
         val badge = formatTriggerBadge(triggerType, code, metaMask)
         val hex = "0x${code.toString(16).uppercase(Locale.US)}"
-        _recentEventSummary.value = "已命中：$badge ($hex) → ${action.labelZh}"
+        val hit = OpalLocalePolicy.pick(vi = "Đã khớp", en = "Matched")
+        val actionLabel = OpalLocalePolicy.pick(vi = action.labelVi, en = action.labelEn)
+        _recentEventSummary.value = "$hit: $badge ($hex) → $actionLabel"
     }
 
     fun execute(

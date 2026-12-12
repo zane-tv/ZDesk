@@ -87,9 +87,9 @@ object DiagnosticSanitizer {
             env = env,
         )
         val header = buildString {
-            appendLine("=== 用户反馈信息 ===")
-            appendLine("用户名: ${reporterName.trim().ifEmpty { "(未填写)" }}")
-            appendLine("问题描述: ${problemDescription.trim().ifEmpty { "(未填写)" }}")
+            appendLine("=== User Feedback ===")
+            appendLine("Username: ${reporterName.trim().ifEmpty { "(not provided)" }}")
+            appendLine("Description: ${problemDescription.trim().ifEmpty { "(not provided)" }}")
             appendLine()
         }
         return sanitizeText(header + baseReport)

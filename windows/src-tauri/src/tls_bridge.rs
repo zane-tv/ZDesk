@@ -59,7 +59,7 @@ fn format_host_port(host: &str, port: u16) -> String {
 
 fn parse_server_name(host: &str) -> Result<ServerName<'static>, String> {
     let clean = host.trim().trim_matches(|c| c == '[' || c == ']').to_string();
-    ServerName::try_from(clean).map_err(|e| format!("无效的目标主机地址 ({host}): {e}"))
+    ServerName::try_from(clean).map_err(|e| format!("Invalid target host address ({host}): {e}"))
 }
 
 #[derive(Debug)]
@@ -116,7 +116,7 @@ impl ServerCertVerifier for OpalCertVerifier {
             CertVerifyPolicy::RequirePin(expected_pin) => {
                 if !fingerprint::matches(&actual_hex, expected_pin) {
                     return Err(RustlsError::General(format!(
-                        "TLS 证书指纹不匹配（预期 {}，实际 {}）",
+                        "TLS certificate fingerprint mismatch (expected {}, got {})",
                         fingerprint::format_short(expected_pin),
                         fingerprint::format_short(&actual_hex)
                     )));
@@ -168,7 +168,7 @@ fn build_client_config(verifier: Arc<dyn ServerCertVerifier>) -> Result<Arc<Clie
     let provider = ring_provider();
     let cfg = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
-        .map_err(|e| format!("初始化 TLS 配置失败: {e}"))?
+        .map_err(|e| format!("Failed to initialize TLS configuration: {e}"))?
         .dangerous()
         .with_custom_certificate_verifier(verifier)
         .with_no_client_auth();
@@ -192,8 +192,8 @@ pub async fn probe_certificate_fingerprint(
 
     let tcp = tokio::time::timeout(timeout_dur, TcpStream::connect(&addr))
         .await
-        .map_err(|_| format!("连接设备 {addr} 超时，请确认手机与电脑处于同一局域网且已开启共享"))?
-        .map_err(|e| format!("无法连接设备 {addr}: {e}"))?;
+        .map_err(|_| format!("Connection to device {addr} timed out. Ensure phone and PC are on the same LAN with sharing enabled."))?
+        .map_err(|e| format!("Unable to connect to device {addr}: {e}"))?;
     let _ = tcp.set_nodelay(true);
 
     let connector = TlsConnector::from(tls_cfg);
@@ -203,7 +203,7 @@ pub async fn probe_certificate_fingerprint(
         .lock()
         .ok()
         .and_then(|mut g| g.take())
-        .ok_or_else(|| format!("未能从 {addr} 读取有效的 TLS 证书，请检查端口是否正确"))?;
+        .ok_or_else(|| format!("Failed to read a valid TLS certificate from {addr}; check the port"))?;
 
     Ok(ProbedCertInfo {
         host: host.trim().to_string(),
@@ -233,7 +233,7 @@ pub fn parse_cast_health_http_response(raw_http: &str) -> Option<String> {
         .and_then(|v| v.as_str())
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .unwrap_or("Android 设备");
+        .unwrap_or("Android Device");
     Some(name.to_string())
 }
 
@@ -257,8 +257,8 @@ pub async fn probe_cast_health(
 
     let tcp = tokio::time::timeout(timeout_dur, TcpStream::connect(&addr))
         .await
-        .map_err(|_| format!("探测 {addr} 超时"))?
-        .map_err(|e| format!("无法连接 {addr}: {e}"))?;
+        .map_err(|_| format!("Probe to {addr} timed out"))?
+        .map_err(|e| format!("Unable to connect to {addr}: {e}"))?;
     let _ = tcp.set_nodelay(true);
 
     let mut tls = tokio::time::timeout(
@@ -266,14 +266,14 @@ pub async fn probe_cast_health(
         TlsConnector::from(tls_cfg).connect(server_name, tcp),
     )
     .await
-    .map_err(|_| format!("TLS 探测 {addr} 超时"))?
-    .map_err(|e| format!("TLS 探测 {addr} 失败: {e}"))?;
+    .map_err(|_| format!("TLS probe to {addr} timed out"))?
+    .map_err(|e| format!("TLS probe to {addr} failed: {e}"))?;
 
     let req = format!("GET /health HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n");
     tokio::time::timeout(timeout_dur, tls.write_all(req.as_bytes()))
         .await
-        .map_err(|_| "写入 /health 请求超时".to_string())?
-        .map_err(|e| format!("写入 /health 请求失败: {e}"))?;
+        .map_err(|_| "Timed out writing /health request".to_string())?
+        .map_err(|e| format!("Failed to write /health request: {e}"))?;
     let _ = tls.flush().await;
 
     let mut buf = Vec::with_capacity(1024);
@@ -292,13 +292,13 @@ pub async fn probe_cast_health(
 
     let raw_http = String::from_utf8_lossy(&buf);
     let device_name = parse_cast_health_http_response(&raw_http)
-        .ok_or_else(|| format!("{addr} 未返回有效的 OpalDesk 投屏健康响应"))?;
+        .ok_or_else(|| format!("{addr} did not return a valid ZDesk cast health response"))?;
 
     let fp = captured
         .lock()
         .ok()
         .and_then(|mut g| g.take())
-        .ok_or_else(|| format!("未能读取 {addr} 的叶证书指纹"))?;
+        .ok_or_else(|| format!("Failed to read leaf certificate fingerprint from {addr}"))?;
 
     Ok(ProbedCastHealth {
         host: clean_host.to_string(),
@@ -360,7 +360,7 @@ impl TlsBridgeRegistry {
     ) -> Result<LocalWsTunnelInfo, String> {
         let norm_pin = fingerprint::normalize(expected_pin);
         if norm_pin.len() < fingerprint::MIN_PREFIX_HEX_LENGTH {
-            return Err("缺少有效的设备证书指纹，请先核验设备指纹".into());
+            return Err("Missing valid device certificate fingerprint; verify the device fingerprint first".into());
         }
         let clean_host = host.trim().to_string();
         let clean_path = normalize_ws_path(path);
@@ -368,7 +368,7 @@ impl TlsBridgeRegistry {
         let probed = probe_certificate_fingerprint(&clean_host, port, 5_000).await?;
         if !fingerprint::matches(&probed.fingerprint, &norm_pin) {
             return Err(format!(
-                "TLS 证书指纹不匹配（预期 {}，实际 {}），已阻断连接",
+                "TLS certificate fingerprint mismatch (expected {}, got {}); connection blocked",
                 fingerprint::format_short(&norm_pin),
                 probed.short_fingerprint
             ));
@@ -408,10 +408,10 @@ impl TlsBridgeRegistry {
 
         let listener = TcpListener::bind(("127.0.0.1", 0))
             .await
-            .map_err(|e| format!("绑定本地回环桥接端口失败: {e}"))?;
+            .map_err(|e| format!("Failed to bind local loopback bridge port: {e}"))?;
         let local_port = listener
             .local_addr()
-            .map_err(|e| format!("读取本地桥接端口失败: {e}"))?
+            .map_err(|e| format!("Failed to read local bridge port: {e}"))?
             .port();
 
         let (shutdown_tx, mut shutdown_rx) = watch::channel(false);
@@ -569,8 +569,8 @@ async fn relay_single_ws_connection(
 
     let remote_tcp = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(&addr))
         .await
-        .map_err(|_| format!("连接远端 {addr} 超时"))?
-        .map_err(|e| format!("连接远端 {addr} 失败: {e}"))?;
+        .map_err(|_| format!("Connection to remote {addr} timed out"))?
+        .map_err(|e| format!("Failed to connect to remote {addr}: {e}"))?;
     let _ = remote_tcp.set_nodelay(true);
 
     let mut tls_stream = tokio::time::timeout(
@@ -578,8 +578,8 @@ async fn relay_single_ws_connection(
         TlsConnector::from(tls_cfg).connect(server_name, remote_tcp),
     )
     .await
-    .map_err(|_| "远端 TLS 握手超时".to_string())?
-    .map_err(|e| format!("远端 TLS 握手失败: {e}"))?;
+    .map_err(|_| "Remote TLS handshake timed out".to_string())?
+    .map_err(|e| format!("Remote TLS handshake failed: {e}"))?;
 
     // Zero-parse byte-stream splice: Android WebSocketHttpHandler directly serves WebView2's
     // HTTP/1.1 Upgrade and RFC 6455 frames inside the pinned TLS tunnel.

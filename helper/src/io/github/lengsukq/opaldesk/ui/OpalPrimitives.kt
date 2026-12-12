@@ -87,7 +87,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 /**
- * Authentic macOS Liquid Frosted Glass (液态毛玻璃) optical surface modifier:
+ * Authentic macOS Liquid Frosted Glass optical surface modifier:
  * combines exterior-only diffused halo shadow (masked via ClipOp.Difference so zero shadow
  * ever bleeds inside translucent glass), pixel-aligned real blurred wallpaper backdrop refraction,
  * frosted tint film, convex top specular sheen, and multi-stop refractive rim.
@@ -236,7 +236,7 @@ fun Modifier.liquidGlassSurface(
  * Single-gesture unified desktop context-menu modifier (zero race between right-click and tap!):
  * - Physical Mouse Right-Click (`BUTTON_SECONDARY`) fires [onContextAction] immediately with
  *   exact root-canvas pixel coordinates and drains the gesture until release so [onPrimaryTap] NEVER fires.
- * - Touchscreen Long-Press fires [onContextAction] ("长按等于右键") with exact root-canvas coordinates.
+ * - Touchscreen Long-Press fires [onContextAction] (long-press acts as right-click) with exact root-canvas coordinates.
  * - Left-Click / Single Tap fires [onPrimaryTap] cleanly; dragging beyond touchSlop yields to scrolling.
  */
 @Composable
@@ -608,13 +608,21 @@ fun OpalSegmentedRow(
                     )
                     .padding(
                         vertical = 7.dp,
-                        horizontal = if (options.size >= 4) 3.dp else 6.dp,
+                        horizontal = when {
+                            options.size >= 5 -> 2.dp
+                            options.size >= 4 -> 3.dp
+                            else -> 5.dp
+                        },
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 OpalText(
                     text = label,
-                    fontSize = if (options.size >= 4) 11.sp else 12.sp,
+                    fontSize = when {
+                        options.size >= 5 -> 10.5.sp
+                        options.size >= 4 -> 11.sp
+                        else -> 11.5.sp
+                    },
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     color = when {
                         disabled -> colors.textMuted.copy(alpha = 0.48f)

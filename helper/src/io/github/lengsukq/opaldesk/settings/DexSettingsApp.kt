@@ -202,9 +202,9 @@ internal fun DexSettingsOverlay(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(CompositorGeometry.HEADER_HEIGHT_DP.dp + 8.dp)
+                    .height(CompositorGeometry.HEADER_HEIGHT_DP.dp)
                     .background(if (uiState.dexSettingsFocused) OpalPalette.GlassHeaderFocused else OpalPalette.GlassHeaderUnfocused)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (!swapHeaderButtons) {
@@ -230,10 +230,10 @@ internal fun DexSettingsOverlay(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    OpalGlyphIcon(glyph = ChromeGlyph.CONTROL_CENTER, tint = OpalPalette.TextSecondary, size = 14.dp)
-                    Spacer(Modifier.width(7.dp))
-                    OpalText(text = dexCopy(isZh, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    OpalGlyphIcon(glyph = ChromeGlyph.CONTROL_CENTER, tint = OpalPalette.TextSecondary, size = 12.dp)
+                    Spacer(Modifier.width(5.dp))
+                    OpalText(text = dexCopy("Cài đặt ZDesk", "ZDesk Settings"),
+                        fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
                 if (swapHeaderButtons) {
                     WindowTrafficLightCluster(
@@ -243,7 +243,7 @@ internal fun DexSettingsOverlay(
                     )
                 }
             }
-            Box(Modifier.fillMaxWidth().height(0.8.dp).background(OpalPalette.DividerColor))
+            Box(Modifier.fillMaxWidth().height(0.5.dp).background(OpalPalette.DividerColor))
             Box(Modifier.weight(1f).fillMaxWidth()) {
             when (layoutMode) {
                 DexSettingsLayoutMode.EXPANDED_PC,
@@ -360,7 +360,7 @@ private fun DexSettingsDualPaneLayout(
                     size = 28.dp,
                 )
                 OpalText(
-                    text = dexCopy(isZh, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
+                    text = dexCopy("Cài đặt ZDesk", "ZDesk Settings"),
                     fontSize = 15.5.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -378,7 +378,7 @@ private fun DexSettingsDualPaneLayout(
                 DexSettingResultList(searchResults, isZh, onSelectResult)
                 if (categories.isEmpty()) {
                     OpalText(
-                        text = dexCopy(isZh, "Không có danh mục khớp", "未找到匹配分类", "No matching categories"),
+                        text = dexCopy("Không có danh mục khớp", "No matching categories"),
                         fontSize = 12.sp,
                         color = OpalPalette.TextMuted,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
@@ -470,7 +470,7 @@ private fun DexSettingsPhoneLayout(
                         size = 30.dp,
                     )
                     OpalText(
-                        text = dexCopy(isZh, "Cài đặt ZDesk", "ZDesk 设置", "ZDesk Settings"),
+                        text = dexCopy("Cài đặt ZDesk", "ZDesk Settings"),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -491,7 +491,7 @@ private fun DexSettingsPhoneLayout(
                 DexSettingResultList(searchResults, isZh, onSelectResult)
                 if (categories.isEmpty()) {
                     OpalText(
-                        text = dexCopy(isZh, "Không tìm thấy mục phù hợp", "未找到匹配分类，试试其他关键词", "No matching categories found"),
+                        text = dexCopy("Không tìm thấy mục phù hợp", "No matching categories found"),
                         fontSize = 13.sp,
                         color = OpalPalette.TextMuted,
                         modifier = Modifier.padding(vertical = 20.dp),
@@ -523,7 +523,7 @@ private fun DexSettingsPhoneLayout(
                     modifier = Modifier.weight(1f),
                 ) {
                     OpalButton(
-                        label = dexCopy(isZh, "← Cài đặt", "← 设置", "← Settings"),
+                        label = dexCopy("← Cài đặt", "← Settings"),
                         compact = true,
                         filled = false,
                         accent = OpalPalette.AccentBlue,
@@ -613,7 +613,7 @@ private fun DexSettingsCategoryContent(
 @Composable
 private fun DexSettingResultList(results: List<DexSettingResult>, isZh: Boolean, onSelect: (DexSettingResult) -> Unit) {
     if (results.isEmpty()) return
-    OpalText(text = dexCopy(isZh, "Mục cài đặt khớp", "设置项", "Matching settings"), color = OpalPalette.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(6.dp))
+    OpalText(text = dexCopy("Mục cài đặt khớp", "Matching settings"), color = OpalPalette.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(6.dp))
     results.forEach { result ->
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(OpalPalette.GlassSurface)
             .desktopMotionClick { onSelect(result) }.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -759,15 +759,15 @@ internal fun DexSettingsInlineChip(
 
 private fun settingsNavigationGroups(categories: List<DexSettingsCategory>, isZh: Boolean): List<Pair<String, List<DexSettingsCategory>>> =
     listOf(
-        dexCopy(isZh, "Cá nhân hóa", "个性化", "Personalization") to listOf(DexSettingsCategory.APPEARANCE, DexSettingsCategory.THEME, DexSettingsCategory.DOCK),
-        dexCopy(isZh, "Không gian làm việc", "工作空间", "Workspace") to listOf(DexSettingsCategory.WINDOWS, DexSettingsCategory.DISPLAY_CAST, DexSettingsCategory.INPUT_IME, DexSettingsCategory.AUDIO),
-        dexCopy(isZh, "Hệ thống", "系统", "System") to listOf(DexSettingsCategory.PLUGINS, DexSettingsCategory.SYSTEM_DIAG, DexSettingsCategory.ABOUT),
+        dexCopy("Cá nhân hóa", "Personalization") to listOf(DexSettingsCategory.APPEARANCE, DexSettingsCategory.THEME, DexSettingsCategory.DOCK),
+        dexCopy("Không gian làm việc", "Workspace") to listOf(DexSettingsCategory.WINDOWS, DexSettingsCategory.DISPLAY_CAST, DexSettingsCategory.INPUT_IME, DexSettingsCategory.AUDIO),
+        dexCopy("Hệ thống", "System") to listOf(DexSettingsCategory.PLUGINS, DexSettingsCategory.SYSTEM_DIAG, DexSettingsCategory.ABOUT),
     ).map { (heading, entries) -> heading to entries.filter { it in categories } }.filter { it.second.isNotEmpty() }
 
 @Composable
 private fun SettingsSearchField(query: String, onChange: (String) -> Unit, isZh: Boolean) {
     OpalTextInput(value = query, onValueChange = onChange,
-        placeholder = dexCopy(isZh, "Tìm cài đặt", "搜索设置", "Search settings"), modifier = Modifier.fillMaxWidth(),
+        placeholder = dexCopy("Tìm cài đặt", "Search settings"), modifier = Modifier.fillMaxWidth(),
         leading = { OpalGlyphIcon(ChromeGlyph.SEARCH, tint = OpalPalette.TextMuted, size = 15.dp) },
         trailing = if (query.isEmpty()) null else ({ OpalGlyphButton(ChromeGlyph.CLOSE, size = 20.dp, onClick = { onChange("") }) }),
     )

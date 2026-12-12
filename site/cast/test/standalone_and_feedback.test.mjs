@@ -18,12 +18,13 @@ import {
   compareSemver,
   extractSemver,
   filterLogEntries,
+  GITHUB_ISSUES_URL,
   isFeedbackSubmitAllowed,
   normalizeFeedbackKind,
   normalizeShortCode,
-  QQ_GROUP_NUMBER,
   resolveFeedbackBadge,
 } from '../js/feedback_helpers.js';
+import { setLanguagePref } from '../js/i18n.js';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -46,8 +47,8 @@ test('standalone history records launches, increments openCount, remembers pin p
 
   recordStandaloneLaunch(
     {
-      pkg: 'com.tencent.mm',
-      label: '微信',
+      pkg: 'com.zing.zalo',
+      label: 'Zalo',
       deviceKey: '192.168.1.50:19878',
       deviceName: 'Xiaomi 15',
       transport: 'wifi',
@@ -58,14 +59,14 @@ test('standalone history records launches, increments openCount, remembers pin p
     storage
   );
 
-  updateStandalonePinPref('com.tencent.mm', true, '192.168.1.50:19878', storage);
-  assert.equal(getStandalonePinPref('com.tencent.mm', '192.168.1.50:19878', storage), true);
+  updateStandalonePinPref('com.zing.zalo', true, '192.168.1.50:19878', storage);
+  assert.equal(getStandalonePinPref('com.zing.zalo', '192.168.1.50:19878', storage), true);
 
   // Re-launching without explicit pinnedOnTop preserves the remembered pin preference
   const afterRelaunch = recordStandaloneLaunch(
     {
-      pkg: 'com.tencent.mm',
-      label: '微信',
+      pkg: 'com.zing.zalo',
+      label: 'Zalo',
       deviceKey: '192.168.1.50:19878',
       transport: 'wifi',
       lastOpenedAtMs: 2000,
@@ -93,8 +94,8 @@ test('standalone history records launches, increments openCount, remembers pin p
   const list = loadStandaloneHistory(storage);
   assert.equal(list.length, MAX_STANDALONE_HISTORY + 1);
   assert.equal(list.filter(entry => entry.deviceKey === 'usb:SER01').length, MAX_STANDALONE_HISTORY);
-  assert.equal(list.find(entry => entry.deviceKey === '192.168.1.50:19878')?.pkg, 'com.tencent.mm');
-  assert.equal(getStandalonePinPref('com.tencent.mm', 'usb:SER01', storage), false);
+  assert.equal(list.find(entry => entry.deviceKey === '192.168.1.50:19878')?.pkg, 'com.zing.zalo');
+  assert.equal(getStandalonePinPref('com.zing.zalo', 'usb:SER01', storage), false);
   assert.equal(list[0].pkg, `com.example.app${MAX_STANDALONE_HISTORY + 4}`);
 
   const afterRemove = removeStandaloneHistory(list[0].id, storage);
@@ -123,12 +124,12 @@ test('sortAppsForLauncher orders by recent history and daemon openCount before n
     ['com.alpha', 'com.beta', 'com.zeta']
   );
 
-  assert.equal(getAppAvatarInitial('微信', 'com.tencent.mm'), '微');
-  assert.equal(getAppAvatarColor('com.tencent.mm'), getAppAvatarColor('com.tencent.mm'));
+  assert.equal(getAppAvatarInitial('Zalo', 'com.zing.zalo'), 'Z');
+  assert.equal(getAppAvatarColor('com.zing.zalo'), getAppAvatarColor('com.zing.zalo'));
 });
 
-test('feedback helpers resolve adaptive BUG vs FEATURE badges and semver comparison', () => {
-  assert.equal(QQ_GROUP_NUMBER, '1042317917');
+test('feedback helpers resolve adaptive BUG vs FEATURE badges in en and vi and semver comparison', () => {
+  assert.equal(GITHUB_ISSUES_URL, 'https://github.com/zane-tv/ZDesk/issues');
   assert.equal(normalizeFeedbackKind('FEATURE'), 'feature');
   assert.equal(normalizeFeedbackKind('other'), 'bug');
   assert.equal(normalizeShortCode('#a1b2c3d4'), 'A1B2C3D4');
@@ -137,22 +138,31 @@ test('feedback helpers resolve adaptive BUG vs FEATURE badges and semver compari
   assert.equal(compareSemver('1.0.19', '1.0.18'), 1);
   assert.equal(compareSemver('1.0.18-beta.1', '1.0.18'), -1);
 
+  setLanguagePref('en', { persist: false });
   const featureOpen = resolveFeedbackBadge({ kind: 'feature', status: 'open' }, '1.0.18');
-  assert.equal(featureOpen.label, '评估中');
+  assert.equal(featureOpen.label, 'Under review');
 
   const featureShippedNewer = resolveFeedbackBadge(
     { kind: 'feature', status: 'fixed_in_version', fixedVersion: '1.0.19' },
     '1.0.18'
   );
-  assert.equal(featureShippedNewer.label, '已实现 v1.0.19');
-  assert.match(featureShippedNewer.hint, /更新至 v1\.0\.19/);
+  assert.equal(featureShippedNewer.label, 'Shipped v1.0.19');
+  assert.match(featureShippedNewer.hint, /v1\.0\.19/);
 
   const bugFixedNewer = resolveFeedbackBadge(
     { kind: 'bug', status: 'fixed_in_version', fixedVersion: '1.0.20' },
     '1.0.18'
   );
-  assert.equal(bugFixedNewer.label, '已在 v1.0.20 修复');
+  assert.equal(bugFixedNewer.label, 'Fixed in v1.0.20');
   assert.equal(bugFixedNewer.tone, 'ok');
+
+  setLanguagePref('vi', { persist: false });
+  assert.equal(resolveFeedbackBadge({ kind: 'feature', status: 'open' }, '1.0.18').label, 'Đang đánh giá');
+  assert.equal(
+    resolveFeedbackBadge({ kind: 'bug', status: 'fixed_in_version', fixedVersion: '1.0.20' }, '1.0.18').label,
+    'Đã sửa ở v1.0.20'
+  );
+  setLanguagePref('en', { persist: false });
 });
 
 test('log filtering and duplicate-submit guard match Android semantics', () => {
@@ -183,8 +193,8 @@ test('log filtering and duplicate-submit guard match Android semantics', () => {
       quotaExhausted: false,
       sentryConfigured: true,
       lastUploadSucceeded: true,
-      currentDescription: '添加置顶功能',
-      lastSubmittedDescription: '添加置顶功能',
+      currentDescription: 'Add window pin support',
+      lastSubmittedDescription: 'Add window pin support',
       currentKind: 'feature',
       lastSubmittedKind: 'feature',
     }),
@@ -197,8 +207,8 @@ test('log filtering and duplicate-submit guard match Android semantics', () => {
       quotaExhausted: false,
       sentryConfigured: true,
       lastUploadSucceeded: true,
-      currentDescription: '添加置顶功能',
-      lastSubmittedDescription: '添加置顶功能',
+      currentDescription: 'Add window pin support',
+      lastSubmittedDescription: 'Add window pin support',
       currentKind: 'bug',
       lastSubmittedKind: 'feature',
     }),

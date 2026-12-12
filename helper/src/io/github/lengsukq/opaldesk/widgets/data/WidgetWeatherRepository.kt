@@ -2,6 +2,7 @@ package io.github.lengsukq.opaldesk.widgets.data
 
 import android.content.Context
 import android.net.Uri
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -77,29 +78,29 @@ object WidgetWeatherRepository {
     private val cityStates = ConcurrentHashMap<String, MutableStateFlow<WeatherSnapshot>>()
     private val cityLoading = ConcurrentHashMap.newKeySet<String>()
 
-    fun emptySnapshot(isZh: Boolean): WeatherSnapshot = defaultPlaceholder(isZh)
+    fun emptySnapshot(isZh: Boolean): WeatherSnapshot = defaultPlaceholder(OpalLocalePolicy.isVietnamese())
 
-    private fun cityKey(city: WeatherCityOption, isZh: Boolean): String =
-        "${city.latitude},${city.longitude},${city.name},$isZh"
+    private fun cityKey(city: WeatherCityOption, isVi: Boolean): String =
+        "${city.latitude},${city.longitude},${city.name},$isVi"
 
     fun observeCity(context: Context, city: WeatherCityOption): StateFlow<WeatherSnapshot> {
-        val isZh = isContextZh(context)
-        val key = cityKey(city, isZh)
-        val flow = cityStates.computeIfAbsent(key) { MutableStateFlow(defaultPlaceholder(isZh).copy(cityName = city.name)) }
+        val isVi = isContextVi(context)
+        val key = cityKey(city, isVi)
+        val flow = cityStates.computeIfAbsent(key) { MutableStateFlow(defaultPlaceholder(isVi).copy(cityName = city.name)) }
         refreshCity(context, city)
         return flow.asStateFlow()
     }
 
     fun refreshCity(context: Context, city: WeatherCityOption, force: Boolean = false) {
-        val isZh = isContextZh(context)
-        val key = cityKey(city, isZh)
-        val flow = cityStates.computeIfAbsent(key) { MutableStateFlow(defaultPlaceholder(isZh).copy(cityName = city.name)) }
+        val isVi = isContextVi(context)
+        val key = cityKey(city, isVi)
+        val flow = cityStates.computeIfAbsent(key) { MutableStateFlow(defaultPlaceholder(isVi).copy(cityName = city.name)) }
         if (!force && flow.value.updatedAtMs > 0 && System.currentTimeMillis() - flow.value.updatedAtMs < CACHE_TTL_MS) return
         if (!cityLoading.add(key)) return
         flow.value = flow.value.copy(isLoading = true, failed = false)
         scope.launch {
             try {
-                val result = fetchOpenMeteoForecast(city, isZh)
+                val result = fetchOpenMeteoForecast(city, isVi)
                 flow.value = result ?: flow.value.copy(isLoading = false, failed = true)
             } catch (_: Throwable) {
                 flow.value = flow.value.copy(isLoading = false, failed = true)
@@ -109,25 +110,25 @@ object WidgetWeatherRepository {
     @Volatile
     private var lastSuccessMs: Long = 0L
 
-    private val state = MutableStateFlow(defaultPlaceholder(isZh = isSystemZh()))
+    private val state = MutableStateFlow(defaultPlaceholder(isVi = isSystemVi()))
 
-    fun popularCities(isZh: Boolean): List<WeatherCityOption> = if (isZh) {
+    fun popularCities(isZh: Boolean): List<WeatherCityOption> = if (OpalLocalePolicy.isVietnamese()) {
         listOf(
-            WeatherCityOption("上海", "上海市", 31.2304, 121.4737),
-            WeatherCityOption("北京", "北京市", 39.9042, 116.4074),
-            WeatherCityOption("深圳", "广东省", 22.5431, 114.0579),
-            WeatherCityOption("杭州", "浙江省", 30.2741, 120.1551),
-            WeatherCityOption("成都", "四川省", 30.5728, 104.0668),
-            WeatherCityOption("东京", "日本", 35.6762, 139.6503),
+            WeatherCityOption("Hà Nội", "Việt Nam", 21.0285, 105.8542),
+            WeatherCityOption("TP. Hồ Chí Minh", "Việt Nam", 10.8231, 106.6297),
+            WeatherCityOption("Đà Nẵng", "Việt Nam", 16.0544, 108.2022),
+            WeatherCityOption("Tokyo", "Nhật Bản", 35.6762, 139.6503),
+            WeatherCityOption("San Francisco", "California", 37.7749, -122.4194),
+            WeatherCityOption("London", "Vương quốc Anh", 51.5072, -0.1276),
         )
     } else {
         listOf(
-            WeatherCityOption("Shanghai", "China", 31.2304, 121.4737),
-            WeatherCityOption("Beijing", "China", 39.9042, 116.4074),
-            WeatherCityOption("Shenzhen", "China", 22.5431, 114.0579),
-            WeatherCityOption("Tokyo", "Japan", 35.6762, 139.6503),
             WeatherCityOption("San Francisco", "California", 37.7749, -122.4194),
+            WeatherCityOption("New York", "New York", 40.7128, -74.0060),
             WeatherCityOption("London", "United Kingdom", 51.5072, -0.1276),
+            WeatherCityOption("Tokyo", "Japan", 35.6762, 139.6503),
+            WeatherCityOption("Ho Chi Minh City", "Vietnam", 10.8231, 106.6297),
+            WeatherCityOption("Hanoi", "Vietnam", 21.0285, 105.8542),
         )
     }
 
@@ -156,9 +157,9 @@ object WidgetWeatherRepository {
         state.value = state.value.copy(isLoading = true, failed = false)
         scope.launch {
             try {
-                val isZh = isContextZh(appCtx)
-                val city = resolveCity(appCtx, isZh)
-                val result = fetchOpenMeteoForecast(city, isZh)
+                val isVi = isContextVi(appCtx)
+                val city = resolveCity(appCtx, isVi)
+                val result = fetchOpenMeteoForecast(city, isVi)
                 finishRequest(request, city, result)
             } catch (_: Throwable) {
                 finishRequest(request, null, null)
@@ -172,10 +173,11 @@ object WidgetWeatherRepository {
         val request = generation.incrementAndGet()
         saveCity(appCtx, city)
         lastSuccessMs = 0L
-        state.value = defaultPlaceholder(isContextZh(appCtx)).copy(cityName = city.name, isLoading = true)
+        val isVi = isContextVi(appCtx)
+        state.value = defaultPlaceholder(isVi).copy(cityName = city.name, isLoading = true)
         isFetching.set(true)
         scope.launch {
-            val result = runCatching { fetchOpenMeteoForecast(city, isContextZh(appCtx)) }.getOrNull()
+            val result = runCatching { fetchOpenMeteoForecast(city, isVi) }.getOrNull()
             finishRequest(request, city, result)
         }
     }
@@ -198,7 +200,7 @@ object WidgetWeatherRepository {
         generation.incrementAndGet()
         appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
         lastSuccessMs = 0L
-        state.value = defaultPlaceholder(isContextZh(appCtx))
+        state.value = defaultPlaceholder(isContextVi(appCtx))
         isFetching.set(false)
         refresh(appCtx, true)
     }
@@ -213,7 +215,7 @@ object WidgetWeatherRepository {
                 .appendEncodedPath("v1/search")
                 .appendQueryParameter("name", trimmed)
                 .appendQueryParameter("count", "8")
-                .appendQueryParameter("language", if (isZh) "zh" else "en")
+                .appendQueryParameter("language", if (OpalLocalePolicy.isVietnamese()) "vi" else "en")
                 .appendQueryParameter("format", "json")
                 .build()
                 .toString()
@@ -237,27 +239,27 @@ object WidgetWeatherRepository {
         }.getOrDefault(emptyList())
     }
 
-    fun describeWeatherCode(code: Int, isZh: Boolean): String = if (isZh) {
+    fun describeWeatherCode(code: Int, isZh: Boolean): String = if (OpalLocalePolicy.isVietnamese()) {
         when (code) {
-            0 -> "晴朗"
-            1 -> "大部晴朗"
-            2 -> "多云"
-            3 -> "阴天"
-            45, 48 -> "有雾"
-            51, 53, 55 -> "毛毛雨"
-            56, 57 -> "冻毛雨"
-            61 -> "小雨"
-            63 -> "中雨"
-            65 -> "大雨"
-            66, 67 -> "冻雨"
-            71 -> "小雪"
-            73 -> "中雪"
-            75, 77 -> "大雪"
-            80, 81, 82 -> "阵雨"
-            85, 86 -> "阵雪"
-            95 -> "雷阵雨"
-            96, 99 -> "雷暴冰雹"
-            else -> "多云"
+            0 -> "Trời quang"
+            1 -> "Ít mây"
+            2 -> "Có mây"
+            3 -> "Nhiều mây"
+            45, 48 -> "Sương mù"
+            51, 53, 55 -> "Mưa phùn"
+            56, 57 -> "Mưa phùn lạnh"
+            61 -> "Mưa nhỏ"
+            63 -> "Mưa vừa"
+            65 -> "Mưa to"
+            66, 67 -> "Mưa băng"
+            71 -> "Tuyết nhẹ"
+            73 -> "Tuyết rơi"
+            75, 77 -> "Tuyết dày"
+            80, 81, 82 -> "Mưa rào"
+            85, 86 -> "Mưa tuyết"
+            95 -> "Dông"
+            96, 99 -> "Dông kèm mưa đá"
+            else -> "Có mây"
         }
     } else {
         when (code) {
@@ -283,15 +285,15 @@ object WidgetWeatherRepository {
         }
     }
 
-    private fun resolveCity(context: Context, isZh: Boolean): WeatherCityOption {
+    private fun resolveCity(context: Context, isVi: Boolean): WeatherCityOption {
         loadSavedCity(context)?.let { return it }
         detectCityByIp()?.let { detected ->
             return detected
         }
-        return if (isZh) {
-            WeatherCityOption("上海", "上海市", 31.2304, 121.4737)
+        return if (isVi) {
+            WeatherCityOption("Hà Nội", "Việt Nam", 21.0285, 105.8542)
         } else {
-            WeatherCityOption("Shanghai", "China", 31.2304, 121.4737)
+            WeatherCityOption("San Francisco", "California", 37.7749, -122.4194)
         }
     }
 
@@ -341,7 +343,7 @@ object WidgetWeatherRepository {
         }.getOrNull()
     }
 
-    private fun fetchOpenMeteoForecast(city: WeatherCityOption, isZh: Boolean): WeatherSnapshot? {
+    private fun fetchOpenMeteoForecast(city: WeatherCityOption, isVi: Boolean): WeatherSnapshot? {
         val lat = String.format(Locale.US, "%.4f", city.latitude)
         val lon = String.format(Locale.US, "%.4f", city.longitude)
         val url = Uri.Builder()
@@ -370,7 +372,7 @@ object WidgetWeatherRepository {
         val currentIso = current.optString("time", "")
 
         val hourlyPoints = parseHourlyPoints(root.optJSONObject("hourly"), currentIso)
-        val dailyPoints = parseDailyPoints(root.optJSONObject("daily"), isZh)
+        val dailyPoints = parseDailyPoints(root.optJSONObject("daily"), isVi)
         val highC = dailyPoints.firstOrNull()?.maxC ?: (tempC + 3)
         val lowC = dailyPoints.firstOrNull()?.minC ?: (tempC - 4)
 
@@ -428,7 +430,7 @@ object WidgetWeatherRepository {
         return out
     }
 
-    private fun parseDailyPoints(dailyObj: JSONObject?, isZh: Boolean): List<DailyWeatherPoint> {
+    private fun parseDailyPoints(dailyObj: JSONObject?, isVi: Boolean): List<DailyWeatherPoint> {
         if (dailyObj == null) return emptyList()
         val times = dailyObj.optJSONArray("time") ?: return emptyList()
         val codes = dailyObj.optJSONArray("weather_code") ?: return emptyList()
@@ -440,9 +442,9 @@ object WidgetWeatherRepository {
         for (i in 0 until count) {
             val dateStr = times.optString(i)
             val label = when (i) {
-                0 -> if (isZh) "今天" else "Today"
-                1 -> if (isZh) "明天" else "Tmrw"
-                else -> formatWeekday(sdf, dateStr, isZh)
+                0 -> if (isVi) "Hôm nay" else "Today"
+                1 -> if (isVi) "Ngày mai" else "Tmrw"
+                else -> formatWeekday(sdf, dateStr, isVi)
             }
             out.add(
                 DailyWeatherPoint(
@@ -456,17 +458,17 @@ object WidgetWeatherRepository {
         return out
     }
 
-    private fun formatWeekday(sdf: SimpleDateFormat, dateStr: String, isZh: Boolean): String {
+    private fun formatWeekday(sdf: SimpleDateFormat, dateStr: String, isVi: Boolean): String {
         val date = runCatching { sdf.parse(dateStr) }.getOrNull() ?: return dateStr.takeLast(5)
         val cal = Calendar.getInstance().apply { time = date }
         return when (cal.get(Calendar.DAY_OF_WEEK)) {
-            Calendar.SUNDAY -> if (isZh) "周日" else "Sun"
-            Calendar.MONDAY -> if (isZh) "周一" else "Mon"
-            Calendar.TUESDAY -> if (isZh) "周二" else "Tue"
-            Calendar.WEDNESDAY -> if (isZh) "周三" else "Wed"
-            Calendar.THURSDAY -> if (isZh) "周四" else "Thu"
-            Calendar.FRIDAY -> if (isZh) "周五" else "Fri"
-            Calendar.SATURDAY -> if (isZh) "周六" else "Sat"
+            Calendar.SUNDAY -> if (isVi) "CN" else "Sun"
+            Calendar.MONDAY -> if (isVi) "T2" else "Mon"
+            Calendar.TUESDAY -> if (isVi) "T3" else "Tue"
+            Calendar.WEDNESDAY -> if (isVi) "T4" else "Wed"
+            Calendar.THURSDAY -> if (isVi) "T5" else "Thu"
+            Calendar.FRIDAY -> if (isVi) "T6" else "Fri"
+            Calendar.SATURDAY -> if (isVi) "T7" else "Sat"
             else -> dateStr.takeLast(5)
         }
     }
@@ -512,18 +514,14 @@ object WidgetWeatherRepository {
         }
     }
 
-    private fun isContextZh(context: Context): Boolean {
-        val lang = runCatching {
-            context.resources.configuration.locales.takeIf { !it.isEmpty }?.get(0)?.language
-        }.getOrNull() ?: Locale.getDefault().language
-        return lang.equals("zh", ignoreCase = true)
-    }
+    private fun isContextVi(context: Context): Boolean =
+        OpalLocalePolicy.isVietnamese(context)
 
-    private fun isSystemZh(): Boolean =
-        Locale.getDefault().language.equals("zh", ignoreCase = true)
+    private fun isSystemVi(): Boolean =
+        OpalLocalePolicy.isVietnamese()
 
-    private fun defaultPlaceholder(isZh: Boolean): WeatherSnapshot = WeatherSnapshot(
-        cityName = if (isZh) "上海" else "Shanghai",
+    private fun defaultPlaceholder(isVi: Boolean): WeatherSnapshot = WeatherSnapshot(
+        cityName = if (isVi) "Hà Nội" else "San Francisco",
         temperatureC = 22,
         apparentTempC = 21,
         highC = 25,
@@ -539,10 +537,10 @@ object WidgetWeatherRepository {
             HourlyWeatherPoint("17:00", 21, 1),
         ),
         daily = listOf(
-            DailyWeatherPoint(if (isZh) "今天" else "Today", 1, 25, 17),
-            DailyWeatherPoint(if (isZh) "明天" else "Tmrw", 2, 24, 16),
-            DailyWeatherPoint(if (isZh) "后天" else "Day 3", 61, 21, 15),
-            DailyWeatherPoint(if (isZh) "大后天" else "Day 4", 0, 26, 17),
+            DailyWeatherPoint(if (isVi) "Hôm nay" else "Today", 1, 25, 17),
+            DailyWeatherPoint(if (isVi) "Ngày mai" else "Tmrw", 2, 24, 16),
+            DailyWeatherPoint(if (isVi) "Ngày kia" else "Day 3", 61, 21, 15),
+            DailyWeatherPoint(if (isVi) "Ngày 4" else "Day 4", 0, 26, 17),
         ),
         isLoading = false,
         isPlaceholder = true,

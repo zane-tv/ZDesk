@@ -100,6 +100,16 @@ object OpalLocalePolicy {
     fun pick(ctx: Context? = null, vi: String, zh: String, en: String): String =
         pick(currentEffectiveTag(ctx), vi = vi, zh = zh, en = en)
 
+    /** Concise bi-locale selector (Vietnamese when active locale is `vi`, English otherwise). */
+    fun pick(vi: String, en: String): String =
+        pick(currentEffectiveTag(null), vi = vi, en = en)
+
+    fun pick(ctx: Context?, vi: String, en: String): String =
+        pick(currentEffectiveTag(ctx), vi = vi, en = en)
+
+    fun pick(tag: String, vi: String, en: String): String =
+        if (tag.startsWith("vi", ignoreCase = true)) vi else en
+
     fun readSystemLanguageTags(): List<String> {
         val localeList = runCatching { Resources.getSystem().configuration.locales }.getOrNull()
             ?.takeIf { !it.isEmpty }

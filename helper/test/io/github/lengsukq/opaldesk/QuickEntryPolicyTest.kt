@@ -73,11 +73,11 @@ class QuickEntryPolicyTest {
     fun enterDexTileStateReflectsConnectionRemoteLockAndWindowCount() {
         val emptyScene = CompositorScene()
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "未激活 · 点按激活"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "Inactive · Tap to activate"),
             QuickEntryPolicy.resolveEnterDexTileState(DaemonStatus(connected = false), emptyScene, RemoteStreamStatus()),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.UNAVAILABLE, "投屏锁定中"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.UNAVAILABLE, "Locked by active cast"),
             QuickEntryPolicy.resolveEnterDexTileState(
                 DaemonStatus(connected = true),
                 emptyScene,
@@ -85,7 +85,7 @@ class QuickEntryPolicyTest {
             ),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.ACTIVE, "引擎已就绪"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.ACTIVE, "Engine ready"),
             QuickEntryPolicy.resolveEnterDexTileState(DaemonStatus(connected = true), emptyScene, RemoteStreamStatus()),
         )
         val oneWinScene = CompositorScene(
@@ -111,7 +111,7 @@ class QuickEntryPolicyTest {
             ),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.ACTIVE, "1 个窗口"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.ACTIVE, "1 window"),
             QuickEntryPolicy.resolveEnterDexTileState(DaemonStatus(connected = true), oneWinScene, RemoteStreamStatus()),
         )
     }
@@ -119,28 +119,28 @@ class QuickEntryPolicyTest {
     @Test
     fun hostScreenAndWifiShareTileStatesFollowDaemonAndPeerStatus() {
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "引擎未激活"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "Engine inactive"),
             QuickEntryPolicy.resolveHostScreenTileState(DaemonStatus(connected = false)),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "亮屏运行中"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "Screen on"),
             QuickEntryPolicy.resolveHostScreenTileState(DaemonStatus(connected = true, hostScreenOff = false)),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.ACTIVE, "已物理息屏"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.ACTIVE, "Screen off"),
             QuickEntryPolicy.resolveHostScreenTileState(DaemonStatus(connected = true, hostScreenOff = true)),
         )
 
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "引擎未激活"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "Engine inactive"),
             QuickEntryPolicy.resolveWifiShareTileState(DaemonStatus(connected = false), RemoteStreamStatus(), false),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.UNAVAILABLE, "接收投屏中"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.UNAVAILABLE, "Receiving cast"),
             QuickEntryPolicy.resolveWifiShareTileState(DaemonStatus(connected = true), RemoteStreamStatus(), true),
         )
         assertEquals(
-            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "未开启"),
+            QuickEntryPolicy.QuickTileSpec(QuickTileVisualState.INACTIVE, "Off"),
             QuickEntryPolicy.resolveWifiShareTileState(
                 DaemonStatus(connected = true),
                 RemoteStreamStatus(wifiEnabled = false),

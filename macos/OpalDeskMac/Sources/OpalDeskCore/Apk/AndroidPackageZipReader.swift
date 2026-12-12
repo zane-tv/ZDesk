@@ -27,7 +27,7 @@ internal final class FileRandomAccessSource: RandomAccessByteSource, @unchecked 
     func read(offset: UInt64, length: Int) throws -> Data {
         guard length > 0 else { return Data() }
         guard offset <= totalSize, UInt64(length) <= totalSize - offset else {
-            throw AndroidPackageError.invalidZipArchive("读取范围越界（offset=\(offset), len=\(length), total=\(totalSize)）")
+            throw AndroidPackageError.invalidZipArchive("Read range out of bounds (offset=\(offset), len=\(length), total=\(totalSize))")
         }
         return try lock.withLock {
             try handle.seek(toOffset: offset)
@@ -43,7 +43,7 @@ internal struct MemoryRandomAccessSource: RandomAccessByteSource {
     func read(offset: UInt64, length: Int) throws -> Data {
         guard length > 0 else { return Data() }
         guard offset <= totalSize, UInt64(length) <= totalSize - offset else {
-            throw AndroidPackageError.invalidZipArchive("内存切片范围越界")
+            throw AndroidPackageError.invalidZipArchive("Memory slice out of bounds")
         }
         let start = data.startIndex + Int(offset)
         return Data(data[start..<(start + length)])
@@ -60,7 +60,7 @@ internal struct SliceRandomAccessSource: RandomAccessByteSource {
     func read(offset: UInt64, length: Int) throws -> Data {
         guard length > 0 else { return Data() }
         guard offset <= self.length, UInt64(length) <= self.length - offset else {
-            throw AndroidPackageError.invalidZipArchive("嵌套 ZIP 切片越界")
+            throw AndroidPackageError.invalidZipArchive("Nested ZIP slice out of bounds")
         }
         return try parent.read(offset: baseOffset + offset, length: length)
     }
@@ -96,7 +96,7 @@ internal final class StreamingZipArchive: Sendable {
     init(source: any RandomAccessByteSource, limits: AndroidPackageInspectionLimits) throws {
         self.source = source
         guard source.totalSize >= 22 else {
-            throw AndroidPackageError.invalidZipArchive("文件过小，不是有效的 ZIP 归档")
+            throw AndroidPackageError.invalidZipArchive("File is too small to be a valid ZIP archive")
         }
 
         // Locate End of Central Directory (EOCD) inside the trailing 65,557 bytes.
@@ -105,7 +105,7 @@ internal final class StreamingZipArchive: Sendable {
         let tailData = try source.read(offset: tailOffset, length: tailLen)
 
         guard let eocdRelative = Self.findEOCD(in: tailData) else {
-            throw AndroidPackageError.invalidZipArchive("未找到 ZIP End of Central Directory 标记")
+            throw AndroidPackageError.invalidZipArchive("ZIP End of Central Directory marker not found")
         }
 
         let eocdReader = LittleEndianReader(data: tailData)
@@ -146,7 +146,7 @@ internal final class StreamingZipArchive: Sendable {
             )
         }
         guard cdOffset <= source.totalSize, cdSize <= source.totalSize - cdOffset else {
-            throw AndroidPackageError.invalidZipArchive("Central Directory 偏移越界")
+            throw AndroidPackageError.invalidZipArchive("Central Directory offset out of bounds")
         }
 
         self.centralDirectoryOffset = cdOffset
@@ -169,17 +169,17 @@ internal final class StreamingZipArchive: Sendable {
     /// Resolves the exact byte offset where the entry's compressed/stored payload begins.
     func resolveLocalDataOffset(for entry: ZipCentralDirectoryEntry) throws -> UInt64 {
         guard entry.localHeaderOffset + 30 <= source.totalSize else {
-            throw AndroidPackageError.invalidZipArchive("Local File Header 偏移越界：\(entry.name)")
+            throw AndroidPackageError.invalidZipArchive("Local File Header offset out of bounds: \(entry.name)")
         }
         let header = try source.read(offset: entry.localHeaderOffset, length: 30)
         guard Self.readUInt32LE(header, at: 0) == Self.sigLocalFileHeader else {
-            throw AndroidPackageError.invalidZipArchive("Local File Header 魔数不匹配：\(entry.name)")
+            throw AndroidPackageError.invalidZipArchive("Local File Header signature mismatch: \(entry.name)")
         }
         let nameLen = UInt64(Self.readUInt16LE(header, at: 26))
         let extraLen = UInt64(Self.readUInt16LE(header, at: 28))
         let dataOffset = entry.localHeaderOffset + 30 + nameLen + extraLen
         guard dataOffset <= source.totalSize else {
-            throw AndroidPackageError.invalidZipArchive("条目数据偏移越界：\(entry.name)")
+            throw AndroidPackageError.invalidZipArchive("Entry payload offset out of bounds: \(entry.name)")
         }
         return dataOffset
     }
@@ -333,7 +333,7 @@ internal final class StreamingZipArchive: Sendable {
 
             let recordEnd = offset + 46 + nameLen + extraLen + commentLen
             guard recordEnd <= data.count else {
-                throw AndroidPackageError.invalidZipArchive("Central Directory 记录被截断")
+                throw AndroidPackageError.invalidZipArchive("Central Directory record truncated")
             }
 
             let nameStart = data.startIndex + offset + 46

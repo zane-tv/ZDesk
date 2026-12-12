@@ -124,9 +124,10 @@ extension AppModel {
                     self?.handleCompanionStateChanged(state)
                 }
             },
-            onDeviceStateUpdated: { [weak self] _ in
+            onDeviceStateUpdated: { [weak self] state in
                 Task { @MainActor [weak self] in
                     guard let self else { return }
+                    self.companionDeviceState = state
                     self.companionTarget = self.companionManager.activeTarget
                 }
             },
@@ -142,6 +143,7 @@ extension AppModel {
             onAppListReceived: { [weak self] apps in
                 Task { @MainActor [weak self] in
                     self?.cachedCompanionApps = apps
+                    self?.ingestAppIcons(from: apps)
                 }
             },
             onClipboardTextReceived: { [weak self] generation, seq, text in
@@ -834,6 +836,7 @@ extension AppModel {
         remoteNotifications = []
         mediaState = nil
         hostTopApp = HostTopAppState()
+        companionDeviceState = DeviceStatePayload()
         cachedCompanionApps = []
         // Other device channels and their transfers have independent lifetimes.
         refreshBackgroundDevices()

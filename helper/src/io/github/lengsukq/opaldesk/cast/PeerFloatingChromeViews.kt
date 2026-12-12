@@ -16,6 +16,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -263,7 +264,11 @@ internal fun applyFloatingBlackoutPillStyle(
 ) {
     val density = btn.resources.displayMetrics.density
     val dp = { v: Int -> (v * density).roundToInt() }
-    btn.contentDescription = if (active) "亮屏" else "熄屏"
+    btn.contentDescription = if (active) {
+        OpalLocalePolicy.pick(btn.context, vi = "Bật màn hình", en = "Screen on")
+    } else {
+        OpalLocalePolicy.pick(btn.context, vi = "Tắt màn hình", en = "Screen off")
+    }
     if (active) {
         val activeInk = if (isDark) 0xFFFBBF24.toInt() else 0xFFD97706.toInt()
         glyph.setIconTint(activeInk)
@@ -293,7 +298,11 @@ internal fun applyFloatingImeButtonStyle(
 ) {
     val density = btn.resources.displayMetrics.density
     val dp = { v: Int -> (v * density).roundToInt() }
-    btn.contentDescription = if (active) "收起键盘" else "键盘"
+    btn.contentDescription = if (active) {
+        OpalLocalePolicy.pick(btn.context, vi = "Ẩn bàn phím", en = "Hide keyboard")
+    } else {
+        OpalLocalePolicy.pick(btn.context, vi = "Bàn phím", en = "Keyboard")
+    }
     if (active) {
         val activeInk = if (isDark) 0xFF60A5FA.toInt() else 0xFF007AFF.toInt()
         glyph.setIconTint(activeInk)

@@ -220,7 +220,6 @@ object WirelessDisplayHelper {
                     io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                         ctx,
                         vi = "Sau khi kết nối TV, quay lại ZDesk — thiết bị hỗ trợ màn phụ sẽ tự mở Bàn làm việc",
-                        zh = "连接电视后返回 ZDesk，支持独立副屏的设备将自动投射桌面工作站",
                         en = "After connecting the TV, return to ZDesk — devices with secondary display will auto-launch Desktop",
                     ),
                     Toast.LENGTH_LONG,
@@ -233,7 +232,6 @@ object WirelessDisplayHelper {
             io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                 ctx,
                 vi = "Hãy kết nối TV trong Cài đặt hệ thống → Kết nối khác / Truyền màn hình",
-                zh = "请在系统「设置 → 更多连接 / 投屏」中连接电视",
                 en = "Connect your TV in System Settings → Connection & Sharing / Wireless Display",
             ),
             Toast.LENGTH_LONG,
@@ -244,17 +242,14 @@ object WirelessDisplayHelper {
     fun formatTransportLabel(transport: ExternalDisplayTransport): String = when (transport) {
         ExternalDisplayTransport.WIRED -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
             vi = "Màn hình rời có dây",
-            zh = "有线外接屏",
             en = "Wired Monitor",
         )
         ExternalDisplayTransport.WIRELESS_TV -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
             vi = "TV không dây",
-            zh = "无线电视",
             en = "Wireless TV",
         )
         ExternalDisplayTransport.OTHER_EXTERNAL -> io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
             vi = "Màn hình phụ khác",
-            zh = "其他副屏",
             en = "Secondary Display",
         )
     }

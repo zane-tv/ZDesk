@@ -19,6 +19,7 @@ import {
   splitNalUnits,
 } from './annexb.js';
 import { FLAG_VIDEO_KEYFRAME, VIDEO_CODEC_H264, VIDEO_CODEC_HEVC } from './protocol.js';
+import { t } from './i18n.js';
 
 const MAX_DECODE_QUEUE = 4;
 const MAX_TRANSIENT_RETRIES = 2;
@@ -136,7 +137,7 @@ export class OpalVideoDecoder {
 
   configure(videoConfig) {
     if (typeof this.VideoDecoderClass === 'undefined') {
-      this.onError('当前浏览器不支持 WebCodecs VideoDecoder，请使用最新版 Chrome / Edge / Firefox');
+      this.onError(t('video.errUnsupported'));
       return false;
     }
     const prevCodecId = this.codecId;
@@ -154,7 +155,7 @@ export class OpalVideoDecoder {
 
     if (!cfgInfo) {
       this.onLog('W', `Incomplete CSD codec=${this.codecId} ${this.width}x${this.height} csdBytes=${csdCopy.byteLength}`);
-      this.onError('收到的视频参数集 (CSD) 不完整，正在请求关键帧重试…');
+      this.onError(t('video.errIncompleteCsd'));
       this.requestIdrThrottled(true);
       return false;
     }
@@ -232,7 +233,7 @@ export class OpalVideoDecoder {
       }
     }
 
-    this.handleAllTiersExhausted('配置视频解码器失败');
+    this.handleAllTiersExhausted(t('video.errConfigFail'));
     return false;
   }
 
@@ -249,7 +250,7 @@ export class OpalVideoDecoder {
     this.closeDecoderQuietly();
 
     if (!this.lastVideoConfig || !this.cfgInfo) {
-      this.onError(`视频解码异常: ${detail}`);
+      this.onError(t('video.errDecode', { detail }));
       this.requestIdrThrottled(true);
       return;
     }
@@ -289,7 +290,7 @@ export class OpalVideoDecoder {
       this.onCodecFallback('h264', `${codecLabel}: ${detail}`);
       return;
     }
-    this.onError(`视频解码异常 (${codecLabel}): ${detail}`);
+    this.onError(t('video.errDecodeCodec', { codec: codecLabel, detail }));
     this.requestIdrThrottled(true);
   }
 

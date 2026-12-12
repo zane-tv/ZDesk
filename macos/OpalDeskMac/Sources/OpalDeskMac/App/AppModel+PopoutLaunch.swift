@@ -57,7 +57,7 @@ extension AppModel {
         )
     }
 
-    /// One-click launch from the Device Hub / Picker「历史 APP 小窗」bar without opening the full desktop.
+    /// One-click launch from the Device Hub / Picker "Recent App Windows" bar without opening the full desktop.
     public func openPopoutFromHistory(_ entry: PopoutHistoryEntry) {
         if let existing = popoutManager.existingController(for: entry.appPackage, userId: entry.appUserId, deviceKey: entry.deviceKey) {
             pendingPopoutReloadPrompt = PendingPopoutReloadPrompt(

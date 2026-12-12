@@ -3,6 +3,10 @@ package io.github.lengsukq.opaldesk.daemon.stream;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.util.Base64;
 import android.view.Display;
 
 import io.github.lengsukq.opaldesk.daemon.DaemonConfig;
@@ -10,6 +14,7 @@ import io.github.lengsukq.opaldesk.daemon.platform.AndroidDisplayDriver;
 import io.github.lengsukq.opaldesk.daemon.platform.AndroidServices;
 import io.github.lengsukq.opaldesk.daemon.platform.UserProfileAppPolicy;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -24,10 +29,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * Display 0 foreground app metadata for OpalCast Mac Handoff.
  */
 final class OpalCastAppCatalogBuilder {
+    private static final int ICON_SIZE_PX = 64;
+    private static final int MAX_CACHED_ICONS = 400;
+    private static final int MAX_TOTAL_ICON_CHARS = 4 * 1024 * 1024;
+
     private final AndroidServices services;
     private final DaemonConfig config;
     private final AndroidDisplayDriver displayDriver;
     private final Map<String, String> hostAppLabelCache = new ConcurrentHashMap<>();
+    private final Map<String, String> appIconBase64Cache = new ConcurrentHashMap<>();
     private volatile String hostTopAppPackage = "";
     private volatile String hostTopAppLabel = "";
 
@@ -89,6 +99,7 @@ final class OpalCastAppCatalogBuilder {
             Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> resolved = pm.queryIntentActivities(q, 0);
             Set<String> seenKeys = new HashSet<>();
+            int totalIconChars = 0;
             for (ResolveInfo ri : resolved) {
                 if (ri == null || ri.activityInfo == null) continue;
                 String pkg = ri.activityInfo.packageName;
@@ -98,15 +109,23 @@ final class OpalCastAppCatalogBuilder {
                 CharSequence lbl = ri.loadLabel(pm);
                 String label = (lbl != null && lbl.length() > 0) ? lbl.toString().trim() : pkg;
                 int openCount = config.getAppLaunchCount(pkg);
-                out.add(new OpalCastProtocol.AppEntry(pkg, ri.activityInfo.name, label, false, -1, "", openCount, 0, ""));
+                String iconB64 = (totalIconChars < MAX_TOTAL_ICON_CHARS)
+                        ? resolveCachedIconBase64(pm, ri, pkg)
+                        : "";
+                totalIconChars += iconB64.length();
+                out.add(new OpalCastProtocol.AppEntry(pkg, ri.activityInfo.name, label, false, -1, iconB64, openCount, 0, ""));
             }
             for (UserProfileAppPolicy.SecondaryAppEntry sec : services.querySecondaryUserLaunchableApps()) {
                 if (sec == null || sec.pkg.isEmpty() || sec.userId <= 0) continue;
                 String key = sec.appKey();
                 if (!seenKeys.add(key)) continue;
                 int openCount = config.getAppLaunchCount(sec.pkg);
+                String iconB64 = (totalIconChars < MAX_TOTAL_ICON_CHARS)
+                        ? resolveCachedIconBase64(pm, null, sec.pkg)
+                        : "";
+                totalIconChars += iconB64.length();
                 out.add(new OpalCastProtocol.AppEntry(
-                        sec.pkg, sec.cls, sec.label, false, -1, "", openCount, sec.userId, sec.profileType));
+                        sec.pkg, sec.cls, sec.label, false, -1, iconB64, openCount, sec.userId, sec.profileType));
             }
             out.sort(Comparator
                     .comparing((OpalCastProtocol.AppEntry a) -> a.label.toLowerCase(Locale.ROOT))
@@ -114,5 +133,44 @@ final class OpalCastAppCatalogBuilder {
         } catch (RuntimeException ignored) {
         }
         return out;
+    }
+
+    private String resolveCachedIconBase64(PackageManager pm, ResolveInfo ri, String pkg) {
+        if (pkg == null || pkg.isEmpty() || pm == null) return "";
+        String cached = appIconBase64Cache.get(pkg);
+        if (cached != null) return cached;
+        String encoded = "";
+        try {
+            Drawable drawable = (ri != null) ? ri.loadIcon(pm) : pm.getApplicationIcon(pkg);
+            if (drawable != null) {
+                encoded = encodeDrawableToPngBase64(drawable);
+            }
+        } catch (Throwable ignored) {
+            encoded = "";
+        }
+        if (appIconBase64Cache.size() < MAX_CACHED_ICONS) {
+            appIconBase64Cache.put(pkg, encoded);
+        }
+        return encoded;
+    }
+
+    private static String encodeDrawableToPngBase64(Drawable drawable) {
+        Bitmap bmp = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888);
+        try {
+            Canvas canvas = new Canvas(bmp);
+            drawable.setBounds(0, 0, ICON_SIZE_PX, ICON_SIZE_PX);
+            drawable.draw(canvas);
+            ByteArrayOutputStream baos = new ByteArrayOutputStream(2048);
+            if (!bmp.compress(Bitmap.CompressFormat.PNG, 90, baos)) {
+                return "";
+            }
+            byte[] bytes = baos.toByteArray();
+            if (bytes.length == 0 || bytes.length > 32_768) {
+                return "";
+            }
+            return Base64.encodeToString(bytes, Base64.NO_WRAP);
+        } finally {
+            bmp.recycle();
+        }
     }
 }

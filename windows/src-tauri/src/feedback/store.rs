@@ -192,7 +192,7 @@ pub(super) fn upsert_looked_up_record(
         merge_single_record(existing, &remote, checked_at_ms, keep_flag);
     } else {
         let summary = if remote.summary.trim().is_empty() {
-            format!("通过反馈码 #{norm_code} 找回的记录")
+            format!("Retrieved via code #{norm_code}")
         } else {
             remote.summary.clone()
         };

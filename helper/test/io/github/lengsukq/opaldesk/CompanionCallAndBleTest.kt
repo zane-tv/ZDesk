@@ -285,23 +285,23 @@ class CompanionCallAndBleTest {
         val offItems = ConsoleSearchCatalog.buildItems(
             ConsoleSpotlightState(notifAccessGranted = false, callControlEnabled = false, bleNearbyEnabled = false),
         )
-        for (query in listOf("来电", "电话", "蓝牙", "热点")) {
+        for (query in listOf("call", "dial", "ble hotspot", "nearby", "hotspot", "cuộc gọi", "điểm phát")) {
             val top = OpalSpotlightEngine.search(offItems, query).first().item
             assertEquals("Query '$query' should resolve to NOTIFICATIONS_COMPANION", ConsoleSectionKeys.NOTIFICATIONS_COMPANION, top.sectionKey)
-            assertEquals("未开启", top.badge)
-            assertTrue(top.subtitle.contains("来电控制未开启"))
-            assertTrue(top.subtitle.contains("蓝牙近场未开启"))
+            assertEquals("Off", top.badge)
+            assertTrue(top.subtitle.contains("Call control off"))
+            assertTrue(top.subtitle.contains("BLE nearby off"))
         }
 
         val onItems = ConsoleSearchCatalog.buildItems(
             ConsoleSpotlightState(notifAccessGranted = true, callControlEnabled = true, bleNearbyEnabled = true),
         )
-        for (query in listOf("来电", "电话", "蓝牙", "热点")) {
+        for (query in listOf("call", "dial", "ble hotspot", "nearby", "hotspot", "cuộc gọi", "điểm phát")) {
             val top = OpalSpotlightEngine.search(onItems, query).first().item
             assertEquals(ConsoleSectionKeys.NOTIFICATIONS_COMPANION, top.sectionKey)
-            assertTrue("Expected live '已开启' badge for '$query', got ${top.badge}", top.badge.contains("已开启"))
-            assertTrue(top.subtitle.contains("来电控制已开启"))
-            assertTrue(top.subtitle.contains("蓝牙近场已开启"))
+            assertTrue("Expected live 'On' badge for '$query', got ${top.badge}", top.badge.contains("On"))
+            assertTrue(top.subtitle.contains("Call control on"))
+            assertTrue(top.subtitle.contains("BLE nearby on"))
         }
     }
 }

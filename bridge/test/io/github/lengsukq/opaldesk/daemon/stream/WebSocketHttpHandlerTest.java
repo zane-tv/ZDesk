@@ -28,7 +28,7 @@ public class WebSocketHttpHandlerTest {
 
     @Test
     public void testOriginAllowlistBlocksSpoofedDomains() {
-        assertTrue(WebSocketHttpHandler.isAllowedOrigin("https://lengsukq.github.io"));
+        assertTrue(WebSocketHttpHandler.isAllowedOrigin("https://zane-tv.github.io"));
         assertTrue(WebSocketHttpHandler.isAllowedOrigin("http://localhost:8080"));
         assertTrue(WebSocketHttpHandler.isAllowedOrigin("http://127.0.0.1:5173"));
         assertTrue(WebSocketHttpHandler.isAllowedOrigin("https://localhost"));
@@ -36,8 +36,9 @@ public class WebSocketHttpHandlerTest {
         assertTrue(WebSocketHttpHandler.isAllowedOrigin("https://tauri.localhost"));
         assertTrue(WebSocketHttpHandler.isAllowedOrigin("tauri://localhost"));
 
-        assertFalse(WebSocketHttpHandler.isAllowedOrigin("http://lengsukq.github.io"));
-        assertFalse(WebSocketHttpHandler.isAllowedOrigin("https://lengsukq.github.io.evil.com"));
+        assertFalse(WebSocketHttpHandler.isAllowedOrigin("https://lengsukq.github.io"));
+        assertFalse(WebSocketHttpHandler.isAllowedOrigin("http://zane-tv.github.io"));
+        assertFalse(WebSocketHttpHandler.isAllowedOrigin("https://zane-tv.github.io.evil.com"));
         assertFalse(WebSocketHttpHandler.isAllowedOrigin("https://evil.example"));
         assertFalse(WebSocketHttpHandler.isAllowedOrigin("https://tauri.localhost.evil.com"));
         assertFalse(WebSocketHttpHandler.isAllowedOrigin("null"));
@@ -47,7 +48,10 @@ public class WebSocketHttpHandlerTest {
     @Test
     public void testReturnUrlSanitizationBlocksOpenRedirect() {
         assertEquals(
-                "https://lengsukq.github.io/OpalDesk/cast/?host=192.168.1.9",
+                "https://zane-tv.github.io/ZDesk/cast/?host=192.168.1.9",
+                WebSocketHttpHandler.sanitizeReturnUrl("https://zane-tv.github.io/ZDesk/cast/?host=192.168.1.9"));
+        assertEquals(
+                WebSocketHttpHandler.DEFAULT_WEB_CAST_URL,
                 WebSocketHttpHandler.sanitizeReturnUrl("https://lengsukq.github.io/OpalDesk/cast/?host=192.168.1.9"));
         assertEquals(
                 "http://127.0.0.1:8080/cast/",
@@ -64,7 +68,7 @@ public class WebSocketHttpHandlerTest {
     public void testOptionsPreflightIncludesPnaHeaders() throws Exception {
         String req = "OPTIONS /health HTTP/1.1\r\n"
                 + "Host: 192.168.1.8:19878\r\n"
-                + "Origin: https://lengsukq.github.io\r\n"
+                + "Origin: https://zane-tv.github.io\r\n"
                 + "Access-Control-Request-Private-Network: true\r\n\r\n";
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         OpalCastFrameTransport ws = WebSocketHttpHandler.handle(
@@ -72,7 +76,7 @@ public class WebSocketHttpHandlerTest {
         assertNull(ws);
         String resp = out.toString(StandardCharsets.UTF_8.name());
         assertTrue(resp.startsWith("HTTP/1.1 204 No Content\r\n"));
-        assertTrue(resp.contains("Access-Control-Allow-Origin: https://lengsukq.github.io\r\n"));
+        assertTrue(resp.contains("Access-Control-Allow-Origin: https://zane-tv.github.io\r\n"));
         assertTrue(resp.contains("Access-Control-Allow-Private-Network: true\r\n"));
     }
 
@@ -80,7 +84,7 @@ public class WebSocketHttpHandlerTest {
     public void testHealthAndTrustRoutes() throws Exception {
         String healthReq = "GET /health HTTP/1.1\r\n"
                 + "Host: 192.168.1.8:19878\r\n"
-                + "Origin: https://lengsukq.github.io\r\n\r\n";
+                + "Origin: https://zane-tv.github.io\r\n\r\n";
         ByteArrayOutputStream out1 = new ByteArrayOutputStream();
         assertNull(WebSocketHttpHandler.handle(
                 new ByteArrayInputStream(healthReq.getBytes(StandardCharsets.US_ASCII)), out1, TEST_META));
@@ -115,7 +119,7 @@ public class WebSocketHttpHandlerTest {
 
         String okReq = "GET /ws HTTP/1.1\r\n"
                 + "Host: 192.168.1.8:19878\r\n"
-                + "Origin: https://lengsukq.github.io\r\n"
+                + "Origin: https://zane-tv.github.io\r\n"
                 + "Upgrade: websocket\r\n"
                 + "Connection: keep-alive, Upgrade\r\n"
                 + "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n";

@@ -52,7 +52,7 @@ pub async fn open_device_files_window(
     let url = format!("device-files.html?device={fingerprint}&channel={channel}");
     let name: String = title.chars().filter(|c| !c.is_control()).take(100).collect();
     let builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(url.into()))
-        .title(format!("OpalCast · {name}"))
+        .title(format!("ZDesk · {name}"))
         .inner_size(860.0, 610.0)
         .min_inner_size(480.0, 360.0)
         .resizable(true)
@@ -150,7 +150,7 @@ pub async fn open_standalone_window(
 ) -> Result<OpenStandaloneWindowResult, String> {
     let clean_pkg = pkg.trim().to_string();
     if clean_pkg.is_empty() {
-        return Err("应用包名不能为空".into());
+        return Err("App package name cannot be empty".into());
     }
     let uid = user_id.unwrap_or(0);
     let app_key = if uid > 0 {
@@ -227,7 +227,7 @@ pub async fn open_standalone_window(
 
     let win_w = width.unwrap_or(440.0).clamp(STANDALONE_MIN_WIDTH, 1920.0);
     let win_h = height.unwrap_or(880.0).clamp(STANDALONE_MIN_HEIGHT, 1440.0);
-    let win_title = format!("OpalDesk · {display_title}");
+    let win_title = format!("ZDesk · {display_title}");
 
     let cascade_idx = current_live.len() as f64;
     let mut builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(target_url.into()))
@@ -250,7 +250,7 @@ pub async fn open_standalone_window(
 
     builder
         .build()
-        .map_err(|e| format!("创建独立应用窗口失败: {e}"))?;
+        .map_err(|e| format!("Failed to create standalone app window: {e}"))?;
 
     if let Ok(mut meta) = state.standalone_meta.lock() {
         meta.insert(
@@ -353,7 +353,7 @@ pub fn set_current_window_always_on_top(
 ) -> Result<bool, String> {
     window
         .set_always_on_top(always_on_top)
-        .map_err(|e| format!("切换窗口置顶失败: {e}"))?;
+        .map_err(|e| format!("Failed to toggle window always-on-top: {e}"))?;
     let label = window.label().to_string();
     if let Ok(mut meta) = state.standalone_meta.lock() {
         if let Some(entry) = meta.get_mut(&label) {
@@ -397,10 +397,10 @@ pub fn set_standalone_window_always_on_top(
         sanitize_standalone_label(&pkg_or_label)
     };
     let Some(win) = app.get_webview_window(&label) else {
-        return Err("未找到目标悬浮小窗".into());
+        return Err("Target standalone window not found".into());
     };
     win.set_always_on_top(always_on_top)
-        .map_err(|e| format!("设置小窗置顶失败: {e}"))?;
+        .map_err(|e| format!("Failed to set standalone window always-on-top: {e}"))?;
     if let Ok(mut meta) = state.standalone_meta.lock() {
         if let Some(entry) = meta.get_mut(&label) {
             entry.always_on_top = always_on_top;
@@ -411,7 +411,7 @@ pub fn set_standalone_window_always_on_top(
 
 #[tauri::command]
 pub fn close_current_window(window: tauri::WebviewWindow) -> Result<(), String> {
-    window.close().map_err(|e| format!("关闭窗口失败: {e}"))
+    window.close().map_err(|e| format!("Failed to close window: {e}"))
 }
 
 #[tauri::command]
@@ -424,7 +424,7 @@ pub fn set_current_window_size(
     let h = height.clamp(420.0, 1600.0);
     window
         .set_size(LogicalSize::new(w, h))
-        .map_err(|e| format!("调整窗口尺寸失败: {e}"))?;
+        .map_err(|e| format!("Failed to resize window: {e}"))?;
     Ok(true)
 }
 
@@ -435,7 +435,7 @@ pub fn set_current_window_fullscreen(
 ) -> Result<bool, String> {
     window
         .set_fullscreen(fullscreen)
-        .map_err(|e| format!("切换全屏状态失败: {e}"))?;
+        .map_err(|e| format!("Failed to toggle fullscreen state: {e}"))?;
     Ok(window.is_fullscreen().unwrap_or(fullscreen))
 }
 
@@ -443,7 +443,7 @@ pub fn set_current_window_fullscreen(
 pub fn get_current_window_fullscreen(window: tauri::WebviewWindow) -> Result<bool, String> {
     window
         .is_fullscreen()
-        .map_err(|e| format!("读取全屏状态失败: {e}"))
+        .map_err(|e| format!("Failed to read fullscreen state: {e}"))
 }
 
 #[tauri::command]
@@ -484,7 +484,7 @@ pub async fn send_native_notification(
     tray_notify::send_native_notification(
         &title,
         &body,
-        app_label.as_deref().unwrap_or("OpalCast"),
+        app_label.as_deref().unwrap_or("ZDesk"),
         tag.as_deref().unwrap_or(""),
     )
     .await

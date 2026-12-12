@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Zero-copy build staging script for OpalDesk Windows (Tauri v2).
+ * Zero-copy build staging script for ZDesk Windows (Tauri v2).
  * Stages `../site/cast/` and `../site/assets/icon.svg` into `windows/dist/`
  * and synchronizes `versionName` from `../helper/build.gradle.kts` across
  * `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
@@ -29,11 +29,11 @@ export function rewriteCastHtmlForDesktopDist(html) {
     )
     .replace(
       /<a\s+href="\.\.\/overview\.html"\s+class="pill-btn([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g,
-      '<a href="https://lengsukq.github.io/OpalDesk/overview.html" target="_blank" rel="noopener noreferrer" class="pill-btn$1 desktop-ext-link"$2>$3</a>'
+      '<a href="https://zane-tv.github.io/ZDesk/overview.html" target="_blank" rel="noopener noreferrer" class="pill-btn$1 desktop-ext-link"$2>$3</a>'
     )
     .replace(
       /<a\s+href="\.\.\/index\.html"\s+class="pill-btn([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g,
-      '<a href="https://lengsukq.github.io/OpalDesk/" target="_blank" rel="noopener noreferrer" class="pill-btn$1 desktop-ext-link"$2>$3</a>'
+      '<a href="https://zane-tv.github.io/ZDesk/" target="_blank" rel="noopener noreferrer" class="pill-btn$1 desktop-ext-link"$2>$3</a>'
     );
 }
 

@@ -88,6 +88,7 @@ public final class AppModel {
     // Background companion, notifications, media remote, calls & phone handoff
     public var companionState: CompanionConnectionState = .idle
     public var companionTarget: CompanionTargetDevice?
+    public var companionDeviceState = DeviceStatePayload()
     public var hostTopApp = HostTopAppState()
     public var remoteNotifications: [RemoteNotificationItem] = []
     public var backgroundNotificationRevision: UInt64 = 0
@@ -134,6 +135,8 @@ public final class AppModel {
     public var remoteAppPickerContext: RemoteAppPickerContext?
     public var pendingPopoutReloadPrompt: PendingPopoutReloadPrompt?
     public var cachedDesktopApps: [RemoteAppInfo] = []
+    public var appIconBase64ByKey: [String: String] = [:]
+    @ObservationIgnored var appIconKeyOrder: [String] = []
 
     // Diagnostics logs & feedback tracking
     public var logEntries: [OpalLogEntry] = []

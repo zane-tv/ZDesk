@@ -24,9 +24,9 @@ import java.util.Map;
  * </ul>
  */
 public final class WebSocketHttpHandler {
-    public static final String DEFAULT_WEB_CAST_URL = "https://lengsukq.github.io/OpalDesk/cast/";
-    private static final String ALLOWED_GH_HOST = "lengsukq.github.io";
-    private static final String ALLOWED_GH_PATH_PREFIX = "/OpalDesk/";
+    public static final String DEFAULT_WEB_CAST_URL = "https://zane-tv.github.io/ZDesk/cast/";
+    private static final String ALLOWED_GH_HOST = "zane-tv.github.io";
+    private static final String ALLOWED_GH_PATH_PREFIX = "/ZDesk/";
     private static final int MAX_HEADER_BLOCK_BYTES = 16 * 1024;
     private static final int MAX_HEADER_COUNT = 64;
 
@@ -57,7 +57,7 @@ public final class WebSocketHttpHandler {
 
     /**
      * Strict Origin allowlist to prevent Cross-Site WebSocket Hijacking (CSWSH) from arbitrary web origins.
-     * Allows only official GitHub Pages ({@code https://lengsukq.github.io}), Tauri desktop origins
+     * Allows only official GitHub Pages ({@code https://zane-tv.github.io}), Tauri desktop origins
      * ({@code http(s)://tauri.localhost}, {@code tauri://localhost}), and loopback dev origins.
      */
     public static boolean isAllowedOrigin(String rawOrigin) {
@@ -249,9 +249,9 @@ public final class WebSocketHttpHandler {
         String targetOrigin = extractOrigin(safeReturnUrl);
         String jsOrigin = quoteJsString(targetOrigin);
 
-        return "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
+        return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-                + "<title>OpalDesk 证书已信任</title>"
+                + "<title>ZDesk Certificate Trusted</title>"
                 + "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;"
                 + "font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0b101b;color:#f4f7ff}"
                 + ".card{max-width:420px;margin:20px;padding:28px;border-radius:22px;"
@@ -262,10 +262,10 @@ public final class WebSocketHttpHandler {
                 + "a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:999px;"
                 + "background:#0071e3;color:#fff;text-decoration:none;font-weight:600;font-size:14px}</style>"
                 + "</head><body><div class=\"card\"><div class=\"ok\">✓</div>"
-                + "<h1>已信任 " + escapedDev + " 的本地加密证书</h1>"
-                + "<p>正在返回 OpalDesk Web 投屏端…</p>"
-                + (escapedFp.isEmpty() ? "" : "<p class=\"fp\">指纹: " + escapedFp + "</p>")
-                + "<a href=\"" + escapedHref + "\">立即返回 Web 投屏端</a></div>"
+                + "<h1>Local encryption certificate trusted for " + escapedDev + "</h1>"
+                + "<p>Returning to ZDesk Web Cast…</p>"
+                + (escapedFp.isEmpty() ? "" : "<p class=\"fp\">Fingerprint: " + escapedFp + "</p>")
+                + "<a href=\"" + escapedHref + "\">Return to Web Cast Now</a></div>"
                 + "<script>(function(){try{if(window.opener){window.opener.postMessage("
                 + "{type:'opaldesk-tls-trusted',role:'cast',port:" + meta.listenPort + "}," + jsOrigin + ");"
                 + "setTimeout(function(){window.close();},450);return;}}catch(_){}"

@@ -1,7 +1,7 @@
 package io.github.lengsukq.opaldesk.service
 
 import io.github.lengsukq.opaldesk.DesktopSessionPolicy
-
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.CompositorScene
 import io.github.lengsukq.opaldesk.protocol.DaemonStatus
 import io.github.lengsukq.opaldesk.protocol.RemoteStreamStatus
@@ -82,27 +82,49 @@ object QuickEntryPolicy {
         physicalExternalActive: Boolean = false,
     ): QuickTileSpec {
         if (!status.connected) {
-            return QuickTileSpec(QuickTileVisualState.INACTIVE, "未激活 · 点按激活")
+            return QuickTileSpec(
+                QuickTileVisualState.INACTIVE,
+                OpalLocalePolicy.pick(vi = "Chưa kích hoạt · Chạm để bật", en = "Inactive · Tap to activate"),
+            )
         }
         if (!DesktopSessionPolicy.canEnterLocal(DesktopSessionPolicy.resolve(
                 remote.connected, remote.hasActiveDesktopCast, remote.moonlightActive,
                 physicalExternalActive, wireless = false,
             ))) {
-            return QuickTileSpec(QuickTileVisualState.UNAVAILABLE, "投屏锁定中")
+            return QuickTileSpec(
+                QuickTileVisualState.UNAVAILABLE,
+                OpalLocalePolicy.pick(vi = "Đang khóa do truyền màn hình", en = "Locked by active cast"),
+            )
         }
         val winCount = scene.windows.size
-        val subtitle = if (winCount > 0) "$winCount 个窗口" else "引擎已就绪"
+        val subtitle = if (winCount > 0) {
+            OpalLocalePolicy.pick(
+                vi = "$winCount cửa sổ",
+                en = if (winCount == 1) "1 window" else "$winCount windows",
+            )
+        } else {
+            OpalLocalePolicy.pick(vi = "Động cơ sẵn sàng", en = "Engine ready")
+        }
         return QuickTileSpec(QuickTileVisualState.ACTIVE, subtitle)
     }
 
     fun resolveHostScreenTileState(status: DaemonStatus): QuickTileSpec {
         if (!status.connected) {
-            return QuickTileSpec(QuickTileVisualState.INACTIVE, "引擎未激活")
+            return QuickTileSpec(
+                QuickTileVisualState.INACTIVE,
+                OpalLocalePolicy.pick(vi = "Chưa kích hoạt", en = "Engine inactive"),
+            )
         }
         return if (status.hostScreenOff) {
-            QuickTileSpec(QuickTileVisualState.ACTIVE, "已物理息屏")
+            QuickTileSpec(
+                QuickTileVisualState.ACTIVE,
+                OpalLocalePolicy.pick(vi = "Đã tắt màn hình", en = "Screen off"),
+            )
         } else {
-            QuickTileSpec(QuickTileVisualState.INACTIVE, "亮屏运行中")
+            QuickTileSpec(
+                QuickTileVisualState.INACTIVE,
+                OpalLocalePolicy.pick(vi = "Màn hình đang bật", en = "Screen on"),
+            )
         }
     }
 
@@ -112,16 +134,29 @@ object QuickEntryPolicy {
         isReceivingPeerCast: Boolean,
     ): QuickTileSpec {
         if (!status.connected) {
-            return QuickTileSpec(QuickTileVisualState.INACTIVE, "引擎未激活")
+            return QuickTileSpec(
+                QuickTileVisualState.INACTIVE,
+                OpalLocalePolicy.pick(vi = "Chưa kích hoạt", en = "Engine inactive"),
+            )
         }
         if (isReceivingPeerCast) {
-            return QuickTileSpec(QuickTileVisualState.UNAVAILABLE, "接收投屏中")
+            return QuickTileSpec(
+                QuickTileVisualState.UNAVAILABLE,
+                OpalLocalePolicy.pick(vi = "Đang nhận truyền hình", en = "Receiving cast"),
+            )
         }
         if (!remote.wifiEnabled) {
-            return QuickTileSpec(QuickTileVisualState.INACTIVE, "未开启")
+            return QuickTileSpec(
+                QuickTileVisualState.INACTIVE,
+                OpalLocalePolicy.pick(vi = "Đang tắt", en = "Off"),
+            )
         }
         val port = if (remote.wifiPort > 0) remote.wifiPort else 19878
-        val subtitle = if (remote.lanIp.isNotEmpty()) "${remote.lanIp}:$port" else "服务运行中"
+        val subtitle = if (remote.lanIp.isNotEmpty()) {
+            "${remote.lanIp}:$port"
+        } else {
+            OpalLocalePolicy.pick(vi = "Dịch vụ đang chạy", en = "Service active")
+        }
         return QuickTileSpec(QuickTileVisualState.ACTIVE, subtitle)
     }
 }

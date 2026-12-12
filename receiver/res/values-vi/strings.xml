@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usb_adb_forward_title">Thiết bị USB ADB (Thử nghiệm)</string>
+    <string name="usb_adb_forward_hint">Kết nối thiết bị gửi Android đã bật gỡ lỗi USB bằng cáp OTG.</string>
+    <string name="usb_adb_forward_empty">Không có thiết bị USB ADB. Kiểm tra cáp, chế độ máy chủ USB và gỡ lỗi USB.</string>
+    <string name="app_name">ZDesk Cast</string>
+
+    <!-- Common -->
+    <string name="common_close">Đóng</string>
+    <string name="common_refresh">Làm mới</string>
+    <string name="common_reconnect">Kết nối lại</string>
+    <string name="common_send">Gửi</string>
+    <string name="common_back">Quay lại</string>
+    <string name="common_home">Trang chủ</string>
+    <string name="common_recents">Đa nhiệm</string>
+    <string name="common_on">Bật</string>
+    <string name="common_off">Tắt</string>
+    <string name="common_copied_fmt">Đã sao chép: %1$s</string>
+    <string name="perm_overlay_required">Vui lòng cấp quyền hiển thị trên ứng dụng khác cho ZDesk Cast trước</string>
+
+    <!-- Language selector -->
+    <string name="home_language_label">Ngôn ngữ</string>
+    <string name="lang_follow_system">Hệ thống</string>
+    <string name="lang_vi">Tiếng Việt</string>
+    <string name="lang_zh_cn">Tiếng Trung</string>
+    <string name="lang_en">English</string>
+
+    <!-- Home hero & device badges -->
+    <string name="home_join_qq_badge">GitHub</string>
+    <string name="home_subtitle">Bộ nhận truyền màn hình Android đa năng · Hỗ trợ 32/64-bit &amp; hệ điều hành cũ</string>
+    <string name="home_abi_64_fmt">%1$s · 64-bit</string>
+    <string name="home_abi_32_fmt">%1$s · 32-bit</string>
+    <string name="home_abi_unknown">Không rõ kiến trúc</string>
+    <string name="home_api_badge_fmt">Android %1$s (API %2$d)</string>
+    <string name="home_codec_badge_hevc_h264">Giải mã phần cứng HEVC + H.264</string>
+    <string name="home_codec_badge_h264_fallback">H.264 phần cứng · Tự dự phòng</string>
+    <string name="home_codec_badge_sw">Giải mã phần mềm</string>
+
+    <!-- Home banners -->
+    <string name="home_local_net_banner">Android 17 yêu cầu quyền Mạng cục bộ để tự động tìm máy chủ ZDesk gần đây</string>
+    <string name="home_local_net_grant">Cấp quyền</string>
+    <string name="home_local_net_denied_toast">Quyền Mạng cục bộ bị từ chối; bạn vẫn có thể kết nối bằng địa chỉ IP</string>
+    <string name="home_floating_active_fmt">Cửa sổ nổi đang chạy: %1$s</string>
+    <string name="home_floating_close">Đóng cửa sổ</string>
+
+    <!-- Home discovery & USB tether -->
+    <string name="home_discover_title">Máy chủ ZDesk gần đây</string>
+    <string name="home_discover_subtitle">Tự động tìm qua mạng LAN · Bật Truyền không dây trên máy chủ</string>
+    <string name="home_discover_rescan_toast">Đang quét thiết bị trong mạng LAN…</string>
+    <string name="home_discover_empty">Chưa tìm thấy máy chủ gần đây. Hãy mở ZDesk → Truyền không dây trên điện thoại chủ cùng mạng Wi-Fi, hoặc nhập địa chỉ IP bên dưới.</string>
+    <string name="home_peer_fingerprint_fmt"> · Dấu vân tay %1$s</string>
+    <string name="home_usb_title">Máy chủ kết nối trực tiếp USB (Thử nghiệm)</string>
+    <string name="home_usb_disclaimer">Tính năng thử nghiệm: Khả năng tương thích tùy thuộc trình điều khiển mạng USB và chính sách từng hãng.</string>
+    <string name="home_usb_probe">Dò tìm</string>
+    <string name="home_usb_scanning">Đang dò cổng chia sẻ mạng USB…</string>
+    <string name="home_usb_empty">Chưa phát hiện máy chủ USB (cắm cáp và bật Chia sẻ mạng USB cùng Truyền không dây trên máy chủ)</string>
+    <string name="home_usb_found_fmt">Đã tìm thấy %1$d máy chủ USB</string>
+
+    <!-- Home manual connect -->
+    <string name="home_manual_title">Kết nối bằng địa chỉ IP</string>
+    <string name="home_manual_subtitle">Hỗ trợ IPv4 / IPv6 (cổng mặc định 19878), dùng được giữa các lớp mạng hoặc bộ định tuyến cũ</string>
+    <string name="home_manual_hint">vd: 192.168.31.88 hoặc 192.168.31.88:19878</string>
+    <string name="home_action_cast_desktop">Bàn làm việc</string>
+    <string name="home_action_mirror">Phản chiếu</string>
+    <string name="home_action_app_window">Cửa sổ ứng dụng</string>
+    <string name="background_connect">Kết nối nền</string>
+    <string name="background_online">Nền trực tuyến · Ngắt kết nối</string>
+    <string name="background_connecting">Đang kết nối nền · Hủy</string>
+    <string name="background_failed">Kết nối nền lỗi · Gỡ bỏ</string>
+    <string name="background_offline">Nền ngoại tuyến · Gỡ bỏ</string>
+    <string name="background_limit">Đã đạt giới hạn kết nối nền tối đa</string>
+    <string name="remote_files_title">Tệp tin</string>
+    <string name="device_notifications">Thông báo thiết bị</string>
+    <string name="device_notifications_hint">Thông báo được nhóm theo thiết bị nguồn. Thao tác chỉ áp dụng trên thiết bị gốc.</string>
+    <string name="device_notification_dismiss">Xóa thông báo</string>
+    <string name="device_notification_copy">Sao chép mã xác minh</string>
+    <string name="device_notification_reply">Trả lời</string>
+    <string name="device_clipboard">Khay nhớ tạm thiết bị</string>
+    <string name="device_clipboard_receive">Chép văn bản từ xa mới nhất</string>
+    <string name="device_clipboard_send">Gửi văn bản máy này tới thiết bị</string>
+    <string name="device_clipboard_empty">Không có văn bản hoặc kết nối khả dụng</string>
+    <string name="device_clipboard_receive_image">Sao chép ảnh PNG từ xa</string>
+    <string name="device_clipboard_send_image">Chọn ảnh PNG để gửi</string>
+    <string name="device_clipboard_image_invalid">Hãy chọn ảnh PNG tối đa 8 MiB và kết nối lại thiết bị gốc nếu cần.</string>
+    <string name="remote_files_up">Lên cấp</string>
+    <string name="remote_files_refresh">Làm mới</string>
+    <string name="remote_files_folder">Thư mục mới</string>
+    <string name="remote_files_upload">Tải lên</string>
+    <string name="remote_files_retry">Thử lại / Lưu</string>
+    <string name="remote_files_discard">Hủy tác vụ</string>
+    <string name="remote_files_queue">Truyền tệp</string>
+    <string name="remote_files_all_tasks">Tất cả tác vụ truyền tệp</string>
+    <string name="remote_files_all_hint">Mở tác vụ đang chờ để thử lại hoặc lưu trên thiết bị gốc.</string>
+    <string name="remote_files_task_ready">Sẵn sàng lưu</string>
+    <string name="remote_files_task_completed">Hoàn tất</string>
+    <string name="remote_files_task_interrupted">Bị gián đoạn</string>
+    <string name="remote_files_task_queued">Đang chờ</string>
+    <string name="remote_files_rename">Đổi tên</string>
+    <string name="remote_files_delete">Xóa</string>
+    <string name="remote_files_delete_confirm">Xóa %1$s?</string>
+    <string name="remote_files_pending">Tác vụ đang chờ: %1$s</string>
+    <string name="remote_files_offline">Vui lòng kết nối lại thiết bị gốc</string>
+    <string name="remote_files_working">Đang xử lý…</string>
+    <string name="remote_files_transfer_busy">Kênh truyền tệp đang bận. Vui lòng thử lại sau khi tác vụ khác hoàn tất.</string>
+    <string name="remote_files_failed">Thao tác tệp thất bại</string>
+    <string name="home_recent_title">Máy chủ gần đây (chạm để điền)</string>
+    <string name="home_invalid_ip_toast">Nhập địa chỉ IP máy chủ hợp lệ (vd: 192.168.31.88)</string>
+    <string name="home_enter_ip_for_app_toast">Hãy nhập địa chỉ IP máy chủ trước khi mở cửa sổ ứng dụng từ xa</string>
+
+    <!-- Home settings -->
+    <string name="home_settings_title">Cài đặt giải mã &amp; bộ nhận</string>
+    <string name="home_settings_subtitle">Tối ưu cho máy tính bảng, điện thoại và TV box Android 32/64-bit và đời cũ</string>
+    <string name="home_codec_status_fmt">Bộ giải mã video (Đang dùng: %1$s · Phần cứng H.264 %2$s / HEVC %3$s)</string>
+    <string name="home_codec_auto">Tự động</string>
+    <string name="home_codec_h264">Ưu tiên H.264</string>
+    <string name="home_codec_hevc">Ưu tiên HEVC</string>
+    <string name="home_theme_label">Giao diện</string>
+    <string name="home_theme_system">Hệ thống</string>
+    <string name="home_theme_light">Sáng</string>
+    <string name="home_theme_dark">Tối</string>
+    <string name="home_usb_toggle_title">Kết nối trực tiếp qua Chia sẻ mạng USB (Thử nghiệm)</string>
+    <string name="home_usb_toggle_subtitle">Tự động dò giao diện chia sẻ mạng USB-C để truyền tốc độ bit cao</string>
+    <string name="home_footer_cert_fmt">ZDesk Cast v%1$s · Khóa %2$s</string>
+    <string name="home_clear_trusted">Xóa máy tin cậy</string>
+    <string name="home_clear_trusted_done_fmt">Đã xóa %1$d máy chủ tin cậy</string>
+    <string name="home_clear_trusted_empty">Chưa có ủy quyền máy chủ nào được lưu</string>
+
+    <!-- Home about card -->
+    <string name="home_about_title">Giới thiệu ZDesk &amp; Mã nguồn mở</string>
+    <string name="home_about_subtitle">ZDesk Cast là bộ nhận Android đa năng cho ZDesk · Giấy phép MIT</string>
+    <string name="home_about_host_title">Máy chủ phát · ZDesk</string>
+    <string name="home_about_host_badge">Android 11–17 · Không cần Root</string>
+    <string name="home_about_host_desc">Bàn làm việc đa cửa sổ Liquid Glass 120fps kiểu Wayland tương thích mọi hãng Android (mỗi cửa sổ một VirtualDisplay độc lập, không phụ thuộc Freeform tùy biến). Cài ZDesk trên điện thoại chủ và bật Truyền không dây để phát Bàn làm việc đa cửa sổ, phản chiếu màn hình hoặc cửa sổ ứng dụng độc lập với bàn phím, chuột, đa điểm, cầu nối bộ gõ và âm thanh/micrô.</string>
+    <string name="home_about_host_tip">Mẹo: Trang giới thiệu dự án bên dưới có đầy đủ liên kết tải bản máy chủ và ứng dụng đồng hành.</string>
+    <string name="home_about_intro_title">Trang giới thiệu dự án (Thông tin &amp; Tải xuống)</string>
+    <string name="home_about_intro_open">Mở trang</string>
+    <string name="home_about_github_title">Kho mã nguồn GitHub (zane-tv/ZDesk · MIT)</string>
+    <string name="home_about_github_open">Mở GitHub</string>
+    <string name="home_about_copy_url">Sao chép liên kết</string>
+    <string name="home_about_qq_title_fmt">Cộng đồng GitHub · %1$s</string>
+    <string name="home_about_qq_subtitle">Tải bản APK mới nhất, báo lỗi tương thích và góp ý tính năng trên GitHub</string>
+    <string name="home_about_qq_join">Mở GitHub</string>
+    <string name="home_about_qq_copy">Sao chép kho</string>
+    <string name="home_about_qq_opening_fmt">Đã sao chép %1$s, đang mở GitHub…</string>
+    <string name="home_about_qq_copied_fmt">Đã sao chép %1$s. Hãy mở GitHub trên trình duyệt</string>
+    <string name="home_about_link_label">Liên kết ZDesk</string>
+    <string name="home_about_no_browser_toast">Không tìm thấy trình duyệt; đã sao chép liên kết vào khay nhớ tạm</string>
+
+    <!-- Viewer activity -->
+    <string name="viewer_toolbar_handle">ZDesk Cast · Thanh công cụ</string>
+    <string name="viewer_chip_to_mirror">Phản chiếu</string>
+    <string name="viewer_chip_to_desktop">Bàn làm việc</string>
+    <string name="viewer_chip_float_window">Thu nổi</string>
+    <string name="viewer_chip_screen_off">Tắt màn</string>
+    <string name="viewer_chip_screen_on">Bật màn</string>
+    <string name="viewer_chip_keyboard">Bàn phím</string>
+    <string name="viewer_chip_hide_keyboard">Ẩn phím</string>
+    <string name="viewer_chip_mic">Mic</string>
+    <string name="viewer_chip_mute_mic">Tắt mic</string>
+    <string name="viewer_chip_camera">Camera</string>
+    <string name="viewer_chip_stop_camera">Tắt cam</string>
+    <string name="viewer_chip_flip_camera">Đổi cam</string>
+    <string name="viewer_chip_app_window">Ứng dụng</string>
+    <string name="viewer_chip_collapse">Ẩn</string>
+    <string name="viewer_chip_disconnect">Ngắt</string>
+    <string name="viewer_exit_fullscreen">Thoát toàn màn hình ứng dụng</string>
+    <string name="viewer_exit_fullscreen_fmt">Thoát toàn màn hình · %1$s</string>
+    <string name="viewer_connecting_tls">Đang thiết lập kết nối mã hóa TLS…</string>
+    <string name="viewer_back_home">Trang chủ</string>
+    <string name="viewer_waiting_approval">Đang chờ máy chủ chấp nhận…</string>
+    <string name="viewer_connected_waiting_frame">Đã kết nối · Đang chờ khung hình đầu tiên…</string>
+    <string name="viewer_status_connected_fmt">%1$s · Đã kết nối</string>
+    <string name="viewer_mode_mirror">Phản chiếu</string>
+    <string name="viewer_mode_desktop">Bàn làm việc</string>
+    <string name="viewer_status_stream_fmt">%1$s · %2$s %3$d×%4$d@%5$dHz</string>
+    <string name="viewer_error_title">Kết nối bị gián đoạn</string>
+    <string name="viewer_disconnected_title">Đã ngắt truyền màn hình</string>
+    <string name="viewer_float_mirror_failed">Không thể mở cửa sổ phản chiếu nổi</string>
+    <string name="viewer_perm_mic_required">Cần cấp quyền micrô</string>
+    <string name="viewer_perm_camera_required">Cần cấp quyền camera</string>
+
+    <!-- Floating cast service -->
+    <string name="float_mirror_label_fmt">%1$s · Phản chiếu màn hình</string>
+    <string name="float_default_mirror_name">Phản chiếu màn hình</string>
+    <string name="float_default_app_name">Ứng dụng từ xa</string>
+    <string name="float_default_peer_name">Máy chủ từ xa</string>
+    <string name="float_connecting">Đang kết nối…</string>
+    <string name="float_connecting_peer_fmt">Đang kết nối tới %1$s…</string>
+    <string name="float_waiting_approval">Đang chờ máy chủ chấp nhận…</string>
+    <string name="float_mirroring_peer_fmt">Đang phản chiếu màn hình %1$s…</string>
+    <string name="float_launching_app_fmt">Đang mở %1$s…</string>
+    <string name="float_disconnected">Đã ngắt kết nối</string>
+    <string name="float_ime_hint_fmt">Nhập văn bản gửi tới %1$s…</string>
+    <string name="float_create_failed_fmt">Không thể tạo cửa sổ nổi: %1$s</string>
+    <string name="float_desc_hide_keyboard">Ẩn bàn phím</string>
+    <string name="float_bubble_mirror_char">P</string>
+    <string name="float_bubble_app_fallback_char">N</string>
+    <string name="float_notif_channel_name">Cửa sổ nổi ZDesk Cast</string>
+    <string name="float_notif_channel_desc">Kênh cửa sổ nổi và phản chiếu màn hình</string>
+    <string name="float_notif_title_mirror_fmt">Phản chiếu nổi · %1$s</string>
+    <string name="float_notif_title_app_fmt">Ứng dụng nổi · %1$s</string>
+    <string name="float_notif_body_mirror_fmt">Đang phản chiếu %1$s trong cửa sổ nổi</string>
+    <string name="float_notif_body_app_fmt">Đang truyền %1$s từ %2$s</string>
+
+    <!-- Remote app picker dialog -->
+    <string name="picker_title">Mở cửa sổ ứng dụng từ xa</string>
+    <string name="picker_subtitle_fmt">Từ %1$s · Chạm để mở trong cửa sổ nổi</string>
+    <string name="picker_search_hint">Tìm tên ứng dụng hoặc tên gói…</string>
+    <string name="picker_loading_list">Đang tải danh sách ứng dụng từ xa…</string>
+    <string name="picker_count_fmt">%1$d ứng dụng</string>
+    <string name="picker_connected_loading_fmt">Đã kết nối %1$s, đang tải danh sách ứng dụng…</string>
+    <string name="picker_remote_count_fmt">%1$d ứng dụng từ xa</string>
+    <string name="picker_load_failed_fmt">Tải thất bại: %1$s</string>
+    <string name="picker_waiting_catalog">Đang chờ danh mục ứng dụng…</string>
+    <string name="picker_no_match">Không tìm thấy ứng dụng phù hợp</string>
+    <string name="picker_badge_window">Cửa sổ</string>
+    <string name="picker_launch_failed">Không thể mở cửa sổ ứng dụng từ xa</string>
+    <string name="profile_badge_clone">Nhân bản</string>
+    <string name="profile_badge_work">Công việc</string>
+    <string name="profile_badge_private">Riêng tư</string>
+    <string name="profile_badge_secondary_fmt">Người dùng %1$d</string>
+
+    <!-- Client & media capturer errors -->
+    <string name="client_disconnected">Đã ngắt kết nối</string>
+    <string name="client_rejected">Máy chủ đã từ chối kết nối</string>
+    <string name="cam_err_service">Không thể truy cập dịch vụ camera hệ thống</string>
+    <string name="cam_err_no_camera">Không phát hiện thấy camera khả dụng</string>
+    <string name="cam_err_disconnected">Camera thiết bị đã ngắt kết nối</string>
+    <string name="cam_err_open_code_fmt">Không thể mở camera (mã=%1$d)</string>
+    <string name="cam_err_start_fmt">Khởi động camera thất bại: %1$s</string>
+    <string name="cam_err_preview_start">Không thể khởi động luồng xem trước camera</string>
+    <string name="cam_err_session_config">Cấu hình phiên camera thất bại</string>
+    <string name="cam_err_session_create_fmt">Tạo phiên camera thất bại: %1$s</string>
+    <string name="mic_err_init_fmt">Không thể khởi tạo micrô: %1$s</string>
+    <string name="mic_err_permission">Khởi tạo micrô thất bại; vui lòng kiểm tra quyền ghi âm</string>
+    <string name="mic_err_start_fmt">Khởi động micrô thất bại: %1$s</string>
+    <string name="mic_err_read_fmt">Lỗi thu âm micrô (mã=%1$d)</string>
+    <string name="home_ipv6_scan_qr">Quét mã QR ghép nối IPv6</string>
+    <string name="home_ipv6_scan_hint">Hướng camera vào mã QR ghép nối IPv6 của ZDesk.</string>
+    <string name="home_ipv6_camera_error">Camera không khả dụng. Hãy cấp quyền camera rồi thử lại.</string>
+    <string name="workspace_device_search">Tìm thiết bị</string>
+    <string name="workspace_no_matches">Không có thiết bị phù hợp</string>
+    <string name="workspace_settings_search">Tìm cài đặt</string>
+    <string name="workspace_favorite">Thêm vào yêu thích</string>
+    <string name="workspace_unfavorite">Bỏ khỏi yêu thích</string>
+    <string name="workspace_performance">Hiệu năng</string>
+    <string name="workspace_decoded_fps">Đầu ra giải mã: %1$d fps</string>
+    <string name="workspace_details">Chi tiết thiết bị</string>
+    <string name="workspace_back_devices">Quay lại danh sách</string>
+    <string name="workspace_list">Danh sách</string>
+    <string name="workspace_grid">Lưới</string>
+    <string name="workspace_large">Lớn</string>
+    <string name="workspace_recent_apps">Ứng dụng yêu thích &amp; gần đây</string>
+    <string name="workspace_recent_apps_hint">Mở nhanh ứng dụng đã lưu từ danh mục của thiết bị hiện tại.</string>
+    <string name="workspace_no_recent_apps">Chưa có ứng dụng gần đây hoặc yêu thích.</string>
+    <string name="workspace_more_controls">Thêm điều khiển</string>
+    <string name="workspace_fewer_controls">Thu gọn</string>
+    <string name="workspace_bitrate_auto">Tốc độ bit: Tự động</string>
+    <string name="workspace_auto">Tự động</string>
+    <string name="workspace_bitrate_value">Tốc độ bit: %1$d Mbps</string>
+    <string name="workspace_connection_category">Kết nối</string>
+    <string name="workspace_security_category">Bảo mật</string>
+    <string name="workspace_no_settings">Không tìm thấy cài đặt phù hợp</string>
+
+    <!-- Navigation, Settings Sections & In-App Updates -->
+    <string name="nav_discover">Khám phá</string>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="settings_section_video">Video &amp; Giải mã</string>
+    <string name="settings_video_bitrate_fmt">Tốc độ bit video (Hiện tại: %1$s)</string>
+    <string name="settings_section_appearance">Giao diện &amp; Ngôn ngữ</string>
+    <string name="update_check_btn">Kiểm tra cập nhật</string>
+    <string name="update_install_cached_btn">Cài bản đã tải</string>
+    <string name="update_checking_body">Đang kết nối máy chủ phát hành để kiểm tra phiên bản mới…</string>
+    <string name="update_up_to_date_title">Đã là bản mới nhất</string>
+    <string name="update_up_to_date_body_fmt">Bạn đang dùng phiên bản ổn định mới nhất (%1$s)</string>
+    <string name="update_check_failed_title">Kiểm tra thất bại</string>
+    <string name="update_network_error">Lỗi mạng</string>
+    <string name="update_available_title_fmt">Có phiên bản mới %1$s</string>
+    <string name="update_download_install_btn">Tải xuống &amp; Cài đặt</string>
+    <string name="update_downloading_title_fmt">Đang tải bản cập nhật %1$s</string>
+    <string name="update_cancel_download_btn">Hủy tải xuống</string>
+    <string name="update_download_failed_title">Tải xuống hoặc xác minh thất bại</string>
+    <string name="update_verification_failed">Xác minh thất bại</string>
+    <string name="update_allow_install_title">Cho phép cài đặt cập nhật</string>
+    <string name="update_allow_install_body">Hãy cấp quyền cài đặt ứng dụng từ nguồn này trong Cài đặt hệ thống, sau đó quay lại và chọn Cài bản đã tải.</string>
+    <string name="update_open_settings_btn">Mở cài đặt</string>
+    <string name="update_cannot_open_installer_title">Không thể mở trình cài đặt</string>
+    <string name="update_software_title">Cập nhật phần mềm</string>
+    <string name="update_no_cached_body">Không có bản cập nhật đã tải nào hợp lệ để cài đặt.</string>
+</resources>

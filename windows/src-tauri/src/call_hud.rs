@@ -71,7 +71,7 @@ impl CallHudManager {
 
     pub fn dispatch_action(&self, app: &AppHandle, action: Value) -> Result<bool, String> {
         app.emit_to("main", "opaldesk:call-hud-action", action)
-            .map_err(|e| format!("无法转发通话控制指令: {e}"))?;
+            .map_err(|e| format!("Failed to forward call control action: {e}"))?;
         Ok(true)
     }
 }
@@ -86,7 +86,7 @@ fn ensure_call_hud_window(app: &AppHandle) -> Result<WebviewWindow, String> {
         CALL_HUD_LABEL,
         WebviewUrl::App("call-hud.html".into()),
     )
-    .title("OpalDesk Call")
+    .title("ZDesk Call")
     .inner_size(CALL_HUD_WIDTH, CALL_HUD_HEIGHT)
     .decorations(false)
     .shadow(false)
@@ -103,7 +103,7 @@ fn ensure_call_hud_window(app: &AppHandle) -> Result<WebviewWindow, String> {
 
     let win = builder
         .build()
-        .map_err(|e| format!("无法创建来电悬浮控制窗: {e}"))?;
+        .map_err(|e| format!("Failed to create incoming call HUD window: {e}"))?;
     let _ = win.set_focusable(false);
     position_top_right(&win);
     Ok(win)

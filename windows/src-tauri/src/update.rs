@@ -4,8 +4,8 @@ use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager};
 
-const ROOT: &str = "https://github.com/lengsukq/OpalDesk/releases/download/";
-const API: &str = "https://api.github.com/repos/lengsukq/OpalDesk/releases?per_page=100";
+const ROOT: &str = "https://github.com/zane-tv/ZDesk/releases/download/";
+const API: &str = "https://api.github.com/repos/zane-tv/ZDesk/releases?per_page=100";
 const MAX_BYTES: u64 = 512 * 1024 * 1024;
 static BUSY: AtomicBool = AtomicBool::new(false);
 static CANCELLED: AtomicBool = AtomicBool::new(false);
@@ -65,7 +65,7 @@ fn allowed(url: &reqwest::Url) -> bool {
 
 fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
-        .user_agent("OpalCast-Windows")
+        .user_agent("ZDesk-Windows")
         .connect_timeout(std::time::Duration::from_secs(15))
         .timeout(std::time::Duration::from_secs(900))
         .redirect(reqwest::redirect::Policy::custom(|a| {

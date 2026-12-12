@@ -104,12 +104,12 @@
     <string name="nav_header_settings_subtitle">偏好、更新与引擎管理</string>
     <string name="nav_header_logs_title">诊断日志</string>
     <string name="nav_header_logs_subtitle">运行状态与问题反馈</string>
-    <string name="nav_qq_group_badge">加QQ群</string>
+    <string name="nav_qq_group_badge">GitHub 反馈</string>
     <string name="nav_install_tag">安装 %1$s</string>
     <string name="nav_status_root">引擎 · Root</string>
     <string name="nav_status_ready">引擎就绪</string>
-    <string name="nav_qq_copied_opening">已复制群号 %1$s，正在打开 QQ…</string>
-    <string name="nav_qq_copied_manual">已复制 QQ 群号 %1$s，请打开 QQ 搜索加入</string>
+    <string name="nav_qq_copied_opening">正在打开 GitHub %1$s…</string>
+    <string name="nav_qq_copied_manual">请在浏览器中打开 GitHub %1$s</string>
 
     <!-- MainActivity & Shared Console Toasts / Dialogs -->
     <string name="toast_wallpaper_updated">已更换桌面壁纸</string>
@@ -669,9 +669,9 @@
     <string name="diag_btn_quota_reached">今日上报已达上限</string>
     <string name="diag_btn_report_bug">上报问题与日志</string>
     <string name="diag_btn_feature_req">提功能需求</string>
-    <string name="diag_qq_title">交流反馈 QQ 群 · %1$s</string>
-    <string name="diag_qq_sub">问题解答、最新版本与需求改动都会在群内第一时间同步</string>
-    <string name="diag_qq_join">加入QQ群</string>
+    <string name="diag_qq_title">GitHub 社区与反馈 · %1$s</string>
+    <string name="diag_qq_sub">问题反馈、功能建议与最新版本均在 GitHub 发布</string>
+    <string name="diag_qq_join">前往 GitHub</string>
     <string name="diag_refreshing">刷新中…</string>
     <string name="diag_refresh_logs">刷新日志</string>
     <string name="diag_copy_report">复制报告</string>
@@ -1289,4 +1289,25 @@
     <string name="engine_upgrade_message">当前运行的引擎与安装包内置版本不一致，重新激活前部分新功能可能无法使用。重新激活会中断已打开的窗口及投屏会话，请先保存工作。</string>
     <string name="engine_upgrade_reactivate">重新激活引擎</string>
     <string name="engine_upgrade_later">稍后处理</string>
+
+    <!-- Device Specifications & Hardware Telemetry -->
+    <string name="console_group_device_info">设备参数</string>
+    <string name="device_specs_title">设备参数与配置</string>
+    <string name="device_specs_subtitle_fmt">%1$s · Android %2$s (API %3$d)</string>
+    <string name="device_specs_model_label">机型</string>
+    <string name="device_specs_processor_label">处理器</string>
+    <string name="device_specs_system_label">系统版本</string>
+    <string name="device_specs_display_label">屏幕规格</string>
+    <string name="device_specs_battery_label">电池与温度</string>
+    <string name="device_specs_network_label">局域网</string>
+    <string name="device_specs_ram_label">运行内存</string>
+    <string name="device_specs_storage_label">存储空间</string>
+    <string name="device_specs_cores_abi_fmt">%1$d 核 · %2$s</string>
+    <string name="device_specs_api_fmt">API %1$d</string>
+    <string name="device_specs_charging">充电中</string>
+    <string name="device_specs_on_battery">电池供电</string>
+    <string name="device_specs_network_lan">Wi-Fi / 局域网</string>
+    <string name="device_specs_network_cast_ready">可投屏</string>
+    <string name="device_specs_offline">未联网</string>
+    <string name="device_specs_unknown">未知</string>
 </resources>

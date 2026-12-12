@@ -499,7 +499,7 @@ internal fun BridgeClient.syncCallStateAsyncImpl(callStateJson: String) {
 
 internal fun BridgeClient.triggerHotspotSyncImpl(clientId: String, nonceHex: String, hmacHex: String): String {
     val svc = getService()
-        ?: return """{"status":"error","ssid":"","gatewayIp":"","port":0,"message":"OpalDesk 多窗引擎未连接"}"""
+        ?: return """{"status":"error","ssid":"","gatewayIp":"","port":0,"message":"ZDesk multi-window engine not connected"}"""
     return transact(
         svc,
         BridgeProtocol.Tx.TRIGGER_HOTSPOT,
@@ -512,5 +512,5 @@ internal fun BridgeClient.triggerHotspotSyncImpl(clientId: String, nonceHex: Str
     ) { r ->
         r.readString().orEmpty()
     }?.takeIf { it.isNotBlank() }
-        ?: """{"status":"error","ssid":"","gatewayIp":"","port":0,"message":"热点触发 IPC 通信失败"}"""
+        ?: """{"status":"error","ssid":"","gatewayIp":"","port":0,"message":"Hotspot trigger IPC failed"}"""
 }

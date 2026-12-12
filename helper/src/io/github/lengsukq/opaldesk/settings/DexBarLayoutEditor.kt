@@ -56,7 +56,7 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
     fun currentLayout(target: BarKind): BarLayout = BarLayoutStore.observe(ctx).value[target]
         ?: BarComponentRegistry.default(target, currentSwapped)
     fun saveFailed() {
-        Toast.makeText(ctx, dexCopy(isZh, "Lưu thất bại", "保存失败", "Save failed"), Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, dexCopy("Lưu thất bại", "Save failed"), Toast.LENGTH_SHORT).show()
     }
     fun change(target: BarKind = currentKind, transform: (BarLayout) -> BarLayout) {
         val before = currentLayout(target)
@@ -76,22 +76,22 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
         }
     }
     DexSettingsGroupCard(
-        title = dexCopy(isZh, "Bố cục & Thanh công cụ", "布局与工具栏", "Layout & toolbars"),
-        subtitle = dexCopy(isZh, "Thay đổi áp dụng ngay lập tức. Kéo tay cầm để sắp xếp giữa các vùng.", "修改即时生效。拖动手柄跨区排序。", "Changes take effect immediately. Drag handles to reorder across regions."),
+        title = dexCopy("Bố cục & Thanh công cụ", "Layout & toolbars"),
+        subtitle = dexCopy("Thay đổi áp dụng ngay lập tức. Kéo tay cầm để sắp xếp giữa các vùng.", "Changes take effect immediately. Drag handles to reorder across regions."),
     ) {
         OpalSegmentedRow(
-            options = when {
-                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx) -> listOf("Thanh trên", "Cửa sổ", "Thanh ứng dụng")
-                isZh -> listOf("桌面顶栏", "窗口栏", "Dock")
-                else -> listOf("Menu bar", "Window", "Dock")
+            options = if (io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx)) {
+                listOf("Thanh trên", "Cửa sổ", "Thanh ứng dụng")
+            } else {
+                listOf("Menu bar", "Window", "Dock")
             },
             selectedIndex = kind.ordinal,
             onSelect = { selectKind(BarKind.entries[it]) },
         )
         DexSettingsActionRow(
-            title = dexCopy(isZh, "Khôi phục bố cục mặc định", "恢复默认布局", "Restore default layout"),
-            subtitle = dexCopy(isZh, "Chỉ đặt lại thành phần và thứ tự của thanh đang chọn", "仅恢复当前工具栏的组件与排列", "Reset components and ordering of the selected toolbar only"),
-            actionLabel = dexCopy(isZh, "Đặt lại", "恢复默认", "Reset"),
+            title = dexCopy("Khôi phục bố cục mặc định", "Restore default layout"),
+            subtitle = dexCopy("Chỉ đặt lại thành phần và thứ tự của thanh đang chọn", "Reset components and ordering of the selected toolbar only"),
+            actionLabel = dexCopy("Đặt lại", "Reset"),
             onClick = {
                 if (BarLayoutStore.reset(ctx, kind)) {
                     picked = null
@@ -100,12 +100,12 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
             },
         )
         when (kind) {
-            BarKind.TOP -> OpalSwitchRow(dexCopy(isZh, "Hiển thị Thanh trạng thái trên", "显示顶部菜单栏", "Show Top Menu Bar"),
-                dexCopy(isZh, "Áp dụng toàn hệ thống; tự động tránh xung đột khi Thanh ứng dụng ở cạnh trên", "全部插槽生效；开启时自动处理顶部 Dock 避让", "Global across slots; automatically keeps the top Dock clear"), topVisible,
+            BarKind.TOP -> OpalSwitchRow(dexCopy("Hiển thị Thanh trạng thái trên", "Show Top Menu Bar"),
+                dexCopy("Áp dụng toàn hệ thống; tự động tránh xung đột khi Thanh ứng dụng ở cạnh trên", "Global across slots; automatically keeps the top Dock clear"), topVisible,
                 onCheckedChange = { io.github.lengsukq.opaldesk.compositor.TopMenuBarPolicy.toggleTopBarVisible(ctx, it) })
-            BarKind.DOCK -> OpalSwitchRow(dexCopy(isZh, "Hiển thị Thanh ứng dụng", "显示 Dock 栏", "Show Dock"), "", dockVisible,
+            BarKind.DOCK -> OpalSwitchRow(dexCopy("Hiển thị Thanh ứng dụng", "Show Dock"), "", dockVisible,
                 onCheckedChange = { AppPrefs.setDockVisible(ctx, it) })
-            BarKind.WINDOW -> OpalText(dexCopy(isZh, "Có thể ẩn các nút thông thường; vẫn giữ vùng kéo cửa sổ và thao tác khôi phục.", "可隐藏所有普通组件；保留窗口拖动区域与恢复操作。", "Hide ordinary components while retaining window dragging and recovery."), fontSize = 11.sp)
+            BarKind.WINDOW -> OpalText(dexCopy("Có thể ẩn các nút thông thường; vẫn giữ vùng kéo cửa sổ và thao tác khôi phục.", "Hide ordinary components while retaining window dragging and recovery."), fontSize = 11.sp)
         }
         Row(Modifier.fillMaxWidth().background(OpalPalette.ChipFill, RoundedCornerShape(8.dp)).padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -116,17 +116,17 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
             }
         }
         if (BarComponentRegistry.requiresRecovery(kind, layout)) {
-            OpalText(dexCopy(isZh, "Các thao tác thiết yếu vẫn được giữ ở lối vào dự phòng.", "必要操作将保留在备用入口中。", "Essential actions remain available through a recovery control."), fontSize = 11.sp, color = OpalPalette.AccentAmber)
+            OpalText(dexCopy("Các thao tác thiết yếu vẫn được giữ ở lối vào dự phòng.", "Essential actions remain available through a recovery control."), fontSize = 11.sp, color = OpalPalette.AccentAmber)
         }
         BarRegion.entries.forEach { region ->
             val zone = layout.zone(region)
             Column(Modifier.fillMaxWidth().onGloballyPositioned { zoneBounds[region] = it.boundsInRoot() }
                 .border(1.dp, if (dragging != null && zoneBounds[region]?.contains(dragPoint) == true) OpalPalette.AccentBlue else OpalPalette.BorderHairline, RoundedCornerShape(8.dp))
                 .padding(6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                val regionLabel = when {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx) -> listOf("Trái / Trên", "Giữa", "Phải / Dưới")[region.ordinal]
-                    isZh -> listOf("左侧 / 上方", "中间", "右侧 / 下方")[region.ordinal]
-                    else -> listOf("Left / top", "Center", "Right / bottom")[region.ordinal]
+                val regionLabel = if (io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx)) {
+                    listOf("Trái / Trên", "Giữa", "Phải / Dưới")[region.ordinal]
+                } else {
+                    listOf("Left / top", "Center", "Right / bottom")[region.ordinal]
                 }
                 OpalSwitchRow(regionLabel, "", zone.visible, onCheckedChange = { v -> change { it.changeZone(region) { z -> z.copy(visible = v) } } })
                 zone.items.forEachIndexed { index, item ->
@@ -144,7 +144,7 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
                             }, contentAlignment = Alignment.Center) { OpalText("≡", fontSize = 17.sp) }
                             OpalText(label(item.id), modifier = Modifier.weight(1f), maxLines = 1, fontSize = 12.sp,
                                 color = if (item.visible && zone.visible) OpalPalette.TextPrimary else OpalPalette.TextMuted)
-                            OpalButton(if (item.visible) dexCopy(isZh, "Ẩn", "隐藏", "Hide") else dexCopy(isZh, "Hiện", "显示", "Show"),
+                            OpalButton(if (item.visible) dexCopy("Ẩn", "Hide") else dexCopy("Hiện", "Show"),
                                 onClick = { change { it.setItemVisible(item.id, !item.visible) } }, compact = true, filled = false)
                             OpalButton("↑", onClick = { change { it.move(item.id, region, index-1) } }, enabled = index > 0, compact = true, filled = false)
                             OpalButton("↓", onClick = { change { it.move(item.id, region, index+1) } }, enabled = index < zone.items.lastIndex, compact = true, filled = false)
@@ -152,20 +152,20 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
                         }
                     }
                 }
-                OpalButton(dexCopy(isZh, "Thêm / chuyển tới đây", "添加 / 移到此处", "Add / move here"), enabled = picked != null,
+                OpalButton(dexCopy("Thêm / chuyển tới đây", "Add / move here"), enabled = picked != null,
                     onClick = { picked?.let { id -> change { it.move(id, region, it.zone(region).items.size) } }; picked = null },
                     compact = true, filled = false)
             }
         }
-        OpalText(dexCopy(isZh, "Thư viện thành phần (chọn rồi thêm vào vùng mong muốn)", "组件库（选择后添加到指定区域）", "Component library (select, then add to a region)"), fontSize = 12.sp)
+        OpalText(dexCopy("Thư viện thành phần (chọn rồi thêm vào vùng mong muốn)", "Component library (select, then add to a region)"), fontSize = 12.sp)
         if (kind == BarKind.DOCK) {
-            OpalText(dexCopy(isZh, "Ứng dụng đã ghim có thể đặt riêng vào bất kỳ vùng nào; khi gỡ sẽ trở lại nhóm ứng dụng.", "固定应用可单独放入任意区域；移除后回到应用组。", "Place pinned apps individually in any region; removing a placement returns it to the app group."), fontSize = 11.sp, color = OpalPalette.TextSecondary)
+            OpalText(dexCopy("Ứng dụng đã ghim có thể đặt riêng vào bất kỳ vùng nào; khi gỡ sẽ trở lại nhóm ứng dụng.", "Place pinned apps individually in any region; removing a placement returns it to the app group."), fontSize = 11.sp, color = OpalPalette.TextSecondary)
             BasicTextField(libraryQuery, { libraryQuery = it }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().background(OpalPalette.ChipFill, RoundedCornerShape(6.dp)).padding(8.dp),
                 textStyle = TextStyle(color = OpalPalette.TextPrimary, fontSize = 13.sp, fontFamily = ZDeskFontFamily),
                 cursorBrush = SolidColor(OpalPalette.AccentBlue),
                 decorationBox = { inner ->
-                    Box { if (libraryQuery.isEmpty()) OpalText(dexCopy(isZh, "Tìm ứng dụng ghim hoặc thành phần", "搜索固定应用或组件", "Search pinned apps or components"), fontSize = 12.sp, color = OpalPalette.TextMuted); inner() }
+                    Box { if (libraryQuery.isEmpty()) OpalText(dexCopy("Tìm ứng dụng ghim hoặc thành phần", "Search pinned apps or components"), fontSize = 12.sp, color = OpalPalette.TextMuted); inner() }
                 })
         }
         registry.filter { libraryQuery.isBlank() || it.label(isZh).contains(libraryQuery, ignoreCase = true) || it.id.contains(libraryQuery, ignoreCase = true) }.chunked(2).forEach { pair ->
@@ -180,33 +180,33 @@ internal fun DexBarLayoutEditor(isZh: Boolean) {
 internal fun DexTopBarAppearanceSettings(isZh: Boolean) {
     val ctx = LocalContext.current
     val appearance by TopBarAppearanceStore.observe(ctx).collectAsState()
-    DexSettingsGroupCard(dexCopy(isZh, "Giao diện Thanh trạng thái trên", "菜单栏外观", "Menu bar appearance")) {
-        OpalText(dexCopy(isZh, "Tiêu đề thương hiệu (để trống nếu chỉ hiện biểu tượng)", "菜单标题（留空仅显示图标）", "Menu title (empty for icon only)"), fontSize = 12.sp)
+    DexSettingsGroupCard(dexCopy("Giao diện Thanh trạng thái trên", "Menu bar appearance")) {
+        OpalText(dexCopy("Tiêu đề thương hiệu (để trống nếu chỉ hiện biểu tượng)", "Menu title (empty for icon only)"), fontSize = 12.sp)
         BasicTextField(value = appearance.title,
             onValueChange = { value -> TopBarAppearanceStore.update(ctx) { it.copy(title = value) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().background(OpalPalette.ChipFill, RoundedCornerShape(6.dp)).padding(8.dp),
             textStyle = TextStyle(color = OpalPalette.TextPrimary, fontSize = 13.sp, fontFamily = ZDeskFontFamily),
             cursorBrush = SolidColor(OpalPalette.AccentBlue))
-        OpalText(dexCopy(isZh, "Hiển thị pin", "电量显示", "Battery display"), fontSize = 12.sp)
+        OpalText(dexCopy("Hiển thị pin", "Battery display"), fontSize = 12.sp)
         OpalSegmentedRow(
-            when {
-                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx) -> listOf("Chữ", "Biểu tượng", "Bên trong", "Bên ngoài")
-                isZh -> listOf("文字", "图标", "内部", "外部")
-                else -> listOf("Text", "Icon", "Inside", "Outside")
+            if (io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx)) {
+                listOf("Chữ", "Biểu tượng", "Bên trong", "Bên ngoài")
+            } else {
+                listOf("Text", "Icon", "Inside", "Outside")
             },
             appearance.battery.ordinal, onSelect = { i -> TopBarAppearanceStore.update(ctx) { it.copy(battery = BatteryDisplay.entries[i]) } })
         TopBarBattery(86, false, appearance.battery)
-        OpalText(dexCopy(isZh, "Định dạng giờ", "时间格式", "Time format"), fontSize = 12.sp)
+        OpalText(dexCopy("Định dạng giờ", "Time format"), fontSize = 12.sp)
         OpalSegmentedRow(
-            when {
-                io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx) -> listOf("Mặc định", "Hệ thống", "24 giờ", "12 giờ")
-                isZh -> listOf("默认", "系统", "24 小时", "12 小时")
-                else -> listOf("Default", "System", "24-hour", "12-hour")
+            if (io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.isVietnamese(ctx)) {
+                listOf("Mặc định", "Hệ thống", "24 giờ", "12 giờ")
+            } else {
+                listOf("Default", "System", "24-hour", "12-hour")
             },
             appearance.clock.ordinal, onSelect = { i -> TopBarAppearanceStore.update(ctx) { it.copy(clock = ClockDisplay.entries[i]) } })
-        OpalSwitchRow(dexCopy(isZh, "Hiển thị ngày", "显示日期", "Show date"), "", appearance.showDate, onCheckedChange = { v -> TopBarAppearanceStore.update(ctx) { it.copy(showDate = v) } })
-        OpalSwitchRow(dexCopy(isZh, "Hiển thị thứ", "显示星期", "Show weekday"), "", appearance.showWeekday, onCheckedChange = { v -> TopBarAppearanceStore.update(ctx) { it.copy(showWeekday = v) } })
-        OpalSwitchRow(dexCopy(isZh, "Hiển thị giây", "显示秒数", "Show seconds"), "", appearance.showSeconds, onCheckedChange = { v -> TopBarAppearanceStore.update(ctx) { it.copy(showSeconds = v) } })
+        OpalSwitchRow(dexCopy("Hiển thị ngày", "Show date"), "", appearance.showDate, onCheckedChange = { v -> TopBarAppearanceStore.update(ctx) { it.copy(showDate = v) } })
+        OpalSwitchRow(dexCopy("Hiển thị thứ", "Show weekday"), "", appearance.showWeekday, onCheckedChange = { v -> TopBarAppearanceStore.update(ctx) { it.copy(showWeekday = v) } })
+        OpalSwitchRow(dexCopy("Hiển thị giây", "Show seconds"), "", appearance.showSeconds, onCheckedChange = { v -> TopBarAppearanceStore.update(ctx) { it.copy(showSeconds = v) } })
     }
 }

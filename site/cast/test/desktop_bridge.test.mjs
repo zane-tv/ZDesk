@@ -29,7 +29,7 @@ test('scanUsbTetherDevices invokes native Tauri command in desktop environment',
               displayName: 'Xiaomi 14 Pro',
               host: '192.168.42.129',
               port: 19878,
-              interfaceAlias: '以太网 3',
+              interfaceAlias: 'Ethernet 3',
               interfaceDescription: 'USB NCM Host Device',
               fingerprint: 'a'.repeat(64),
               shortFingerprint: 'AAAA-AAAA-AAAA',
@@ -54,9 +54,9 @@ test('buildStandaloneWindowQuery encodes appLabel, deviceKey, and pin flag', () 
     host: '192.168.1.99',
     port: 19878,
     transport: 'wifi',
-    pkg: 'com.tencent.mm',
+    pkg: 'com.zing.zalo',
     cls: '.ui.LauncherUI',
-    label: '微信',
+    label: 'Zalo Nhắn tin',
     deviceKey: '192.168.1.99:19878',
     alwaysOnTop: true,
     certFingerprint: 'a'.repeat(64),
@@ -66,8 +66,8 @@ test('buildStandaloneWindowQuery encodes appLabel, deviceKey, and pin flag', () 
   });
   const params = new URLSearchParams(q);
   assert.equal(params.get('role'), 'standalone_app');
-  assert.equal(params.get('pkg'), 'com.tencent.mm');
-  assert.equal(params.get('appLabel'), '微信');
+  assert.equal(params.get('pkg'), 'com.zing.zalo');
+  assert.equal(params.get('appLabel'), 'Zalo Nhắn tin');
   assert.equal(params.get('deviceKey'), '192.168.1.99:19878');
   assert.equal(params.get('pin'), '1');
   assert.equal(params.get('preset'), 'tablet');
@@ -118,7 +118,7 @@ test('desktop bridge forwards standalone pin, reload, and feedback Tauri command
 
   const fb = await bridge.submitFeedbackReport({
     reporterName: 'Leo',
-    problemDescription: '希望支持置顶',
+    problemDescription: 'Please support window pinning',
     kind: 'feature',
     includeLogs: false,
   });
@@ -345,11 +345,11 @@ test('desktop bridge uses raw Uint8Array IPC with percent-encoded headers and sk
   assert.equal(calls.some((c) => c.cmd === 'list_mdns_devices'), false);
 
   const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const saved = await bridge.saveBinaryFile({ fileName: '微信 截图.png', bytes, targetDir: 'desktop' });
+  const saved = await bridge.saveBinaryFile({ fileName: 'ZDesk Ảnh chụp.png', bytes, targetDir: 'desktop' });
   assert.equal(saved.bytesWritten, 8);
   const saveCall = calls.find((c) => c.cmd === 'save_binary_file');
   assert.ok(saveCall.args instanceof Uint8Array);
-  assert.equal(saveCall.options.headers['x-opal-file-name'], encodeURIComponent('微信 截图.png'));
+  assert.equal(saveCall.options.headers['x-opal-file-name'], encodeURIComponent('ZDesk Ảnh chụp.png'));
   assert.equal(saveCall.options.headers['x-opal-target-dir'], 'desktop');
 
   await bridge.writeFileDownloadChunk({ sessionId: 'dl-9', bytes });

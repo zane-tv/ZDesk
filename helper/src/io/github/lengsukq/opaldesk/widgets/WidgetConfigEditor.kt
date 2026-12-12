@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.*
 import io.github.lengsukq.opaldesk.widgets.data.WidgetWeatherRepository
 import io.github.lengsukq.opaldesk.widgets.data.WeatherCityOption
@@ -41,8 +42,9 @@ internal fun WidgetConfigEditor(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    fun tr(zh: String, en: String) = if (isZh) zh else en
     val ctx = LocalContext.current
+    val isVi = OpalLocalePolicy.isVietnamese(ctx)
+    fun tr(vi: String, en: String) = OpalLocalePolicy.pick(ctx, vi = vi, en = en)
     var draft by remember(instance.id) { mutableStateOf(instance.configJson) }
     val config = remember(draft) { runCatching { JSONObject(draft) }.getOrDefault(JSONObject()) }
     fun update(block: (JSONObject) -> Unit) {
@@ -66,26 +68,26 @@ internal fun WidgetConfigEditor(
             fillColor = OpalPalette.GlassPopover.copy(alpha = 1f),
             contentPadding = PaddingValues(14.dp),
         ) {
-            OpalText(tr("编辑小组件", "Edit Widget"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            OpalText(if (isZh) spec.titleZh else spec.titleEn, fontSize = 12.sp, color = OpalPalette.TextSecondary)
+            OpalText(tr("Chỉnh sửa tiện ích", "Edit Widget"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            OpalText(spec.title(isZh), fontSize = 12.sp, color = OpalPalette.TextSecondary)
             Spacer(Modifier.height(8.dp))
             Column(Modifier.weight(1f, fill = false).desktopVerticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                OpalSwitchRow(tr("紧凑样式", "Compact style"), tr("减少辅助信息，保留核心操作", "Show essential content"), config.optBoolean("compactStyle", false), { bool("compactStyle", it) })
-                OpalText(tr("卡片透明度", "Card opacity"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                OpalSegmentedRow(listOf(tr("通透", "Glass"), tr("标准", "Default"), tr("实色", "Solid")),
+                OpalSwitchRow(tr("Kiểu gọn", "Compact style"), tr("Giảm thông tin phụ, giữ thao tác chính", "Show essential content"), config.optBoolean("compactStyle", false), { bool("compactStyle", it) })
+                OpalText(tr("Độ mờ thẻ", "Card opacity"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                OpalSegmentedRow(listOf(tr("Trong suốt", "Glass"), tr("Tiêu chuẩn", "Default"), tr("Đặc", "Solid")),
                     config.optInt("cardOpacity", 1).coerceIn(0, 2), { number("cardOpacity", it) })
                 when (instance.type) {
                     DesktopWidgetType.SYSTEM_APP_WIDGET -> {
-                        OpalText(tr("组件内容由原应用管理", "Content is managed by the original app"), fontSize = 12.sp)
+                        OpalText(tr("Nội dung tiện ích do ứng dụng gốc quản lý", "Content is managed by the original app"), fontSize = 12.sp)
                         val id = SystemWidgetHost.id(instance)
-                        if (id != null) OpalButton(label = tr("重新配置组件", "Configure widget"), onClick = {
+                        if (id != null) OpalButton(label = tr("Cấu hình lại tiện ích", "Configure widget"), onClick = {
                             if (SystemWidgetPickerActivity.reconfigure(ctx, id)) onDismiss()
                         }, compact = true, filled = false)
                     }
                     DesktopWidgetType.WEATHER_FORECAST -> {
                         OpalSegmentedRow(listOf("°C", "°F"), if (config.optBoolean("fahrenheit")) 1 else 0, { bool("fahrenheit", it == 1) })
-                        OpalSegmentedRow(listOf(tr("逐时", "Hourly"), tr("四天", "4 days")), if (config.optBoolean("daily")) 1 else 0, { bool("daily", it == 1) })
+                        OpalSegmentedRow(listOf(tr("Theo giờ", "Hourly"), tr("4 ngày", "4 days")), if (config.optBoolean("daily")) 1 else 0, { bool("daily", it == 1) })
                         var query by remember { mutableStateOf("") }
                         var results by remember { mutableStateOf<List<WeatherCityOption>>(emptyList()) }
                         var searching by remember { mutableStateOf(false) }
@@ -98,12 +100,12 @@ internal fun WidgetConfigEditor(
                             }
                             searching = false
                         }
-                        OpalText(tr("城市", "City") + " · " + (config.optJSONObject("city")?.optString("name") ?: tr("跟随全局", "Shared city")), fontSize = 12.sp)
-                        OpalButton(label = tr("跟随全局天气", "Follow shared city"), filled = false, compact = true, onClick = { update { it.remove("city"); it.remove("setSharedCity") } })
-                        OpalTextInput(value = query, onValueChange = { query = it }, placeholder = tr("搜索城市", "Search city"), modifier = Modifier.fillMaxWidth())
-                        OpalSwitchRow(tr("同时设为全局城市", "Set shared city too"), tr("同步中枢与 Dock 天气", "Sync Hub and Dock weather"), useShared, { useShared = it })
-                        if (searching) OpalText(tr("搜索中…", "Searching…"), fontSize = 11.sp)
-                        else if (query.isNotBlank() && results.isEmpty()) OpalText(tr("未找到城市，试试城市英文名", "No cities found. Try another name."), fontSize = 11.sp, color = OpalPalette.TextSecondary)
+                        OpalText(tr("Thành phố", "City") + " · " + (config.optJSONObject("city")?.optString("name") ?: tr("Theo thành phố chung", "Shared city")), fontSize = 12.sp)
+                        OpalButton(label = tr("Dùng thời tiết chung", "Follow shared city"), filled = false, compact = true, onClick = { update { it.remove("city"); it.remove("setSharedCity") } })
+                        OpalTextInput(value = query, onValueChange = { query = it }, placeholder = tr("Tìm thành phố", "Search city"), modifier = Modifier.fillMaxWidth())
+                        OpalSwitchRow(tr("Đặt làm thành phố chung", "Set shared city too"), tr("Đồng bộ thời tiết Trung tâm & Dock", "Sync Hub and Dock weather"), useShared, { useShared = it })
+                        if (searching) OpalText(tr("Đang tìm…", "Searching…"), fontSize = 11.sp)
+                        else if (query.isNotBlank() && results.isEmpty()) OpalText(tr("Không tìm thấy thành phố, thử tên khác", "No cities found. Try another name."), fontSize = 11.sp, color = OpalPalette.TextSecondary)
                         else (if (query.isBlank()) WidgetWeatherRepository.popularCities(isZh) else results).forEach { city ->
                             OpalButton(label = listOf(city.name, city.admin).filter { it.isNotBlank() }.joinToString(" · "),
                                 filled = config.optJSONObject("city")?.let { it.optDouble("lat") == city.latitude && it.optDouble("lon") == city.longitude } == true, compact = true, onClick = {
@@ -115,15 +117,15 @@ internal fun WidgetConfigEditor(
                         }
                     }
                     DesktopWidgetType.CLOCK_TIMER -> {
-                        WidgetDurationChoice(tr("专注分钟", "Focus minutes"), listOf(15,25,45,60), config.optInt("focusMinutes",25), 120) { number("focusMinutes", it) }
-                        WidgetDurationChoice(tr("休息分钟", "Break minutes"), listOf(3,5,10,15), config.optInt("breakMinutes",5), 60) { number("breakMinutes", it) }
+                        WidgetDurationChoice(tr("Phút tập trung", "Focus minutes"), listOf(15,25,45,60), config.optInt("focusMinutes",25), 120) { number("focusMinutes", it) }
+                        WidgetDurationChoice(tr("Phút nghỉ", "Break minutes"), listOf(3,5,10,15), config.optInt("breakMinutes",5), 60) { number("breakMinutes", it) }
                     }
                     DesktopWidgetType.APP_GROUP_LAUNCHER -> {
-                        OpalTextInput(value = config.optString("groupName"), onValueChange = { str("groupName",it.take(32)) }, placeholder = tr("应用组名称", "Group name"), modifier = Modifier.fillMaxWidth())
+                        OpalTextInput(value = config.optString("groupName"), onValueChange = { str("groupName",it.take(32)) }, placeholder = tr("Tên nhóm ứng dụng", "Group name"), modifier = Modifier.fillMaxWidth())
                         val ids = config.stringList("apps") ?: apps.take(8).map { it.packageName }
                         var query by remember { mutableStateOf("") }
-                        OpalText(tr("点击选择；选中的应用按添加顺序启动", "Tap to select; selection order is launch order"), fontSize = 11.sp, color = OpalPalette.TextSecondary)
-                        OpalTextInput(value = query, onValueChange = { query = it }, placeholder = tr("搜索应用", "Search apps"), modifier = Modifier.fillMaxWidth())
+                        OpalText(tr("Chạm để chọn; thứ tự chọn là thứ tự mở ứng dụng", "Tap to select; selection order is launch order"), fontSize = 11.sp, color = OpalPalette.TextSecondary)
+                        OpalTextInput(value = query, onValueChange = { query = it }, placeholder = tr("Tìm ứng dụng", "Search apps"), modifier = Modifier.fillMaxWidth())
                         val selected = ids.mapNotNull { id -> apps.firstOrNull { it.packageName == id } }
                         val available = apps.filter { it.packageName !in ids && (it.label.contains(query,true) || it.packageName.contains(query,true)) }
                         (selected + available.take(60)).distinctBy { it.packageName }.forEach { app ->
@@ -141,7 +143,7 @@ internal fun WidgetConfigEditor(
                     }
                     DesktopWidgetType.QUICK_ACTION_TILES -> {
                         val ids = config.stringList("tiles") ?: QUICK_TILE_IDS
-                        val names = if (isZh) listOf("手机息屏","分屏","触控板","静音","搜索","控制中心","组件商店","编辑布局") else listOf("Screen","Split","Trackpad","Mute","Search","Controls","Widget store","Edit layout")
+                        val names = if (isVi) listOf("Tắt màn hình","Chia đôi","Bàn di chuột","Tắt tiếng","Tìm kiếm","Điều khiển","Kho tiện ích","Sửa bố cục") else listOf("Screen","Split","Trackpad","Mute","Search","Controls","Widget store","Edit layout")
                         (ids + QUICK_TILE_IDS).distinct().filter { it in QUICK_TILE_IDS }.forEach { id ->
                             val name = names[QUICK_TILE_IDS.indexOf(id)]
                             val index = ids.indexOf(id)
@@ -156,39 +158,39 @@ internal fun WidgetConfigEditor(
                             }
                         }
                     }
-                    DesktopWidgetType.MEDIA_PLAYER -> OpalSwitchRow(tr("媒体节奏动画", "Media rhythm animation"), tr("关闭可减少 GPU 刷新", "Disable to reduce GPU updates"), config.optBoolean("mediaMotion",true), { bool("mediaMotion",it) })
-                    DesktopWidgetType.WORKSTATION_STATUS -> OpalSwitchRow(tr("窗口数量", "Window count"), tr("展示正在运行的窗口数", "Show running windows"), config.optBoolean("windowCount",true), { bool("windowCount",it) })
-                    DesktopWidgetType.NOTIFICATION_OTP -> OpalSwitchRow(tr("隐藏验证码速览", "Hide OTP preview"), tr("保护屏幕共享时的隐私", "Privacy while sharing"), config.optBoolean("hideOtp",false), { bool("hideOtp",it) })
+                    DesktopWidgetType.MEDIA_PLAYER -> OpalSwitchRow(tr("Hiệu ứng nhịp nhạc", "Media rhythm animation"), tr("Tắt để giảm tải GPU", "Disable to reduce GPU updates"), config.optBoolean("mediaMotion",true), { bool("mediaMotion",it) })
+                    DesktopWidgetType.WORKSTATION_STATUS -> OpalSwitchRow(tr("Số cửa sổ", "Window count"), tr("Hiển thị số cửa sổ đang chạy", "Show running windows"), config.optBoolean("windowCount",true), { bool("windowCount",it) })
+                    DesktopWidgetType.NOTIFICATION_OTP -> OpalSwitchRow(tr("Ẩn xem nhanh mã OTP", "Hide OTP preview"), tr("Bảo vệ quyền riêng tư khi chia sẻ màn hình", "Privacy while sharing"), config.optBoolean("hideOtp",false), { bool("hideOtp",it) })
                     DesktopWidgetType.QUICK_NOTES -> {
-                        OpalTextInput(value = config.optString("customTitle"), onValueChange = { str("customTitle",it.take(32)) }, placeholder = tr("便签标题", "Note title"), modifier = Modifier.fillMaxWidth())
-                        WidgetNumberChoice(tr("字体大小", "Font size"), listOf(11,13,15,17),config.optInt("noteFont",13)) { number("noteFont",it) }
+                        OpalTextInput(value = config.optString("customTitle"), onValueChange = { str("customTitle",it.take(32)) }, placeholder = tr("Tiêu đề ghi chú", "Note title"), modifier = Modifier.fillMaxWidth())
+                        WidgetNumberChoice(tr("Cỡ chữ", "Font size"), listOf(11,13,15,17),config.optInt("noteFont",13)) { number("noteFont",it) }
                     }
                     DesktopWidgetType.TODO_CHECKLIST -> {
-                        OpalTextInput(value = config.optString("customTitle"), onValueChange = { str("customTitle",it.take(32)) }, placeholder = tr("清单标题", "Checklist title"), modifier = Modifier.fillMaxWidth())
-                        OpalSwitchRow(tr("隐藏已完成", "Hide completed"), "", config.optBoolean("hideDone",false), { bool("hideDone",it) })
+                        OpalTextInput(value = config.optString("customTitle"), onValueChange = { str("customTitle",it.take(32)) }, placeholder = tr("Tiêu đề danh sách", "Checklist title"), modifier = Modifier.fillMaxWidth())
+                        OpalSwitchRow(tr("Ẩn mục đã xong", "Hide completed"), "", config.optBoolean("hideDone",false), { bool("hideDone",it) })
                     }
                     DesktopWidgetType.CALENDAR_MONTH -> {
-                        OpalText(tr("每周起始日", "Start of week"), fontSize = 12.sp)
-                        OpalSegmentedRow(listOf(tr("星期一","Monday"),tr("星期日","Sunday")), if (config.optBoolean("mondayFirst",isZh)) 0 else 1, { bool("mondayFirst",it == 0) })
+                        OpalText(tr("Ngày đầu tuần", "Start of week"), fontSize = 12.sp)
+                        OpalSegmentedRow(listOf(tr("Thứ Hai","Monday"),tr("Chủ Nhật","Sunday")), if (config.optBoolean("mondayFirst", isVi)) 0 else 1, { bool("mondayFirst",it == 0) })
                     }
                     DesktopWidgetType.DISPLAY_CARD -> {
-                        OpalText(tr("紧凑布局优先显示", "Compact detail"), fontSize = 12.sp)
-                        OpalSegmentedRow(listOf(tr("刷新率", "Refresh rate"), tr("逻辑密度", "Density")),
+                        OpalText(tr("Ưu tiên ở chế độ gọn", "Compact detail"), fontSize = 12.sp)
+                        OpalSegmentedRow(listOf(tr("Tần số quét", "Refresh rate"), tr("Mật độ DPI", "Density")),
                             if (config.optBoolean("preferDensity")) 1 else 0, { bool("preferDensity", it == 1) })
                     }
-                    DesktopWidgetType.SYSTEM_MONITOR -> WidgetNumberChoice(tr("采样间隔（秒）", "Sample interval (s)"), listOf(2,5,10,30),config.optInt("sampleSeconds",5)) { number("sampleSeconds",it) }
+                    DesktopWidgetType.SYSTEM_MONITOR -> WidgetNumberChoice(tr("Chu kỳ lấy mẫu (giây)", "Sample interval (s)"), listOf(2,5,10,30),config.optInt("sampleSeconds",5)) { number("sampleSeconds",it) }
                     DesktopWidgetType.DESKTOP_HUB -> {
-                        OpalText(tr("默认页面", "Initial page"), fontSize = 12.sp)
-                        OpalSegmentedRow(if (isZh) listOf("总览","控制","媒体","通知") else listOf("Home","Controls","Media","Alerts"),
+                        OpalText(tr("Trang mặc định", "Initial page"), fontSize = 12.sp)
+                        OpalSegmentedRow(if (isVi) listOf("Tổng quan","Điều khiển","Nhạc","Thông báo") else listOf("Home","Controls","Media","Alerts"),
                             config.optInt("hubPage",0).coerceIn(0,3), { number("hubPage",it) })
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OpalButton(label = tr("恢复外观","Reset style"), filled = false, compact = true, onClick = { update { it.put("compactStyle", false); it.put("cardOpacity", 1) } }, modifier = Modifier.weight(1f))
-                OpalButton(label = tr("取消","Cancel"), filled = false, compact = true, onClick = onDismiss, modifier = Modifier.weight(1f))
-                OpalButton(label = tr("保存","Save"), compact = true, onClick = {
+                OpalButton(label = tr("Khôi phục kiểu","Reset style"), filled = false, compact = true, onClick = { update { it.put("compactStyle", false); it.put("cardOpacity", 1) } }, modifier = Modifier.weight(1f))
+                OpalButton(label = tr("Hủy","Cancel"), filled = false, compact = true, onClick = onDismiss, modifier = Modifier.weight(1f))
+                OpalButton(label = tr("Lưu","Save"), compact = true, onClick = {
                     val next = runCatching { JSONObject(draft) }.getOrDefault(JSONObject())
                     if (instance.type == DesktopWidgetType.WEATHER_FORECAST && next.optBoolean("setSharedCity")) {
                         next.optJSONObject("city")?.let { city ->

@@ -11,6 +11,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.Surface
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.input.extractMouseButtonCode
 import io.github.lengsukq.opaldesk.protocol.AppProfileKey
 import io.github.lengsukq.opaldesk.protocol.CompositorGeometry
@@ -620,7 +621,7 @@ class OpalCastPeerClient(
 
     private fun ioLoop() {
         runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY) }
-        var disconnectReason = "已断开连接"
+        var disconnectReason = OpalLocalePolicy.pick(vi = "Đã ngắt kết nối", en = "Disconnected")
         try {
             OpalLogStore.i(
                 TAG,

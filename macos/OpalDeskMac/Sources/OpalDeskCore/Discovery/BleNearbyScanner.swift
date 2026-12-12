@@ -68,23 +68,23 @@ public enum BleNearbyError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .bluetoothUnavailable(let state):
-            return "蓝牙当前不可用（状态：\(state.rawValue)）"
+            return OpalL10n.format("ble.err.unavailable_fmt", state.rawValue)
         case .deviceNotFound(let id):
-            return "未在附近找到目标蓝牙设备（\(id)）"
+            return OpalL10n.format("ble.err.device_not_found_fmt", id)
         case .missingAuthToken:
-            return "该设备缺少永久信任凭证，请先完成一次配对"
+            return OpalL10n.text("ble.err.missing_token")
         case .connectionFailed(let detail):
-            return "蓝牙连接失败：\(detail)"
+            return OpalL10n.format("ble.err.connection_failed_fmt", detail)
         case .gattDiscoveryFailed(let detail):
-            return "蓝牙 GATT 服务发现失败：\(detail)"
+            return OpalL10n.format("ble.err.gatt_discovery_failed_fmt", detail)
         case .invalidChallengeNonce:
-            return "设备返回的挑战随机数无效"
+            return OpalL10n.text("ble.err.invalid_nonce")
         case .responseDecodeFailed(let detail):
-            return "无法解析热点触发响应：\(detail)"
+            return OpalL10n.format("ble.err.response_decode_fmt", detail)
         case .timedOut:
-            return "蓝牙触发个人热点超时（15 秒）"
+            return OpalL10n.text("ble.err.timed_out")
         case .cancelled:
-            return "蓝牙热点触发操作已取消"
+            return OpalL10n.text("ble.err.cancelled")
         }
     }
 }
@@ -446,13 +446,13 @@ public final class BleNearbyScanner: Sendable {
     fileprivate func handleDidFailToConnect(_ peripheral: CBPeripheral, error: Error?) {
         let isPending: Bool = state.withLock { $0.pendingTrigger?.peripheral.identifier == peripheral.identifier }
         guard isPending else { return }
-        failPendingTrigger(with: .connectionFailed(error?.localizedDescription ?? "无法建立蓝牙连接"))
+        failPendingTrigger(with: .connectionFailed(error?.localizedDescription ?? "Unable to establish Bluetooth connection"))
     }
 
     fileprivate func handleDidDisconnect(_ peripheral: CBPeripheral, error: Error?) {
         let isPending: Bool = state.withLock { $0.pendingTrigger?.peripheral.identifier == peripheral.identifier }
         guard isPending else { return }
-        let detail = error?.localizedDescription ?? "外设提前断开连接"
+        let detail = error?.localizedDescription ?? "Peripheral disconnected unexpectedly"
         failPendingTrigger(with: .connectionFailed(detail))
     }
 
@@ -464,7 +464,7 @@ public final class BleNearbyScanner: Sendable {
             return
         }
         guard let service = peripheral.services?.first(where: { $0.uuid == Self.serviceCBUUID }) else {
-            failPendingTrigger(with: .gattDiscoveryFailed("未找到 OpalDesk BLE 服务"))
+            failPendingTrigger(with: .gattDiscoveryFailed("ZDesk BLE service not found"))
             return
         }
         peripheral.discoverCharacteristics([Self.challengeCBUUID, Self.commandCBUUID], for: service)
@@ -482,7 +482,7 @@ public final class BleNearbyScanner: Sendable {
         guard let challengeChar = characteristics.first(where: { $0.uuid == Self.challengeCBUUID }),
               let commandChar = characteristics.first(where: { $0.uuid == Self.commandCBUUID })
         else {
-            failPendingTrigger(with: .gattDiscoveryFailed("缺少 Challenge 或 Command GATT 特征"))
+            failPendingTrigger(with: .gattDiscoveryFailed("Missing Challenge or Command GATT characteristic"))
             return
         }
 
@@ -533,7 +533,7 @@ public final class BleNearbyScanner: Sendable {
             }
 
             guard let commandChar = pendingInfo.commandChar else {
-                failPendingTrigger(with: .gattDiscoveryFailed("Command GATT 特征未就绪"))
+                failPendingTrigger(with: .gattDiscoveryFailed("Command GATT characteristic not ready"))
                 return
             }
 
@@ -574,7 +574,7 @@ public final class BleNearbyScanner: Sendable {
         guard isPending, characteristic.uuid == Self.commandCBUUID else { return }
 
         if let error {
-            failPendingTrigger(with: .gattDiscoveryFailed("写入热点命令失败：\(error.localizedDescription)"))
+            failPendingTrigger(with: .gattDiscoveryFailed("Failed to write hotspot command: \(error.localizedDescription)"))
             return
         }
 

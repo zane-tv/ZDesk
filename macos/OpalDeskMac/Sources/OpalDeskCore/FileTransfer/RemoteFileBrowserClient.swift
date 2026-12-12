@@ -17,20 +17,20 @@ public enum RemoteFileBrowserError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .notConnected:
-            return "未连接到 Android 设备，无法执行文件操作"
+            return OpalL10n.text("files.remote.err.not_connected")
         case let .requestTimedOut(op, requestId):
-            return "远端文件操作超时（\(op), #\(requestId)）"
+            return OpalL10n.format("files.remote.err.timeout_fmt", op, requestId)
         case let .remoteError(op, message):
-            let detail = message.isEmpty ? "远端拒绝或执行失败" : message
-            return "远端文件操作失败（\(op)）：\(detail)"
+            let detail = message.isEmpty ? OpalL10n.text("files.remote.err.remote_default") : message
+            return OpalL10n.format("files.remote.err.remote_fmt", op, detail)
         case .invalidResponse(let detail):
-            return "远端响应格式无效：\(detail)"
+            return OpalL10n.format("files.remote.err.invalid_response_fmt", detail)
         case let .transferAborted(transferId, reason):
-            return "文件拉取已中止（#\(transferId)）：\(reason)"
+            return OpalL10n.format("files.remote.err.aborted_fmt", transferId, reason)
         case .localFileError(let detail):
-            return "本地文件读写失败：\(detail)"
+            return OpalL10n.format("files.remote.err.local_io_fmt", detail)
         case .cancelled:
-            return "操作已取消"
+            return OpalL10n.text("files.remote.err.cancelled")
         }
     }
 }
@@ -237,7 +237,7 @@ public final class RemoteFileBrowserClient: Sendable {
     }
 
     deinit {
-        handleSessionDisconnected(reason: "客户端已释放")
+        handleSessionDisconnected(reason: "Client released")
     }
 
     public func setFrameSender(_ sender: (@Sendable (OpalCastFrame) -> Bool)?) {
@@ -304,7 +304,7 @@ public final class RemoteFileBrowserClient: Sendable {
             FileOpRequestPayload.storageScan(requestId: reqId, path: path, maxDepth: maxDepth)
         }
         guard let storage = response.storage else {
-            throw RemoteFileBrowserError.invalidResponse("storage_scan 响应缺少 storage 字段")
+            throw RemoteFileBrowserError.invalidResponse("storage_scan response missing storage field")
         }
         return storage
     }
@@ -314,7 +314,7 @@ public final class RemoteFileBrowserClient: Sendable {
             FileOpRequestPayload.thumbnail(requestId: reqId, path: path)
         }
         guard let data = response.thumbnailData else {
-            throw RemoteFileBrowserError.invalidResponse("thumbnail 响应缺少有效图片数据")
+            throw RemoteFileBrowserError.invalidResponse("thumbnail response missing valid image data")
         }
         return data
     }
@@ -332,12 +332,12 @@ public final class RemoteFileBrowserClient: Sendable {
         onProgress: (@Sendable (RemoteFilePullProgress) -> Void)? = nil
     ) async throws -> URL {
         guard destinationURL.isFileURL else {
-            throw RemoteFileBrowserError.localFileError("目标路径必须是本地文件 URL")
+            throw RemoteFileBrowserError.localFileError("Destination must be a local file URL")
         }
         var isDir: ObjCBool = false
         let destinationExisted = FileManager.default.fileExists(atPath: destinationURL.path, isDirectory: &isDir)
         if destinationExisted && isDir.boolValue {
-            throw RemoteFileBrowserError.localFileError("目标路径是目录而非文件：\(destinationURL.lastPathComponent)")
+            throw RemoteFileBrowserError.localFileError("Destination is a directory, not a file: \(destinationURL.lastPathComponent)")
         }
 
         let (requestId, transferId, sender): (Int, UInt32, (@Sendable (OpalCastFrame) -> Bool)?) = state.withLock { s in
@@ -609,7 +609,7 @@ public final class RemoteFileBrowserClient: Sendable {
     /// Fails all in-flight RPCs, aborts active pulls (cleaning `.part` files), and terminates APK install streams.
     /// Pass `synchronousFileCleanup: true` during app termination so `.part` handles are closed and unlinked before exit.
     public func handleSessionDisconnected(
-        reason: String = "连接已断开",
+        reason: String = "Disconnected",
         synchronousFileCleanup: Bool = false
     ) {
         let (requests, pulls, installs): (
@@ -750,7 +750,7 @@ public final class RemoteFileBrowserClient: Sendable {
         }
 
         if chunk.chunkFlags.contains(.abort) {
-            let reason = chunk.abortErrorMessage ?? "远端中止文件传输"
+            let reason = chunk.abortErrorMessage ?? "Remote aborted file transfer"
             Self.cleanupPullFileOnIOQueue(pull)
             completePull(transferId: pull.transferId, result: .failure(RemoteFileBrowserError.transferAborted(
                 transferId: pull.transferId,
@@ -766,7 +766,7 @@ public final class RemoteFileBrowserClient: Sendable {
             if pull.expectedTotalSize > Self.maxPullFileBytes {
                 Self.cleanupPullFileOnIOQueue(pull)
                 completePull(transferId: pull.transferId, result: .failure(RemoteFileBrowserError.invalidResponse(
-                    "文件大小超过安全上限（\(pull.expectedTotalSize) 字节）"
+                    "File size exceeds safety limit (\(pull.expectedTotalSize) bytes)"
                 )))
                 return
             }
@@ -789,7 +789,7 @@ public final class RemoteFileBrowserClient: Sendable {
                 {
                     Self.cleanupPullFileOnIOQueue(pull)
                     completePull(transferId: pull.transferId, result: .failure(RemoteFileBrowserError.invalidResponse(
-                        "接收字节数（\(projected)）超过声明的文件大小（\(pull.expectedTotalSize)）"
+                        "Received bytes (\(projected)) exceed declared file size (\(pull.expectedTotalSize))"
                     )))
                     return
                 }
@@ -832,7 +832,7 @@ public final class RemoteFileBrowserClient: Sendable {
                 if pull.expectedTotalSize > 0 && pull.receivedBytes != pull.expectedTotalSize {
                     Self.cleanupPullFileOnIOQueue(pull)
                     completePull(transferId: pull.transferId, result: .failure(RemoteFileBrowserError.invalidResponse(
-                        "文件大小不匹配：预期 \(pull.expectedTotalSize) 字节，实际接收 \(pull.receivedBytes) 字节"
+                        "File size mismatch: expected \(pull.expectedTotalSize) bytes, received \(pull.receivedBytes) bytes"
                     )))
                     return
                 }
@@ -882,7 +882,7 @@ public final class RemoteFileBrowserClient: Sendable {
             try fm.removeItem(at: pull.partURL)
         }
         guard fm.createFile(atPath: pull.partURL.path, contents: nil) else {
-            throw RemoteFileBrowserError.localFileError("无法创建临时文件：\(pull.partURL.lastPathComponent)")
+            throw RemoteFileBrowserError.localFileError("Unable to create temporary file: \(pull.partURL.lastPathComponent)")
         }
         pull.hasCreatedPartFile = true
         pull.fileHandle = try FileHandle(forWritingTo: pull.partURL)

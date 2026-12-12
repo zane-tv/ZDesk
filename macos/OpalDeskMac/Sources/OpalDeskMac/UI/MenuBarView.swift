@@ -7,7 +7,7 @@ import SwiftUI
 /// (with OTP copy & inline reply), standalone popouts, and display quick toggles.
 public struct MenuBarView: View {
     private enum Layout {
-        static let popoverWidth: CGFloat = 334
+        static let popoverWidth: CGFloat = 348
         static let maxNotificationsHeight: CGFloat = 196
         static let maxVisibleNotifications: Int = 6
         static let maxVisibleHistory: Int = 4
@@ -46,6 +46,10 @@ public struct MenuBarView: View {
                 OpalHandoffCard(
                     appLabel: model.hostTopApp.displayLabel,
                     packageName: model.hostTopApp.packageName,
+                    iconBase64: model.cachedAppIconBase64(
+                        forAppKey: model.hostTopApp.packageName,
+                        packageName: model.hostTopApp.packageName
+                    ),
                     isCompact: true
                 ) {
                     model.handoffHostTopApp()
@@ -204,6 +208,7 @@ public struct MenuBarView: View {
                 Text(title)
                     .font(.system(size: 11.5, weight: .semibold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10)
@@ -552,6 +557,8 @@ public struct MenuBarView: View {
                             OpalAppMonogram(
                                 label: fav.label,
                                 packageKey: fav.appKey,
+                                iconBase64: (fav.iconBase64?.isEmpty == false ? fav.iconBase64 : nil)
+                                    ?? model.cachedAppIconBase64(forAppKey: fav.appKey, packageName: fav.pkg),
                                 size: 22,
                                 cornerRadius: 6,
                                 showActiveIndicator: isOpen
@@ -597,7 +604,9 @@ public struct MenuBarView: View {
                     OpalMenuActionRow(
                         title: ctrl.profileBadgeText.map { "\(ctrl.appLabel) (\($0))" } ?? ctrl.appLabel,
                         systemImage: ctrl.isPinnedOnTop ? "pin.fill" : "macwindow",
-                        tint: ctrl.isPinnedOnTop ? .orange : .accentColor
+                        tint: ctrl.isPinnedOnTop ? .orange : .accentColor,
+                        appIconBase64: model.cachedAppIconBase64(forAppKey: ctrl.appKey, packageName: ctrl.appPackage),
+                        appIconPackageKey: ctrl.appKey
                     ) {
                         model.popoutManager.focusWindow(id: ctrl.id)
                     }
@@ -646,7 +655,9 @@ public struct MenuBarView: View {
                     title: entry.profileBadgeText.map { "\(entry.displayLabel) (\($0))" } ?? entry.displayLabel,
                     systemImage: entry.pinnedOnTop ? "pin.fill" : "clock",
                     subtitle: entry.deviceName,
-                    tint: entry.pinnedOnTop ? .orange : .secondary
+                    tint: entry.pinnedOnTop ? .orange : .secondary,
+                    appIconBase64: model.cachedAppIconBase64(forAppKey: entry.appKey, packageName: entry.appPackage),
+                    appIconPackageKey: entry.appKey
                 ) {
                     model.openPopoutFromHistory(entry)
                 }

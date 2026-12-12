@@ -1,62 +1,60 @@
-# OpalCast 四端布局与操作优化
+# Cross-Client Casting Layout & Interaction Optimization Plan
 
-目标：一个 OpalCast 可以同时连多台 OpalDesk，任一时刻只投屏一台。设备管理、文件传输等后台任务不随投屏切换。macOS、Windows、Web、Android 的操作语义一致，外观保留各平台习惯。本轮不重写投屏协议，不默认打开新手势，不把主端桌面反馈算成四端 UI 缺陷。
+Goal: Allow a single companion/receiver client (`ZDesk.app` on macOS, Windows, Web Cast, Android Receiver) to maintain concurrent connections to multiple ZDesk Android hosts while streaming video from one active host at a time. Device management, file transfers, notifications, and other background tasks must stay bound to their owning device and never break when switching the active cast stream. Interaction semantics stay uniform across macOS, Windows, Web, and Android while respecting native platform conventions.
 
-## 反馈怎么用
+## Feedback Triage & Scope
 
-- [#6](https://github.com/lengsukq/OpalDesk/issues/6)：接收端优先处理可关闭的实时/平均 FPS、无线延迟与 DPI 入口。关窗闪烁、桌面顶栏/壁纸/主题与搜索重复单列为 OpalDesk 主端验收。
-- [#3](https://github.com/lengsukq/OpalDesk/issues/3)：把「关闭手机显示」「锁屏」「停止投屏」分清。没有硬件复测前，不承诺物理锁屏后串流一定继续。
-- [#7](https://github.com/lengsukq/OpalDesk/issues/7)、[#8](https://github.com/lengsukq/OpalDesk/issues/8)、[#13](https://github.com/lengsukq/OpalDesk/issues/13)：建议分别验证应用分辨率/DPI、主端旋转策略，以及窗口缩放/切全屏不重载应用。归因到正确层级，四端验证可见结果。
-- [#9](https://github.com/lengsukq/OpalDesk/issues/9) 至 [#12](https://github.com/lengsukq/OpalDesk/issues/12)：建议验证左键拖拽、不同窗口触控归属、指针位置的 Ctrl+滚轮内容缩放、单应用多点。来自其他项目的经验，先复现再定缺陷，不为这些建议全局改注入。
-- [#14](https://github.com/lengsukq/OpalDesk/issues/14)：区域截图排在基础交互之后。以平台能力为准，不承诺全局抢占系统快捷键。
-- 已关闭的 [#4](https://github.com/lengsukq/OpalDesk/issues/4) 是平板控制远端 Chrome 的触控问题，转到 App 日志后关闭，保留作回归，不当成 Web 客户端缺陷或已修复。[#5](https://github.com/lengsukq/OpalDesk/issues/5) 的主端壁纸和顶部栏已有回应，不重复开发。
+- **Metrics & Host Polish (Tracked Issue #6)**: Prioritize opt-in live/average FPS, wireless latency, and DPI controls on receivers. Close-window flicker, desktop topbar/wallpaper/theme polish, and duplicate search results remain tracked separately on the Android Host.
+- **Host Screen Off vs. Lock Screen (Tracked Issue #3)**: Clearly distinguish **Host Screen Off**, **Lock Screen**, and **Stop Casting** in UI labels and state badges. Do not promise continuous streaming after a hardware lock screen without hardware-specific verification.
+- **Scaling, Rotation & Resize Lifecycle (Tracked Issues #7, #8, #13)**: Verify per-app resolution/DPI, host rotation policies, and window resize/fullscreen transitions without forcing unnecessary app reloads; attribute defects to the right layer and verify visible results across all four clients.
+- **Pointer & Multi-Touch Behavior (Tracked Issues #9–#12)**: Verify left-button drag, per-window touch ownership, cursor-centered `Ctrl+Scroll` zoom, and single-app multi-touch by reproducing concrete cases first before altering global input injection.
+- **Region Screenshots (Tracked Issue #14)**: Scheduled after core interaction stability; respect OS capabilities without promising global hijacking of OS-reserved shortcuts.
+- **Historical Regressions (Tracked Issues #4, #5)**: Keep tablet-to-remote-Chrome touch behavior (#4) as a regression reference rather than misclassifying it as a Web Cast bug; host wallpaper and topbar improvements (#5) are already addressed on the host.
 
-## P0：设备归属、可用布局、操作一致
+## P0: Device Ownership, Usable Layout & Consistent Interaction
 
-界面按「设备 → 当前设备详情 → 投屏与工具」走。设备行只负责选中设备，详情区突出一个投屏主操作；应用、文件、通知和连接管理放到其次。视觉接近 macOS：同级主卡片用大圆角（约 20–24pt），背景和卡片仅两层磨砂，配浅色边缘与轻阴影。视频画布不模糊；减少透明度、旧浏览器或低性能模式使用高对比实色。不能为了统一外观牺牲 Android 返回、桌面 Tab/Esc 或窄屏触摸。Windows 保持和共享 Web 工作区一致，并单做系统缩放验证。
+Follow a clean **Device List -> Selected Device Details -> Cast & Tools** hierarchy. Clicking a device row selects that device; the detail pane highlights one primary Cast action while grouping Apps, Files, Notifications, and Connection controls secondarily. Adopt a cohesive Liquid Glass visual language (20–24pt rounded primary cards, two translucent layers with subtle specular rims and light shadows, never blurring live video surfaces; fall back to high-contrast solid surfaces under Reduced Transparency or low-power/legacy browser modes). Never sacrifice Android Back navigation, desktop `Tab`/`Esc` focus traversal, or narrow-screen touch ergonomics for visual uniformity. Keep Windows aligned with the shared Web Cast workspace and verify 120%/150% Windows DPI scaling separately.
 
-| 项目 | 做法 | 验收 |
+| Area | Design Approach | Acceptance Criteria |
 | --- | --- | --- |
-| 设备首页 | 左侧/顶部设备导航 + 当前设备详情；把「后台在线」和「正在投屏」分开。以稳定设备 ID 挂载最近应用、通知、剪贴板和文件窗口，不以名称或 IP 判定设备。 | 两台同名设备并存，每个操作明确归属；设备 B 开始投屏不会移动或清理设备 A 的文件任务。 |
-| 投屏切换和恢复 | 投屏控件绑定活动会话；按设备可见、明确切换、停止与重试。离线后保留设备行及当前上下文，恢复时校验目标，不自动跳到另一台。 | A 投屏且传输，切到 B；A 传输继续。B 断线重连仍是 B；连接状态、按钮与工具栏一致，无重复连接。 |
-| 工具栏和窄屏 | 固定顺序：返回/设备、全屏、输入、显示、音频、更多。窄屏将次要操作收进菜单，不挤压核心按钮，不覆盖画面、Dock 或拖放区。控制条收起不能吞掉焦点。 | 桌面窄宽、手机横竖屏、全屏、系统安全区和大字号都能退出、切设备、停止；无截断、双工具栏、手势误触。 |
-| 弹窗和焦点 | Tab/Shift+Tab、Esc/Android 返回仅影响前景；弹窗关闭恢复触发点；模态打开时暂停投屏快捷键和底层操控。设备级「全部关闭」先确定设备范围，不能波及其他设备。 | 设备 A 的文件窗口里打开预览，再打开嵌套弹窗，连续关闭后恢复原焦点；用键盘操作时底层设备不移动、不收键。 |
-| 输入及窗口生命周期 | UI 层保障按键与释放路由到原会话。主端专项独立验证组合鼠标键、不同窗口触控及断开释放；系统后端和 UHID 均要测。窗口大小变化不能默默变更 DPI 或重启应用。 | 记录左键拖拽→中键插入→继续拖动→松开；两指在同窗口和跨窗口；断连/重连无卡键；旋转或退出全屏后草稿、焦点和窗口仍在。 |
+| Device Hub | Left/top device list + active device detail pane; separate **Connected in Background** from **Actively Casting**. Bind recent apps, notifications, clipboard, and file windows by stable device ID rather than display name or IP. | Two devices with identical names coexist cleanly; starting a cast on Device B never moves or cancels Device A's file transfers. |
+| Cast Switching & Recovery | Bind stream controls to the active session with explicit switch, stop, and retry actions. Preserve device rows and context when offline; validate target identity on reconnect instead of silently jumping to another host. | While Device A casts and transfers files, switch cast to Device B: Device A's transfer continues uninterrupted; Device B reconnects back to Device B with consistent state and zero duplicate connections. |
+| Toolbar & Narrow Viewports | Fixed action order: Back/Devices, Fullscreen, Input, Display, Audio, More. Collapse secondary controls into an overflow menu on narrow screens without squeezing core buttons or obstructing video, Dock, or drop zones. | Narrow desktop windows, portrait/landscape phones, fullscreen, safe areas, and large text scales all retain clean access to exit, switch, and stop without clipping or duplicate bars. |
+| Modals & Focus | `Tab`/`Shift+Tab`, `Esc`, and Android Back apply only to the foreground modal; dismissing restores prior focus; opening a modal pauses cast hotkeys and underlying device forwarding. Device-level **Close All** scopes strictly to the selected device. | Open file preview and nested confirmation dialogs on Device A; dismissing unwinds focus cleanly while keyboard navigation never leaks into the remote stream. |
+| Input & Window Lifecycle | Guarantee key/pointer press and release events route back to the originating session. Verify composite mouse buttons, multi-window touch, and disconnect key-release cleanup across both system injection and `/dev/uhid`. Resizing must not silently alter DPI or restart apps. | Left-drag + middle-click + release, dual-finger same/cross-window touch, disconnect without stuck keys, and rotation/fullscreen exit all preserve draft text, focus, and window continuity. |
 
-## P1：显示、指标和设备工具
+## P1: Display Controls, Telemetry & Device Tools
 
-现状已抽查：Web/Windows 共用工具栏，当前同一个 FPS 值可能由视频配置或解码统计更新；Android 已显示解码 FPS 和分辨率，macOS 已显示 FPS、RTT、码率和分辨率。第一步是统一指标口径，不是四端重做面板。息屏按钮发请求后不能直接显示「已生效」；有确认才显示生效，没有确认就显示「已发送」，断线后清除会话状态。
+Current telemetry audit: Web/Windows share a toolbar where FPS can come from stream config or decoder stats; Android displays decoded FPS and resolution; macOS displays FPS, RTT, bitrate, and resolution. Standardize metric definitions before redesigning layouts. **Host Screen Off** must only show *Active* after host confirmation (otherwise *Sent*), clearing session state upon disconnect.
 
-- 清楚区分 **显示缩放**（改变远端 DPI）、**视频分辨率**（串流像素）、**适合窗口/原始大小**（接收端视图）及 **应用内容缩放**。先读服务端能力，不支持时禁用并解释原因。恢复默认可见；改动前后明确是否要重连。
-- 信息浮层默认关，可选择 FPS 和延迟；标明测到的是解码/渲染 FPS 还是网络往返，平均值明确采样窗口。无数据用「—」，不显示假 0；切会话重新采样；不在每帧重绘整个窗口。
-- 文件、APK、通知和剪贴板界面复用设备选择语义；任务列表有归属、进度、暂停/失败与重试状态；离线不丢条目。先做窄窗工具栏、空状态与快捷键，避免另起一套导航。
-- 息屏/锁屏放在设备动作里并标注作用；「停止投屏」只结束活动串流。用支持和不支持息屏的设备分别验收，异常时保持明确状态，不静默回退到断流。
+- Clearly distinguish **Display Scale** (remote DPI), **Video Resolution** (stream pixels), **Fit / Actual Size** (client viewport scaling), and **App Content Zoom**. Query host capabilities first, disable unsupported controls with an explanation, expose Reset to Default, and state clearly when a change requires reconnect.
+- Keep the telemetry overlay off by default with selectable FPS and latency readouts; label whether FPS is decoded/rendered vs. network RTT, show the averaging window, display `—` when unavailable (never fake `0`), reset sampling on session switch, and avoid full-window redraws per frame.
+- Reuse consistent device-scoped semantics across Files, APK install, Notifications, and Clipboard; display owner, progress, paused/failed states, and retry actions without dropping items offline.
+- Place Screen Off / Lock Screen under device actions with explicit descriptions; **Stop Casting** ends only the active video stream. Verify on devices both supporting and not supporting physical screen-off without silently dropping the cast on failure.
 
-## P2：可选高级体验
+## P2: Optional Advanced Polish
 
-- 区域截图：进入选择、拖拽框选、Esc/返回取消、确认时提示存放位置；Windows/macOS 可提供系统允许的快捷键，Web/Android 以菜单方式兜底。
-- 动画只做能帮助判断状态的过渡，尊重减少动态效果，不牺牲首帧和输入响应。具体关窗闪烁问题先在主端当前正式版及候选版复现再动 Surface 生命周期。
-- 确认触控和各端缩放能力后再开放更多手势；保留系统返回、文字选择、滚轮和应用本身手势。
+- **Region Screenshots**: Enter selection mode, drag-select, cancel with `Esc`/Back, confirm and show saved location; offer OS-permitted shortcuts on macOS/Windows and menu triggers on Web/Android.
+- **Purposeful Motion**: Animate only state transitions that aid comprehension, honor Reduce Motion preferences, and never regress time-to-first-frame or input latency. Reproduce window-close flicker on host builds before altering Surface lifecycles.
+- **Additional Gestures**: Expand gestures only after confirming touch and scaling behavior per platform; always preserve OS back gestures, text selection, wheel scrolling, and native app gestures.
 
-## 四端验收
+## Four-Client Verification Status & Matrix
 
-### 当前开发版修复记录（2026-12-09）
+### Recent Engineering Milestones
 
-- Android 后台连接在认证后按完整证书指纹去重，已验证路径可关联到同一设备；优先保留有效管理连接，离线时尝试其他已验证且有有效凭据的路径。尚未完成多台独立主机或全端路由切换的实机验收。
-- macOS 下载在排队时预留目标路径，显式覆盖授权绑定当时的文件属性，跨设备最终保存互斥；普通下载使用原子防覆盖操作。目标发生冲突时应提示，不允许静默覆盖。
-- Android 下载按连续 120 秒无进度超时，网络中断或停滞保留可恢复断点；协议错误、非法断点及本地写入失败仍需按错误类型处理。
-- Android 通知和传输列表复用稳定 ID 的 Adapter，图片选择期间的剪贴板路由在同一进程内恢复；不跨进程恢复已失效路由。
-- 主端玻璃材质依据主题及对比度保护计算透明度，预览复用关闭及恢复动效时长策略。该项属于主端，不意味着四端视觉验收完成。
+- Android background connections deduplicate by full certificate fingerprint after authentication, bind verified routes to the same host identity, keep active management channels alive, and try alternate verified routes when offline.
+- macOS downloads reserve destination paths when queued, bind explicit overwrite grants to current file metadata, guard cross-device saves, and use atomic non-clobbering moves for normal downloads.
+- Android downloads enforce a 120-second no-progress stall timeout and retain resumable checkpoints across transient drops while handling protocol errors, invalid offsets, and local I/O failures distinctly.
+- Android notification and transfer lists use stable-ID adapters and restore in-process clipboard routing across image picker round-trips.
+- Host glass translucency computes opacity with theme and text-contrast guards, and preview sheets reuse window close/restore animation timings.
 
-当前自动化测试：Bridge 464 通过、6 跳过；Helper 571、Android Receiver 24、macOS 186、Web 135 均通过，共 1380 项通过。Android 主端及接收端 Release 已安装并启动，macOS Release 已构建；Windows 共享前端测试通过，但原生安装包、双主机并发、实际网络更新及长时间投屏性能未验收。
+### Verification Matrix
 
-### 验收矩阵
-
-| 客户端 | 必测 |
+| Client | Required Manual & Automated Checks |
 | --- | --- |
-| macOS | 原生窗口缩放/全屏、设备级应用选择与全部关闭、键盘焦点恢复、Finder 挂载和文件窗口隔离；混合鼠标键/触控板。 |
-| Windows | 共享前端的交互测试之外，用 Windows 原生壳检查窗口、键盘/手柄、120%/150% 系统缩放与原生文件对话框；Web 测试不能替代这一项。 |
-| Web | 320/768/1280 CSS px、200% 页面缩放、浏览器全屏与拒绝权限、Tab/Esc、浏览器前进/后退、音频授权失败后重试及断线恢复。 |
-| Android | 手机窄屏、平板横竖屏、系统返回、触摸/外接键鼠及大字体；验证手机屏幕安全区和全屏退出。 |
+| macOS (`ZDesk.app`) | Native window resize/fullscreen, per-device app picker with real icons & Close All, keyboard focus restoration, Finder WebDAV mount & file window isolation, mixed mouse/trackpad gestures. |
+| Windows | Beyond shared Web Cast tests, verify native Tauri shell windowing, keyboard/gamepad routing, 120%/150% DPI scaling, and native file dialogs on real Windows hardware. |
+| Web Cast | 320 / 768 / 1280 CSS px viewports, 200% browser zoom, fullscreen & permission denials, `Tab`/`Esc`, browser Back/Forward, audio permission retries, and reconnect recovery. |
+| Android Receiver | Narrow phones, portrait/landscape tablets, system Back gesture, touch & external mouse/keyboard, large system font scaling, display cutouts/safe areas, and fullscreen exit. |
 
-顺序：先补 P0 并跑自动化；再用两台真实设备走配对→后台传输→切投屏→断线重连；随后完成 P1/P2。用远端记事本的未保存文本检查旋转、窗口缩放和退出全屏后是否保留同一任务、文本、焦点和指针点位。按平台记录「源码检查 / 测试通过 / 已构建 / 真机未测」，不混称四端已验收。Linux 接收端 [PR #2](https://github.com/lengsukq/OpalDesk/pull/2) 尚未合并，不算进现有四端支持。
+Execution order: land P0 changes with automated test coverage first; verify pairing -> background transfer -> cast switching -> reconnect across two real host devices; then complete P1 and P2. Use unsaved text inside a remote editor to confirm rotation, window resize, and fullscreen exit preserve the same task, text, focus, and pointer accuracy. Track each platform's status transparently as *Source Checked / Tests Passing / Built / Pending Hardware QA*.

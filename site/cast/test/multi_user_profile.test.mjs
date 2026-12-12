@@ -40,8 +40,10 @@ test('formatAppKey and parseAppKey keep user 0 backward-compatible and encode se
   assert.equal(normalizeProfileType('', 999), 'clone');
   assert.equal(normalizeProfileType('work', 10), 'work');
   assert.equal(normalizeProfileType('clone', 0), '');
-  assert.ok(getProfileSearchKeywords(999, 'clone').includes('分身'));
+  assert.ok(getProfileSearchKeywords(999, 'clone').includes('nhân bản'));
+  assert.ok(getProfileSearchKeywords(999, 'clone').includes('clone'));
   assert.ok(getProfileSearchKeywords(10, 'work').includes('work'));
+  assert.ok(getProfileSearchKeywords(10, 'work').includes('công việc'));
 });
 
 test('encodeHello and decodeAppList preserve multi-user app fields cleanly', () => {
@@ -61,8 +63,8 @@ test('encodeHello and decodeAppList preserve multi-user app fields cleanly', () 
 
   const decodedApps = decodeAppList(encoder.encode(JSON.stringify({
     apps: [
-      { pkg: 'com.tencent.mm', label: '微信' },
-      { pkg: 'com.tencent.mm', label: '微信', userId: 999, profileType: 'clone' },
+      { pkg: 'com.tencent.mm', label: 'Messenger' },
+      { pkg: 'com.tencent.mm', label: 'Messenger', userId: 999, profileType: 'clone' },
     ],
   })));
   assert.equal(decodedApps.length, 2);
@@ -90,16 +92,16 @@ test('standalone prefs, history, and query params isolate primary and cloned app
   assert.equal(store.getPref(dev, 'com.tencent.mm#u999').isFavorite, true);
 
   const apps = [
-    { pkg: 'com.tencent.mm', label: '微信', userId: 0, appKey: 'com.tencent.mm' },
-    { pkg: 'com.tencent.mm', label: '微信', userId: 999, profileType: 'clone', appKey: 'com.tencent.mm#u999' },
+    { pkg: 'com.tencent.mm', label: 'Messenger', userId: 0, appKey: 'com.tencent.mm' },
+    { pkg: 'com.tencent.mm', label: 'Messenger', userId: 999, profileType: 'clone', appKey: 'com.tencent.mm#u999' },
   ];
   const favSorted = store.sortAppsWithFavorites(apps, dev);
   assert.equal(favSorted[0].appKey, 'com.tencent.mm#u999');
 
   const histStorage = createMemoryStorage();
-  recordStandaloneLaunch({ pkg: 'com.tencent.mm', label: '微信', deviceKey: dev, host: '192.168.31.40', lastOpenedAtMs: 1000 }, histStorage);
+  recordStandaloneLaunch({ pkg: 'com.tencent.mm', label: 'Messenger', deviceKey: dev, host: '192.168.31.40', lastOpenedAtMs: 1000 }, histStorage);
   const history = recordStandaloneLaunch(
-    { pkg: 'com.tencent.mm', label: '微信', userId: 999, profileType: 'clone', deviceKey: dev, host: '192.168.31.40', lastOpenedAtMs: 2000 },
+    { pkg: 'com.tencent.mm', label: 'Messenger', userId: 999, profileType: 'clone', deviceKey: dev, host: '192.168.31.40', lastOpenedAtMs: 2000 },
     histStorage
   );
   assert.equal(history.length, 2);

@@ -100,15 +100,15 @@ public enum AppShortcutBuilderError: Error, LocalizedError, Sendable, Equatable 
     public var errorDescription: String? {
         switch self {
         case let .invalidDeepLink(reason):
-            return "无法构造快捷方式链接：\(reason)"
+            return OpalL10n.format("shortcut.err.invalid_deeplink_fmt", reason)
         case let .destinationAlreadyExists(path):
-            return "快捷方式已存在：\(path)"
+            return OpalL10n.format("shortcut.err.already_exists_fmt", path)
         case let .iconEncodingFailed(reason):
-            return "生成 macOS .icns 图标失败：\(reason)"
+            return OpalL10n.format("shortcut.err.icon_encoding_fmt", reason)
         case let .bundleNotManagedByOpalDesk(path):
-            return "目标不是 OpalDesk 创建的快捷方式，已拒绝操作：\(path)"
+            return OpalL10n.format("shortcut.err.not_managed_fmt", path)
         case let .fileSystemError(reason):
-            return "文件系统操作失败：\(reason)"
+            return OpalL10n.format("shortcut.err.filesystem_fmt", reason)
         }
     }
 }
@@ -245,7 +245,7 @@ public enum AppShortcutBuilder {
             )
             try plistData.write(to: contentsURL.appendingPathComponent("Info.plist"), options: [.atomic])
         } catch {
-            throw AppShortcutBuilderError.fileSystemError("写入 Info.plist 失败：\(error.localizedDescription)")
+            throw AppShortcutBuilderError.fileSystemError("Failed to write Info.plist: \(error.localizedDescription)")
         }
 
         // 2. Render & write Contents/Resources/AppIcon.icns using CoreGraphics + ImageIO
@@ -253,7 +253,7 @@ public enum AppShortcutBuilder {
         do {
             try icnsData.write(to: resourcesURL.appendingPathComponent("\(iconFileName).icns"), options: [.atomic])
         } catch {
-            throw AppShortcutBuilderError.fileSystemError("写入 AppIcon.icns 失败：\(error.localizedDescription)")
+            throw AppShortcutBuilderError.fileSystemError("Failed to write AppIcon.icns: \(error.localizedDescription)")
         }
 
         // 3. Write executable Contents/MacOS/launch POSIX shell script
@@ -263,7 +263,7 @@ public enum AppShortcutBuilder {
             try Data(launchScript.utf8).write(to: launchURL, options: [.atomic])
             try fm.setAttributes([.posixPermissions: NSNumber(value: Int16(0o755))], ofItemAtPath: launchURL.path)
         } catch {
-            throw AppShortcutBuilderError.fileSystemError("写入启动脚本失败：\(error.localizedDescription)")
+            throw AppShortcutBuilderError.fileSystemError("Failed to write launch script: \(error.localizedDescription)")
         }
 
         // 4. Move staged bundle into destination
@@ -273,7 +273,7 @@ public enum AppShortcutBuilder {
             }
             try fm.moveItem(at: stagingURL, to: destinationURL)
         } catch {
-            throw AppShortcutBuilderError.fileSystemError("安装快捷方式失败：\(error.localizedDescription)")
+            throw AppShortcutBuilderError.fileSystemError("Failed to install shortcut: \(error.localizedDescription)")
         }
 
         if refreshSpotlight {
@@ -371,7 +371,7 @@ public enum AppShortcutBuilder {
             // Bump bundle modification date so Finder & LaunchServices refresh the icon cache.
             try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: bundleURL.path)
         } catch {
-            throw AppShortcutBuilderError.fileSystemError("更新图标失败：\(error.localizedDescription)")
+            throw AppShortcutBuilderError.fileSystemError("Failed to update icon: \(error.localizedDescription)")
         }
 
         if refreshSpotlight {
@@ -387,7 +387,7 @@ public enum AppShortcutBuilder {
         do {
             try FileManager.default.removeItem(at: bundleURL)
         } catch {
-            throw AppShortcutBuilderError.fileSystemError("删除快捷方式失败：\(error.localizedDescription)")
+            throw AppShortcutBuilderError.fileSystemError("Failed to delete shortcut: \(error.localizedDescription)")
         }
     }
 
@@ -582,7 +582,7 @@ public enum AppShortcutBuilder {
             space: colorSpace,
             bitmapInfo: bitmapInfo
         ) else {
-            throw AppShortcutBuilderError.iconEncodingFailed("无法创建 CGContext")
+            throw AppShortcutBuilderError.iconEncodingFailed("Unable to create CGContext")
         }
 
         ctx.interpolationQuality = .high
@@ -657,7 +657,7 @@ public enum AppShortcutBuilder {
         ctx.restoreGState()
 
         guard let rendered = ctx.makeImage() else {
-            throw AppShortcutBuilderError.iconEncodingFailed("CGContext.makeImage() 失败")
+            throw AppShortcutBuilderError.iconEncodingFailed("CGContext.makeImage() failed")
         }
 
         let mutableData = NSMutableData()
@@ -667,11 +667,11 @@ public enum AppShortcutBuilder {
             1,
             nil
         ) else {
-            throw AppShortcutBuilderError.iconEncodingFailed("无法创建 PNG ImageIO 目标")
+            throw AppShortcutBuilderError.iconEncodingFailed("Unable to create PNG ImageIO destination")
         }
         CGImageDestinationAddImage(dest, rendered, nil)
         guard CGImageDestinationFinalize(dest) else {
-            throw AppShortcutBuilderError.iconEncodingFailed("PNG 编码失败")
+            throw AppShortcutBuilderError.iconEncodingFailed("PNG encoding failed")
         }
         return mutableData as Data
     }

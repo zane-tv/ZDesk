@@ -1,10 +1,10 @@
 [package]
 name = "opaldesk-windows"
 version = "1.0.37"
-description = "OpalCast Windows Controller (Tauri v2 + Edge WebView2)"
+description = "ZDesk Windows Controller (Tauri v2 + Edge WebView2)"
 authors = ["Lengsu"]
 license = "MIT"
-repository = "https://github.com/lengsukq/OpalDesk"
+repository = "https://github.com/zane-tv/ZDesk"
 edition = "2021"
 rust-version = "1.77.2"
 

@@ -143,7 +143,7 @@ extension CompanionConnectionManager {
         guard auth.ok && !mismatchedIdentity else {
             invalidateDeviceFileChannel(reason: "Device authentication failed")
             let reason = mismatchedIdentity ? "Device identity mismatch" :
-                (auth.message.isEmpty ? "后台伴侣认证失败，授权可能已在手机端撤销" : auth.message)
+                (auth.message.isEmpty ? OpalL10n.text("companion.err.auth_failed") : auth.message)
             let (onState, onError, mainActive): (
                 (@Sendable (CompanionConnectionState) -> Void)?,
                 (@Sendable (String) -> Void)?,

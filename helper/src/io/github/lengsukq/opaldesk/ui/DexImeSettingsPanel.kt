@@ -174,7 +174,7 @@ fun DexImeSettingsPopover(
 }
 
 /**
- * Flat inner content for [OpalCollapsibleSectionCard] in Tab 1 ("显示与外设") so the IME card
+ * Flat inner content for [OpalCollapsibleSectionCard] in Tab 1 ("Display & Peripherals") so the IME card
  * opens directly with built-in cast text pipe status, hardware keyboard policy, and locked keyboard list.
  */
 @Composable
@@ -236,7 +236,7 @@ fun ConsoleDexImeSectionContent() {
 }
 
 /**
- * Console Settings card under "显示与外设 → 键鼠与壁纸" so users can configure DeX IME display
+ * Console Settings card under "Display & Peripherals -> Keyboard, Mouse & Wallpaper" so users can configure DeX IME display
  * routing and locked DeX keyboard before or during a workstation session.
  */
 @Composable
@@ -284,7 +284,7 @@ fun ConsoleDexImeCard(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 OpalText(
-                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Bộ gõ & Khóa bàn phím Bàn làm việc", "ZDesk 输入法与键盘锁定", "ZDesk Input Method & Keyboard"),
+                    text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Bộ gõ & Khóa bàn phím Bàn làm việc", en = "ZDesk Input Method & Keyboard"),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -297,9 +297,9 @@ fun ConsoleDexImeCard(
             Spacer(Modifier.width(8.dp))
             OpalStatusBadge(
                 label = if (displayMode != BridgeProtocol.DexImeDisplayMode.AUTO || lockedImeId.isNotBlank()) {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tùy chỉnh", "已自定义", "Custom")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Tùy chỉnh", en = "Custom")
                 } else {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Tự động", "智能自动", "Auto")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Tự động", en = "Auto")
                 },
                 color = if (displayMode != BridgeProtocol.DexImeDisplayMode.AUTO || lockedImeId.isNotBlank()) OpalPalette.AccentEmerald else OpalPalette.AccentBlue,
             )
@@ -307,7 +307,7 @@ fun ConsoleDexImeCard(
 
         Spacer(Modifier.height(10.dp))
         OpalText(
-            text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Vị trí hiện bộ gõ (màn hình rời / trong cửa sổ)", "输入法显示位置（解决外屏不弹或弹在手机屏）", "Keyboard Display Location"),
+            text = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Vị trí hiện bộ gõ (màn hình rời / trong cửa sổ)", en = "Keyboard Display Location"),
             fontSize = 12.sp,
             color = OpalPalette.TextSecondary,
         )
@@ -333,9 +333,8 @@ fun ConsoleDexImeCard(
                     autoBridgeOnCast = autoBridgeOnCast,
                     successMessage = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                         ctx,
-                        "Đã đổi vị trí bộ gõ: ${DexImeCatalog.localizedDisplayModeTitle(nextMode, ctx)}",
-                        "已切换输入法显示位置：${DexImeCatalog.displayModeTitle(nextMode)}",
-                        "Keyboard display location: ${DexImeCatalog.localizedDisplayModeTitle(nextMode, ctx)}",
+                        vi = "Đã đổi vị trí bộ gõ: ${DexImeCatalog.localizedDisplayModeTitle(nextMode, ctx)}",
+                        en = "Keyboard display location: ${DexImeCatalog.localizedDisplayModeTitle(nextMode, ctx)}",
                     ),
                 )
             },
@@ -366,9 +365,9 @@ fun ConsoleDexImeCard(
         ) {
             OpalText(
                 text = if (expanded) {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thu gọn tùy chọn khóa bộ gõ & truyền thẳng", "收起输入法锁定与投屏直通选项", "Collapse IME lock & cast typing options")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Thu gọn tùy chọn khóa bộ gõ & truyền thẳng", en = "Collapse IME lock & cast typing options")
                 } else {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Xem trạng thái truyền thẳng, khóa bộ gõ & tùy chọn bàn phím", "查看投屏直通状态、锁定输入法与键盘选项", "View cast typing status, locked IME & keyboard options")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Xem trạng thái truyền thẳng, khóa bộ gõ & tùy chọn bàn phím", en = "View cast typing status, locked IME & keyboard options")
                 },
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -378,9 +377,9 @@ fun ConsoleDexImeCard(
             Spacer(Modifier.width(8.dp))
             OpalText(
                 text = if (expanded) {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Thu gọn ▴", "收起 ▴", "Hide ▴")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Thu gọn ▴", en = "Hide ▴")
                 } else {
-                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, "Mở rộng ▾", "展开 ▾", "Expand ▾")
+                    io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(ctx, vi = "Mở rộng ▾", en = "Expand ▾")
                 },
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Medium,

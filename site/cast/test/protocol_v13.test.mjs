@@ -70,40 +70,40 @@ test('notification event decode & action encode match Android/macOS wire schema'
   const raw = te.encode(JSON.stringify({
     action: 'posted',
     items: [{
-      key: '0|com.tencent.mm|1',
-      pkg: 'com.tencent.mm',
-      appLabel: '微信',
-      title: '张三',
-      text: '验证码 482910',
+      key: '0|com.zing.zalo|1',
+      pkg: 'com.zing.zalo',
+      appLabel: 'Zalo',
+      title: 'Minh Quân',
+      text: 'Mã xác thực 482910',
       postTimeMs: 1730000000000,
       clearable: true,
       canReply: true,
-      replyLabel: '快捷回复',
+      replyLabel: 'Trả lời nhanh',
       otpCode: '482910',
-      actions: [{ index: 0, label: '标为已读' }],
+      actions: [{ index: 0, label: 'Đánh dấu đã đọc' }],
     }],
   }));
   const decoded = decodeNotificationEvent(raw);
   assert.equal(decoded.action, 'posted');
   assert.equal(decoded.items.length, 1);
   assert.equal(decoded.items[0].otpCode, '482910');
-  assert.deepEqual(decoded.items[0].actions, [{ index: 0, label: '标为已读' }]);
+  assert.deepEqual(decoded.items[0].actions, [{ index: 0, label: 'Đánh dấu đã đọc' }]);
 
-  const act = JSON.parse(td.decode(encodeNotificationAction({ op: 'invoke_action', key: '0|com.tencent.mm|1', actionIndex: 0 })));
-  assert.deepEqual(act, { op: 'invoke_action', key: '0|com.tencent.mm|1', actionIndex: 0 });
+  const act = JSON.parse(td.decode(encodeNotificationAction({ op: 'invoke_action', key: '0|com.zing.zalo|1', actionIndex: 0 })));
+  assert.deepEqual(act, { op: 'invoke_action', key: '0|com.zing.zalo|1', actionIndex: 0 });
 
-  const reply = JSON.parse(td.decode(encodeNotificationAction({ op: 'reply', key: 'k1', replyText: '收到' })));
-  assert.deepEqual(reply, { op: 'reply', key: 'k1', replyText: '收到' });
+  const reply = JSON.parse(td.decode(encodeNotificationAction({ op: 'reply', key: 'k1', replyText: 'Đã nhận' })));
+  assert.deepEqual(reply, { op: 'reply', key: 'k1', replyText: 'Đã nhận' });
 });
 
 test('media state decode & media action encode roundtrip', () => {
   const st = decodeMediaState(te.encode(JSON.stringify({
     active: true,
-    pkg: 'com.netease.cloudmusic',
-    appLabel: '网易云音乐',
-    title: '晴天',
-    artist: '周杰伦',
-    album: '叶惠美',
+    pkg: 'com.spotify.music',
+    appLabel: 'Spotify',
+    title: 'Ngày Nắng',
+    artist: 'ZDesk Studio',
+    album: 'Acoustic',
     playing: true,
     positionMs: 42000,
     durationMs: 269000,
@@ -111,7 +111,7 @@ test('media state decode & media action encode roundtrip', () => {
   })));
   assert.equal(st.active, true);
   assert.equal(st.playing, true);
-  assert.equal(st.title, '晴天');
+  assert.equal(st.title, 'Ngày Nắng');
   assert.equal(st.artworkBase64, 'AQID');
 
   const act = JSON.parse(td.decode(encodeMediaAction({ op: 'seek', positionMs: 90000 })));
@@ -134,7 +134,7 @@ test('file op request/response including 3-tab storage folders & apps', () => {
       categories: [{ name: 'videos', bytes: 20_000_000_000, fileCount: 18 }],
       largeFiles: [{ name: 'clip.mp4', path: '/sdcard/Movies/clip.mp4', size: 1_500_000_000, modifiedMs: 1700000000000 }],
       folders: [{ name: 'DCIM', path: '/sdcard/DCIM', bytes: 32_000_000_000, fileCount: 410 }],
-      apps: [{ pkg: 'com.tencent.mm', appLabel: '微信', apkBytes: 250_000_000, dataBytes: 12_000_000_000, cacheBytes: 800_000_000 }],
+      apps: [{ pkg: 'com.zing.zalo', appLabel: 'Zalo', apkBytes: 250_000_000, dataBytes: 12_000_000_000, cacheBytes: 800_000_000 }],
     },
   })));
   assert.equal(resp.ok, true);
@@ -147,14 +147,14 @@ test('0x1C FILE_PULL_CHUNK 15-byte BE binary codec roundtrips data & abort reaso
     transferId: 42,
     chunkFlags: FILE_FLAG_START | FILE_FLAG_DATA | FILE_FLAG_END,
     totalSize: 1024 * 1024 * 5,
-    nameOrPath: '/sdcard/Download/报告.pdf',
+    nameOrPath: '/sdcard/Download/Báo_cáo.pdf',
     data: new Uint8Array([1, 2, 3, 4]),
   });
   const decoded = decodeFilePullChunk(payload);
   assert.equal(decoded.transferId, 42);
   assert.equal(decoded.chunkFlags, FILE_FLAG_START | FILE_FLAG_DATA | FILE_FLAG_END);
   assert.equal(decoded.totalSize, 1024 * 1024 * 5);
-  assert.equal(decoded.nameOrPath, '/sdcard/Download/报告.pdf');
+  assert.equal(decoded.nameOrPath, '/sdcard/Download/Báo_cáo.pdf');
   assert.deepEqual(Array.from(decoded.data), [1, 2, 3, 4]);
   assert.equal(decoded.abortErrorMessage, null);
 
@@ -192,15 +192,15 @@ test('APK install request/status & call bridge state/action codecs match wire sp
     stage: 'succeeded',
     progress: 100,
     packageName: 'com.example.demo',
-    message: '安装完成',
+    message: 'Install completed',
   })));
   assert.equal(st.isTerminal, true);
   assert.equal(st.progress, 100);
 
   const call = decodeCallState(te.encode(JSON.stringify({
     state: 'ringing',
-    number: '13800138000',
-    contactName: '林经理',
+    number: '0901234567',
+    contactName: 'Anh Lâm',
     startedAtMs: 0,
     isMuted: false,
     isSpeakerOn: false,
@@ -210,8 +210,8 @@ test('APK install request/status & call bridge state/action codecs match wire sp
     source: 'telephony',
   })));
   assert.equal(call.isActive, true);
-  assert.equal(call.displayCaller, '林经理');
+  assert.equal(call.displayCaller, 'Anh Lâm');
 
-  const callAct = JSON.parse(td.decode(encodeCallAction({ op: 'reject_sms', smsText: '开会中' })));
-  assert.deepEqual(callAct, { op: 'reject_sms', smsText: '开会中' });
+  const callAct = JSON.parse(td.decode(encodeCallAction({ op: 'reject_sms', smsText: 'Đang họp' })));
+  assert.deepEqual(callAct, { op: 'reject_sms', smsText: 'Đang họp' });
 });

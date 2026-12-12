@@ -1,17 +1,23 @@
 package io.github.lengsukq.opaldesk.search
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
+import java.text.Normalizer
 import java.util.Locale
 
 enum class SpotlightCategory(
-    val displayTitle: String,
+    private val titleVi: String,
+    private val titleEn: String,
     val basePriority: Int,
 ) {
-    RUNNING_WINDOW("运行中窗口", 500),
-    APP("应用", 400),
-    DEX_ACTION("桌面指令", 350),
-    CONSOLE_ACTION("快捷操作", 300),
-    CONSOLE_SECTION("控制台设置", 250),
-    WORKFLOW("工作台", 380),
+    RUNNING_WINDOW("Cửa sổ đang mở", "Running Windows", 500),
+    APP("Ứng dụng", "Apps", 400),
+    DEX_ACTION("Lệnh bàn làm việc", "Desktop Actions", 350),
+    CONSOLE_ACTION("Thao tác nhanh", "Quick Actions", 300),
+    CONSOLE_SECTION("Cài đặt bảng điều khiển", "Console Settings", 250),
+    WORKFLOW("Không gian làm việc", "Workspaces", 380);
+
+    val displayTitle: String
+        get() = OpalLocalePolicy.pick(vi = titleVi, en = titleEn)
 }
 
 data class SpotlightItem(
@@ -40,9 +46,9 @@ data class SpotlightResult(
  *
  * Supports:
  * - Multi-token whitespace-separated AND matching
- * - Strict match-quality hierarchy: exact title > prefix > substring > pinyin initials > keyword >
+ * - Diacritic-insensitive matching for Vietnamese and Latin scripts
+ * - Strict match-quality hierarchy: exact title > prefix > substring > initials > keyword >
  *   subtitle > badge/payload > ordered ASCII subsequence fuzzy match
- * - Built-in zero-dependency common Chinese-to-pinyin-initial lookup for OpalDesk & Android UI terms
  * - Category priority, recency, and usage boosts
  */
 object OpalSpotlightEngine {
@@ -59,8 +65,6 @@ object OpalSpotlightEngine {
     private const val SCORE_SUBTITLE_SUBSTRING = 300
     private const val SCORE_META_SUBSTRING = 220
     private const val SCORE_FUZZY_BASE = 140
-
-    private val COMMON_ZH_PINYIN_INITIAL: Map<Char, Char> = buildCommonPinyinMap()
 
     fun search(
         items: List<SpotlightItem>,
@@ -95,14 +99,39 @@ object OpalSpotlightEngine {
     }
 
     /**
-     * Extracts lowercase ASCII initials & digits from mixed Chinese/English text using a compact
-     * zero-dependency lookup table covering common OpalDesk, Android, and Chinese app characters.
+     * Strips combining diacritics and folds Vietnamese `đ`/`Đ` to `d`/`D` for accent-insensitive
+     * search matching (lowercased in [Locale.ROOT]).
+     */
+    internal fun foldDiacritics(text: String): String {
+        if (text.isEmpty()) return ""
+        val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
+        val sb = StringBuilder(decomposed.length)
+        for (ch in decomposed) {
+            when {
+                ch == '\u0111' || ch == '\u0110' -> sb.append('d')
+                Character.getType(ch) == Character.NON_SPACING_MARK.toInt() -> Unit
+                else -> sb.append(ch.lowercaseChar())
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Extracts lowercase ASCII initials & digits from English or Vietnamese text (preserving
+     * CamelCase boundaries, e.g. `ZDesk -> zd`, `Display Settings -> ds`, `Độ phân giải -> dpg`).
      */
     fun extractPinyinInitials(text: String): String {
         if (text.isBlank()) return ""
-        val sb = StringBuilder(text.length)
+        val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
+        val sb = StringBuilder(decomposed.length)
         var prevWasWordChar = false
-        for (ch in text) {
+        for (rawCh in decomposed) {
+            if (Character.getType(rawCh) == Character.NON_SPACING_MARK.toInt()) continue
+            val ch = when (rawCh) {
+                '\u0110' -> 'D'
+                '\u0111' -> 'd'
+                else -> rawCh
+            }
             when {
                 ch in 'a'..'z' || ch in '0'..'9' -> {
                     if (!prevWasWordChar) sb.append(ch)
@@ -113,14 +142,13 @@ object OpalSpotlightEngine {
                     if (!prevWasWordChar || sb.isEmpty()) {
                         sb.append(lower)
                     } else {
-                        // CamelCase boundary (e.g. OpalDesk -> od)
+                        // CamelCase boundary (e.g. ZDesk -> zd)
                         sb.append(lower)
                     }
                     prevWasWordChar = true
                 }
                 else -> {
                     prevWasWordChar = false
-                    COMMON_ZH_PINYIN_INITIAL[ch]?.let { sb.append(it) }
                 }
             }
         }
@@ -195,21 +223,32 @@ object OpalSpotlightEngine {
         recentRank: Map<String, Int>,
     ): Int {
         val titleLower = item.title.lowercase(Locale.ROOT)
+        val titleFolded = foldDiacritics(item.title)
         val subtitleLower = item.subtitle.lowercase(Locale.ROOT)
+        val subtitleFolded = foldDiacritics(item.subtitle)
         val badgeLower = item.badge.lowercase(Locale.ROOT)
+        val badgeFolded = foldDiacritics(item.badge)
         val payloadLower = item.payload.lowercase(Locale.ROOT)
-        val keywordsLower = item.keywords.map { it.trim().lowercase(Locale.ROOT) }.filter { it.isNotEmpty() }
+        val keywordsRaw = item.keywords.map { it.trim() }.filter { it.isNotEmpty() }
+        val keywordsLower = keywordsRaw.map { it.lowercase(Locale.ROOT) }
+        val keywordsFolded = keywordsRaw.map { foldDiacritics(it) }
         val pinyinCandidates = buildPinyinCandidates(item)
 
         var tokenSum = 0
         for (token in tokens) {
+            val tokenFolded = foldDiacritics(token)
             val tokenScore = scoreSingleToken(
                 token = token,
+                tokenFolded = tokenFolded,
                 titleLower = titleLower,
+                titleFolded = titleFolded,
                 subtitleLower = subtitleLower,
+                subtitleFolded = subtitleFolded,
                 badgeLower = badgeLower,
+                badgeFolded = badgeFolded,
                 payloadLower = payloadLower,
                 keywordsLower = keywordsLower,
+                keywordsFolded = keywordsFolded,
                 pinyinCandidates = pinyinCandidates,
             )
             if (tokenScore <= 0) return 0
@@ -223,55 +262,64 @@ object OpalSpotlightEngine {
 
     private fun scoreSingleToken(
         token: String,
+        tokenFolded: String,
         titleLower: String,
+        titleFolded: String,
         subtitleLower: String,
+        subtitleFolded: String,
         badgeLower: String,
+        badgeFolded: String,
         payloadLower: String,
         keywordsLower: List<String>,
+        keywordsFolded: List<String>,
         pinyinCandidates: List<String>,
     ): Int {
-        // 1. Title exact / prefix / substring
-        if (titleLower == token) return SCORE_TITLE_EXACT
-        if (titleLower.startsWith(token)) return SCORE_TITLE_PREFIX
-        if (titleLower.contains(token)) return SCORE_TITLE_SUBSTRING
+        // 1. Title exact / prefix / substring (with diacritic-folded fallback for Vietnamese)
+        if (titleLower == token || titleFolded == tokenFolded) return SCORE_TITLE_EXACT
+        if (titleLower.startsWith(token) || titleFolded.startsWith(tokenFolded)) return SCORE_TITLE_PREFIX
+        if (titleLower.contains(token) || titleFolded.contains(tokenFolded)) return SCORE_TITLE_SUBSTRING
 
-        // 2. Pinyin initials (explicit catalog initials + auto-extracted title initials)
+        // 2. Initials (explicit catalog initials + auto-extracted title initials)
         var bestPinyin = 0
         for (py in pinyinCandidates) {
-            if (py.startsWith(token)) {
+            if (py.startsWith(tokenFolded)) {
                 bestPinyin = maxOf(bestPinyin, SCORE_PINYIN_PREFIX)
-            } else if (py.contains(token)) {
+            } else if (py.contains(tokenFolded)) {
                 bestPinyin = maxOf(bestPinyin, SCORE_PINYIN_SUBSTRING)
             }
         }
         if (bestPinyin > 0) return bestPinyin
 
-        // 3. Keywords (colloquial Chinese synonyms & English abbreviations)
+        // 3. Keywords (English & Vietnamese synonyms, abbreviations)
         var bestKeyword = 0
-        for (kw in keywordsLower) {
+        for (i in keywordsLower.indices) {
+            val kw = keywordsLower[i]
+            val kwFolded = keywordsFolded[i]
             when {
-                kw == token -> bestKeyword = maxOf(bestKeyword, SCORE_KEYWORD_EXACT)
-                kw.startsWith(token) -> bestKeyword = maxOf(bestKeyword, SCORE_KEYWORD_PREFIX)
-                kw.contains(token) -> bestKeyword = maxOf(bestKeyword, SCORE_KEYWORD_SUBSTRING)
+                kw == token || kwFolded == tokenFolded -> bestKeyword = maxOf(bestKeyword, SCORE_KEYWORD_EXACT)
+                kw.startsWith(token) || kwFolded.startsWith(tokenFolded) -> bestKeyword = maxOf(bestKeyword, SCORE_KEYWORD_PREFIX)
+                kw.contains(token) || kwFolded.contains(tokenFolded) -> bestKeyword = maxOf(bestKeyword, SCORE_KEYWORD_SUBSTRING)
             }
         }
         if (bestKeyword > 0) return bestKeyword
 
         // 4. Subtitle
-        if (subtitleLower.startsWith(token)) return SCORE_SUBTITLE_PREFIX
-        if (subtitleLower.contains(token)) return SCORE_SUBTITLE_SUBSTRING
+        if (subtitleLower.startsWith(token) || subtitleFolded.startsWith(tokenFolded)) return SCORE_SUBTITLE_PREFIX
+        if (subtitleLower.contains(token) || subtitleFolded.contains(tokenFolded)) return SCORE_SUBTITLE_SUBSTRING
 
         // 5. Badge / payload (e.g. package name)
-        if (badgeLower.contains(token) || payloadLower.contains(token)) return SCORE_META_SUBSTRING
+        if (badgeLower.contains(token) || badgeFolded.contains(tokenFolded) || payloadLower.contains(token)) {
+            return SCORE_META_SUBSTRING
+        }
 
         // 6. Ordered ASCII subsequence fuzzy match
         var bestFuzzy = -1
-        bestFuzzy = maxOf(bestFuzzy, fuzzySubsequenceBonus(token, titleLower))
+        bestFuzzy = maxOf(bestFuzzy, fuzzySubsequenceBonus(tokenFolded, titleFolded))
         for (py in pinyinCandidates) {
-            bestFuzzy = maxOf(bestFuzzy, fuzzySubsequenceBonus(token, py))
+            bestFuzzy = maxOf(bestFuzzy, fuzzySubsequenceBonus(tokenFolded, py))
         }
-        for (kw in keywordsLower) {
-            bestFuzzy = maxOf(bestFuzzy, fuzzySubsequenceBonus(token, kw))
+        for (kwFolded in keywordsFolded) {
+            bestFuzzy = maxOf(bestFuzzy, fuzzySubsequenceBonus(tokenFolded, kwFolded))
         }
         if (bestFuzzy >= 0) return SCORE_FUZZY_BASE + bestFuzzy
 
@@ -329,39 +377,5 @@ object OpalSpotlightEngine {
             if (!ok) return false
         }
         return text.isNotEmpty()
-    }
-
-    private fun buildCommonPinyinMap(): Map<Char, Char> {
-        val groups = mapOf(
-            'a' to "暗安按爱",
-            'b' to "壁本边版备报标并薄冰百哔播宝备",
-            'c' to "窗触槽超采测查藏常城册菜重长出",
-            'd' to "桌电多点调端动底灯度单低打对大钉抖导独等",
-            'e' to "二耳",
-            'f' to "分反风返复方发飞放符",
-            'g' to "工关高宫更滚光格管共跟感改国",
-            'h' to "画互横唤候换回红海黑户环话护核",
-            'j' to "激界键截局接进镜简集记机加九减极即居静",
-            'k' to "控快跨开卡看口宽框客",
-            'l' to "亮连蓝览流录栏离列六冷历联理路力率",
-            'm' to "麦模敏密默面描名码慢满门秒明",
-            'n' to "内脑能年南暖",
-            'p' to "屏配平排澎湃偏漂普盘评",
-            'q' to "切全启清浅轻强群企器前去取",
-            'r' to "日热软入容认任",
-            's' to "设显刷缩深鼠输声摄省双三四上锁扫顺搜手水书商索速实生视时",
-            't' to "投通退听推统贴调天图条台同淘腾",
-            'w' to "外无网微文卫位完万晚为",
-            'x' to "息小休显选新系效详消线校修项序相下信写行",
-            'y' to "语燕音隐应移页引原验远永用一有云邮游演易优",
-            'z' to "自帧字指主中知志装状最左组止正重值照专账真直",
-        )
-        val map = HashMap<Char, Char>(512)
-        for ((initial, chars) in groups) {
-            for (ch in chars) {
-                map.putIfAbsent(ch, initial)
-            }
-        }
-        return map
     }
 }

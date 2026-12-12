@@ -1,6 +1,7 @@
 package io.github.lengsukq.opaldesk.cast
 
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.AppProfileKey
 import org.json.JSONObject
 import java.io.EOFException
@@ -163,7 +164,10 @@ internal class OpalCastPeerFrameCodec(
             }
             listener.onAuthenticated(peerName, token, permanent, fp)
         } else {
-            val err = obj.optString("message", "对方拒绝了连接请求")
+            val err = obj.optString(
+                "message",
+                OpalLocalePolicy.pick(vi = "Thiết bị kia đã từ chối yêu cầu kết nối", en = "Connection request was rejected by the peer"),
+            )
             OpalLogStore.w(tag, "Authentication rejected role=$sessionRole: $err")
             listener.onError(err)
             onRejected()

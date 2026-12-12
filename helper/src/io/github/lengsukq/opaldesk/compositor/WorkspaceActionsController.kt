@@ -350,7 +350,6 @@ internal fun handleWorkspaceSpotlightSelection(
                             io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                                 ctx,
                                 vi = "Khôi phục bố cục không gian làm việc này? Bố cục hiện tại có thể thay đổi.",
-                                zh = "恢复此工作台布局？当前工作台可能发生变化。",
                                 en = "Restore this workspace layout? The current workspace may change.",
                             ),
                         )

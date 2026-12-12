@@ -53,7 +53,7 @@ pub(crate) fn extract_ipc_bytes(request: &tauri::ipc::Request<'_>) -> Result<Vec
             if let Some(arr) = val.get("data").and_then(|v| v.as_array()) {
                 return json_array_to_bytes(arr);
             }
-            Err("缺少二进制文件数据".to_string())
+            Err("Missing binary file data".to_string())
         }
     }
 }
@@ -64,7 +64,7 @@ fn json_array_to_bytes(arr: &[serde_json::Value]) -> Result<Vec<u8>, String> {
         let b = v
             .as_u64()
             .and_then(|n| u8::try_from(n).ok())
-            .ok_or_else(|| "无效的二进制字节数组".to_string())?;
+            .ok_or_else(|| "Invalid binary byte array".to_string())?;
         out.push(b);
     }
     Ok(out)
@@ -134,7 +134,7 @@ pub fn write_file_download_chunk(
                 .map(ToString::to_string),
             InvokeBody::Raw(_) => None,
         })
-        .ok_or_else(|| "缺少下载会话 ID".to_string())?;
+        .ok_or_else(|| "Missing download session ID".to_string())?;
     let data = extract_ipc_bytes(&request)?;
     state.file_downloads.write_chunk(&session_id, &data)
 }
@@ -183,7 +183,7 @@ pub async fn create_app_shortcut(
     let store = Arc::clone(&state.shortcut_store);
     tokio::task::spawn_blocking(move || shortcuts::create_desktop_shortcut(&desktop_dir, &req, &store))
         .await
-        .map_err(|e| format!("创建快捷方式任务异常: {e}"))?
+        .map_err(|e| format!("Shortcut creation task failed: {e}"))?
 }
 
 #[tauri::command]
@@ -203,5 +203,5 @@ pub fn remove_app_shortcut(
 pub async fn register_url_protocol() -> Result<bool, String> {
     tokio::task::spawn_blocking(shortcuts::register_url_protocol)
         .await
-        .map_err(|e| format!("注册协议任务异常: {e}"))?
+        .map_err(|e| format!("Protocol registration task failed: {e}"))?
 }

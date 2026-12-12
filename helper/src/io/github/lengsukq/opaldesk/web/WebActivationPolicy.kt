@@ -16,10 +16,10 @@ object WebActivationPolicy {
     const val DEFAULT_CAST_PORT = 19878
     const val AUTO_EXPIRE_MS = 5L * 60L * 1000L // 5 minutes
     const val MAX_FAILED_AUTH_ATTEMPTS = 5
-    const val DEFAULT_WEB_CAST_URL = "https://lengsukq.github.io/OpalDesk/cast/"
+    const val DEFAULT_WEB_CAST_URL = "https://zane-tv.github.io/ZDesk/cast/"
 
-    private const val ALLOWED_GH_HOST = "lengsukq.github.io"
-    private const val ALLOWED_GH_PATH_PREFIX = "/OpalDesk/"
+    private const val ALLOWED_GH_HOST = "zane-tv.github.io"
+    private const val ALLOWED_GH_PATH_PREFIX = "/ZDesk/"
     private val SIX_DIGIT_REGEX = Regex("^\\d{6}$")
     private val SECURE_RANDOM = SecureRandom()
 
@@ -140,7 +140,10 @@ object WebActivationPolicy {
                     rotated = false,
                     newCode = currentCode,
                     remainingAttempts = maxFailures,
-                    message = "会话访问码验证通过",
+                    message = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        vi = "Đã xác thực mã phiên",
+                        en = "Session code verified",
+                    ),
                 )
             }
             failedAttempts++
@@ -152,7 +155,10 @@ object WebActivationPolicy {
                     rotated = true,
                     newCode = currentCode,
                     remainingAttempts = maxFailures,
-                    message = "错误次数过多，手机端已自动刷新 6 位访问码，请查看手机屏幕重试",
+                    message = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                        vi = "Nhập sai quá nhiều lần. Điện thoại đã tự làm mới mã 6 số, hãy xem màn hình điện thoại và thử lại",
+                        en = "Too many invalid attempts. A new 6-digit code was generated on the phone; check the phone screen and retry",
+                    ),
                 )
             }
             val rem = (maxFailures - failedAttempts).coerceAtLeast(0)
@@ -161,7 +167,10 @@ object WebActivationPolicy {
                 rotated = false,
                 newCode = currentCode,
                 remainingAttempts = rem,
-                message = "访问码不正确（还可尝试 $rem 次）",
+                message = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
+                    vi = "Mã truy cập không đúng (còn $rem lần thử)",
+                    en = "Incorrect session code ($rem attempts remaining)",
+                ),
             )
         }
     }

@@ -1,16 +1,16 @@
-//! Deterministic locale resolution and localized system tray labels for OpalCast Windows.
+//! Deterministic locale resolution and localized system tray labels for ZDesk Windows.
 //! Follows `docs/I18N_SPEC.md`:
-//! - Supported locales: English (`en`, canonical default/fallback) and Simplified Chinese (`zh-CN`).
-//! - Default preference: `"system"` (any OS tag starting with `zh`, case-insensitive -> `zh-CN`; all others -> `en`).
+//! - Supported locales: English (`en`, canonical default/fallback) and Vietnamese (`vi`).
+//! - Default preference: `"system"` (any OS tag starting with `vi`, case-insensitive -> `vi`; all others -> `en`).
 
 pub const LANG_SYSTEM: &str = "system";
-pub const LANG_ZH_CN: &str = "zh-CN";
+pub const LANG_VI: &str = "vi";
 pub const LANG_EN: &str = "en";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Locale {
     En,
-    ZhCn,
+    Vi,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,26 +25,26 @@ pub struct TrayMenuLabels {
 }
 
 const TRAY_LABELS_EN: TrayMenuLabels = TrayMenuLabels {
-    show_main: "Show OpalCast Console",
+    show_main: "Show ZDesk Console",
     connect_companion: "Connect Companion Mode",
     open_files: "Phone Files",
     open_storage: "Storage Analyzer",
     open_dialer: "Quick Dialer",
-    quit_app: "Quit OpalCast",
-    idle_tooltip: "OpalCast · Idle",
+    quit_app: "Quit ZDesk",
+    idle_tooltip: "ZDesk · Idle",
 };
 
-const TRAY_LABELS_ZH_CN: TrayMenuLabels = TrayMenuLabels {
-    show_main: "显示 OpalCast 控制台",
-    connect_companion: "连接后台随行",
-    open_files: "手机文件管理",
-    open_storage: "存储空间分析",
-    open_dialer: "快捷拨号",
-    quit_app: "退出 OpalCast",
-    idle_tooltip: "OpalCast · 待机",
+const TRAY_LABELS_VI: TrayMenuLabels = TrayMenuLabels {
+    show_main: "Hiện bảng điều khiển ZDesk",
+    connect_companion: "Kết nối chế độ Đồng hành",
+    open_files: "Tệp điện thoại",
+    open_storage: "Phân tích bộ nhớ",
+    open_dialer: "Quay số nhanh",
+    quit_app: "Thoát ZDesk",
+    idle_tooltip: "ZDesk · Chờ",
 };
 
-/// Sanitizes a persisted or incoming language preference into `"system" | "zh-CN" | "en"`.
+/// Sanitizes a persisted or incoming language preference into `"system" | "vi" | "en"`.
 pub fn sanitize_language_pref(raw: &str) -> String {
     let cleaned = raw.trim();
     if cleaned.is_empty() {
@@ -54,8 +54,8 @@ pub fn sanitize_language_pref(raw: &str) -> String {
     if lower == LANG_SYSTEM {
         return LANG_SYSTEM.to_string();
     }
-    if lower == "zh" || lower == "zh-cn" || lower == "zh-hans" || lower.starts_with("zh-hans-") {
-        return LANG_ZH_CN.to_string();
+    if lower == "vi" || lower.starts_with("vi-") {
+        return LANG_VI.to_string();
     }
     if lower == "en" || lower.starts_with("en-") {
         return LANG_EN.to_string();
@@ -66,15 +66,15 @@ pub fn sanitize_language_pref(raw: &str) -> String {
 /// Resolves the effective [`Locale`] from a preference and OS language tag(s).
 pub fn resolve_locale_from_tags(pref: &str, system_tags: &[&str]) -> Locale {
     match sanitize_language_pref(pref).as_str() {
-        LANG_ZH_CN => Locale::ZhCn,
+        LANG_VI => Locale::Vi,
         LANG_EN => Locale::En,
         _ => {
-            let has_chinese = system_tags.iter().any(|tag| {
+            let has_vietnamese = system_tags.iter().any(|tag| {
                 let norm = tag.trim().to_ascii_lowercase().replace('_', "-");
-                norm == "zh" || norm.starts_with("zh-")
+                norm == "vi" || norm.starts_with("vi-")
             });
-            if has_chinese {
-                Locale::ZhCn
+            if has_vietnamese {
+                Locale::Vi
             } else {
                 Locale::En
             }
@@ -132,7 +132,7 @@ pub fn resolve_active_locale(pref: &str) -> Locale {
 
 pub fn tray_labels(locale: Locale) -> TrayMenuLabels {
     match locale {
-        Locale::ZhCn => TRAY_LABELS_ZH_CN,
+        Locale::Vi => TRAY_LABELS_VI,
         Locale::En => TRAY_LABELS_EN,
     }
 }
@@ -146,20 +146,21 @@ mod tests {
         assert_eq!(sanitize_language_pref(""), "system");
         assert_eq!(sanitize_language_pref("system"), "system");
         assert_eq!(sanitize_language_pref("fr-FR"), "system");
-        assert_eq!(sanitize_language_pref("zh"), "zh-CN");
-        assert_eq!(sanitize_language_pref("zh-CN"), "zh-CN");
-        assert_eq!(sanitize_language_pref("zh_Hans"), "zh-CN");
+        assert_eq!(sanitize_language_pref("vi"), "vi");
+        assert_eq!(sanitize_language_pref("vi-VN"), "vi");
+        assert_eq!(sanitize_language_pref("VI_VN"), "vi");
         assert_eq!(sanitize_language_pref("en"), "en");
         assert_eq!(sanitize_language_pref("EN-US"), "en");
     }
 
     #[test]
     fn resolves_locales_per_spec() {
-        assert_eq!(resolve_locale_from_tags("zh-CN", &["en-US"]), Locale::ZhCn);
-        assert_eq!(resolve_locale_from_tags("en", &["zh-CN"]), Locale::En);
-        assert_eq!(resolve_locale_from_tags("system", &["zh-CN"]), Locale::ZhCn);
-        assert_eq!(resolve_locale_from_tags("system", &["zh-TW"]), Locale::ZhCn);
-        assert_eq!(resolve_locale_from_tags("system", &["zh_HK"]), Locale::ZhCn);
+        assert_eq!(resolve_locale_from_tags("vi", &["en-US"]), Locale::Vi);
+        assert_eq!(resolve_locale_from_tags("vi-VN", &["en-US"]), Locale::Vi);
+        assert_eq!(resolve_locale_from_tags("en", &["vi-VN"]), Locale::En);
+        assert_eq!(resolve_locale_from_tags("system", &["vi"]), Locale::Vi);
+        assert_eq!(resolve_locale_from_tags("system", &["vi-VN"]), Locale::Vi);
+        assert_eq!(resolve_locale_from_tags("system", &["vi_VN"]), Locale::Vi);
         assert_eq!(resolve_locale_from_tags("system", &["en-US"]), Locale::En);
         assert_eq!(resolve_locale_from_tags("system", &["ja-JP"]), Locale::En);
         assert_eq!(resolve_locale_from_tags("system", &[]), Locale::En);
@@ -169,10 +170,10 @@ mod tests {
     fn provides_localized_tray_labels() {
         let en = tray_labels(Locale::En);
         assert_eq!(en.open_files, "Phone Files");
-        assert_eq!(en.quit_app, "Quit OpalCast");
+        assert_eq!(en.quit_app, "Quit ZDesk");
 
-        let zh = tray_labels(Locale::ZhCn);
-        assert_eq!(zh.open_files, "手机文件管理");
-        assert_eq!(zh.quit_app, "退出 OpalCast");
+        let vi = tray_labels(Locale::Vi);
+        assert_eq!(vi.open_files, "Tệp điện thoại");
+        assert_eq!(vi.quit_app, "Thoát ZDesk");
     }
 }

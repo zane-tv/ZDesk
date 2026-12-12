@@ -61,15 +61,15 @@ internal fun HeaderSubtleIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(24.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .size(18.dp)
+            .clip(RoundedCornerShape(4.5.dp))
             .desktopMotionClick(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         OpalGlyphIcon(
             glyph = glyph,
             tint = if (focused) OpalPalette.TextSecondary else OpalPalette.TextMuted,
-            size = 13.dp,
+            size = 11.dp,
         )
     }
 }
@@ -79,14 +79,14 @@ internal fun HeaderDpiButton(focused: Boolean, onClick: () -> Unit) {
     val description = stringResource(R.string.taskbar_ctx_custom_dpi)
     Box(
         modifier = Modifier
-            .size(width = 28.dp, height = 24.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .size(width = 22.dp, height = 18.dp)
+            .clip(RoundedCornerShape(4.5.dp))
             .background(if (focused) OpalPalette.ChipFill else Color.Transparent)
             .semantics { contentDescription = description }
             .desktopMotionClick(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        OpalText(text = "%", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        OpalText(text = "%", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
             color = if (focused) OpalPalette.TextSecondary else OpalPalette.TextMuted, maxLines = 1)
     }
 }
@@ -104,21 +104,21 @@ internal fun HeaderPinIconButton(
     }
     Box(
         modifier = Modifier
-            .size(24.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .size(18.dp)
+            .clip(RoundedCornerShape(4.5.dp))
             .background(if (pinned) OpalPalette.AccentBlue.copy(alpha = 0.18f) else Color.Transparent)
             .border(
-                width = if (pinned) 0.75.dp else 0.dp,
+                width = if (pinned) 0.6.dp else 0.dp,
                 color = if (pinned) OpalPalette.AccentBlue.copy(alpha = 0.50f) else Color.Transparent,
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(4.5.dp),
             )
             .desktopMotionClick(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(12.dp)) {
+        Canvas(modifier = Modifier.size(10.dp)) {
             val w = size.width
             val h = size.height
-            val stroke = 1.45.dp.toPx()
+            val stroke = 1.25.dp.toPx()
             // Minimalist 45-degree pushpin: head bar, body stem, collar bar, needle
             drawLine(tint, Offset(w * 0.56f, h * 0.12f), Offset(w * 0.88f, h * 0.44f), strokeWidth = stroke, cap = StrokeCap.Round)
             drawLine(tint, Offset(w * 0.68f, h * 0.32f), Offset(w * 0.44f, h * 0.56f), strokeWidth = stroke * 1.15f, cap = StrokeCap.Round)

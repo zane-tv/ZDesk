@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import Network
 import os
 import Testing
 @testable import OpalDeskCore
@@ -209,6 +210,240 @@ struct AudioAndFileTests {
             player.stop()
         }
         try await Task.sleep(nanoseconds: 20_000_000)
+    }
+
+    @Test("AudioStreamPlayer jitter pre-buffer constants, burst cap, and UDP interactiveVideo service class")
+    func audioJitterBufferConstantsAndUdpServiceClass() {
+        #expect(AudioStreamPlayer.prebufferPackets == 4)
+        #expect(AudioStreamPlayer.maxScheduledBuffers == 24)
+        #expect(AudioStreamPlayer.prebufferFlushDelayMs == 90)
+        #expect(AudioStreamPlayer.maxScheduledBuffers > AudioStreamPlayer.prebufferPackets)
+
+        let udpParams = OpalCastUdpMediaReceiver.makeUdpParameters()
+        #expect(udpParams.serviceClass == .interactiveVideo)
+    }
+
+    @Test("AudioStreamPlayer JitterPrebuffer primes 4 packets, flushes short blips on timeout, and re-primes after drain")
+    func audioJitterPrebufferStateTransitions() {
+        var prebuffer = AudioStreamPlayer.JitterPrebuffer<Int>()
+        #expect(prebuffer.targetPackets == 4)
+        #expect(prebuffer.isPriming == true)
+        #expect(prebuffer.bufferedCount == 0)
+
+        // Timeout with zero buffered packets is a no-op and stays in priming mode.
+        #expect(prebuffer.flushOnTimeout().isEmpty)
+        #expect(prebuffer.isPriming == true)
+
+        // Packets 1..3 stay buffered; only packet 1 arms the short-blip flush timer.
+        #expect(prebuffer.push(1) == .buffered(shouldArmFlushTimer: true))
+        #expect(prebuffer.bufferedCount == 1)
+        #expect(prebuffer.isPriming == true)
+
+        // Repeated drain notification while already priming must not wipe buffered packets.
+        #expect(prebuffer.enterPrimingOnDrain() == false)
+        #expect(prebuffer.bufferedCount == 1)
+
+        #expect(prebuffer.push(2) == .buffered(shouldArmFlushTimer: false))
+        #expect(prebuffer.push(3) == .buffered(shouldArmFlushTimer: false))
+        #expect(prebuffer.bufferedCount == 3)
+
+        // Packet 4 hits target -> flushes [1, 2, 3, 4] in FIFO order, cancels flush timer, exits priming.
+        #expect(prebuffer.push(4) == .scheduleNow([1, 2, 3, 4], shouldCancelFlushTimer: true))
+        #expect(prebuffer.isPriming == false)
+        #expect(prebuffer.bufferedCount == 0)
+
+        // Steady-state packets schedule immediately without buffering.
+        #expect(prebuffer.push(5) == .scheduleNow([5], shouldCancelFlushTimer: false))
+        #expect(prebuffer.push(6) == .scheduleNow([6], shouldCancelFlushTimer: false))
+        #expect(prebuffer.flushOnTimeout().isEmpty)
+
+        // Hardware drain back to 0 re-enters priming mode.
+        #expect(prebuffer.enterPrimingOnDrain() == true)
+        #expect(prebuffer.isPriming == true)
+        #expect(prebuffer.bufferedCount == 0)
+
+        // Short-blip notification (2 packets) flushes promptly when the ~90ms timer fires.
+        #expect(prebuffer.push(10) == .buffered(shouldArmFlushTimer: true))
+        #expect(prebuffer.push(11) == .buffered(shouldArmFlushTimer: false))
+        #expect(prebuffer.flushOnTimeout() == [10, 11])
+        #expect(prebuffer.isPriming == false)
+        #expect(prebuffer.bufferedCount == 0)
+
+        // Route change / stop / mute reset drops queued priming packets and returns to priming.
+        #expect(prebuffer.enterPrimingOnDrain() == true)
+        #expect(prebuffer.push(20) == .buffered(shouldArmFlushTimer: true))
+        prebuffer.resetToPriming()
+        #expect(prebuffer.isPriming == true)
+        #expect(prebuffer.bufferedCount == 0)
+
+        // Degenerate targetPackets <= 0 clamps safely to 1.
+        var clamped = AudioStreamPlayer.JitterPrebuffer<Int>(targetPackets: 0)
+        #expect(clamped.targetPackets == 1)
+        #expect(clamped.push(99) == .scheduleNow([99], shouldCancelFlushTimer: true))
+        #expect(clamped.isPriming == false)
+    }
+
+    @Test("AudioStreamPlayer cancels pending short-blip flush timer cleanly on stop and deinit")
+    func audioStreamPlayerPrimingTeardownSafety() async throws {
+        let pcmConfig = AudioConfigPayload(codec: .pcm16, sampleRate: 48_000, channels: 2, codecSpecificData: Data())
+        // 1024 stereo Int16 frames = 4096 bytes (~21.33 ms of silence)
+        let silenceFrame = Data(repeating: 0, count: 4096)
+
+        // Case 1: Enqueue fewer than prebufferPackets (arms 90ms timer), then immediately drop player.
+        do {
+            let player = AudioStreamPlayer()
+            player.configure(pcmConfig)
+            player.enqueuePacket(silenceFrame)
+            player.enqueuePacket(silenceFrame)
+        }
+
+        // Case 2: Prime full 4-packet burst + mute/unmute + stop cleanly.
+        do {
+            let player = AudioStreamPlayer()
+            player.configure(pcmConfig)
+            for _ in 0..<5 {
+                player.enqueuePacket(silenceFrame)
+            }
+            player.setMuted(true)
+            player.setMuted(false)
+            player.enqueuePacket(silenceFrame)
+            player.stop()
+        }
+
+        // Wait past the 90ms flush window to verify cancelled timers never crash after deinit.
+        try await Task.sleep(nanoseconds: 130_000_000)
+    }
+
+    @Test("AudioStreamPlayer runtime primes packets, flushes short blips via timer, re-primes on drain, and enforces burst cap")
+    func audioStreamPlayerLivePrimingAndDrainCycle() async throws {
+        let player = AudioStreamPlayer()
+        defer { player.stop() }
+
+        let pcmConfig = AudioConfigPayload(codec: .pcm16, sampleRate: 48_000, channels: 2, codecSpecificData: Data())
+        // 1024 stereo Int16 frames = 4096 bytes (~21.33 ms of digital silence)
+        let silenceFrame = Data(repeating: 0, count: 4096)
+
+        player.configure(pcmConfig)
+        let initial = player.debugSnapshot()
+        guard initial.isConfigured else {
+            // Headless host without an audio output device; state machine is still verified by unit tests above.
+            return
+        }
+        #expect(initial.isPriming == true)
+        #expect(initial.isPlayerPlaying == false)
+        #expect(initial.primedCount == 0)
+        #expect(initial.pendingCount == 0)
+        #expect(initial.hasFlushTimer == false)
+
+        // 1. Short blip (2 packets): must stay buffered in priming with flush timer armed.
+        player.enqueuePacket(silenceFrame)
+        player.enqueuePacket(silenceFrame)
+        let afterTwo = player.debugSnapshot()
+        #expect(afterTwo.isPriming == true)
+        #expect(afterTwo.isPlayerPlaying == false)
+        #expect(afterTwo.primedCount == 2)
+        #expect(afterTwo.pendingCount == 0)
+        #expect(afterTwo.decodedPackets == 0)
+        #expect(afterTwo.hasFlushTimer == true)
+
+        // 2. Wait for the ~90ms short-blip timer to flush those 2 packets.
+        var flushed = player.debugSnapshot()
+        for _ in 0..<40 {
+            if flushed.decodedPackets >= 2 { break }
+            try await Task.sleep(nanoseconds: 15_000_000)
+            flushed = player.debugSnapshot()
+        }
+        #expect(flushed.decodedPackets == 2)
+        #expect(flushed.primedCount == 0)
+        #expect(flushed.hasFlushTimer == false)
+
+        // 3. Wait for `.dataPlayedBack` to drain to 0 and pause/re-enter priming cleanly.
+        var drained = player.debugSnapshot()
+        for _ in 0..<50 {
+            if drained.pendingCount == 0 && drained.isPriming && !drained.isPlayerPlaying { break }
+            try await Task.sleep(nanoseconds: 20_000_000)
+            drained = player.debugSnapshot()
+        }
+        #expect(drained.pendingCount == 0)
+        #expect(drained.isPriming == true)
+        #expect(drained.isPlayerPlaying == false)
+
+        // 4. Full 4-packet prime flushes immediately without waiting for the 90ms timer.
+        for _ in 0..<AudioStreamPlayer.prebufferPackets {
+            player.enqueuePacket(silenceFrame)
+        }
+        let afterPrime = player.debugSnapshot()
+        #expect(afterPrime.isPriming == false)
+        #expect(afterPrime.isPlayerPlaying == true)
+        #expect(afterPrime.primedCount == 0)
+        #expect(afterPrime.hasFlushTimer == false)
+        #expect(afterPrime.decodedPackets == 6)
+
+        // 5. Burst larger than maxScheduledBuffers (24) enforces overflow cap without crashing.
+        for _ in 0..<(AudioStreamPlayer.maxScheduledBuffers + 6) {
+            player.enqueuePacket(silenceFrame)
+        }
+        let afterBurst = player.debugSnapshot()
+        #expect(afterBurst.pendingCount <= AudioStreamPlayer.maxScheduledBuffers)
+        #expect(afterBurst.droppedPackets > 0)
+
+        // 6. Stop clears priming timer, pending count, and stops playback.
+        player.stop()
+        let afterStop = player.debugSnapshot()
+        #expect(afterStop.isConfigured == false)
+        #expect(afterStop.isPriming == true)
+        #expect(afterStop.isPlayerPlaying == false)
+        #expect(afterStop.pendingCount == 0)
+        #expect(afterStop.hasFlushTimer == false)
+    }
+
+    @Test("AudioStreamPlayer recovers cleanly from rapid mute toggles, route changes, and external engine stops")
+    func audioStreamPlayerMuteRaceRouteChangeAndEngineStopRecovery() async throws {
+        let player = AudioStreamPlayer()
+        defer { player.stop() }
+        let cfg = AudioConfigPayload(codec: .pcm16, sampleRate: 48_000, channels: 2, codecSpecificData: Data())
+        let silenceFrame = Data(repeating: 0, count: 4096)
+        player.configure(cfg)
+        guard player.debugSnapshot().isConfigured else { return }
+
+        // 1. Rapid setMuted(true)->setMuted(false) during priming must not drop primed packets.
+        player.enqueuePacket(silenceFrame); player.enqueuePacket(silenceFrame)
+        player.setMuted(true); player.setMuted(false)
+        player.enqueuePacket(silenceFrame); player.enqueuePacket(silenceFrame)
+        let afterToggle = player.debugSnapshot()
+        #expect(afterToggle.isPriming == false)
+        #expect(afterToggle.isPlayerPlaying == true)
+        #expect(afterToggle.decodedPackets == 4)
+
+        // 2. Route change mid-playback invalidates pending buffers and re-enters priming.
+        player.simulateRouteChangeForTesting()
+        let afterRoute = player.debugSnapshot()
+        #expect(afterRoute.isConfigured == true)
+        #expect(afterRoute.isPriming == true)
+        #expect(afterRoute.isPlayerPlaying == false)
+        #expect(afterRoute.pendingCount == 0)
+        #expect(afterRoute.hasFlushTimer == false)
+
+        // 3. Re-prime 4 packets, then simulate external AVAudioEngine stop (where CoreAudio leaves
+        //    playerNode.isPlaying == true) and verify playback recovers and drains cleanly to 0.
+        for _ in 0..<AudioStreamPlayer.prebufferPackets { player.enqueuePacket(silenceFrame) }
+        #expect(player.debugSnapshot().isPlayerPlaying == true)
+        player.simulateExternalEngineStopForTesting()
+        for _ in 0..<AudioStreamPlayer.prebufferPackets { player.enqueuePacket(silenceFrame) }
+        let afterRecover = player.debugSnapshot()
+        #expect(afterRecover.isPriming == false)
+        #expect(afterRecover.isPlayerPlaying == true)
+        #expect(afterRecover.pendingCount == AudioStreamPlayer.prebufferPackets)
+
+        var drained = afterRecover
+        for _ in 0..<80 {
+            if drained.pendingCount == 0 && drained.isPriming && !drained.isPlayerPlaying { break }
+            try await Task.sleep(nanoseconds: 20_000_000)
+            drained = player.debugSnapshot()
+        }
+        #expect(drained.pendingCount == 0)
+        #expect(drained.isPriming == true)
+        #expect(drained.isPlayerPlaying == false)
     }
 
     @Test("AdbDaemonBootstrapper script mirrors start_opaldesk.sh security invariants with zero OEM/overlay hacks")

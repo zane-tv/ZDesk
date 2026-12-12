@@ -486,6 +486,7 @@ private struct BleNearbyDeviceRow: View {
                 }
             }
             .buttonStyle(OpalLiquidButtonStyle(variant: .prominent, size: .regular, isPill: true))
+            .fixedSize(horizontal: true, vertical: false)
             .disabled(isAnyTriggering)
         }
     }

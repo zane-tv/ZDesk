@@ -27,7 +27,7 @@ class UtilityWidgetTest {
         assertEquals("60 Hz", info.copy(refreshHz = 60f).refresh)
         val missing = DesktopDisplayInfo("", 0, 0, Float.NaN, -1)
         assertNull(missing.resolution); assertNull(missing.refresh); assertNull(missing.density)
-        assertEquals("当前显示器", missing.summary(true))
+        assertEquals("Current display", missing.summary(true))
         assertEquals("Current display", missing.summary(false))
     }
 }

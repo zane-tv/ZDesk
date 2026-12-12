@@ -31,15 +31,15 @@ public enum RemoteFileKind: String, Sendable, Equatable, Hashable, CaseIterable 
 
     public var displayLabel: String {
         switch self {
-        case .folder: return "文件夹"
-        case .image: return "图片"
-        case .video: return "视频"
-        case .audio: return "音频"
-        case .pdf: return "PDF 文档"
-        case .archive: return "压缩包"
-        case .androidPackage: return "安装包"
-        case .document: return "文稿"
-        case .other: return "文件"
+        case .folder: return OpalL10n.text("file.kind.folder")
+        case .image: return OpalL10n.text("file.kind.image")
+        case .video: return OpalL10n.text("file.kind.video")
+        case .audio: return OpalL10n.text("file.kind.audio")
+        case .pdf: return OpalL10n.text("file.kind.pdf")
+        case .archive: return OpalL10n.text("file.kind.archive")
+        case .androidPackage: return OpalL10n.text("file.kind.android_package")
+        case .document: return OpalL10n.text("file.kind.document")
+        case .other: return OpalL10n.text("file.kind.other")
         }
     }
 
@@ -147,22 +147,22 @@ public enum RemoteStorageColorHint: String, Sendable, Equatable, Hashable, CaseI
 
     public static func defaultHint(for categoryName: String) -> RemoteStorageColorHint {
         let normalized = categoryName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if normalized.contains("图") || normalized.contains("相") || normalized.contains("photo") || normalized.contains("image") {
+        if normalized.contains("photo") || normalized.contains("image") || normalized.contains("ảnh") {
             return .pink
         }
-        if normalized.contains("视频") || normalized.contains("影") || normalized.contains("video") {
+        if normalized.contains("video") || normalized.contains("movie") || normalized.contains("phim") {
             return .purple
         }
-        if normalized.contains("音") || normalized.contains("audio") || normalized.contains("music") {
+        if normalized.contains("audio") || normalized.contains("music") || normalized.contains("âm thanh") {
             return .teal
         }
-        if normalized.contains("文") || normalized.contains("doc") {
+        if normalized.contains("doc") || normalized.contains("tài liệu") {
             return .blue
         }
-        if normalized.contains("安装") || normalized.contains("apk") || normalized.contains("package") || normalized.contains("app") {
+        if normalized.contains("apk") || normalized.contains("package") || normalized.contains("app") || normalized.contains("gói") {
             return .orange
         }
-        if normalized.contains("压") || normalized.contains("archive") || normalized.contains("zip") {
+        if normalized.contains("archive") || normalized.contains("zip") || normalized.contains("nén") {
             return .indigo
         }
         return .gray
@@ -290,10 +290,10 @@ public enum RemoteFileSortOption: String, Sendable, Equatable, Hashable, CaseIte
 
     public var displayName: String {
         switch self {
-        case .name: return "名称"
-        case .size: return "大小"
-        case .modifiedDate: return "修改时间"
-        case .kind: return "类型"
+        case .name: return OpalL10n.text("files.sort.name")
+        case .size: return OpalL10n.text("files.sort.size")
+        case .modifiedDate: return OpalL10n.text("files.sort.modified")
+        case .kind: return OpalL10n.text("files.sort.kind")
         }
     }
 
@@ -311,8 +311,8 @@ public enum RemoteFileTransferDirection: String, Sendable, Equatable, Hashable, 
 
     public var displayName: String {
         switch self {
-        case .upload: return "上传"
-        case .download: return "下载"
+        case .upload: return OpalL10n.text("files.transfer.upload")
+        case .download: return OpalL10n.text("files.transfer.download")
         }
     }
 
@@ -389,19 +389,19 @@ public struct RemoteFileTransferItem: Identifiable, Sendable, Equatable, Hashabl
     public var statusSummary: String {
         switch state {
         case .queued:
-            return "等待\(direction.displayName)…"
+            return OpalL10n.format("files.transfer.queued_fmt", direction.displayName)
         case .inProgress:
             if totalBytes > 0 {
                 let pct = Int((fractionCompleted * 100).rounded())
                 return "\(FileBrowserPresentation.formatByteCount(transferredBytes)) / \(FileBrowserPresentation.formatByteCount(totalBytes)) (\(pct)%)"
             }
-            return "\(direction.displayName)中…"
+            return OpalL10n.format("files.transfer.in_progress_fmt", direction.displayName)
         case .completed:
-            return "\(direction.displayName)完成 · \(remotePath)"
+            return OpalL10n.format("files.transfer.completed_fmt", direction.displayName, remotePath)
         case .failed(let reason):
-            return "\(direction.displayName)失败：\(reason)"
+            return OpalL10n.format("files.transfer.failed_fmt", direction.displayName, reason)
         case .cancelled:
-            return "已取消\(direction.displayName)"
+            return OpalL10n.format("files.transfer.cancelled_fmt", direction.displayName)
         }
     }
 }
@@ -435,12 +435,12 @@ public struct RemoteQuickLocation: Identifiable, Sendable, Equatable, Hashable {
 
     public static var defaultLocations: [RemoteQuickLocation] {
         [
-            RemoteQuickLocation(title: OpalL10n.pick(vi: "Bộ nhớ trong", zh: "内部存储", en: "Internal Storage"), subtitle: "/sdcard", path: "/sdcard", sfSymbolName: "internaldrive"),
-            RemoteQuickLocation(title: OpalL10n.pick(vi: "Ảnh & Video", zh: "相册", en: "Photos"), subtitle: "DCIM", path: "/sdcard/DCIM", sfSymbolName: "photo.on.rectangle.angled"),
-            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tải xuống", zh: "下载", en: "Downloads"), subtitle: "Download", path: "/sdcard/Download", sfSymbolName: "arrow.down.circle"),
-            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tài liệu", zh: "文档", en: "Documents"), subtitle: "Documents", path: "/sdcard/Documents", sfSymbolName: "doc.text"),
-            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tệp nhận ZDesk", zh: "ZDesk 接收", en: "ZDesk Received"), subtitle: "Download/OpalDesk", path: "/sdcard/Download/OpalDesk", sfSymbolName: "tray.and.arrow.down"),
-            RemoteQuickLocation(title: OpalL10n.pick(vi: "Tải về WeChat", zh: "微信下载", en: "WeChat Downloads"), subtitle: "Download/WeiXin", path: "/sdcard/Download/WeiXin", sfSymbolName: "bubble.left.and.bubble.right")
+            RemoteQuickLocation(title: OpalL10n.text("files.quick.internal"), subtitle: "/sdcard", path: "/sdcard", sfSymbolName: "internaldrive"),
+            RemoteQuickLocation(title: OpalL10n.text("files.quick.photos"), subtitle: "DCIM", path: "/sdcard/DCIM", sfSymbolName: "photo.on.rectangle.angled"),
+            RemoteQuickLocation(title: OpalL10n.text("files.quick.downloads"), subtitle: "Download", path: "/sdcard/Download", sfSymbolName: "arrow.down.circle"),
+            RemoteQuickLocation(title: OpalL10n.text("files.quick.documents"), subtitle: "Documents", path: "/sdcard/Documents", sfSymbolName: "doc.text"),
+            RemoteQuickLocation(title: OpalL10n.text("files.quick.received"), subtitle: "Download/OpalDesk", path: "/sdcard/Download/OpalDesk", sfSymbolName: "tray.and.arrow.down"),
+            RemoteQuickLocation(title: OpalL10n.text("files.quick.wechat"), subtitle: "Download/WeiXin", path: "/sdcard/Download/WeiXin", sfSymbolName: "bubble.left.and.bubble.right")
         ]
     }
 }

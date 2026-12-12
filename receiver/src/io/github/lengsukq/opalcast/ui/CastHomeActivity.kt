@@ -43,8 +43,8 @@ import io.github.lengsukq.opalcast.prefs.ReceiverPrefs
 import kotlin.math.min
 
 /**
- * OpalCast Companion Receiver Home Console (Android 5.0–17, universal 32/64-bit).
- * Pure Android Framework Views aligned with OpalDesk's compact Apple/macOS Liquid Frosted Glass style.
+ * ZDesk Cast Companion Receiver Home Console (Android 5.0–17, universal 32/64-bit).
+ * Pure Android Framework Views aligned with ZDesk's compact Apple/macOS Liquid Frosted Glass style.
  */
 class CastHomeActivity : Activity() {
     companion object {
@@ -199,7 +199,6 @@ class CastHomeActivity : Activity() {
 
     private fun buildContent() {
         val pal = OpalCastTheme.resolve(this)
-        val chinese = resources.configuration.locale.language == "zh"
         discoveredRenderKey = null
         usbRenderKey = null
 
@@ -226,7 +225,7 @@ class CastHomeActivity : Activity() {
             setPadding(dp(14), dp(10), dp(14), if (wide) dp(20) else dp(76))
         }
 
-        // ---- OpalDesk-Style Compact Large Title Header ----
+        // ---- ZDesk-Style Compact Large Title Header ----
         val headerBlock = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(4), dp(2), dp(4), dp(2))
@@ -383,8 +382,8 @@ class CastHomeActivity : Activity() {
         contentColumn.addView(deviceDetail)
 
         val navSpecs = listOf(
-            OpalCastTheme.CastIcon.DISCOVER to (if (chinese) "发现" else "Discover"),
-            OpalCastTheme.CastIcon.SETTINGS to (if (chinese) "设置" else "Settings"),
+            OpalCastTheme.CastIcon.DISCOVER to getString(R.string.nav_discover),
+            OpalCastTheme.CastIcon.SETTINGS to getString(R.string.nav_settings),
         )
         val tabViews = navSpecs.map { (icon, label) ->
             val iconHolder = LinearLayout(this).apply {
@@ -667,7 +666,7 @@ class CastHomeActivity : Activity() {
         })
         connectionColumn.addView(allDevicesCard, cardMargins())
 
-        // ---- Settings Tab: Grouped OpalDesk-Style Glass Sections ----
+        // ---- Settings Tab: Grouped ZDesk-Style Glass Sections ----
         val settingsSearch = EditText(this).apply {
             hint = getString(R.string.workspace_settings_search)
             setTextColor(pal.inkPrimary)
@@ -683,7 +682,7 @@ class CastHomeActivity : Activity() {
         val videoSectionTitle = OpalCastTheme.buildSectionTitle(
             this,
             pal,
-            if (chinese) "视频与解码" else "Video & Decoding",
+            getString(R.string.settings_section_video),
         )
         val videoCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -700,7 +699,13 @@ class CastHomeActivity : Activity() {
             topMargin = dp(8)
         })
         videoCard.addView(TextView(this).apply {
-            text = "视频码率（当前：${ReceiverPrefs.formatBitrateLabel(ReceiverPrefs.getPreferredBitrateKbps(this@CastHomeActivity))}）"
+            val bitrateKbps = ReceiverPrefs.getPreferredBitrateKbps(this@CastHomeActivity)
+            val bitrateLabel = if (bitrateKbps <= 0) {
+                getString(R.string.workspace_auto)
+            } else {
+                ReceiverPrefs.formatBitrateLabel(bitrateKbps)
+            }
+            text = getString(R.string.settings_video_bitrate_fmt, bitrateLabel)
             setTextColor(pal.inkSecondary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -714,7 +719,7 @@ class CastHomeActivity : Activity() {
         val appearanceSectionTitle = OpalCastTheme.buildSectionTitle(
             this,
             pal,
-            if (chinese) "外观与语言" else "Appearance & Language",
+            getString(R.string.settings_section_appearance),
         )
         val appearanceCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

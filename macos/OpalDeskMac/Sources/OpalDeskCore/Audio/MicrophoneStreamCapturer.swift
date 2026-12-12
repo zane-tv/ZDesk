@@ -70,7 +70,7 @@ public final class MicrophoneStreamCapturer: @unchecked Sendable {
             throw NSError(
                 domain: "OpalDesk.Microphone",
                 code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "未检测到可用的 Mac 麦克风输入设备"]
+                userInfo: [NSLocalizedDescriptionKey: OpalL10n.text("media.mic.err.no_device")]
             )
         }
 
@@ -83,7 +83,7 @@ public final class MicrophoneStreamCapturer: @unchecked Sendable {
             throw NSError(
                 domain: "OpalDesk.Microphone",
                 code: -2,
-                userInfo: [NSLocalizedDescriptionKey: "无法创建 16kHz PCM16 目标音频格式"]
+                userInfo: [NSLocalizedDescriptionKey: OpalL10n.text("media.mic.err.target_format")]
             )
         }
 
@@ -91,7 +91,7 @@ public final class MicrophoneStreamCapturer: @unchecked Sendable {
             throw NSError(
                 domain: "OpalDesk.Microphone",
                 code: -3,
-                userInfo: [NSLocalizedDescriptionKey: "无法创建麦克风音频格式转换器"]
+                userInfo: [NSLocalizedDescriptionKey: OpalL10n.text("media.mic.err.converter")]
             )
         }
 

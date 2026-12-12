@@ -35,6 +35,7 @@ import io.github.lengsukq.opaldesk.MainActivity
 import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -520,7 +521,8 @@ internal fun startFloatingOverlayApp(
         putExtra(PeerFloatingAppService.EXTRA_PEER_LABEL, if (isMirror) displayPeer else peerLabel)
         putExtra(PeerFloatingAppService.EXTRA_APP_PACKAGE, if (isMirror) PeerFloatingAppService.MIRROR_SENTINEL_PKG else appPackage)
         putExtra(PeerFloatingAppService.EXTRA_APP_ACTIVITY, if (isMirror) "" else appActivity)
-        putExtra(PeerFloatingAppService.EXTRA_APP_LABEL, if (isMirror) "$displayPeer · 主屏镜像" else appLabel)
+        val mirrorTag = OpalLocalePolicy.pick(ctx, vi = "Phản chiếu", en = "Screen Mirror")
+        putExtra(PeerFloatingAppService.EXTRA_APP_LABEL, if (isMirror) "$displayPeer · $mirrorTag" else appLabel)
         if (!isMirror) {
             putExtra(PeerFloatingAppService.EXTRA_APP_USER_ID, appUserId.coerceAtLeast(0))
         }

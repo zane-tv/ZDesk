@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.lengsukq.opaldesk.R
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.NativeImeBridgeHost
 import io.github.lengsukq.opaldesk.ui.NativeImeHostController
@@ -320,7 +321,11 @@ internal fun PeerCastViewerContent(
                         )
                     }
                     OpalTopPillChip(
-                        label = if (selectedBitrateKbps <= 0) "码率: 自动" else "码率: ${selectedBitrateKbps / 1000}M",
+                        label = if (selectedBitrateKbps <= 0) {
+                            OpalLocalePolicy.pick(vi = "Bitrate: Tự động", en = "Bitrate: Auto")
+                        } else {
+                            OpalLocalePolicy.pick(vi = "Bitrate: ${selectedBitrateKbps / 1000}M", en = "Bitrate: ${selectedBitrateKbps / 1000}M")
+                        },
                         active = bitrateMenuOpen || selectedBitrateKbps > 0,
                         activeColor = OpalPalette.AccentBlue,
                         onClick = { bitrateMenuOpen = !bitrateMenuOpen },
@@ -370,7 +375,7 @@ internal fun PeerCastViewerContent(
                         AppPrefs.CAST_BITRATE_PRESETS_KBPS.forEach { kbps ->
                             val active = selectedBitrateKbps == kbps
                             OpalTopPillChip(
-                                label = if (kbps == 0) "自动" else "${kbps / 1000}M",
+                                label = if (kbps == 0) OpalLocalePolicy.pick(vi = "Tự động", en = "Auto") else "${kbps / 1000}M",
                                 filled = active,
                                 active = active,
                                 activeColor = OpalPalette.AccentBlue,

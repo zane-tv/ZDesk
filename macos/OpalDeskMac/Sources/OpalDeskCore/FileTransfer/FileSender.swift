@@ -52,11 +52,11 @@ public enum FileSenderError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .directoryNotSupported(let name):
-            return "暂不支持直接发送文件夹：\(name)"
+            return OpalL10n.format("files.sender.err.directory_fmt", name)
         case .unreadableFile(let name):
-            return "无法读取文件：\(name)"
+            return OpalL10n.format("files.sender.err.unreadable_fmt", name)
         case .fileNameTooLong(let name):
-            return "文件名过长（超过 \(OpalCastProtocol.maxFileNameUTF8Bytes) 字节 UTF-8 上限）：\(name.prefix(64))"
+            return OpalL10n.format("files.sender.err.name_too_long_fmt", OpalCastProtocol.maxFileNameUTF8Bytes, String(name.prefix(64)))
         }
     }
 }

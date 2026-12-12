@@ -3,7 +3,7 @@ import Foundation
 import OpalDeskCore
 
 /// macOS `NSServices` provider handling Finder right-click / Services menu
-/// ("服务 → 发送到 Android 手机") for files, Android APK/XAPK bundles, images, and text.
+/// ("Services → Send to Android Phone") for files, Android APK/XAPK bundles, images, and text.
 @MainActor
 public final class FinderServicesProvider: NSObject {
     public typealias FilesReceivedHandler = @MainActor ([URL]) -> Void
@@ -34,7 +34,7 @@ public final class FinderServicesProvider: NSObject {
     }
 
     /// AppKit `NSServices` entry point invoked by macOS when the user triggers
-    /// "服务 → 发送到 Android 手机" from Finder or another macOS app.
+    /// "Services → Send to Android Phone" from Finder or another macOS app.
     @objc public func sendFilesToAndroid(
         _ pboard: NSPasteboard,
         userData: String?,

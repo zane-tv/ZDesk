@@ -13,7 +13,7 @@ import {
   MAX_WEB_LOCAL_LOGS,
   normalizeFeedbackKind,
   normalizeShortCode,
-  QQ_GROUP_NUMBER,
+  GITHUB_ISSUES_URL,
   resolveFeedbackBadge,
 } from './feedback_helpers.js';
 import { t } from './i18n.js';
@@ -57,8 +57,8 @@ export class OpalDiagnosticsController {
   bindEvents() {
     $('openBugReportBtn')?.addEventListener('click', () => this.openFeedbackModal('bug'));
     $('openFeatureReportBtn')?.addEventListener('click', () => this.openFeedbackModal('feature'));
-    $('copyQqGroupBtn')?.addEventListener('click', () => {
-      this.copyText(QQ_GROUP_NUMBER, t('diag.qqCopiedToast', { group: QQ_GROUP_NUMBER }));
+    $('copyCommunityBtn')?.addEventListener('click', () => {
+      this.copyText(GITHUB_ISSUES_URL, t('diag.communityCopiedToast', { url: GITHUB_ISSUES_URL }));
     });
 
     $('refreshLogsBtn')?.addEventListener('click', () => this.refreshLogs(true));
@@ -422,7 +422,7 @@ export class OpalDiagnosticsController {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `opaldesk_web_diag_${Date.now()}.txt`;
+      a.download = `zdesk_web_diag_${Date.now()}.txt`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -663,7 +663,7 @@ export class OpalDiagnosticsController {
             this.modalKind === 'feature'
               ? t('diag.successTitleFeature', { code: outcome.shortCode })
               : t('diag.successTitleBug', { code: outcome.shortCode });
-          $('fbSuccessDetail').textContent = t('diag.successDetail', { code: outcome.shortCode, group: QQ_GROUP_NUMBER });
+          $('fbSuccessDetail').textContent = t('diag.successDetail', { code: outcome.shortCode, repo: GITHUB_ISSUES_URL });
         }
         await Promise.all([this.refreshFeedbackState(), this.refreshLogs(false)]);
         this.showToast(t('diag.submittedToast', { code: outcome.shortCode }));

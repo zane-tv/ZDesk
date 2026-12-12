@@ -388,13 +388,13 @@ class CompositorGeometryAndSceneTest {
     }
 
     @Test
-    fun topBarEnabledReserves28DpAcrossClampResizeSnapTilingAndMenus() {
+    fun topBarEnabledReserves22DpAcrossClampResizeSnapTilingAndMenus() {
         val w = 1920
         val h = 1200
         val d = 2f
         val topBarDp = CompositorGeometry.effectiveTopBarDp(true)
         val topBarPx = CompositorGeometry.dpToPx(topBarDp, d)
-        assertEquals(56, topBarPx)
+        assertEquals(44, topBarPx)
 
         // 1. clampMove never overlaps Top Bar
         val base = WindowRect(left = 200, top = 120, right = 1000, bottom = 720)

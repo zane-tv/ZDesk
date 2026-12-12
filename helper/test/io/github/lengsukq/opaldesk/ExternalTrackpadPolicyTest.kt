@@ -294,7 +294,7 @@ class ExternalTrackpadPolicyTest {
             ExternalDisplayPolicy.classifyExternalDisplay(
                 displayId = 6,
                 isValid = true,
-                name = "客厅电视",
+                name = "Living Room TV",
                 flags = pres,
                 displayType = ExternalDisplayPolicy.TYPE_UNKNOWN,
             ),
@@ -410,7 +410,7 @@ class ExternalTrackpadPolicyTest {
             refreshRateHz = 24,
             isWirelessDisplay = true,
         )
-        assertEquals("无线电视 · 1920×1080 @ 24Hz", tvSession.summary)
+        assertEquals("Wireless TV · 1920×1080 @ 24Hz", tvSession.summary)
     }
 
     @Test
@@ -573,8 +573,8 @@ class ExternalTrackpadPolicyTest {
         // 100Hz not directly listed -> picks smallest mode >= 100Hz (120Hz, mode 3)
         assertEquals(3, ExternalDisplayPolicy.selectDisplayModeForTargetFps(modes, 2560, 1600, 100)?.modeId)
         // Refresh status hint clearly reports cap vs active match
-        assertTrue(ExternalDisplayPolicy.formatRefreshStatusHint(120, 60, 60, false).contains("上限"))
-        assertTrue(ExternalDisplayPolicy.formatRefreshStatusHint(120, 120, 144, false).contains("已生效"))
+        assertTrue(ExternalDisplayPolicy.formatRefreshStatusHint(120, 60, 60, false).contains("up to 60Hz"))
+        assertTrue(ExternalDisplayPolicy.formatRefreshStatusHint(120, 120, 144, false).contains("active"))
     }
 
     @Test

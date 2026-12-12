@@ -148,7 +148,7 @@ export function handleDownlinkFrame(app, frame) {
       app.diagnostics?.log(
         'I',
         'Session',
-        `连接认证通过 role=${app.sessionRole} peer=${auth.deviceName || app.activeHost} transport=${app.transportMode}`
+        `Auth passed role=${app.sessionRole} peer=${auth.deviceName || app.activeHost} transport=${app.transportMode}`
       );
 
       if (app.transportMode !== 'usb') {

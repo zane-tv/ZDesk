@@ -172,7 +172,7 @@ impl FileDownloadManager {
         base_dir: &Path,
         raw_name: &str,
     ) -> Result<BeginDownloadResult, String> {
-        fs::create_dir_all(base_dir).map_err(|e| format!("无法创建下载目录: {e}"))?;
+        fs::create_dir_all(base_dir).map_err(|e| format!("Failed to create download directory: {e}"))?;
         let clean_name = sanitize_filename(raw_name);
         let id_num = self.seq.fetch_add(1, Ordering::Relaxed);
         let id = format!("dl-{id_num}");
@@ -188,7 +188,7 @@ impl FileDownloadManager {
             expected_total: None,
         }));
 
-        let mut guard = self.active.lock().map_err(|_| "下载会话锁异常".to_string())?;
+        let mut guard = self.active.lock().map_err(|_| "Download session lock poisoned".to_string())?;
         guard.insert(id.clone(), session);
         Ok(BeginDownloadResult {
             session_id: id,
@@ -268,13 +268,13 @@ impl FileDownloadManager {
     pub fn write_chunk(&self, session_id: &str, data: &[u8]) -> Result<u64, String> {
         // Clone per-session Arc under global lock so blocking disk I/O never stalls other sessions.
         let session = {
-            let guard = self.active.lock().map_err(|_| "下载会话锁异常".to_string())?;
+            let guard = self.active.lock().map_err(|_| "Download session lock poisoned".to_string())?;
             guard
                 .get(session_id)
                 .cloned()
-                .ok_or_else(|| format!("下载会话不存在: {session_id}"))?
+                .ok_or_else(|| format!("Download session not found: {session_id}"))?
         };
-        let mut entry = session.lock().map_err(|_| "下载写入锁异常".to_string())?;
+        let mut entry = session.lock().map_err(|_| "Download write lock poisoned".to_string())?;
         if !data.is_empty() {
             if entry.expected_total.map(|total| data.len() as u64 > total.saturating_sub(entry.bytes_written)).unwrap_or(false) {
                 return Err("Download exceeds declared size".into());
@@ -282,9 +282,9 @@ impl FileDownloadManager {
             let file = entry
                 .file
                 .as_mut()
-                .ok_or_else(|| format!("下载会话已关闭: {session_id}"))?;
+                .ok_or_else(|| format!("Download session is closed: {session_id}"))?;
             file.write_all(data)
-                .map_err(|e| format!("写入下载分块失败: {e}"))?;
+                .map_err(|e| format!("Failed to write download chunk: {e}"))?;
             entry.bytes_written = entry.bytes_written.saturating_add(data.len() as u64);
         }
         Ok(entry.bytes_written)
@@ -292,17 +292,17 @@ impl FileDownloadManager {
 
     pub fn finish_download(&self, session_id: &str) -> Result<FinishDownloadResult, String> {
         let session = {
-            let mut guard = self.active.lock().map_err(|_| "下载会话锁异常".to_string())?;
+            let mut guard = self.active.lock().map_err(|_| "Download session lock poisoned".to_string())?;
             guard
                 .remove(session_id)
-                .ok_or_else(|| format!("下载会话不存在: {session_id}"))?
+                .ok_or_else(|| format!("Download session not found: {session_id}"))?
         };
-        let mut entry = session.lock().map_err(|_| "下载完成锁异常".to_string())?;
+        let mut entry = session.lock().map_err(|_| "Download completion lock poisoned".to_string())?;
         if entry.expected_total.map(|total| total != entry.bytes_written).unwrap_or(false) {
             return Err("Download size mismatch".into());
         }
         if let Some(mut file) = entry.file.take() {
-            file.flush().map_err(|e| format!("刷新文件缓冲失败: {e}"))?;
+            file.flush().map_err(|e| format!("Failed to flush file buffer: {e}"))?;
             // Dropping `file` closes the OS handle before atomic rename (required on Windows).
         }
         let final_path =
@@ -372,10 +372,10 @@ fn create_exclusive_part_file(
         {
             Ok(file) => return Ok((part_path, file)),
             Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(err) => return Err(format!("无法创建临时下载文件: {err}")),
+            Err(err) => return Err(format!("Failed to create temporary download file: {err}")),
         }
     }
-    Err("无法分配唯一临时下载文件".to_string())
+    Err("Failed to allocate a unique temporary download file".to_string())
 }
 
 /// Atomically moves a completed `.opalpart` file to a collision-free final filename inside `dir`
@@ -401,7 +401,7 @@ fn finalize_staged_file(part_path: &Path, dir: &Path, clean_name: &str) -> Resul
     let fallback = resolve_unique_path(dir, clean_name);
     fs::rename(part_path, &fallback).map_err(|e| {
         let _ = fs::remove_file(part_path);
-        format!("保存最终文件失败: {e}")
+        format!("Failed to save final file: {e}")
     })?;
     Ok(fallback)
 }
@@ -461,9 +461,9 @@ pub fn remove_temp_preview_file(raw_path: &str) -> Result<bool, String> {
         return Ok(false);
     };
     if !canon_target.starts_with(&canon_root) || !canon_target.is_file() {
-        return Err("拒绝删除预览目录之外的路径".to_string());
+        return Err("Refusing to delete path outside preview directory".to_string());
     }
-    fs::remove_file(&canon_target).map_err(|e| format!("清理临时预览文件失败: {e}"))?;
+    fs::remove_file(&canon_target).map_err(|e| format!("Failed to clean up temporary preview file: {e}"))?;
     Ok(true)
 }
 
@@ -556,7 +556,7 @@ pub fn save_binary_file_to_dir(
     raw_name: &str,
     data: &[u8],
 ) -> Result<SaveBinaryFileResult, String> {
-    fs::create_dir_all(dir).map_err(|e| format!("无法创建目标目录: {e}"))?;
+    fs::create_dir_all(dir).map_err(|e| format!("Failed to create destination directory: {e}"))?;
     let clean = sanitize_filename(raw_name);
     let tag = format!(
         "save-{}",
@@ -569,7 +569,7 @@ pub fn save_binary_file_to_dir(
     if let Err(err) = file.write_all(data).and_then(|_| file.flush()) {
         drop(file);
         let _ = fs::remove_file(&part_path);
-        return Err(format!("写入文件失败: {err}"));
+        return Err(format!("Failed to write file: {err}"));
     }
     drop(file);
     let target = finalize_staged_file(&part_path, dir, &clean)?;
@@ -601,15 +601,15 @@ pub fn validate_open_file_target(
 ) -> Result<PathBuf, String> {
     let trimmed = raw_path.trim();
     if trimmed.is_empty() {
-        return Err("文件路径不能为空".to_string());
+        return Err("File path cannot be empty".to_string());
     }
     let path = PathBuf::from(trimmed);
-    let canonical = fs::canonicalize(&path).map_err(|_| "文件不存在或已被移动".to_string())?;
+    let canonical = fs::canonicalize(&path).map_err(|_| "File does not exist or has been moved".to_string())?;
     if !canonical.is_file() {
-        return Err("仅允许直接打开本地普通文件".to_string());
+        return Err("Only regular local files may be opened directly".to_string());
     }
     if is_blocked_open_extension(&canonical) {
-        return Err("出于安全策略，已禁止直接打开可执行文件、脚本或快捷方式".to_string());
+        return Err("Direct opening of executables, scripts, or shortcuts is blocked by security policy".to_string());
     }
     if !allowed_roots.is_empty() {
         let within_allowed = allowed_roots.iter().any(|root| {
@@ -618,7 +618,7 @@ pub fn validate_open_file_target(
                 .unwrap_or(false)
         });
         if !within_allowed {
-            return Err("出于安全策略，仅允许打开下载、桌面或预览目录中的文件".to_string());
+            return Err("Security policy only permits opening files inside Downloads, Desktop, or Preview directories".to_string());
         }
     }
     Ok(canonical)
@@ -627,7 +627,7 @@ pub fn validate_open_file_target(
 pub fn reveal_in_explorer(raw_path: &str) -> Result<(), String> {
     let path = PathBuf::from(raw_path.trim());
     if !path.exists() {
-        return Err("文件不存在或已被移动".to_string());
+        return Err("File does not exist or has been moved".to_string());
     }
     #[cfg(target_os = "windows")]
     {
@@ -636,7 +636,7 @@ pub fn reveal_in_explorer(raw_path: &str) -> Result<(), String> {
         let mut cmd = Command::new("explorer.exe");
         cmd.arg(arg).creation_flags(CREATE_NO_WINDOW);
         cmd.spawn()
-            .map_err(|e| format!("无法打开资源管理器: {e}"))?;
+            .map_err(|e| format!("Failed to open Explorer: {e}"))?;
         return Ok(());
     }
     #[cfg(target_os = "macos")]
@@ -645,7 +645,7 @@ pub fn reveal_in_explorer(raw_path: &str) -> Result<(), String> {
             .arg("-R")
             .arg(&path)
             .spawn()
-            .map_err(|e| format!("无法打开 Finder: {e}"))?;
+            .map_err(|e| format!("Failed to open Finder: {e}"))?;
         return Ok(());
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
@@ -654,7 +654,7 @@ pub fn reveal_in_explorer(raw_path: &str) -> Result<(), String> {
         Command::new("xdg-open")
             .arg(dir)
             .spawn()
-            .map_err(|e| format!("无法打开文件管理器: {e}"))?;
+            .map_err(|e| format!("Failed to open file manager: {e}"))?;
         Ok(())
     }
 }
@@ -670,7 +670,7 @@ pub fn open_file_in_os_checked(raw_path: &str, allowed_roots: &[PathBuf]) -> Res
         Command::new("open")
             .arg(&canonical)
             .spawn()
-            .map_err(|e| format!("无法打开文件: {e}"))?;
+            .map_err(|e| format!("Failed to open file: {e}"))?;
         return Ok(());
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
@@ -678,7 +678,7 @@ pub fn open_file_in_os_checked(raw_path: &str, allowed_roots: &[PathBuf]) -> Res
         Command::new("xdg-open")
             .arg(&canonical)
             .spawn()
-            .map_err(|e| format!("无法打开文件: {e}"))?;
+            .map_err(|e| format!("Failed to open file: {e}"))?;
         Ok(())
     }
 }
@@ -733,7 +733,7 @@ fn shell_execute_open_windows(path: &Path) -> Result<(), String> {
         )
     };
     if res <= 32 {
-        return Err(format!("无法调用系统应用打开文件 (ShellExecuteW={res})"));
+        return Err(format!("Failed to open file with system application (ShellExecuteW={res})"));
     }
     Ok(())
 }
@@ -789,7 +789,7 @@ mod tests {
         assert_eq!(sanitize_filename("nul.txt"), "_nul.txt");
         assert_eq!(sanitize_filename("LPT1.pdf"), "_LPT1.pdf");
         assert_eq!(sanitize_filename("COM9"), "_COM9");
-        assert_eq!(percent_decode("%E5%BE%AE%E4%BF%A1%201.png"), "微信 1.png");
+        assert_eq!(percent_decode("T%E1%BB%87p%201.png"), "Tệp 1.png");
     }
 
     #[test]

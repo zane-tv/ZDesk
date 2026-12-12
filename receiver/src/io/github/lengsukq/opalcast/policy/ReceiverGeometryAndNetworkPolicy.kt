@@ -203,7 +203,7 @@ object FloatingGeometry {
 
 object UsbTetherPolicy {
     const val DEFAULT_CAST_PORT = ReceiverPolicy.DEFAULT_CAST_PORT
-    const val BETA_DISCLAIMER = "Beta 测试功能：受各系统 USB 网卡驱动与机型策略差异影响，不保证所有设备均可正常使用。"
+    const val BETA_DISCLAIMER = "Beta feature: Compatibility varies by USB network driver and OEM policy."
 
     data class UsbTetherCandidate(
         val interfaceName: String,

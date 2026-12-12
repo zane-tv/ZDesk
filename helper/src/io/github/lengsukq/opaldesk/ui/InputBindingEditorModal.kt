@@ -56,6 +56,7 @@ import io.github.lengsukq.opaldesk.input.formatTriggerBadge
 import io.github.lengsukq.opaldesk.input.getReservedShortcutWarning
 import io.github.lengsukq.opaldesk.input.isModifierOnlyKeyCode
 import io.github.lengsukq.opaldesk.input.normalizeAndroidMetaState
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -188,12 +189,20 @@ fun InputBindingEditorModal(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     OpalText(
-                        text = if (isEditing) "编辑键鼠劫持映射" else "录制键鼠劫持映射",
+                        text = if (isEditing) {
+                            OpalLocalePolicy.pick(vi = "Sửa ánh xạ phím/chuột", en = "Edit Input Binding")
+                        } else {
+                            OpalLocalePolicy.pick(vi = "Ghi ánh xạ phím/chuột", en = "Record Input Binding")
+                        },
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     OpalStatusBadge(
-                        label = if (daemonCaptureActive) "远程+本机监听中" else "本机监听中",
+                        label = if (daemonCaptureActive) {
+                            OpalLocalePolicy.pick(vi = "Đang nghe từ xa + cục bộ", en = "Remote + Local")
+                        } else {
+                            OpalLocalePolicy.pick(vi = "Đang nghe cục bộ", en = "Local Listening")
+                        },
                         color = if (daemonCaptureActive) OpalPalette.AccentEmerald else OpalPalette.AccentBlue,
                     )
                 }
@@ -281,13 +290,19 @@ fun InputBindingEditorModal(
                         val cur = capturedEvent
                         if (cur == null) {
                             OpalText(
-                                text = "请在此处点击鼠标右键/中键/任意侧键，或按下键盘按键",
+                                text = OpalLocalePolicy.pick(
+                                    vi = "Nhấp chuột phải/giữa/nút hông hoặc nhấn phím bất kỳ tại đây",
+                                    en = "Click right/middle/side mouse button or press any key here",
+                                ),
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = OpalPalette.TextPrimary,
                             )
                             OpalText(
-                                text = "USB / 无线投屏端点击同样会自动捕获 · 支持 0x20/0x40 等扩展键码",
+                                text = OpalLocalePolicy.pick(
+                                    vi = "Tự động bắt cả đầu phát USB / không dây · Hỗ trợ mã phím mở rộng 0x20/0x40",
+                                    en = "Also captures USB / wireless cast clicks · Supports extended codes 0x20/0x40",
+                                ),
                                 fontSize = 11.sp,
                                 color = OpalPalette.TextMuted,
                             )
@@ -319,7 +334,7 @@ fun InputBindingEditorModal(
                                 )
                             }
                             OpalText(
-                                text = "已捕获 · 再次按下可重新录制",
+                                text = OpalLocalePolicy.pick(vi = "Đã bắt · Nhấn lại để ghi mới", en = "Captured · Press again to re-record"),
                                 fontSize = 11.sp,
                                 color = OpalPalette.TextSecondary,
                             )
@@ -338,7 +353,7 @@ fun InputBindingEditorModal(
                     )
                 }
                 if (conflictingRule != null) {
-                    val conflictAction = InputBindingAction.fromId(conflictingRule.actionId)?.labelZh
+                    val conflictAction = InputBindingAction.fromId(conflictingRule.actionId)?.displayName(false)
                         ?: conflictingRule.actionId
                     val noticeShape = RoundedCornerShape(10.dp)
                     Box(
@@ -350,7 +365,10 @@ fun InputBindingEditorModal(
                             .padding(horizontal = 10.dp, vertical = 7.dp),
                     ) {
                         OpalText(
-                            text = "触发键冲突：已存在绑定「$conflictAction」的规则，保存时将自动替换旧规则。",
+                            text = OpalLocalePolicy.pick(
+                                vi = "Trùng phím kích hoạt: đã có quy tắc cho \"$conflictAction\"; lưu sẽ tự động thay thế.",
+                                en = "Trigger conflict: already bound to \"$conflictAction\"; saving will replace the old rule.",
+                            ),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = OpalPalette.AccentAmber,
@@ -376,7 +394,7 @@ fun InputBindingEditorModal(
                 }
 
                 OpalText(
-                    text = "选择触发后的桌面动作",
+                    text = OpalLocalePolicy.pick(vi = "Chọn tác vụ Bàn làm việc khi kích hoạt", en = "Choose desktop action to trigger"),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextSecondary,
@@ -411,7 +429,7 @@ fun InputBindingEditorModal(
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 OpalText(
-                                    text = action.labelZh,
+                                    text = action.displayName(false),
                                     fontSize = 12.5.sp,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                     color = if (selected) OpalPalette.AccentBlue else OpalPalette.TextPrimary,
@@ -443,7 +461,7 @@ fun InputBindingEditorModal(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     OpalButton(
-                        label = "取消",
+                        label = OpalLocalePolicy.pick(vi = "Hủy", en = "Cancel"),
                         filled = false,
                         accent = OpalPalette.TextSecondary,
                         onClick = onDismiss,
@@ -451,9 +469,9 @@ fun InputBindingEditorModal(
                     )
                     OpalButton(
                         label = when {
-                            conflictingRule != null -> "替换并保存"
-                            isEditing -> "保存修改"
-                            else -> "保存映射"
+                            conflictingRule != null -> OpalLocalePolicy.pick(vi = "Thay thế & lưu", en = "Replace & Save")
+                            isEditing -> OpalLocalePolicy.pick(vi = "Lưu thay đổi", en = "Save Changes")
+                            else -> OpalLocalePolicy.pick(vi = "Lưu ánh xạ", en = "Save Binding")
                         },
                         enabled = capturedEvent != null,
                         accent = if (conflictingRule != null) OpalPalette.AccentAmber else OpalPalette.AccentBlue,

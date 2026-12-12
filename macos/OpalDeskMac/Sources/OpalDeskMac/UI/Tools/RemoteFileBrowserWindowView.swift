@@ -148,6 +148,7 @@ public struct RemoteFileBrowserWindowView: View {
     public let quickLocations: [RemoteQuickLocation]
     public let actions: RemoteFileBrowserActions
     public let devicePicker: AnyView?
+    public let appIconBase64ForPackage: (@MainActor (String) -> String?)?
 
     @State var activeTab: RemoteFileBrowserTab
     @State var activeStorageSubTab: RemoteStorageSubTab = .categories
@@ -184,7 +185,8 @@ public struct RemoteFileBrowserWindowView: View {
         quickLocations: [RemoteQuickLocation] = RemoteQuickLocation.defaultLocations,
         initialTab: RemoteFileBrowserTab = .files,
         actions: RemoteFileBrowserActions = RemoteFileBrowserActions(),
-        devicePicker: AnyView? = nil
+        devicePicker: AnyView? = nil,
+        appIconBase64ForPackage: (@MainActor (String) -> String?)? = nil
     ) {
         self.deviceName = deviceName
         self.isConnected = isConnected
@@ -202,6 +204,7 @@ public struct RemoteFileBrowserWindowView: View {
         self.quickLocations = quickLocations
         self.actions = actions
         self.devicePicker = devicePicker
+        self.appIconBase64ForPackage = appIconBase64ForPackage
         _activeTab = State(initialValue: initialTab)
     }
 

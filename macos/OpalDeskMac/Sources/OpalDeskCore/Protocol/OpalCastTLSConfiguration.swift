@@ -61,21 +61,21 @@ public enum OpalCastSessionError: Error, Sendable, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .missingExpectedFingerprint:
-            return "拒绝未固定指纹的 TLS 连接：请先校验 Android 设备的证书短指纹"
+            return OpalL10n.text("tls.err.missing_fingerprint")
         case .missingPeerCertificate:
-            return "对端未提供有效的 TLS 叶证书"
+            return OpalL10n.text("tls.err.missing_peer_cert")
         case let .certificateFingerprintMismatch(expected, actual):
             let expShort = FingerprintUtil.formatShort(expected)
             let actShort = FingerprintUtil.formatShort(actual)
-            return "TLS 证书指纹不匹配（预期 \(expShort)，实际 \(actShort)），已中止连接以防中间人攻击"
+            return OpalL10n.format("tls.err.fingerprint_mismatch_fmt", expShort, actShort)
         case .connectionFailed(let reason):
-            return "网络连接失败：\(reason)"
+            return OpalL10n.format("tls.err.connection_failed_fmt", reason)
         case .protocolError(let reason):
-            return "协议解析错误：\(reason)"
+            return OpalL10n.format("tls.err.protocol_error_fmt", reason)
         case .probeTimedOut:
-            return "探测设备 TLS 证书超时，请确认手机端已开启无线大屏服务且处于同一局域网"
+            return OpalL10n.text("tls.err.probe_timed_out")
         case .sendBufferOverflow:
-            return "发送缓冲区超过安全上限，已阻止继续入队以防止内存溢出"
+            return OpalL10n.text("tls.err.send_buffer_overflow")
         }
     }
 }

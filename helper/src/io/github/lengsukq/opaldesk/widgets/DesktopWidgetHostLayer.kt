@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import io.github.lengsukq.opaldesk.compositor.InstalledAppEntry
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.ChromeGlyph
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalButton
@@ -726,6 +727,7 @@ private fun WidgetEditActionPill(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     Row(
         modifier = modifier
             .liquidGlassSurface(
@@ -739,21 +741,21 @@ private fun WidgetEditActionPill(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OpalButton(
-            label = if (isZh) "+ 组件商店" else "+ Widget Store",
+            label = OpalLocalePolicy.pick(ctx, vi = "+ Kho tiện ích", en = "+ Widget Store"),
             onClick = onOpenWidgetStore,
             accent = OpalPalette.AccentCyan,
             filled = false,
             compact = true,
         )
         OpalButton(
-            label = if (isZh) "清空组件" else "Clear All",
+            label = OpalLocalePolicy.pick(ctx, vi = "Xóa tất cả", en = "Clear All"),
             onClick = onResetDefaults,
             accent = OpalPalette.AccentAmber,
             filled = false,
             compact = true,
         )
         OpalButton(
-            label = if (isZh) "完成编辑" else "Done",
+            label = OpalLocalePolicy.pick(ctx, vi = "Xong", en = "Done"),
             onClick = onDone,
             accent = OpalPalette.AccentBlue,
             filled = true,

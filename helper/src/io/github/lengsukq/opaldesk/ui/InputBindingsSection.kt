@@ -37,6 +37,7 @@ import io.github.lengsukq.opaldesk.input.InputBindingRule
 import io.github.lengsukq.opaldesk.input.LocalInputBindingExecutor
 import io.github.lengsukq.opaldesk.input.formatTriggerBadge
 import io.github.lengsukq.opaldesk.input.upsertInputBindingRule
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.util.Locale
 
 /**
@@ -73,13 +74,16 @@ internal fun InputBindingsSection(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 OpalText(
-                    text = "自定义键鼠劫持（USB/无线投屏与本机通用）",
+                    text = OpalLocalePolicy.pick(vi = "Ánh xạ phím/chuột tùy chỉnh (USB / Không dây & Cục bộ)", en = "Custom Input Bindings (USB / Wireless & Local)"),
                     fontSize = if (compact) 11.5.sp else 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.TextPrimary,
                 )
                 OpalText(
-                    text = "点击条目即可编辑，支持录制任意鼠标侧键或键盘组合键，跨投屏端与本机统一生效",
+                    text = OpalLocalePolicy.pick(
+                        vi = "Chạm mục để sửa; ghi nút hông chuột hoặc tổ hợp phím, áp dụng chung cho phát màn hình và máy cục bộ",
+                        en = "Tap a rule to edit; record any side mouse button or key combo across cast and local sessions",
+                    ),
                     fontSize = if (compact) 10.sp else 11.sp,
                     color = OpalPalette.TextMuted,
                 )
@@ -116,7 +120,10 @@ internal fun InputBindingsSection(
                     .background(if (hasRecent) OpalPalette.AccentEmerald else OpalPalette.TextMuted),
             )
             OpalText(
-                text = recentEventSummary ?: "实时状态：等待按键命中或录制（按下鼠标侧键将实时反馈）",
+                text = recentEventSummary ?: OpalLocalePolicy.pick(
+                    vi = "Trạng thái trực tiếp: chờ nhấn phím/nút hông để phản hồi",
+                    en = "Live status: waiting for key or side-button input",
+                ),
                 fontSize = if (compact) 10.sp else 10.5.sp,
                 fontFamily = if (hasRecent) FontFamily.Monospace else FontFamily.Default,
                 color = if (hasRecent) OpalPalette.TextPrimary else OpalPalette.TextMuted,
@@ -126,7 +133,10 @@ internal fun InputBindingsSection(
 
         if (rules.isEmpty()) {
             OpalText(
-                text = "当前暂无劫持规则，所有键鼠按键均原样透传给应用",
+                text = OpalLocalePolicy.pick(
+                    vi = "Chưa có quy tắc chặn; mọi thao tác phím chuột được chuyển thẳng cho ứng dụng",
+                    en = "No custom bindings yet; all keyboard and mouse inputs pass directly to apps",
+                ),
                 fontSize = if (compact) 10.5.sp else 11.5.sp,
                 color = OpalPalette.TextMuted,
                 modifier = Modifier.padding(vertical = 4.dp),
@@ -169,7 +179,7 @@ internal fun InputBindingsSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OpalButton(
-                label = "+ 添加劫持映射",
+                label = OpalLocalePolicy.pick(vi = "+ Thêm ánh xạ", en = "+ Add Binding"),
                 compact = true,
                 filled = true,
                 accent = OpalPalette.AccentBlue,
@@ -180,7 +190,7 @@ internal fun InputBindingsSection(
                 modifier = Modifier.weight(1.3f),
             )
             OpalButton(
-                label = "恢复默认",
+                label = OpalLocalePolicy.pick(vi = "Khôi phục mặc định", en = "Reset Defaults"),
                 compact = true,
                 filled = false,
                 accent = OpalPalette.TextSecondary,
@@ -221,7 +231,7 @@ private fun InputBindingRuleRow(
     onDelete: () -> Unit,
 ) {
     val badge = formatTriggerBadge(rule.triggerType, rule.code, rule.metaMask)
-    val actionLabel = InputBindingAction.fromId(rule.actionId)?.labelZh ?: rule.actionId
+    val actionLabel = InputBindingAction.fromId(rule.actionId)?.displayName(false) ?: rule.actionId
     val hexCode = "0x${rule.code.toString(16).uppercase(Locale.US)}"
     val capShape = RoundedCornerShape(6.dp)
 
@@ -279,7 +289,7 @@ private fun InputBindingRuleRow(
                 )
             }
             OpalText(
-                text = "${rule.triggerType} · $hexCode · 点击编辑",
+                text = "${rule.triggerType} · $hexCode · ${OpalLocalePolicy.pick(vi = "Chạm để sửa", en = "Tap to edit")}",
                 fontSize = if (compact) 9.5.sp else 10.5.sp,
                 fontFamily = FontFamily.Monospace,
                 color = OpalPalette.TextMuted,
@@ -317,7 +327,7 @@ private fun InputBindingRuleRow(
                     .padding(horizontal = 7.dp, vertical = 3.dp),
             ) {
                 OpalText(
-                    text = "删除",
+                    text = OpalLocalePolicy.pick(vi = "Xóa", en = "Delete"),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = OpalPalette.AccentDanger,

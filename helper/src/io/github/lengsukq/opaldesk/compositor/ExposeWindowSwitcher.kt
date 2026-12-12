@@ -87,7 +87,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * State-wired Mission Control (调度中心) host bridging window overview actions with the
+ * State-wired Mission Control host bridging window overview actions with the
  * streamlined Control Center workspace utilities (profile slots, tiling, DPI, IME, shortcuts, Guide, Console, Exit).
  */
 @Composable

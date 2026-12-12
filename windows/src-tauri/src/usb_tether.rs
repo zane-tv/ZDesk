@@ -169,8 +169,8 @@ async fn list_usb_tether_gateway_candidates() -> Result<Vec<UsbTetherGatewayCand
 
     let output = tokio::time::timeout(Duration::from_secs(4), cmd.output())
         .await
-        .map_err(|_| "查询 Windows USB 网卡信息超时".to_string())?
-        .map_err(|e| format!("无法查询 Windows USB 网卡信息: {e}"))?;
+        .map_err(|_| "Timed out querying Windows USB network adapters".to_string())?
+        .map_err(|e| format!("Failed to query Windows USB network adapters: {e}"))?;
 
     if !output.status.success() {
         return Ok(Vec::new());
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn classifies_usb_tethering_adapters_and_rejects_vpn_or_wifi() {
         assert!(is_usb_tethering_adapter(
-            "以太网 3",
+            "Ethernet 3",
             "Remote NDIS based Internet Sharing Device"
         ));
         assert!(is_usb_tethering_adapter(
@@ -251,7 +251,7 @@ mod tests {
             "Intel(R) Wi-Fi 6E AX211 160MHz"
         ));
         assert!(!is_usb_tethering_adapter(
-            "以太网",
+            "Ethernet",
             "Realtek PCIe 2.5GbE Family Controller"
         ));
         assert!(!is_usb_tethering_adapter("WireGuard", "WireGuard Tunnel"));
@@ -267,16 +267,16 @@ mod tests {
 
     #[test]
     fn parses_single_and_array_powershell_json_outputs() {
-        let single = r#"{"InterfaceAlias":"以太网 3","InterfaceDescription":"USB NCM Host Device","Gateway":"192.168.148.10","LocalIp":"192.168.148.99"}"#;
+        let single = r#"{"InterfaceAlias":"Ethernet 3","InterfaceDescription":"USB NCM Host Device","Gateway":"192.168.148.10","LocalIp":"192.168.148.99"}"#;
         let parsed_single = parse_windows_net_config_json(single);
         assert_eq!(parsed_single.len(), 1);
         assert_eq!(parsed_single[0].gateway_ip, "192.168.148.10");
 
         let array = r#"[
             {"InterfaceAlias":"WLAN","InterfaceDescription":"Intel Wi-Fi 6","Gateway":"192.168.31.1","LocalIp":"192.168.31.42"},
-            {"InterfaceAlias":"以太网 2","InterfaceDescription":"Remote NDIS Compatible Device","Gateway":"192.168.42.129","LocalIp":"192.168.42.55"},
-            {"InterfaceAlias":"以太网 3","InterfaceDescription":"Remote NDIS Compatible Device","Gateway":"192.168.42.129","LocalIp":"192.168.42.56"},
-            {"InterfaceAlias":"以太网 4","InterfaceDescription":"USB NCM Host Device","Gateway":"8.8.8.8","LocalIp":"192.168.42.57"}
+            {"InterfaceAlias":"Ethernet 2","InterfaceDescription":"Remote NDIS Compatible Device","Gateway":"192.168.42.129","LocalIp":"192.168.42.55"},
+            {"InterfaceAlias":"Ethernet 3","InterfaceDescription":"Remote NDIS Compatible Device","Gateway":"192.168.42.129","LocalIp":"192.168.42.56"},
+            {"InterfaceAlias":"Ethernet 4","InterfaceDescription":"USB NCM Host Device","Gateway":"8.8.8.8","LocalIp":"192.168.42.57"}
         ]"#;
         let parsed_array = parse_windows_net_config_json(array);
         assert_eq!(parsed_array.len(), 1);

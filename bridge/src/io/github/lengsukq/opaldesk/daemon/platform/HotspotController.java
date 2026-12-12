@@ -23,10 +23,10 @@ public final class HotspotController {
     public static final String STATUS_NEEDS_USER_TOGGLE = "needs_user_toggle";
     public static final String STATUS_UNAUTHORIZED = "unauthorized";
 
-    public static final String MSG_ALREADY_ACTIVE = "手机热点已开启";
-    public static final String MSG_STARTED = "已启动手机热点";
-    public static final String MSG_NEEDS_USER_TOGGLE = "ROM 限制后台自动开热点，请在手机端确认开启";
-    public static final String MSG_UNAUTHORIZED = "未经授权的蓝牙热点请求";
+    public static final String MSG_ALREADY_ACTIVE = "Phone hotspot is already active";
+    public static final String MSG_STARTED = "Phone hotspot started";
+    public static final String MSG_NEEDS_USER_TOGGLE = "ROM restricts background hotspot toggle; please enable it on the phone";
+    public static final String MSG_UNAUTHORIZED = "Unauthorized Bluetooth hotspot request";
 
     private static final long PROBE_CMD_TIMEOUT_MS = 1_500L;
     private static final long START_CMD_TIMEOUT_MS = 2_500L;

@@ -107,9 +107,9 @@ public enum OpalCastDisplayMode: UInt8, Sendable, CaseIterable {
 
     public var displayName: String {
         switch self {
-        case .dex: return OpalL10n.pick(vi: "Bàn làm việc", zh: "扩展桌面 (DeX)", en: "Desktop Workstation")
-        case .mirror: return OpalL10n.pick(vi: "Phản chiếu màn hình", zh: "屏幕镜像", en: "Screen Mirror")
-        case .unchanged: return OpalL10n.pick(vi: "Giữ hiện tại", zh: "保持当前", en: "Keep Current")
+        case .dex: return OpalL10n.text("display.mode.dex")
+        case .mirror: return OpalL10n.text("display.mode.mirror")
+        case .unchanged: return OpalL10n.text("display.mode.unchanged")
         }
     }
 }
@@ -158,9 +158,9 @@ public enum OpalCastInputBackend: String, Codable, Sendable, CaseIterable, Ident
 
     public var displayName: String {
         switch self {
-        case .auto: return "自动（推荐）"
-        case .uhid: return "UHID 虚拟外设"
-        case .inject: return "系统事件注入"
+        case .auto: return OpalL10n.text("input.backend.auto")
+        case .uhid: return OpalL10n.text("input.backend.uhid")
+        case .inject: return OpalL10n.text("input.backend.inject")
         }
     }
 }

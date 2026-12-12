@@ -2,11 +2,11 @@
 <resources>
     <string name="cast_quality_title">Chất lượng âm thanh truyền màn hình</string>
     <string name="cast_quality_smooth">Mượt · 128k</string>
-    <string name="cast_quality_standard">Tiêu chuẩn · 256k</string>
+    <string name="cast_quality_standard">Chuẩn · 256k</string>
     <string name="cast_quality_high">Cao · 320k</string>
     <string name="cast_quality_hint">AAC-LC · 48 kHz âm thanh nổi · Áp dụng khi phát âm thanh lần tới.</string>
     <string name="cast_blackout_mode_title">Chế độ tắt màn hình điện thoại</string>
-    <string name="cast_blackout_physical">Ưu tiên tắt màn hình</string>
+    <string name="cast_blackout_physical">Ưu tiên tắt màn</string>
     <string name="cast_blackout_pseudo">Màn hình đen</string>
     <string name="cast_blackout_mode_hint">Áp dụng cho lần tới. Nếu tắt màn hình vật lý không thành công, chế độ màn hình đen sẽ tự kích hoạt khi có Bàn làm việc từ xa độc lập. Chạm đúp để khôi phục. Không hỗ trợ khi phản chiếu màn hình.</string>
 </resources>

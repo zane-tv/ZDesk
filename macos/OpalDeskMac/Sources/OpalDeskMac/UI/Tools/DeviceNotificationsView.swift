@@ -40,6 +40,7 @@ struct DeviceNotificationsView: View {
                                 model.clipboardSync.writeLocalTextSuppressingSync(value)
                             }
                             .buttonStyle(OpalLiquidButtonStyle(variant: .secondary, size: .small, isPill: true))
+                            .fixedSize(horizontal: true, vertical: false)
                             Menu(OpalL10n.text("hub.device.clipboard_image")) {
                                 Button(OpalL10n.text("hub.device.clipboard_receive_image")) {
                                     guard let data = manager.scopedClipboardImage(fingerprint: snapshot.fingerprint,
@@ -69,6 +70,7 @@ struct DeviceNotificationsView: View {
                                           generation: snapshot.generation) else { failure = true; return }
                             }
                             .buttonStyle(OpalLiquidButtonStyle(variant: .prominent, size: .small, isPill: true))
+                            .fixedSize(horizontal: true, vertical: false)
                         }
                         .padding(.horizontal, OpalSpacing.md)
                         .padding(.vertical, 10)

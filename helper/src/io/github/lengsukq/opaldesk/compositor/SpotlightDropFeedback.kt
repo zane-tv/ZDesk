@@ -147,7 +147,6 @@ internal fun SpotlightDropFeedback(
                         text = trashLabel.ifBlank {
                             io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                                 vi = "Thả vào đây để gỡ",
-                                zh = "拖到此处移除",
                                 en = "Drop to Remove",
                             )
                         },
@@ -169,7 +168,6 @@ internal fun SpotlightDropFeedback(
                 OpalText(
                     io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                         vi = "Ghim vào Thanh ứng dụng",
-                        zh = "固定到 Dock",
                         en = "Pin to Dock",
                     ),
                     color = accent,

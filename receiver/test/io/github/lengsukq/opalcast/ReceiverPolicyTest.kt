@@ -19,11 +19,11 @@ class ReceiverPolicyTest {
 
     @Test
     fun projectMetadataUrlsPointToOfficialShowcaseAndGithubRepo() {
-        assertEquals("https://lengsukq.github.io/OpalDesk/", ReceiverPolicy.PROJECT_INTRO_URL)
-        assertEquals("https://github.com/lengsukq/OpalDesk", ReceiverPolicy.PROJECT_GITHUB_URL)
-        assertEquals("1042317917", ReceiverPolicy.COMMUNITY_QQ_GROUP_NUMBER)
+        assertEquals("https://zane-tv.github.io/ZDesk/", ReceiverPolicy.PROJECT_INTRO_URL)
+        assertEquals("https://github.com/zane-tv/ZDesk", ReceiverPolicy.PROJECT_GITHUB_URL)
+        assertEquals("zane-tv/ZDesk", ReceiverPolicy.COMMUNITY_QQ_GROUP_NUMBER)
         assertEquals(
-            "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=1042317917&card_type=group&source=qrcode",
+            "https://github.com/zane-tv/ZDesk/issues",
             ReceiverPolicy.buildQqGroupDeepLink(),
         )
     }
@@ -33,10 +33,10 @@ class ReceiverPolicyTest {
         assertTrue(ReceiverPolicy.is64BitAbiList(arrayOf("arm64-v8a", "armeabi-v7a")))
         assertFalse(ReceiverPolicy.is64BitAbiList(arrayOf("armeabi-v7a", "armeabi")))
         assertFalse(ReceiverPolicy.is64BitAbiList(arrayOf("x86")))
-        assertEquals("armeabi-v7a · 32位", ReceiverPolicy.primaryAbiLabel(arrayOf("armeabi-v7a")))
-        assertEquals("arm64-v8a · 64位", ReceiverPolicy.primaryAbiLabel(arrayOf("arm64-v8a", "armeabi-v7a")))
-        assertEquals("x86 · 32位", ReceiverPolicy.primaryAbiLabel(arrayOf("x86")))
-        assertEquals("未知架构", ReceiverPolicy.primaryAbiLabel(emptyArray()))
+        assertEquals("armeabi-v7a · 32-bit", ReceiverPolicy.primaryAbiLabel(arrayOf("armeabi-v7a")))
+        assertEquals("arm64-v8a · 64-bit", ReceiverPolicy.primaryAbiLabel(arrayOf("arm64-v8a", "armeabi-v7a")))
+        assertEquals("x86 · 32-bit", ReceiverPolicy.primaryAbiLabel(arrayOf("x86")))
+        assertEquals("Unknown ABI", ReceiverPolicy.primaryAbiLabel(emptyArray()))
     }
 
     @Test

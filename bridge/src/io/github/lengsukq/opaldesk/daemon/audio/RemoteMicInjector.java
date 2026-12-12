@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  * remote PCM16 speech from macOS / Android Tablet / Web receivers into standard Android recording
  * presets (MIC, VOICE_COMMUNICATION, VOICE_RECOGNITION, DEFAULT, UNPROCESSED, CAMCORDER).
  *
- * <p>Gracefully degrades with an explicit Chinese diagnostic message on Android 11–12 or OEM ROMs
+ * <p>Gracefully degrades with an explicit diagnostic message on Android 11-12 or OEM ROMs
  * that reject AudioPolicy registration without throwing or disrupting the cast session.
  */
 public final class RemoteMicInjector {
@@ -120,7 +120,7 @@ public final class RemoteMicInjector {
             if (running && audioTrack != null
                     && activeSampleRate == sampleRate
                     && activeChannels == channels) {
-                return new StartResult(true, true, sampleRate, channels, "远端麦克风已启用");
+                return new StartResult(true, true, sampleRate, channels, "Remote microphone enabled");
             }
             stopLocked();
 
@@ -130,15 +130,15 @@ public final class RemoteMicInjector {
                         false,
                         sampleRate,
                         channels,
-                        "当前系统为 Android " + Build.VERSION.RELEASE + "，免 Root 虚拟麦克风注入需要 Android 13+");
+                        "Current system is Android " + Build.VERSION.RELEASE + "; rootless virtual microphone requires Android 13+");
             }
             if (context == null) {
-                return new StartResult(false, false, sampleRate, channels, "服务端缺少系统 Context，无法注册虚拟麦克风");
+                return new StartResult(false, false, sampleRate, channels, "Missing system Context on host; cannot register virtual microphone");
             }
 
             AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
             if (am == null) {
-                return new StartResult(false, false, sampleRate, channels, "无法获取 AudioManager 服务");
+                return new StartResult(false, false, sampleRate, channels, "Unable to obtain AudioManager service");
             }
 
             Object policy = null;
@@ -175,7 +175,7 @@ public final class RemoteMicInjector {
                     }
                 }
                 if (addedPresets == 0) {
-                    return new StartResult(false, false, sampleRate, channels, "无法构建虚拟麦克风 AudioMixingRule");
+                    return new StartResult(false, false, sampleRate, channels, "Failed to build virtual microphone AudioMixingRule");
                 }
                 Object mixingRule = ruleBuilderClass.getMethod("build").invoke(ruleBuilder);
 
@@ -203,7 +203,7 @@ public final class RemoteMicInjector {
                             false,
                             sampleRate,
                             channels,
-                            "系统拒绝注册虚拟麦克风 AudioPolicy (code=" + status + ")");
+                            "System rejected virtual microphone AudioPolicy registration (code=" + status + ")");
                 }
 
                 String[] trackModeOut = new String[1];
@@ -217,7 +217,7 @@ public final class RemoteMicInjector {
                     if (track != null) {
                         try { track.release(); } catch (RuntimeException ignored) {}
                     }
-                    return new StartResult(false, false, sampleRate, channels, "虚拟麦克风 AudioTrack 初始化失败");
+                    return new StartResult(false, false, sampleRate, channels, "Failed to initialize virtual microphone AudioTrack");
                 }
 
                 track.play();
@@ -238,7 +238,7 @@ public final class RemoteMicInjector {
 
                 System.out.println("OPALDESK_REMOTE_MIC_STARTED rate=" + sampleRate
                         + " ch=" + channels + " mode=" + trackModeOut[0]);
-                return new StartResult(true, true, sampleRate, channels, "远端麦克风已启用");
+                return new StartResult(true, true, sampleRate, channels, "Remote microphone enabled");
             } catch (Throwable t) {
                 if (track != null) {
                     try { track.stop(); } catch (RuntimeException ignored) {}
@@ -250,7 +250,7 @@ public final class RemoteMicInjector {
                 Throwable cause = (t.getCause() != null) ? t.getCause() : t;
                 String msg = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
                 System.err.println("OPALDESK_REMOTE_MIC_START_FAILED: " + msg);
-                return new StartResult(false, false, sampleRate, channels, "虚拟麦克风启用失败：" + msg);
+                return new StartResult(false, false, sampleRate, channels, "Failed to enable virtual microphone: " + msg);
             }
         }
     }

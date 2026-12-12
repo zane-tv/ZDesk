@@ -28,7 +28,7 @@ function mockCanvas() {
 globalThis.document={createElement:mockCanvas};
 const hitAt=(canvas,x,y)=>workspaceHit(canvas,x/canvas.width,1-y/canvas.height);
 test('generated stage, launcher, Dock and split divider share the rendered coordinates',()=>{
-  const stage=makeWorkspaceCanvas('stage',false,'zh');
+  const stage=makeWorkspaceCanvas('stage',false,'vi');
   assert.deepEqual(hitAt(stage,105,665)?.action,'picker');
   assert.equal(hitAt(stage,105,150)?.action,'app');
   assert.equal(hitAt(stage,926,850)?.value,'desktop');
@@ -42,11 +42,12 @@ test('generated stage, launcher, Dock and split divider share the rendered coord
 test('all generated modes render with both themes and languages',()=>{
   for(const mode of ['desktop','stage','split'])
     for(const light of [true,false])
-      for(const lang of ['zh','en'])
+      for(const lang of ['vi','en'])
         for(let active=0;active<4;active++){
           const c=makeWorkspaceCanvas(mode,light,lang,{active,ratio:.34});
           assert.equal(c.width,1440);
           assert.ok(c.opalHits.length>0);
         }
   assert.equal(makePhoneCanvas('cast',false,'en').height,1200);
+  assert.equal(makePhoneCanvas('trackpad',true,'vi').height,1200);
 });

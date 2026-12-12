@@ -226,7 +226,7 @@ public final class CompanionConnectionManager: Sendable {
         transport.disconnect()
         mediaBridge.stop()
         callBridge.handleSessionDisconnected()
-        fileBrowserClient.handleSessionDisconnected(reason: "伴侣管理器已释放")
+        fileBrowserClient.handleSessionDisconnected(reason: OpalL10n.text("companion.disconnect.deinit"))
     }
 
     // MARK: - Observable State Snapshots
@@ -553,7 +553,7 @@ public final class CompanionConnectionManager: Sendable {
 
         transport.disconnect()
         if !mainActive {
-            fileBrowserClient.handleSessionDisconnected(reason: "用户手动断开连接")
+            fileBrowserClient.handleSessionDisconnected(reason: OpalL10n.text("companion.disconnect.manual"))
             notificationBridge.clearLocalState(removeDelivered: true)
             mediaBridge.stop()
             callBridge.handleSessionDisconnected()

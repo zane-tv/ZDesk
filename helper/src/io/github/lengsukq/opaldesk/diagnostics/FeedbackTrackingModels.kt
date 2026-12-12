@@ -1,13 +1,21 @@
 package io.github.lengsukq.opaldesk.diagnostics
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.update.AppUpdateLogic
 import java.net.URI
 import java.util.Locale
 
-enum class FeedbackKind(val wireValue: String, val label: String) {
-    BUG("bug", "问题反馈"),
-    FEATURE("feature", "功能建议"),
+enum class FeedbackKind(
+    val wireValue: String,
+    private val labelEn: String,
+    private val labelVi: String,
+) {
+    BUG("bug", "Bug Report", "Báo lỗi"),
+    FEATURE("feature", "Feature Request", "Đề xuất tính năng"),
     ;
+
+    val label: String
+        get() = OpalLocalePolicy.pick(vi = labelVi, en = labelEn)
 
     companion object {
         fun fromWireValue(raw: String?): FeedbackKind {
@@ -17,13 +25,20 @@ enum class FeedbackKind(val wireValue: String, val label: String) {
     }
 }
 
-enum class FeedbackResolutionStatus(val wireValue: String, val label: String) {
-    OPEN("open", "排查中"),
-    FIXED_PENDING_RELEASE("fixed_pending_release", "已修复 · 待下版发布"),
-    FIXED_IN_VERSION("fixed_in_version", "已修复"),
-    RESOLVED_OTHER("resolved", "已处理"),
-    IGNORED("ignored", "已归档"),
+enum class FeedbackResolutionStatus(
+    val wireValue: String,
+    private val labelEn: String,
+    private val labelVi: String,
+) {
+    OPEN("open", "Investigating", "Đang kiểm tra"),
+    FIXED_PENDING_RELEASE("fixed_pending_release", "Fixed · Next Release", "Đã sửa · Chờ bản tới"),
+    FIXED_IN_VERSION("fixed_in_version", "Fixed", "Đã sửa"),
+    RESOLVED_OTHER("resolved", "Resolved", "Đã xử lý"),
+    IGNORED("ignored", "Archived", "Đã lưu trữ"),
     ;
+
+    val label: String
+        get() = OpalLocalePolicy.pick(vi = labelVi, en = labelEn)
 
     val isTerminal: Boolean
         get() = this == FIXED_IN_VERSION || this == RESOLVED_OTHER || this == IGNORED
@@ -254,7 +269,11 @@ object FeedbackHistoryLogic {
             .map { it.trim() }
             .firstOrNull { it.isNotEmpty() }
             .orEmpty()
-        val fallback = if (kind == FeedbackKind.FEATURE) "功能建议" else "手动诊断日志上报"
+        val fallback = if (kind == FeedbackKind.FEATURE) {
+            OpalLocalePolicy.pick(vi = "Đề xuất tính năng", en = "Feature request")
+        } else {
+            OpalLocalePolicy.pick(vi = "Báo cáo nhật ký chẩn đoán", en = "Manual diagnostic log report")
+        }
         return if (clean.length > 120) clean.take(119).trimEnd() + "…" else clean.ifEmpty { fallback }
     }
 
@@ -287,8 +306,13 @@ object FeedbackHistoryLogic {
         return normalizeList(listOf(newRecord) + filtered)
     }
 
+    internal const val LEGACY_LOOKUP_SUMMARY_PREFIX = "\u901a\u8fc7\u53cd\u9988\u7801 #"
+
     private fun isPlaceholderSummary(summary: String): Boolean =
-        summary.isBlank() || summary.startsWith("通过反馈码 #")
+        summary.isBlank() ||
+            summary.startsWith("Looked up via code #") ||
+            summary.startsWith("Đã tra cứu qua mã #") ||
+            summary.startsWith(LEGACY_LOOKUP_SUMMARY_PREFIX)
 
     private fun mergeRecordWithRemote(
         current: FeedbackRecord,
@@ -363,7 +387,12 @@ object FeedbackHistoryLogic {
         val synthetic = FeedbackRecord(
             eventId = normId.ifEmpty { "code:$normCode" },
             shortCode = normCode,
-            summary = remoteItem.summary.ifBlank { "通过反馈码 #$normCode 找回的记录" },
+            summary = remoteItem.summary.ifBlank {
+                OpalLocalePolicy.pick(
+                    vi = "Đã tra cứu qua mã #$normCode",
+                    en = "Looked up via code #$normCode",
+                )
+            },
             reportedVersion = remoteItem.reportedVersion,
             createdAtMs = checkedAtMs,
             status = remoteItem.status,

@@ -232,8 +232,8 @@ async fn run_powershell_with_timeout(
 
     tokio::time::timeout(timeout, cmd.output())
         .await
-        .map_err(|_| "Windows 蓝牙操作超时，请检查蓝牙适配器状态".to_string())?
-        .map_err(|e| format!("无法启动 Windows PowerShell 蓝牙任务: {e}"))
+        .map_err(|_| "Windows Bluetooth operation timed out; check your Bluetooth adapter".to_string())?
+        .map_err(|e| format!("Failed to launch Windows PowerShell Bluetooth task: {e}"))
 }
 
 /// Scans nearby OpalDesk BLE advertisements using Windows 10/11 WinRT BluetoothLEAdvertisementWatcher
@@ -294,7 +294,7 @@ try {
             return BleScanResult {
                 supported: false,
                 devices: Vec::new(),
-                note: "当前系统未开启蓝牙适配器或不支持 WinRT BLE".to_string(),
+                note: "Bluetooth adapter is turned off or WinRT BLE is not supported on this system".to_string(),
             };
         };
         let supported = val.get("supported").and_then(|v| v.as_bool()).unwrap_or(false);
@@ -344,7 +344,7 @@ try {
         BleScanResult {
             supported: false,
             devices: Vec::new(),
-            note: "BLE 靠近发现与一键热点需在 Windows 10/11 桌面客户端中使用".to_string(),
+            note: "BLE nearby discovery and 1-click hotspot require the Windows 10/11 desktop client".to_string(),
         }
     }
 }
@@ -356,7 +356,7 @@ pub async fn trigger_ble_hotspot(
 ) -> Result<TriggerBleHotspotResult, String> {
     if req.address.trim().is_empty() || req.client_id.trim().is_empty() || req.auth_token.is_empty()
     {
-        return Err("缺少 BLE 设备地址、客户端 ID 或信任令牌".to_string());
+        return Err("Missing BLE device address, client ID, or trust token".to_string());
     }
     let token_sha256 = sha256_hex_lower(&req.auth_token);
 
@@ -369,7 +369,7 @@ $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-O
 function Await-WinRT($op, $type) {
   $m = $asTaskGeneric.MakeGenericMethod($type)
   $t = $m.Invoke($null, @($op))
-  if (-not $t.Wait(8000)) { throw 'WinRT BLE 操作超时' }
+  if (-not $t.Wait(8000)) { throw 'WinRT BLE operation timed out' }
   return $t.Result
 }
 $null = [Windows.Devices.Bluetooth.BluetoothLEDevice, Windows.Devices.Bluetooth, ContentType=WindowsRuntime]
@@ -382,26 +382,26 @@ $null = [Windows.Storage.Streams.DataWriter, Windows.Storage.Streams, ContentTyp
 
 $addr = [Convert]::ToUInt64($env:OPAL_BLE_ADDR, 16)
 $dev = Await-WinRT ([Windows.Devices.Bluetooth.BluetoothLEDevice]::FromBluetoothAddressAsync($addr)) ([Windows.Devices.Bluetooth.BluetoothLEDevice])
-if ($null -eq $dev) { throw '无法连接目标蓝牙设备' }
+if ($null -eq $dev) { throw 'Unable to connect to target Bluetooth device' }
 try {
   $svcRes = Await-WinRT ($dev.GetGattServicesForUuidAsync([Guid]$env:OPAL_BLE_SVC)) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattDeviceServicesResult])
-  if ($svcRes.Services.Count -eq 0) { throw '手机未广播 OpalDesk BLE 热点服务' }
+  if ($svcRes.Services.Count -eq 0) { throw 'Phone is not advertising the ZDesk BLE hotspot service' }
   $svc = $svcRes.Services[0]
 
   $chReadRes = Await-WinRT ($svc.GetCharacteristicsForUuidAsync([Guid]$env:OPAL_BLE_CHALLENGE)) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattCharacteristicsResult])
-  if ($chReadRes.Characteristics.Count -eq 0) { throw '未找到 BLE 挑战特征值' }
+  if ($chReadRes.Characteristics.Count -eq 0) { throw 'BLE challenge characteristic not found' }
   $rd = Await-WinRT ($chReadRes.Characteristics[0].ReadValueAsync()) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattReadResult])
   if ($rd.Status -ne [Windows.Devices.Bluetooth.GenericAttributeProfile.GattCommunicationStatus]::Success) {
-    throw "读取 BLE 挑战值失败: $($rd.Status)"
+    throw "Failed to read BLE challenge: $($rd.Status)"
   }
   if ($null -eq $rd.Value -or $rd.Value.Length -eq 0) {
-    throw '手机返回的 BLE 挑战 Nonce 为空'
+    throw 'Phone returned an empty BLE challenge nonce'
   }
   $reader = [Windows.Storage.Streams.DataReader]::FromBuffer($rd.Value)
   $bytes = New-Object byte[] $rd.Value.Length
   $reader.ReadBytes($bytes)
   $nonce = [System.Text.Encoding]::UTF8.GetString($bytes).Trim()
-  if ([string]::IsNullOrEmpty($nonce)) { throw '手机返回的 BLE 挑战 Nonce 为空' }
+  if ([string]::IsNullOrEmpty($nonce)) { throw 'Phone returned an empty BLE challenge nonce' }
 
   $clientId = $env:OPAL_BLE_CLIENT_ID.Trim()
   $msg = $env:OPAL_BLE_DOMAIN + $clientId + ':' + $nonce.ToLowerInvariant()
@@ -421,12 +421,12 @@ try {
   })
 
   $chCmdRes = Await-WinRT ($svc.GetCharacteristicsForUuidAsync([Guid]$env:OPAL_BLE_CMD)) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattCharacteristicsResult])
-  if ($chCmdRes.Characteristics.Count -eq 0) { throw '未找到 BLE 命令特征值' }
+  if ($chCmdRes.Characteristics.Count -eq 0) { throw 'BLE command characteristic not found' }
   $writer = New-Object Windows.Storage.Streams.DataWriter
   $writer.WriteBytes([System.Text.Encoding]::UTF8.GetBytes($payloadJson))
   $st = Await-WinRT ($chCmdRes.Characteristics[0].WriteValueAsync($writer.DetachBuffer())) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattCommunicationStatus])
   if ($st -ne [Windows.Devices.Bluetooth.GenericAttributeProfile.GattCommunicationStatus]::Success) {
-    throw "BLE 写入热点指令未成功: $st"
+    throw "Failed to write BLE hotspot command: $st"
   }
 } finally {
   $dev.Dispose()
@@ -450,21 +450,21 @@ try {
         if !out.status.success() {
             let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
             return Err(if err.is_empty() {
-                "手机未接受热点开启指令".to_string()
+                "Phone rejected the hotspot enable command".to_string()
             } else {
                 err
             });
         }
         return Ok(TriggerBleHotspotResult {
             ok: true,
-            message: "已通过蓝牙安全校验唤醒手机热点，请稍候连接手机 Wi-Fi".to_string(),
+            message: "Phone hotspot triggered via verified Bluetooth challenge; connect to the phone Wi-Fi shortly".to_string(),
         });
     }
 
     #[cfg(not(target_os = "windows"))]
     {
         let _ = token_sha256;
-        Err("BLE 一键开启热点仅支持 Windows 10/11 桌面客户端".to_string())
+        Err("BLE 1-click hotspot is only supported on the Windows 10/11 desktop client".to_string())
     }
 }
 

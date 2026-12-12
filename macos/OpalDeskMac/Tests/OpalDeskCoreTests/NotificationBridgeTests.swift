@@ -68,29 +68,29 @@ private final class MockClipboardWriter: ClipboardWriterProtocol, Sendable {
 @Suite("OtpExtractor & NotificationBridgeManager")
 struct NotificationBridgeTests {
 
-    @Test("OtpExtractor extracts Chinese & English verification codes across realistic SMS formats")
+    @Test("OtpExtractor extracts English & Vietnamese verification codes across realistic SMS formats")
     func otpExtractorPositiveCases() {
-        #expect(OtpExtractor.extract(from: "【支付宝】您的验证码是123456，5分钟内有效，请勿泄露。") == "123456")
-        #expect(OtpExtractor.extract(from: "【微信】登录验证码：849201，有效期10分钟。") == "849201")
-        #expect(OtpExtractor.extract(from: "【招商银行】您尾号8848的储蓄卡向尾号1234转账动态密码为 654321，金额5000元。") == "654321")
+        #expect(OtpExtractor.extract(from: "[Vietcombank] Ma xac thuc OTP cua Quy khach la 123456, hieu luc trong 5 phut.") == "123456")
+        #expect(OtpExtractor.extract(from: "[Zalo] Mã xác thực đăng nhập: 849201, có hiệu lực trong 10 phút.") == "849201")
+        #expect(OtpExtractor.extract(from: "[Techcombank] Tài khoản số thẻ 8848 chuyển khoản: mã giao dịch 654321, số tiền 500000 VND.") == "654321")
         #expect(OtpExtractor.extract(from: "Your Google verification code is G-482910") == "482910")
         #expect(OtpExtractor.extract(from: "123456 is your Instagram code. Don't share it.") == "123456")
         #expect(OtpExtractor.extract(from: "Your GitHub two-factor code: 912345") == "912345")
         #expect(OtpExtractor.extract(from: "Your Apple ID verification code is: 492-810.") == "492810")
         #expect(OtpExtractor.extract(from: "Use OTP 4928 to complete login within 300 seconds.") == "4928")
         #expect(OtpExtractor.extract(from: "Security code: 98765432") == "98765432")
-        #expect(OtpExtractor.extract(title: "登录验证码", text: "739204，请勿泄露给他人") == "739204")
+        #expect(OtpExtractor.extract(title: "Mã đăng nhập", text: "739204, vui lòng không chia sẻ cho người khác") == "739204")
     }
 
     @Test("OtpExtractor avoids false positives on amounts, phone numbers, dates, times, and card tails")
     func otpExtractorNegativeCases() {
-        #expect(OtpExtractor.extract(from: "【京东】您的订单20260501已发货，预计1030送达，联系电话13800138000") == nil)
-        #expect(OtpExtractor.extract(from: "【招商银行】您尾号6688账户于2026年05月01日消费人民币1280.00元，余额25600元。") == nil)
-        #expect(OtpExtractor.extract(from: "验证码已发送至手机号 13912345678，请注意查收") == nil)
-        #expect(OtpExtractor.extract(from: "【安全提醒】2026年验证码规则升级，将于2026-05-01生效") == nil)
-        #expect(OtpExtractor.extract(from: "验证码通知：您尾号 8848 卡片消费 ¥1280.00，余额 25600 元") == nil)
-        #expect(OtpExtractor.extract(from: "验证码提示：****1234 登录成功，时间 10:30") == nil)
-        #expect(OtpExtractor.extract(from: "验证码相关咨询请拨打客服热线 400-800-1234") == nil)
+        #expect(OtpExtractor.extract(from: "[Shopee] Order 20260501 has shipped, ETA 1030, tel: 0912345678") == nil)
+        #expect(OtpExtractor.extract(from: "[ACB] Account ending in 6688 spent 1280.00 USD on 2026-05-01, balance 25600 USD.") == nil)
+        #expect(OtpExtractor.extract(from: "Verification code sent to phone 13912345678, please check your device") == nil)
+        #expect(OtpExtractor.extract(from: "[Bảo mật] Cập nhật quy tắc OTP năm 2026 có hiệu lực từ 2026-05-01") == nil)
+        #expect(OtpExtractor.extract(from: "Mã xác thực: tài khoản 8848 thanh toán $1280.00, số dư 25600 VND") == nil)
+        #expect(OtpExtractor.extract(from: "OTP alert: ****1234 signed in successfully at 10:30") == nil)
+        #expect(OtpExtractor.extract(from: "For verification code support call hotline 400-800-1234") == nil)
         #expect(OtpExtractor.extract(from: "   ") == nil)
     }
 
@@ -144,9 +144,9 @@ struct NotificationBridgeTests {
         let existing = RemoteNotificationItem(
             key: "old-1",
             pkg: "com.android.mms",
-            appLabel: "短信",
-            title: "旧消息",
-            text: "已读历史通知",
+            appLabel: "Messages",
+            title: "Old Message",
+            text: "Previously read notification",
             postTimeMs: 1_000
         )
         manager.handleEvent(NotificationEventPayload(action: .snapshot, items: [existing]))
@@ -157,9 +157,9 @@ struct NotificationBridgeTests {
         let otpSms = RemoteNotificationItem(
             key: "sms-otp",
             pkg: "com.android.mms",
-            appLabel: "短信",
+            appLabel: "Messages",
             title: "10690001",
-            text: "【OpalDesk】您的登录验证码是 583920，5分钟内有效。",
+            text: "[ZDesk] Your login verification code is 583920, valid for 5 mins.",
             postTimeMs: 2_000,
             clearable: true,
             canReply: false,

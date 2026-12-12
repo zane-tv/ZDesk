@@ -174,7 +174,7 @@ class DockAppearancePolicyTest {
 
     @Test
     fun labelFormattingMatchesExpectedDisplayStrings() {
-        assertEquals("全透明", DockAppearancePolicy.formatOpacityLabel(0f))
+        assertEquals("Clear", DockAppearancePolicy.formatOpacityLabel(0f))
         assertEquals("65%", DockAppearancePolicy.formatOpacityLabel(0.65f))
         assertEquals("100%", DockAppearancePolicy.formatOpacityLabel(1f))
         assertEquals("75%", DockAppearancePolicy.formatScaleLabel(0.75f))

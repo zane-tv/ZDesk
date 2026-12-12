@@ -23,6 +23,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.lengsukq.opaldesk.R
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -240,13 +241,13 @@ internal fun buildFloatingContentBody(
         setPadding(dp(18), dp(18), dp(18), dp(18))
     }
     val bannerTv = TextView(ctx).apply {
-        text = "正在连接…"
+        text = OpalLocalePolicy.pick(ctx, vi = "Đang kết nối…", en = "Connecting…")
         setTextColor(titleInk)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         gravity = Gravity.CENTER
     }
     val retryBtn = TextView(ctx).apply {
-        text = "重新连接"
+        text = OpalLocalePolicy.pick(ctx, vi = "Kết nối lại", en = "Reconnect")
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
         typeface = Typeface.DEFAULT_BOLD
@@ -399,7 +400,7 @@ internal fun buildFloatingCollapseBubble(
 ): Pair<TextView, WindowManager.LayoutParams> {
     val density = ctx.resources.displayMetrics.density
     fun dp(v: Int): Int = (v * density).roundToInt()
-    val initial = if (isMirrorMode) "镜" else appLabel.trim().take(1).ifEmpty { "浮" }
+    val initial = if (isMirrorMode) "M" else appLabel.trim().take(1).uppercase().ifEmpty { "Z" }
     val pill = TextView(ctx).apply {
         text = initial
         setTextColor(Color.WHITE)
@@ -530,17 +531,17 @@ internal fun buildFloatingMirrorBottomBar(
     }
 
     navCapsule.addView(
-        buildFloatingDockNavIconButton(ctx, MirrorGlyph.BACK, "返回", isDark, onBack),
+        buildFloatingDockNavIconButton(ctx, MirrorGlyph.BACK, OpalLocalePolicy.pick(ctx, vi = "Quay lại", en = "Back"), isDark, onBack),
         LinearLayout.LayoutParams(dp(46), dp(26)),
     )
     addNavDivider()
     navCapsule.addView(
-        buildFloatingDockNavIconButton(ctx, MirrorGlyph.HOME, "主页", isDark, onHome),
+        buildFloatingDockNavIconButton(ctx, MirrorGlyph.HOME, OpalLocalePolicy.pick(ctx, vi = "Trang chủ", en = "Home"), isDark, onHome),
         LinearLayout.LayoutParams(dp(46), dp(26)),
     )
     addNavDivider()
     navCapsule.addView(
-        buildFloatingDockNavIconButton(ctx, MirrorGlyph.RECENTS, "多任务", isDark, onRecents),
+        buildFloatingDockNavIconButton(ctx, MirrorGlyph.RECENTS, OpalLocalePolicy.pick(ctx, vi = "Đa nhiệm", en = "Recents"), isDark, onRecents),
         LinearLayout.LayoutParams(dp(46), dp(26)),
     )
 

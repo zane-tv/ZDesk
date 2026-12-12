@@ -42,9 +42,9 @@ import kotlinx.coroutines.delay
  * Interactive Liquid Glass host consent prompt replacing legacy 6-digit PIN pairing.
  *
  * Allows the host owner to choose:
- * - 永久允许 (persists hashed authToken, future connections skip prompt, revocable anytime)
- * - 仅本次允许 (grants current session only; never persisted)
- * - 拒绝 (rejects and feeds anti-spam backoff)
+ * - Always Allow (persists hashed authToken, future connections skip prompt, revocable anytime)
+ * - Allow Once (grants current session only; never persisted)
+ * - Reject (rejects and feeds anti-spam backoff)
  */
 @Composable
 fun PairingConsentModal(

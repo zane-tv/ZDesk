@@ -162,7 +162,7 @@ impl PrefsStore {
         let mut guard = self
             .inner
             .lock()
-            .map_err(|_| "客户端配置锁异常".to_string())?;
+            .map_err(|_| "Client preferences lock poisoned".to_string())?;
 
         if let Some(next_adb) = patch.custom_adb_path {
             guard.custom_adb_path = sanitize_custom_adb_path(next_adb);
@@ -215,18 +215,18 @@ impl PrefsStore {
 
     fn save_to_disk(path: &Path, prefs: &ClientPrefs) -> Result<(), String> {
         if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("无法创建配置目录: {e}"))?;
+            fs::create_dir_all(parent).map_err(|e| format!("Failed to create config directory: {e}"))?;
         }
-        let body = serde_json::to_string_pretty(prefs).map_err(|e| format!("序列化配置失败: {e}"))?;
+        let body = serde_json::to_string_pretty(prefs).map_err(|e| format!("Failed to serialize preferences: {e}"))?;
         let tmp_path = path.with_extension(format!("json.{}.tmp", std::process::id()));
-        fs::write(&tmp_path, body.as_bytes()).map_err(|e| format!("写入临时配置文件失败: {e}"))?;
+        fs::write(&tmp_path, body.as_bytes()).map_err(|e| format!("Failed to write temporary preferences file: {e}"))?;
 
         if fs::rename(&tmp_path, path).is_err() {
             // Windows fs::rename does not overwrite an existing destination file; copy over
             // in-place so the previous client-prefs.json is never lost if replacement fails.
             if let Err(err) = fs::copy(&tmp_path, path) {
                 let _ = fs::remove_file(&tmp_path);
-                return Err(format!("替换配置文件失败: {err}"));
+                return Err(format!("Failed to replace preferences file: {err}"));
             }
             let _ = fs::remove_file(&tmp_path);
         }

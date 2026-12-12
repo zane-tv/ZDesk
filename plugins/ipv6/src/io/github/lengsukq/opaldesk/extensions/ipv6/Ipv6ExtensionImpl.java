@@ -15,21 +15,27 @@ public final class Ipv6ExtensionImpl implements Ipv6Extension {
         return new io.github.lengsukq.opaldesk.daemon.plugin.sdk.PluginSettings(java.util.List.of(
             new io.github.lengsukq.opaldesk.daemon.plugin.sdk.PluginSettings.Option("public_access",
                 io.github.lengsukq.opaldesk.daemon.plugin.sdk.PluginSettings.Kind.HOST_PANEL,
-                "公网连接与配对", "Public access & pairing", "公网开关、地址及配对二维码", "Public access, endpoint and pairing QR"),
+                "Public access & pairing", "Public access & pairing",
+                "Public access, endpoint and pairing QR", "Public access, endpoint and pairing QR"),
             new io.github.lengsukq.opaldesk.daemon.plugin.sdk.PluginSettings.Option("ddns",
                 io.github.lengsukq.opaldesk.daemon.plugin.sdk.PluginSettings.Kind.HOST_PANEL,
-                "动态域名", "Dynamic DNS", "公网 IPv6 地址变化时更新域名", "Update DNS when the public IPv6 address changes"),
+                "Dynamic DNS", "Dynamic DNS",
+                "Update DNS when the public IPv6 address changes", "Update DNS when the public IPv6 address changes"),
             new PluginSettings.Option("security", PluginSettings.Kind.SECTION,
-                "连接限制", "Connection limits", "下次开启公网访问时生效", "Applies next time public access starts"),
+                "Connection limits", "Connection limits",
+                "Applies next time public access starts", "Applies next time public access starts"),
             new PluginSettings.Option("pending_limit", PluginSettings.Kind.SELECT,
-                "待配对连接上限", "Pending pairing limit", "限制尚未认证的公网连接数量", "Limit unauthenticated public connections",
+                "Pending pairing limit", "Pending pairing limit",
+                "Limit unauthenticated public connections", "Limit unauthenticated public connections",
                 "4", List.of(new PluginSettings.Choice("1","1","1"), new PluginSettings.Choice("2","2","2"),
                     new PluginSettings.Choice("3","3","3"), new PluginSettings.Choice("4","4","4")),0,0,0),
             new PluginSettings.Option("invite_minutes", PluginSettings.Kind.SLIDER,
-                "配对二维码有效期（分钟）", "Pairing QR lifetime (minutes)", "缩短邀请有效期；不会延长宿主安全上限", "Shorten invitation lifetime within host security limits",
+                "Pairing QR lifetime (minutes)", "Pairing QR lifetime (minutes)",
+                "Shorten invitation lifetime within host security limits", "Shorten invitation lifetime within host security limits",
                 "5", List.of(),1,5,1),
             new PluginSettings.Option("reset_settings", PluginSettings.Kind.ACTION,
-                "恢复插件默认设置", "Reset plugin settings", "不清除配对信任或 DDNS 凭据", "Keeps pairing trust and DDNS credentials")));
+                "Reset plugin settings", "Reset plugin settings",
+                "Keeps pairing trust and DDNS credentials", "Keeps pairing trust and DDNS credentials")));
     }
     public int[] limits() { return new int[]{4, 8, 15000, 70000, 300000}; }
     @Override public int[] limits(Map<String, String> values) {

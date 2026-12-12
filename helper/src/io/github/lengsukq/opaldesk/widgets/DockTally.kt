@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.LocalOpalColors
 import io.github.lengsukq.opaldesk.ui.OpalButton
 import io.github.lengsukq.opaldesk.ui.OpalText
@@ -69,7 +70,11 @@ internal fun DockTallyBody(vertical: Boolean, isZh: Boolean, interactive: Boolea
     val control: @Composable (Boolean) -> Unit = { add ->
         val colors = LocalOpalColors.current
         val enabled = if (add) value < TallyCounter.MAX else value > 0
-        val desc = if (isZh) (if (add) "增加" else "减少") + step else (if (add) "Add " else "Subtract ") + step
+        val desc = if (add) {
+            OpalLocalePolicy.pick(ctx, vi = "Tăng thêm $step", en = "Add $step")
+        } else {
+            OpalLocalePolicy.pick(ctx, vi = "Giảm $step", en = "Subtract $step")
+        }
         Box(
             Modifier.size(30.dp).clip(CircleShape)
                 .background(if (add) colors.accentEmerald.copy(alpha = .18f) else colors.chipFill)
@@ -85,7 +90,7 @@ internal fun DockTallyBody(vertical: Boolean, isZh: Boolean, interactive: Boolea
     }
     val number: @Composable () -> Unit = {
         OpalText(value.toString(), modifier = Modifier.semantics {
-            contentDescription = if (isZh) "当前计数：$value" else "Tally: $value"
+            contentDescription = OpalLocalePolicy.pick(ctx, vi = "Bộ đếm hiện tại: $value", en = "Tally: $value")
         }, fontSize = if (value >= 1000) 13.sp else 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
     if (vertical) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -102,13 +107,13 @@ internal fun TallyResetRow(isZh: Boolean) {
     var confirming by remember { mutableStateOf(false) }
     if (value == 0) return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        OpalButton(label = if (confirming) (if (isZh) "确认清零" else "Confirm reset")
-            else (if (isZh) "清零 · $value" else "Reset · $value"),
+        OpalButton(label = if (confirming) OpalLocalePolicy.pick(ctx, vi = "Xác nhận đặt lại", en = "Confirm reset")
+            else OpalLocalePolicy.pick(ctx, vi = "Đặt lại · $value", en = "Reset · $value"),
             compact = true, filled = false, onClick = {
                 if (confirming) { TallyCounter.adjust(ctx, -TallyCounter.MAX); confirming = false }
                 else confirming = true
             })
-        if (confirming) OpalButton(label = if (isZh) "取消" else "Cancel", compact = true,
+        if (confirming) OpalButton(label = OpalLocalePolicy.pick(ctx, vi = "Hủy", en = "Cancel"), compact = true,
             filled = false, onClick = { confirming = false })
     }
 }

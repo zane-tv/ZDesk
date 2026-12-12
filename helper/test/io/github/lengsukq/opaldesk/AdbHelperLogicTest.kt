@@ -288,25 +288,25 @@ class AdbHelperLogicTest {
     @Test
     fun formatBinderTimeoutMessageSurfacesOfflineRecoveryHintAndTailLog() {
         val plain = AdbBootstrap.formatBinderTimeoutMessage("")
-        assertTrue(plain.contains("守护进程命令已下发"))
-        assertFalse(plain.contains("检测到无线调试连接已断开"))
-        assertFalse(plain.contains("日志摘要:"))
+        assertTrue(plain.contains("Daemon launch command was sent"))
+        assertFalse(plain.contains("Wireless Debugging disconnected"))
+        assertFalse(plain.contains("Log summary:"))
 
         val withDaemonTail = AdbBootstrap.formatBinderTimeoutMessage("OPALDESK_LOCK_BUSY")
-        assertTrue(withDaemonTail.contains("日志摘要:\nOPALDESK_LOCK_BUSY"))
-        assertFalse(withDaemonTail.contains("检测到无线调试连接已断开"))
+        assertTrue(withDaemonTail.contains("Log summary:\nOPALDESK_LOCK_BUSY"))
+        assertFalse(withDaemonTail.contains("Wireless Debugging disconnected"))
 
         val withOffline = AdbBootstrap.formatBinderTimeoutMessage("libadb.so: device offline")
-        assertTrue(withOffline.contains("检测到无线调试连接已断开"))
-        assertTrue(withOffline.contains("保持「无线调试」开启"))
-        assertTrue(withOffline.contains("日志摘要:\nlibadb.so: device offline"))
+        assertTrue(withOffline.contains("Wireless Debugging disconnected"))
+        assertTrue(withOffline.contains("keep Wireless Debugging enabled"))
+        assertTrue(withOffline.contains("Log summary:\nlibadb.so: device offline"))
 
         val withHmaHidden = AdbBootstrap.formatBinderTimeoutMessage(
             "OPALDESK_PUSH_BINDER_FAIL: helperUid=-1 pkg=io.github.lengsukq.opaldesk diag=u0:pmNotFound|pmPathRc:1|u999:pmNotFound",
         )
         assertTrue(withHmaHidden.contains("Hide My Applist"))
         assertTrue(withHmaHidden.contains("com.android.shell"))
-        assertFalse(withHmaHidden.contains("检测到无线调试连接已断开"))
+        assertFalse(withHmaHidden.contains("Wireless Debugging disconnected"))
 
         val withHmaProviderBlocked = AdbBootstrap.formatBinderTimeoutMessage(
             "OPALDESK_PROVIDER_EXT_WARN: holder=null authority=io.github.lengsukq.opaldesk.provider user=0 OPALDESK_PUSH_BINDER_FAIL: setBinderRejected resNull=true user=0 uid=10210",
@@ -317,7 +317,7 @@ class AdbHelperLogicTest {
         val withCertMismatch = AdbBootstrap.formatBinderTimeoutMessage(
             "OPALDESK_SECURITY_REJECT untrusted io.github.lengsukq.opaldesk reason=CERT_MISMATCH",
         )
-        assertTrue(withCertMismatch.contains("安装包签名校验不匹配"))
+        assertTrue(withCertMismatch.contains("Package signature mismatch"))
     }
 
     private fun findNonLocalPrivateLanAddresses(localIpv4: String): List<InetAddress> {

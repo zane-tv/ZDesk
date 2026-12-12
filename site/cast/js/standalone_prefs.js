@@ -1,18 +1,20 @@
 /**
- * OpalDesk Standalone App Popout Preferences & Favorite Pinning Store.
+ * ZDesk Standalone App Popout Preferences & Favorite Pinning Store.
  * Pure, storage-injectable ES module shared by Windows Tauri Desktop & Web Cast.
  * Mirrors macOS `StandaloneAppPreferencesStore` + `PopoutAspectPreset`.
  */
 
 import { formatAppKey } from './protocol.js';
+import { t } from './i18n.js';
 
 export const STORAGE_STANDALONE_PREFS = 'opaldesk_standalone_app_prefs_v1';
 
 export const POPOUT_ASPECT_PRESETS = Object.freeze({
   phone: Object.freeze({
     id: 'phone',
-    label: '竖屏手机',
-    shortLabel: '手机',
+    label: 'Portrait Phone',
+    shortLabel: 'Phone',
+    labelKey: 'standalone.presetPhone',
     winWidth: 460,
     winHeight: 860,
     streamWidth: 1080,
@@ -21,8 +23,9 @@ export const POPOUT_ASPECT_PRESETS = Object.freeze({
   }),
   fold: Object.freeze({
     id: 'fold',
-    label: '折叠展开',
-    shortLabel: '折叠',
+    label: 'Foldable',
+    shortLabel: 'Fold',
+    labelKey: 'standalone.presetFold',
     winWidth: 760,
     winHeight: 820,
     streamWidth: 1520,
@@ -31,8 +34,9 @@ export const POPOUT_ASPECT_PRESETS = Object.freeze({
   }),
   tablet: Object.freeze({
     id: 'tablet',
-    label: '横屏平板',
-    shortLabel: '平板',
+    label: 'Landscape Tablet',
+    shortLabel: 'Tablet',
+    labelKey: 'standalone.presetTablet',
     winWidth: 1040,
     winHeight: 680,
     streamWidth: 1920,
@@ -41,8 +45,9 @@ export const POPOUT_ASPECT_PRESETS = Object.freeze({
   }),
   custom: Object.freeze({
     id: 'custom',
-    label: '自由尺寸',
-    shortLabel: '自由',
+    label: 'Freeform',
+    shortLabel: 'Free',
+    labelKey: 'standalone.presetCustom',
     winWidth: 520,
     winHeight: 880,
     streamWidth: 1080,
@@ -182,16 +187,16 @@ export function formatPopoutPrefBadges(prefRaw) {
   const pref = normalizeAppPref(prefRaw);
   const badges = [];
   if (pref.compatibilityResolution) {
-    badges.push('兼容模式');
+    badges.push(t('standalone.compatBadge'));
   } else if (pref.preferredPreset !== 'phone') {
     const spec = POPOUT_ASPECT_PRESETS[pref.preferredPreset];
-    if (spec) badges.push(spec.shortLabel);
+    if (spec) badges.push(spec.labelKey ? t(spec.labelKey) : spec.shortLabel);
   }
   if (pref.customDpi > 0) {
     badges.push(`${pref.customDpi} DPI`);
   }
   if (pref.pinnedOnTop) {
-    badges.push('置顶');
+    badges.push(t('standalone.pinnedBtn'));
   }
   return badges;
 }

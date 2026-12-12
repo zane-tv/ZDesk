@@ -109,10 +109,10 @@ test('RESIZE_CONFIG, INPUT_MOUSE, INPUT_TOUCH, INPUT_KEY, INPUT_TEXT, SYSTEM_ACT
   assert.equal(key.byteLength, 13);
   assert.equal(new DataView(key.buffer).getInt32(1, false), 66);
 
-  const txt = encodeTextEvent(TEXT_MODE_COMMIT_PASTE, 42, '你好 OpalDesk');
+  const txt = encodeTextEvent(TEXT_MODE_COMMIT_PASTE, 42, 'Xin chào ZDesk');
   assert.equal(txt[0], TEXT_MODE_COMMIT_PASTE);
   assert.equal(new DataView(txt.buffer).getBigInt64(1, false), 42n);
-  assert.equal(new TextDecoder().decode(txt.subarray(9)), '你好 OpalDesk');
+  assert.equal(new TextDecoder().decode(txt.subarray(9)), 'Xin chào ZDesk');
 
   const sys = encodeSystemAction(SYS_BACK, 0);
   assert.equal(sys.byteLength, 5);

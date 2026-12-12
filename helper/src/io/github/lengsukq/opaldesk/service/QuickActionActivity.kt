@@ -74,7 +74,6 @@ class QuickActionActivity : ComponentActivity() {
         statusMessage = io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
             ctx = this,
             vi = "Đang kiểm tra trạng thái nhân xử lý…",
-            zh = "正在检查多窗引擎状态…",
             en = "Checking window engine status…",
         )
         if (io.github.lengsukq.opaldesk.UnsupportedPlatformGuard.stopIfUnsupported(this)) return
@@ -175,14 +174,12 @@ class QuickActionActivity : ComponentActivity() {
                 io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                     ctx = this,
                     vi = "Đang tự kích hoạt nhân xử lý qua Shizuku…",
-                    zh = "正在通过 Shizuku 自动激活引擎…",
                     en = "Auto-activating engine via Shizuku…",
                 )
             } else {
                 io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                     ctx = this,
                     vi = "Đang tự kích hoạt nhân xử lý qua Root…",
-                    zh = "正在通过 Root 自动激活引擎…",
                     en = "Auto-activating engine via Root…",
                 )
             }
@@ -237,7 +234,6 @@ class QuickActionActivity : ComponentActivity() {
                     io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy.pick(
                         ctx = this,
                         vi = "Nhân xử lý chưa được kích hoạt, vui lòng kích hoạt trước",
-                        zh = "多窗引擎尚未激活，请先激活",
                         en = "Window engine not active yet, please activate first",
                     ),
                     Toast.LENGTH_SHORT,

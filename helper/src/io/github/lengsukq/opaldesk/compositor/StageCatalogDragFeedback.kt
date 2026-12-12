@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.ui.*
 
 /** Only the floating icon reads every motion sample. Target labels update on target changes. */
@@ -26,7 +27,7 @@ internal fun BoxScope.StageCatalogDragFeedback(drag: SpotlightDragController, or
     val target by remember(drag) { derivedStateOf { drag.item?.let { currentResolve(it.position) } } }
     val currentTarget = target
     val density = LocalDensity.current
-    val zh = LocalContext.current.resources.configuration.locales[0].language == "zh"
+    val ctx = LocalContext.current
     SideEffect { ui.stage.hoverId = currentTarget?.groupId }
     DisposableEffect(Unit) { onDispose { ui.stage.hoverId = null } }
     val area = currentTarget?.vacancy ?: ui.stage.workArea.takeIf { currentTarget?.groupId == ui.stage.groups?.activeId }
@@ -39,11 +40,13 @@ internal fun BoxScope.StageCatalogDragFeedback(drag: SpotlightDragController, or
     val title by remember(drag) { derivedStateOf { drag.item?.title.orEmpty() } }
     val icon by remember(drag) { derivedStateOf { drag.item?.icon } }
     val label = when {
-        currentTarget == null -> if (zh) "拖至任务组或工作区" else "Drop onto a group or workspace"
-        currentTarget.vacancy != null -> if (zh) "填充分屏" else "Fill split"
-        currentTarget.groupId == StageTaskGroups.NEW_GROUP_TARGET -> if (zh) "新建任务组" else "New group"
-        else -> if (zh) "添加至 ${ui.stage.groups?.groups?.firstOrNull { it.id == currentTarget.groupId }?.name.orEmpty()}"
-            else "Add to ${ui.stage.groups?.groups?.firstOrNull { it.id == currentTarget.groupId }?.name.orEmpty()}"
+        currentTarget == null -> OpalLocalePolicy.pick(ctx, vi = "Thả vào nhóm hoặc không gian làm việc", en = "Drop onto a group or workspace")
+        currentTarget.vacancy != null -> OpalLocalePolicy.pick(ctx, vi = "Lấp ô chia đôi", en = "Fill split")
+        currentTarget.groupId == StageTaskGroups.NEW_GROUP_TARGET -> OpalLocalePolicy.pick(ctx, vi = "Nhóm mới", en = "New group")
+        else -> {
+            val targetName = ui.stage.groups?.groups?.firstOrNull { it.id == currentTarget.groupId }?.name.orEmpty()
+            OpalLocalePolicy.pick(ctx, vi = "Thêm vào $targetName", en = "Add to $targetName")
+        }
     }
     Column(Modifier.zIndex(10_091f).graphicsLayer {
         val position = drag.item?.position ?: origin

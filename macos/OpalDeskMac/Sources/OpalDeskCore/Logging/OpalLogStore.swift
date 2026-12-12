@@ -12,9 +12,9 @@ public enum OpalLogLevel: String, Codable, Sendable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .info: return "信息"
-        case .warn: return "警告"
-        case .error: return "错误"
+        case .info: return OpalL10n.text("log.level.info")
+        case .warn: return OpalL10n.text("log.level.warn")
+        case .error: return OpalL10n.text("log.level.error")
         }
     }
 }
@@ -60,7 +60,7 @@ public struct MacDiagnosticContext: Sendable, Equatable {
     public var discoverySummary: String
 
     public init(
-        connectionSummary: String = "未连接",
+        connectionSummary: String = "Disconnected",
         transportSummary: String = "-",
         videoSummary: String = "-",
         popoutSummary: String = "0/3",
@@ -224,17 +224,17 @@ public enum OpalLogFilter {
     ) -> String {
         var lines: [String] = []
         lines.reserveCapacity(entries.count + 16)
-        lines.append("=== OpalCast macOS 诊断日志报告 ===")
-        lines.append("生成时间: \(generatedAtText)")
-        lines.append("应用版本: v\(appVersion)")
-        lines.append("设备信息: \(deviceSummary)")
-        lines.append("连接状态: \(context.connectionSummary) | 传输: \(context.transportSummary)")
-        lines.append("画面指标: \(context.videoSummary) | 悬浮小窗: \(context.popoutSummary)")
-        lines.append("设备发现: \(context.discoverySummary)")
+        lines.append("=== ZDesk macOS Diagnostic Log Report ===")
+        lines.append("Generated At: \(generatedAtText)")
+        lines.append("App Version: v\(appVersion)")
+        lines.append("Device: \(deviceSummary)")
+        lines.append("Connection: \(context.connectionSummary) | Transport: \(context.transportSummary)")
+        lines.append("Video: \(context.videoSummary) | Standalone Windows: \(context.popoutSummary)")
+        lines.append("Discovery: \(context.discoverySummary)")
         lines.append("")
-        lines.append("=== macOS 客户端日志 (\(entries.count) 条) ===")
+        lines.append("=== macOS Client Logs (\(entries.count) entries) ===")
         if entries.isEmpty {
-            lines.append("(无记录)")
+            lines.append("(No entries)")
         } else {
             for entry in entries {
                 lines.append(entry.formatLine())
@@ -309,9 +309,9 @@ public enum DiagnosticSanitizer {
         let cleanUser = reporterName.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanDesc = problemDescription.trimmingCharacters(in: .whitespacesAndNewlines)
         let header = """
-        === 用户反馈信息 ===
-        用户名: \(cleanUser.isEmpty ? "(未填写)" : cleanUser)
-        问题描述: \(cleanDesc.isEmpty ? "(未填写)" : cleanDesc)
+        === User Feedback ===
+        Reporter: \(cleanUser.isEmpty ? "(Not provided)" : cleanUser)
+        Description: \(cleanDesc.isEmpty ? "(Not provided)" : cleanDesc)
 
         """
         return sanitizeText(header + baseReport)

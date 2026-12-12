@@ -13,6 +13,7 @@ import io.github.lengsukq.opaldesk.BridgeClient
 import io.github.lengsukq.opaldesk.DesktopSessionCoordinator
 import io.github.lengsukq.opaldesk.writeDesktopGrant
 import io.github.lengsukq.opaldesk.diagnostics.OpalLogStore
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.protocol.CompositorWindow
 import kotlinx.coroutines.*
@@ -124,8 +125,11 @@ internal class WidgetActionRouter(
 
     private fun showFailure() {
         OpalLogStore.w("Widget", "Widget activity launch unavailable")
-        Toast.makeText(host, if (host.resources.configuration.locales[0].language == "zh")
-            "暂时无法打开小组件操作" else "Unable to open widget action", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            host,
+            OpalLocalePolicy.pick(host, vi = "Không thể mở thao tác của tiện ích", en = "Unable to open widget action"),
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 
     companion object {

@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.diagnostics
 
+import io.github.lengsukq.opaldesk.prefs.OpalLocalePolicy
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -182,7 +183,7 @@ object SentryEnvelopeTransport {
             append("\"extra\":{")
             append("\"feedback_kind\":").append(jsonString(payload.kind.wireValue)).append(',')
             append("\"reporter_name\":").append(jsonString(cleanReporter)).append(',')
-            append("\"user_description\":").append(jsonString(cleanDescription.ifEmpty { "(未填写)" })).append(',')
+            append("\"user_description\":").append(jsonString(cleanDescription.ifEmpty { "(not provided)" })).append(',')
             append("\"logs_attached\":").append(hasLogAttachment).append(',')
             append("\"helper_log_count\":").append(if (hasLogAttachment) payload.helperLogCount else 0).append(',')
             append("\"daemon_log_count\":").append(if (hasLogAttachment) payload.daemonLogCount else 0).append(',')
@@ -224,7 +225,12 @@ object SentryEnvelopeTransport {
         payload: ManualReportPayload,
     ): ManualUploadResult {
         val parsed = parseDsn(rawDsn)
-            ?: return ManualUploadResult.Failure("当前构建未配置 Sentry DSN，暂无法上传（本次未消耗次数）")
+            ?: return ManualUploadResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Bản dựng này chưa cấu hình Sentry DSN, không thể tải lên (không trừ lượt hôm nay)",
+                    en = "Sentry DSN is not configured in this build (daily quota not consumed)",
+                ),
+            )
         val targetUrl = tunnelUrl.trim().takeIf { it.startsWith("https://") || it.startsWith("http://") }
             ?: parsed.envelopeEndpointUrl
         val body = buildEnvelopeBytes(parsed.rawDsn, payload)
@@ -263,20 +269,36 @@ object SentryEnvelopeTransport {
                     )
                 }
                 code == 429 -> ManualUploadResult.Failure(
-                    reason = "服务端触发频率限制（HTTP 429），请稍后再试；本次未消耗上传次数",
+                    reason = OpalLocalePolicy.pick(
+                        vi = "Máy chủ giới hạn tần suất (HTTP 429), vui lòng thử lại sau (không trừ lượt)",
+                        en = "Server rate limit reached (HTTP 429). Please retry later (quota not consumed)",
+                    ),
                     httpStatus = code,
                 )
                 else -> ManualUploadResult.Failure(
-                    reason = "上报接口返回异常（HTTP $code），本次未消耗上传次数",
+                    reason = OpalLocalePolicy.pick(
+                        vi = "Lỗi máy chủ tải lên (HTTP $code), không trừ lượt hôm nay",
+                        en = "Upload endpoint error (HTTP $code); quota not consumed",
+                    ),
                     httpStatus = code,
                 )
             }
         } catch (e: IOException) {
             val msg = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
-            ManualUploadResult.Failure("网络连接失败或超时（$msg），本次未消耗上传次数")
+            ManualUploadResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Kết nối mạng thất bại hoặc hết thời gian ($msg), không trừ lượt",
+                    en = "Network connection failed or timed out ($msg); quota not consumed",
+                ),
+            )
         } catch (t: Throwable) {
             val msg = t.message?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName
-            ManualUploadResult.Failure("上报异常（$msg），本次未消耗上传次数")
+            ManualUploadResult.Failure(
+                OpalLocalePolicy.pick(
+                    vi = "Lỗi gửi báo cáo ($msg), không trừ lượt",
+                    en = "Upload error ($msg); quota not consumed",
+                ),
+            )
         } finally {
             conn?.disconnect()
         }
