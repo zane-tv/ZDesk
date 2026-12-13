@@ -36,7 +36,7 @@ Crafted with a unified **Obsidian-Sapphire Liquid Glass** aesthetic across Andro
 - **Smooth & Power-Efficient**: Supports adaptive LTPO / VRR refresh rates up to **120Hz**, LRU `TaskSnapshot` hibernation (automatically reclaiming background `VirtualDisplay` slots to bypass Android 14+ per-UID display limits), and **independent per-app scaling & DPI**.
 
 ### 2. Two Workspace Modes on One Engine: Desktop & Stage Manager
-- **Desktop Mode**: Freeform floating windows with drag, 8-way resize, half/quarter edge snapping, maximize, Liquid Glass desktop widgets, customizable Dock (including Floating Orb mode), and 5 independent profile slots.
+- **Desktop Mode**: Freeform floating windows with **ultra-compact 22dp title bars**, smooth drag, 8-way resize, half/quarter edge snapping, maximize, Liquid Glass desktop widgets, customizable Dock (including Floating Orb mode), and 5 independent profile slots.
 - **Stage Manager Mode**: Focused task groups with automatic split-screen vacancy pickers, drag-and-drop from the app drawer into groups or split slots, and instant layout memory.
 
 ### 3. USB-C / HDMI External Monitor & Ergonomic Phone Trackpad
@@ -44,9 +44,9 @@ Crafted with a unified **Obsidian-Sapphire Liquid Glass** aesthetic across Andro
 - **Built-in Phone Trackpad**: Expanded landscape touch surface (`2.05:1` ratio), multi-touch scrolling and gestures, air-mouse support, plus a 1-tap **Dim Pad** button on the quick bar alongside **Keyboard** and **Back** to protect OLED panels and conserve battery.
 
 ### 4. Low-Latency Cross-Platform Casting & Split Audio
-- **Native macOS Client (`ZDesk.app`, Swift 6)**: Zero-config LAN discovery (mDNS + pinned TLS trust) and ultra-low-latency USB ADB bridge, featuring **real Android app icons** in the app picker and device hub, Finder WebDAV mounting, privacy-masked LAN endpoints (click-to-reveal), and concurrent multi-device management.
+- **Native macOS Client (`ZDesk.app`, Swift 6)**: Zero-config LAN discovery (mDNS + pinned TLS trust) and ultra-low-latency USB ADB bridge, featuring **real Android app icons** in the app picker, device hub, menu bar, and shortcuts, Finder WebDAV mounting, privacy-masked LAN endpoints (click-to-reveal), and concurrent multi-device management.
 - **Windows, Web & Android Receivers**: Native Tauri v2 Windows client, zero-install WebCodecs [Web Cast](https://zane-tv.github.io/ZDesk/cast/) in Chrome/Edge, and standalone Android Receiver (Android 5.0+).
-- **Standalone App Windows & Split Audio Routing**: Cast either the full desktop or individual Android apps into native computer windows. Includes jitter-buffered audio streaming with Bluetooth A2DP headroom and flexible host/receiver audio routing (*Follow System*, *Force Phone Speaker*, *Headset-Friendly*, or cast output).
+- **Standalone App Windows & Split Audio Routing**: Cast either the full desktop or individual Android apps into native computer windows. Includes jitter pre-buffered audio streaming with Bluetooth A2DP headroom, Wi-Fi `AC_VI` QoS prioritization, and flexible host/receiver audio routing (*Follow System*, *Force Phone Speaker*, *Headset-Friendly*, or cast output).
 
 ### 5. Host Screen Off (Physical Display Power-Off)
 - Turn off the Android phone's physical display while keeping your external monitor or remote casting session running continuously — reducing heat, extending battery life, and preventing OLED burn-in (with a safe simulated fallback on restricted hardware).
@@ -56,6 +56,7 @@ Crafted with a unified **Obsidian-Sapphire Liquid Glass** aesthetic across Andro
 - **Notification Center Mirroring**: View, dismiss, and act on Android notifications right from the desktop workstation or your computer.
 - **Remote File Browser & Wireless APK Installer**: Browse files, run resumable large-file transfers, drag-and-drop uploads, and install APKs wirelessly.
 - **Live Device Specs & Hardware Telemetry**: Monitor SoC, CPU cores/ABI, Android OS/API, display resolution & refresh rate, battery percentage & temperature, privacy-masked LAN IP (tap to reveal), and live **RAM** & **Storage** usage bars inside both the Android Phone Console and the macOS Device Hub (`ZDesk.app`).
+- **Desktop Developer Mode (Optional)**: Off by default to keep everyday casting clean; toggle via Settings or `⌘⇧D` (macOS) / `Ctrl+Shift+D` (Windows) for live Logcat, ADB Shell, Port Forward/Reverse, Deep Links & Package Manager, Android UI Debug toggles, and a live Telemetry & Display Dev HUD.
 - **App Shortcuts & Local-First IME**: Create native desktop shortcuts for individual Android apps, enjoy full hardware keyboard shortcuts, and type naturally with your computer's native IME.
 - **English & Vietnamese Localization**: Defaults to `Follow System` with consistent, unclipped **English** and **Vietnamese** terminology across every Android and macOS screen.
 
@@ -86,21 +87,22 @@ Crafted with a unified **Obsidian-Sapphire Liquid Glass** aesthetic across Andro
 
 | Component | Runtime | Role |
 | --- | --- | --- |
-| **ZDesk Android Host (`helper` + `bridge`)** | Android 11–17 (API 30–37) | On-device & external multi-window workstation, VirtualDisplay shell daemon, casting host |
+| **ZDesk Android Host** | Android 11–17 (API 30–37) | On-device & external multi-window workstation, VirtualDisplay shell engine, casting host |
 | **ZDesk macOS (`ZDesk.app`)** | macOS 14+ (Apple Silicon / Intel) | Native Swift 6 casting client with USB ADB, LAN mDNS, WebDAV mount & real Android app icons |
 | **ZDesk Windows** | Windows 10/11 x64 (WebView2) | Tauri v2 desktop client with mDNS discovery, USB ADB forwarding & standalone app windows |
 | **ZDesk Web Cast** | Modern WebCodecs browsers | Zero-install LAN web receiver hosted at [`zane-tv.github.io/ZDesk/cast/`](https://zane-tv.github.io/ZDesk/cast/) |
-| **Android Receiver (`receiver`)** | Android 5.0+ (API 21+) | Standalone Android receiver for secondary phones, tablets, or TV boxes |
+| **ZDesk Android Receiver** | Android 5.0+ (API 21+) | Standalone Android receiver for secondary phones, tablets, or TV boxes |
 
 ---
 
 ## Quick Start
 
 ### 1. Download & Install
-Grab the latest packages from [GitHub Releases](https://github.com/zane-tv/ZDesk/releases):
-- **Android Host**: `ZDesk_v<version>.apk`
-- **macOS Client**: `ZDesk_v<version>-macos.zip` (move `ZDesk.app` to `/Applications`)
-- **Windows / Android Receiver**: download the matching release assets, or open [Web Cast](https://zane-tv.github.io/ZDesk/cast/) directly in your browser.
+Download ready-to-use binaries from [GitHub Releases](https://github.com/zane-tv/ZDesk/releases):
+- **Android Host**: Download `ZDesk_v1.0.38.apk` and install it on your Android 11–17 phone or tablet (includes the matching bundled engine).
+- **macOS Client**: Download `ZDesk_v1.0.38-macos.zip`, extract it, and drag `ZDesk.app` into `/Applications`.
+- **Web Cast (Zero Install)**: Open [Web Cast](https://zane-tv.github.io/ZDesk/cast/) directly in Chrome, Edge, or any modern WebCodecs browser — no installation required.
+- **Integrity Check**: Verify downloaded files against `SHA256SUMS.txt` attached to each release.
 
 ### 2. Activate the Engine (No Root Required)
 Open **ZDesk** on Android and choose one of 4 activation channels:
@@ -121,71 +123,19 @@ See the complete step-by-step walkthrough in [docs/USER_GUIDE.md](docs/USER_GUID
 
 ---
 
-## Architecture
+## Security & Privacy
 
-```text
-ZDesk/
-├── bridge/                  # Pure Java shell daemon (uid=2000 -> assets/opaldesk.jar)
-│                            # VirtualDisplayPool, CompositorEngine, input routing, TLS & streaming
-├── helper/                  # Android host APK (Kotlin + Jetpack Compose)
-│                            # Console, Desktop & Stage Manager workspace, Trackpad, Control Center
-├── macos/OpalDeskMac/       # Native macOS Swift 6 application (ZDesk.app)
-├── windows/                 # Windows Tauri v2 client (Rust + WebView2)
-├── receiver/                # Standalone Android receiver APK (API 21+)
-├── site/                    # Product landing page & Web Cast client (GitHub Pages)
-├── plugins/                 # Independently signed official plugins (Moonlight LAN, IPv6 & DDNS)
-└── docs/                    # User guides, window engine design & cross-client i18n specs
-```
-
-- **Security Boundary**: The Binder control channel between the host app and `opaldesk.jar` enforces fail-closed caller UID and APK signing certificate SHA-256 verification; LAN sessions use TLS with certificate fingerprint pinning.
-- **Technical Package Compatibility**: To preserve compatibility with ADB/Shizuku activation scripts and companion protocols, technical package IDs intentionally remain `io.github.lengsukq.opaldesk` (Android host) and `io.github.lengsukq.opaldesk.mac` (macOS bundle).
-
----
-
-## Build from Source & GitHub Actions CI/CD
-
-### Local Build
-- **Requirements**: JDK 21, Android SDK (`platforms;android-37` / `build-tools;37.0.0`), macOS 14+ with Swift 6 (for `ZDesk.app`).
-
-```bash
-# 1. Run JVM unit tests across Android modules
-./gradlew :bridge:test :helper:testDebugUnitTest :receiver:testDebugUnitTest
-
-# 2. Initialize a local PKCS#12 signing keystore (gitignored)
-./scripts/init-signing.sh
-
-# 3. Build signed Android Release APK (auto-bundles matching opaldesk.jar)
-./gradlew :helper:assembleRelease
-# Output: helper/build/outputs/apk/release/helper-release.apk
-
-# 4. Build & package native macOS ZDesk.app
-./scripts/build-macos-app.sh
-# Output: build/out/ZDesk.app
-```
-
-### GitHub Actions CI/CD & Optional Release Signing Secrets
-Automated workflows live under `.github/workflows/`:
-- **`ci.yml`**: Runs `:bridge`, `:helper`, `:receiver`, and Web Cast test suites on every push and pull request.
-- **`build.yml`**: Builds and publishes Android APKs, `opaldesk.jar`, and macOS `ZDesk.app` archives on `v*` tag pushes or manual `workflow_dispatch`.
-- **`pages.yml`**: Deploys the product site and [Web Cast](https://zane-tv.github.io/ZDesk/cast/) to GitHub Pages.
-
-To produce publicly signed release APKs in `build.yml`, configure the following optional secrets under **Settings → Secrets and variables → Actions**:
-
-| Secret Name | Required for Signed Release | Purpose |
-| --- | --- | --- |
-| `ZDESK_KEYSTORE_BASE64` | Yes | Base64-encoded PKCS#12 (`.p12`) or JKS release keystore |
-| `ZDESK_KEYSTORE_PASS` | Yes | Keystore password |
-| `ZDESK_KEY_ALIAS` | Optional | Signing key alias (defaults to `opaldesk`) |
-| `ZDESK_KEY_PASS` | Optional | Private key password (defaults to `ZDESK_KEYSTORE_PASS`) |
-
-> **Graceful Fallback**: If signing secrets are not set, GitHub Actions still builds and verifies all tests cleanly and publishes a **Draft Release** with a debug-signed APK instead of failing the workflow. Never commit `.p12` keystores, passwords, or `local.properties` to Git.
+- **Fail-Closed Engine Verification**: The Binder control channel between the Android host app and `opaldesk.jar` enforces fail-closed caller UID and APK signing certificate SHA-256 verification; optional Root activation immediately drops privileges fail-closed to `uid=2000` (`shell`).
+- **TLS Certificate Pinning**: LAN casting sessions are encrypted over TLS with device certificate fingerprint pinning verified on first pairing.
+- **Privacy-by-Default Masking**: Local LAN IP addresses and USB ADB serial numbers are masked by default across Android and macOS — tap or click to reveal only when needed.
+- **Zero Accessibility Permission Required**: Core multi-window management runs natively without Android Accessibility Service.
+- **Package Compatibility**: Technical package IDs intentionally remain `io.github.lengsukq.opaldesk` (Android) and `io.github.lengsukq.opaldesk.mac` (macOS) to preserve seamless upgrades and ADB/Shizuku script compatibility.
 
 ---
 
 ## Permissions & Compatibility
 
 - **Android Host**: Android 11–17 (API 30–37). Wired external displays require a device, cable, and dock supporting **USB-C DisplayPort Alt Mode**.
-- **Zero Accessibility Service**: Core multi-window management does not require Accessibility permissions.
 - **Opt-In Permissions**:
   - *Notifications & Local Network / Nearby Devices*: foreground daemon status, mDNS discovery, and wireless pairing.
   - *Notification Access*: mirrors and manages Android notifications on your desktop or computer.

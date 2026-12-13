@@ -1,14 +1,36 @@
 # Changelog
 
-All notable changes to **OpalDesk** will be documented in this file.
+All notable changes to **ZDesk** (formerly **OpalDesk**) will be documented in this file.
 
-> **Provenance**: OpalDesk (`v0.0.1+`) is an independent project forked and evolved from [duppjuzo/ExtBridge](https://github.com/duppjuzo/ExtBridge) (`v3.5.3`, MIT License). To avoid version-line pollution or signing conflicts with upstream ExtBridge, OpalDesk uses an independent package ID (`io.github.lengsukq.opaldesk`), independent runtime namespace, independent signing identity, and an independent version line starting at `v0.0.1`.
+> **Provenance**: ZDesk / OpalDesk (`v0.0.1+`) is an independent project forked and evolved from [duppjuzo/ExtBridge](https://github.com/duppjuzo/ExtBridge) (`v3.5.3`, MIT License). To avoid version-line pollution or signing conflicts with upstream ExtBridge, ZDesk retains its independent package ID (`io.github.lengsukq.opaldesk`), independent runtime namespace, independent signing identity, and independent version line starting at `v0.0.1`.
 
 ---
 
-## [Unreleased]
+## [1.0.38] - 2026-12-13
 
-Changes prepared for v1.0.37; not a published release until signed builds and release checks complete.
+### Brand Identity, Liquid Glass UI & Desktop Refinement
+- **2D Royal Sapphire Branding & Obsidian-Sapphire Liquid Glass UI**: Rebranded across Android, macOS (`ZDesk.app`), Windows, and Web Cast with a new 2D Royal Sapphire icon, custom wallpaper, cohesive Liquid Glass styling, and **Be Vietnam Pro** typography.
+- **Ultra-Compact 22dp Floating Window Title Bars**: Slimmed floating window title bars to `22dp` for cleaner window chrome and more usable app viewport area.
+
+### macOS Client, Hardware Telemetry & Privacy
+- **Real Android App Icons on macOS (`ZDesk.app`)**: Displayed real Android launcher icons across the Remote App Picker, Device Hub, Menu Bar, and generated macOS desktop shortcuts.
+- **Live Device Specs & Hardware Telemetry**: Added real-time hardware specs and telemetry (SoC/CPU/ABI, Android OS/API, display resolution & refresh rate, battery percentage & temperature, plus live **RAM** and **Storage** usage bars) to both the Android Phone Console and macOS Device Hub.
+- **Privacy-by-Default IP & USB Serial Masking**: Masked local LAN IP addresses and USB ADB serial numbers by default across Android and macOS with tap/click-to-reveal toggles.
+
+### Desktop Developer Mode (macOS & Windows)
+- **Toggleable Developer Toolkit (OFF by Default)**: Added an opt-in Developer Mode toggled via Settings or `⌘⇧D` (macOS) / `Ctrl+Shift+D` (Windows), providing Live Logcat streaming, ADB Shell with presets, Port Forward/Reverse Manager, Deep Links & Package Manager tools, Android UI Debug toggles, and a Live Stream Telemetry & Display Dev HUD.
+
+### Audio, Streaming & Localization
+- **Audio Jitter Pre-Buffer & Wi-Fi `AC_VI` QoS**: Upgraded macOS audio jitter pre-buffering with expanded Bluetooth A2DP headroom to prevent audio crackles/underruns, and added Wi-Fi `AC_VI` QoS packet prioritization for steadier LAN casting.
+- **Complete English & Vietnamese Localization**: Achieved full English & Vietnamese localization across Android, macOS, Windows, in-app Guide/FAQ, product website, and Web Cast, removing leftover hardcoded CJK strings.
+
+See [v1.0.38 release notes](scripts/v1.0.38-notes.md) for the full release summary and download asset list (`ZDesk_v1.0.38.apk`, `ZDesk_v1.0.38-macos.zip`, `opaldesk.jar`, `SHA256SUMS.txt`).
+
+---
+
+## [1.0.37]
+
+Changes prepared for v1.0.37; see [v1.0.37 release notes](scripts/v1.0.37-notes.md).
 
 - **Official plugins:** independent signed Moonlight and IPv6 code packages, plugin center, declarative settings registration, versioned configuration and pre-release verification of public artifacts.
 - **Device management:** multi-device background connections and device-scoped tools; Android verifies full certificate identities before merging connection routes and supports recovery through known alternate routes.
